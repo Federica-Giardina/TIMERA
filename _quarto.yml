@@ -1,0 +1,43 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Infectious Disease Modelling with R"
+  author: "Federica Giardina"
+  date: today
+  repo-url: https://github.com/Federica-Giardina/TIMERA
+  repo-branch: main
+  repo-actions: [edit, issue]
+  search: true
+  chapters:
+    - index.qmd
+    - preface.qmd
+    - part: "Part 1"
+      chapters:
+        - 01-project-1-epidemic.qmd
+        - 02-r-basics.qmd
+        - 03-packages-help.qmd
+    - part: "Part 2"
+      chapters:
+        - 04-project-2-fitting.qmd
+        - 05-linear-regression.qmd
+  appendices:
+    - A-installing.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    code-copy: true
+    code-link: true
+    number-depth: 2
+
+knitr:
+  opts_chunk:
+    comment: "##"
+    fig.align: center
+
+execute:
+  freeze: auto

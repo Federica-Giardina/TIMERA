@@ -1,0 +1,15 @@
+# The Very Basics {#sec-basics}
+
+## Objects
+
+## Functions
+
+## Writing your own functions
+
+::: {.callout-tip icon="false"}
+## Exercise
+Write a function `sir_step()` that advances an SIR model by one day
+(see @sec-project-1).
+:::
+
+## Summary

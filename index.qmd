@@ -1,0 +1,5 @@
+# Welcome {.unnumbered}
+
+This is the website for **Infectious Disease Modelling with R**. The course teaches infectious disease
+modelling through hands-on projects: each part starts with a problem, and the
+chapters that follow give you the tools to solve it.

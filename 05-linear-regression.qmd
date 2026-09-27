@@ -1,0 +1,12 @@
+# Linear Regression {#sec-linear-regression}
+
+## The linear model
+
+```{r}
+fit <- lm(dist ~ speed, data = cars)
+summary(fit)
+```
+
+## Summary
+
+## Project 2 wrap-up

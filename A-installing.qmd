@@ -1,0 +1,5 @@
+# Installing R and RStudio {#sec-installing}
+
+## Installing R
+
+## Installing RStudio

@@ -1,0 +1,23 @@
+# Preface {.unnumbered}
+
+## How to use this course {.unnumbered}
+
+Each part is built around a project. Read the project chapter first, then work
+through the chapters that follow it. Code is meant to be typed and run in RStudio.
+
+## Conventions {.unnumbered}
+
+Exercises look like this:
+
+::: {.callout-tip icon="false"}
+## Exercise
+Compute the mean of `c(2, 4, 9)`.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+mean(c(2, 4, 9))
+```
+:::

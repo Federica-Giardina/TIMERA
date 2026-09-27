@@ -1,0 +1,3 @@
+# Project 2: Fitting Models to Data {#sec-project-2}
+
+In this project you will estimate parameters from surveillance data.
