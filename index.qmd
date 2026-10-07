@@ -1,5 +1,37 @@
 # Welcome {.unnumbered}
 
-This is the website for **Infectious Disease Modelling with R**. The course teaches infectious disease
-modelling through hands-on projects: each part starts with a problem, and the
-chapters that follow give you the tools to solve it.
+This is the course book of **TIMERA**, the *Training Initiative for Modelling Epidemic Response in Africa*. It contains the lecture notes and hands-on R exercises for the infectious disease modelling training programme for public health professionals, epidemiologists and data analysts working in African national public health institutes, universities and programmes.
+
+The book follows the two face-to-face modules of the programme:
+
+| Part | Content | Participant manual |
+|---|---|---|
+| **Module 1 — Foundations** | What models are for, R for modellers, the SIR and SEIR models, vaccination, fitting models to data, outbreak analytics, designing a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
+| **Module 2 — Applied modelling and policy** | Modelling control interventions, sensitivity and uncertainty analysis, Bayesian fitting, translating model results into policy | Module 2, Lessons 2–8 |
+| **Case studies** | Malaria, RSV, tuberculosis | One day each |
+| **Appendices** | Setting up R, a step-by-step project guide with templates, a glossary | Project labs |
+
+## Who this book is for {.unnumbered}
+
+The needs assessment carried out before the programme showed that most participants have many years of experience in surveillance and statistical analysis of epidemiological data, but little or no experience with mathematical models, stochastic models or Bayesian methods. The book is written for exactly this group: we assume that you know epidemiology, and we build the modelling and the R skills step by step. No mathematics beyond rates, proportions and a little algebra is needed; differential equations are explained in words and solved by the computer.
+
+The examples come from diseases that matter in the participants' countries: malaria, tuberculosis, cholera, measles, Ebola and other viral haemorrhagic fevers, RSV and other respiratory infections.
+
+## How the book is built {.unnumbered}
+
+Every chapter has the same structure:
+
+- **Learning objectives** at the start;
+- short sections of explanation, each followed by **R code you can run**;
+- **exercises**, with solutions you can unfold;
+- a **summary** and **further reading** at the end.
+
+All the code in this book runs. You are encouraged to copy it into RStudio, run it, and change it: changing parameter values and seeing what happens is the fastest way to develop intuition for epidemic dynamics.
+
+## Partners {.unnumbered}
+
+TIMERA is a collaboration between Radboud university medical center (Radboudumc), Addis Ababa University (AAU), KNCV Tuberculosis Foundation and partner institutes in Ethiopia, Mozambique and other African countries. Chapters developed by partners are indicated at the start of each chapter.
+
+## License {.unnumbered}
+
+This book is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/). Datasets keep the license of their original source (see @sec-setup).

@@ -1,23 +1,65 @@
-# Preface {.unnumbered}
+# How to use this book {.unnumbered}
 
-## How to use this course {.unnumbered}
+## Before the first module {.unnumbered}
 
-Each part is built around a project. Read the project chapter first, then work
-through the chapters that follow it. Code is meant to be typed and run in RStudio.
+1. Install R and RStudio and the packages used in this book (@sec-setup).
+2. If you are new to R, complete the **pre-course interactive R tutorials** of the Applied Epi tutorial series (sessions 1–6), available in English, French and Portuguese: <https://www.appliedepi.org/resources/tutorials.html>. Each session takes 2–4 hours.
+3. Think about a public health question from your own work that a model might help answer. You will develop it into your course project (@sec-project-design).
+
+## During the modules {.unnumbered}
+
+Each day starts with a lecture based on one chapter, followed by a hands-on session in which you work through the code and the exercises in pairs. **Type the code yourself** rather than only copying it: typing slowly makes you read every line.
 
 ## Conventions {.unnumbered}
+
+Code that you can run looks like this, with the output underneath preceded by `##`:
+
+```{r}
+R0 <- 2.5
+1 - 1 / R0   # herd immunity threshold
+```
 
 Exercises look like this:
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-Compute the mean of `c(2, 4, 9)`.
+Compute the herd immunity threshold for measles, with $R_0 = 15$.
 :::
+
+and their solutions are hidden until you click on them:
 
 ::: {.callout-note collapse="true"}
 ## Solution
 
 ```{r}
-mean(c(2, 4, 9))
+1 - 1 / 15
 ```
+About 93% of the population must be immune.
 :::
+
+Key messages are highlighted:
+
+::: {.callout-important}
+## Key point
+A model is a tool to structure your reasoning about *what could happen if...*. It is never more reliable than its assumptions.
+:::
+
+Boxes marked *Going further* contain optional material for participants who want more depth:
+
+::: {.callout-note collapse="true"}
+## Going further
+Optional material is collapsed by default.
+:::
+
+## Packages used in this book {.unnumbered}
+
+| Package | Used for |
+|---|---|
+| `tidyverse` | data handling and plots |
+| `deSolve` | solving differential equations (compartmental models) |
+| `outbreaks` | historical outbreak datasets |
+| `EpiEstim` | time-varying reproduction number $R_t$ |
+| `epichains` | branching processes |
+| `finalsize` | final epidemic size with age structure |
+| `socialmixr` | social contact matrices |
+| `coda` | diagnostics of Bayesian samplers |

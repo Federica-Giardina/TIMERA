@@ -1,0 +1,15 @@
+{
+  "hash": "c4fe2b1ec1b9639411bbb55c6ccc79a4",
+  "result": {
+    "engine": "knitr",
+    "markdown": "# How to use this book {.unnumbered}\n\n## Before the first module {.unnumbered}\n\n1. Install R and RStudio and the packages used in this book (@sec-setup).\n2. If you are new to R, complete the **pre-course interactive R tutorials** of the Applied Epi tutorial series (sessions 1–6), available in English, French and Portuguese: <https://www.appliedepi.org/resources/tutorials.html>. Each session takes 2–4 hours.\n3. Think about a public health question from your own work that a model might help answer. You will develop it into your course project (@sec-project-design).\n\n## During the modules {.unnumbered}\n\nEach day starts with a lecture based on one chapter, followed by a hands-on session in which you work through the code and the exercises in pairs. **Type the code yourself** rather than only copying it: typing slowly makes you read every line.\n\n## Conventions {.unnumbered}\n\nCode that you can run looks like this, with the output underneath preceded by `##`:\n\n\n::: {.cell layout-align=\"center\"}\n\n```{.r .cell-code}\nR0 <- 2.5\n1 - 1 / R0   # herd immunity threshold\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n## [1] 0.6\n```\n\n\n:::\n:::\n\n\nExercises look like this:\n\n::: {.callout-tip icon=\"false\"}\n## Exercise\nCompute the herd immunity threshold for measles, with $R_0 = 15$.\n:::\n\nand their solutions are hidden until you click on them:\n\n::: {.callout-note collapse=\"true\"}\n## Solution\n\n\n::: {.cell layout-align=\"center\"}\n\n```{.r .cell-code}\n1 - 1 / 15\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n## [1] 0.9333333\n```\n\n\n:::\n:::\n\nAbout 93% of the population must be immune.\n:::\n\nKey messages are highlighted:\n\n::: {.callout-important}\n## Key point\nA model is a tool to structure your reasoning about *what could happen if...*. It is never more reliable than its assumptions.\n:::\n\nBoxes marked *Going further* contain optional material for participants who want more depth:\n\n::: {.callout-note collapse=\"true\"}\n## Going further\nOptional material is collapsed by default.\n:::\n\n## Packages used in this book {.unnumbered}\n\n| Package | Used for |\n|---|---|\n| `tidyverse` | data handling and plots |\n| `deSolve` | solving differential equations (compartmental models) |\n| `outbreaks` | historical outbreak datasets |\n| `EpiEstim` | time-varying reproduction number $R_t$ |\n| `epichains` | branching processes |\n| `finalsize` | final epidemic size with age structure |\n| `socialmixr` | social contact matrices |\n| `coda` | diagnostics of Bayesian samplers |\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

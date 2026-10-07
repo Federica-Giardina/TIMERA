@@ -3,7 +3,8 @@ project:
   output-dir: _book
 
 book:
-  title: "Infectious Disease Modelling with R"
+  title: "Infectious Disease Modelling for Epidemic Response"
+  subtitle: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
   author: "Federica Giardina"
   date: today
   repo-url: https://github.com/Federica-Giardina/TIMERA
@@ -13,17 +14,34 @@ book:
   chapters:
     - index.qmd
     - preface.qmd
-    - part: "Part 1"
+    - part: "Module 1 — Foundations"
       chapters:
-        - 01-project-1-epidemic.qmd
-        - 02-r-basics.qmd
-        - 03-packages-help.qmd
-    - part: "Part 2"
+        - 01-introduction.qmd
+        - 02-working-with-r.qmd
+        - 03-sir-model.qmd
+        - 04-extending-models.qmd
+        - 05-fitting.qmd
+        - 06-outbreaks.qmd
+        - 07-project-design.qmd
+        - 08-adding-realism.qmd
+    - part: "Module 2 — Applied modelling and policy"
       chapters:
-        - 04-project-2-fitting.qmd
-        - 05-linear-regression.qmd
+        - 09-interventions.qmd
+        - 10-sensitivity.qmd
+        - 11-bayesian.qmd
+        - 12-policy.qmd
+    - part: "Case studies"
+      chapters:
+        - 13-case-malaria.qmd
+        - 14-case-rsv.qmd
+        - 15-case-tb.qmd
   appendices:
-    - A-installing.qmd
+    - A-setup.qmd
+    - B-project-guide.qmd
+    - C-glossary.qmd
+    - references.qmd
+
+bibliography: references.bib
 
 format:
   html:
@@ -38,6 +56,10 @@ knitr:
   opts_chunk:
     comment: "##"
     fig.align: center
+    fig.width: 7
+    fig.height: 4
+    message: false
+    warning: false
 
 execute:
   freeze: auto

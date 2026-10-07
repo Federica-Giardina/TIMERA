@@ -1,0 +1,230 @@
+# Case study: malaria {#sec-case-malaria}
+
+*Case study day — malaria*
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+After this chapter you can:
+
+1. Describe the transmission cycle of *Plasmodium falciparum* and the Ross–Macdonald model.
+2. Derive and interpret $R_0$ for malaria, and explain why adult mosquito survival is the most sensitive parameter.
+3. Implement a Ross–Macdonald model with seasonal mosquito abundance.
+4. Model the impact of insecticide-treated nets (ITNs), indoor residual spraying (IRS) and treatment, alone and in combination.
+:::
+
+Malaria was the disease most often selected as relevant by TIMERA participants. It is also where mathematical modelling for public health began [@ross1911].
+
+```{r}
+library(deSolve)
+library(tidyverse)
+```
+
+## The transmission cycle
+
+Humans are infected by the bite of an infectious female *Anopheles* mosquito. After a mosquito bites an infectious human, the parasite develops in the mosquito during the **extrinsic incubation period (EIP)** of about 10–12 days (shorter at higher temperatures). Only mosquitoes that **survive** the EIP can transmit — and many do not: with a daily mortality of 10%, only $e^{-0.1 \times 10} \approx 37\%$ survive 10 days.
+
+```{mermaid}
+%%| label: fig-malaria-cycle
+%%| fig-cap: "The Ross–Macdonald model: infected humans (x) infect susceptible mosquitoes; mosquitoes pass through the extrinsic incubation period (E) before becoming infectious (z) and infecting humans."
+flowchart LR
+  Sh((Susceptible humans)) -->|"m a b z"| Ih((Infected humans x))
+  Ih -->|"r"| Sh
+  Sm((Susceptible mosquitoes)) -->|"a c x"| Em((Incubating E))
+  Em -->|"1/n"| Zm((Infectious mosquitoes z))
+  Ih -.-> Sm
+  Zm -.-> Sh
+```
+
+| Symbol | Meaning | Typical value |
+|---|---|---|
+| $m$ | number of female mosquitoes per human | 0.1–50 (setting-dependent) |
+| $a$ | bites on humans per mosquito per day | 0.2–0.5 |
+| $b$ | probability that a bite by an infectious mosquito infects a human | 0.5 |
+| $c$ | probability that a bite on an infected human infects the mosquito | 0.2–0.5 |
+| $g$ | daily mosquito mortality | 0.1 (mean life 10 days) |
+| $n$ | extrinsic incubation period | 10 days |
+| $r$ | recovery rate of humans | 1/200 per day (untreated infection) |
+
+*Values are illustrative; see @smith2012 for a review.*
+
+## The model
+
+Let $x$ be the proportion of humans infected, and $e$ and $z$ the proportions of mosquitoes that are incubating and infectious:
+
+$$
+\begin{aligned}
+\frac{dx}{dt} &= m a b z (1 - x) - r x \\
+\frac{de}{dt} &= a c x (1 - e - z) - (g + 1/n) e \\
+\frac{dz}{dt} &= \frac{1}{n} e - g z
+\end{aligned}
+$$
+
+The term $m a$ is the number of bites per human per day (the **human biting rate**), and $m a z$ is the **entomological inoculation rate (EIR)**: the number of infectious bites per person per day.
+
+$$
+R_0 = \frac{m a^2 b c}{r g} \times \frac{1/n}{g + 1/n} \;\approx\; \frac{m a^2 b c \, e^{-g n}}{r g}.
+$$
+
+Read it as: one infected human is bitten $m a / r$ times while infected; a fraction $c$ of these bites infects a mosquito; a fraction of those survives the EIP; each surviving mosquito lives on average $1/g$ days more and bites $a$ times a day, infecting with probability $b$.
+
+```{r}
+malaria_R0 <- function(m, a, b, c, g, n, r) {
+  m * a^2 * b * c / (r * g) * (1 / n) / (g + 1 / n)
+}
+base <- list(m = 2, a = 0.3, b = 0.5, c = 0.3, g = 0.1, n = 10, r = 1 / 200)
+do.call(malaria_R0, base)
+```
+
+$R_0$ for malaria is often in the hundreds in high-transmission areas — which is why it is so difficult to eliminate.
+
+## Which parameter matters most?
+
+```{r}
+#| label: fig-malaria-sensitivity
+#| fig-cap: "Relative change in R0 when each parameter is changed by 20% in the direction that reduces transmission."
+#| fig-height: 3.5
+R0_base <- do.call(malaria_R0, base)
+changes <- tribble(
+  ~parameter, ~factor, ~intervention,
+  "m", 0.8, "larval source management",
+  "a", 0.8, "ITNs, repellents, house improvement",
+  "b", 0.8, "(vaccine)",
+  "c", 0.8, "gametocytocidal drugs",
+  "g", 1.2, "ITNs, IRS (kill adult mosquitoes)",
+  "r", 1.2, "faster diagnosis and treatment"
+)
+changes |>
+  mutate(R0_new = map2_dbl(parameter, factor, \(p, f) {
+    pars <- base; pars[[p]] <- pars[[p]] * f; do.call(malaria_R0, pars)
+  }),
+  reduction = 1 - R0_new / R0_base,
+  label = paste0(parameter, ": ", intervention)) |>
+  ggplot(aes(reduction, fct_reorder(label, reduction))) +
+  geom_col(fill = "steelblue") +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Reduction in R0", y = NULL) +
+  theme_minimal()
+```
+
+Mosquito mortality $g$ appears in the denominator *and* determines survival through the EIP, and the biting rate $a$ appears squared (a mosquito must bite twice: once to get infected, once to transmit). This insight from Macdonald explains why **interventions that kill adult mosquitoes or reduce biting** (ITNs, IRS) are the backbone of malaria control.
+
+## Simulating transmission with seasonality
+
+In most of Africa, mosquito abundance follows the rainy season. We let $m$ vary over the year.
+
+```{r}
+ross_macdonald <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    m_t <- m * (1 + amp * cos(2 * pi * (time - peak) / 365))   # seasonal mosquito density
+    dx <- m_t * a * b * z * (1 - x) - r * x
+    de <- a * c * x * (1 - e - z) - (g + 1 / n) * e
+    dz <- e / n - g * z
+    list(c(dx, de, dz), EIR = m_t * a * z * 365)                # annual EIR
+  })
+}
+parms_malaria <- c(unlist(base), amp = 0.8, peak = 240)   # peak in late August
+init <- c(x = 0.1, e = 0, z = 0)
+out <- ode(init, 0:(10 * 365), ross_macdonald, parms_malaria) |> as.data.frame()
+```
+
+```{r}
+#| label: fig-malaria-seasonal
+#| fig-cap: "Prevalence of infection in humans and annual entomological inoculation rate (EIR) with seasonal mosquito abundance (last 3 years of a 10-year simulation)."
+out |>
+  filter(time > 7 * 365) |>
+  select(time, `Human prevalence (x)` = x, `Annual EIR` = EIR) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time / 365, value)) +
+  geom_line(colour = "darkgreen", linewidth = 1) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Year", y = NULL) +
+  theme_minimal()
+```
+
+The simulated prevalence is very high. The Ross–Macdonald model has no acquired immunity, so it overestimates infection prevalence in high-transmission settings, where adults control parasite densities and many infections are not detected. Use it to understand *relative* effects of interventions and thresholds, not to predict prevalence.
+
+## Interventions
+
+We now add three interventions:
+
+- **ITNs** with coverage $\phi$: people under a net are bitten less, and mosquitoes that try to bite them have a higher chance of dying. We model this as a reduction in the biting rate, $a(1 - \phi \, \pi_a)$, and an increase in mortality, $g + \phi \, \delta_g$.
+- **IRS** with coverage $\psi$: mosquitoes resting on sprayed walls die, $g + \psi \, \delta_{IRS}$.
+- **Treatment**: a fraction $\tau$ of infections is treated, shortening the infection from 200 days to about 10 days: $r_{\text{eff}} = (1-\tau)/200 + \tau/10$.
+
+```{r}
+malaria_int <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    on <- time >= t_int
+    a_eff <- a * (1 - on * itn * 0.5)                       # ITNs halve biting for users
+    g_eff <- g + on * (itn * 0.05 + irs * 0.1)              # extra mosquito mortality
+    r_eff <- (1 - on * treat) * r + on * treat / 10         # treatment shortens infection
+    m_t <- m * (1 + amp * cos(2 * pi * (time - peak) / 365))
+    dx <- m_t * a_eff * b * z * (1 - x) - r_eff * x
+    de <- a_eff * c * x * (1 - e - z) - (g_eff + 1 / n) * e
+    dz <- e / n - g_eff * z
+    list(c(dx, de, dz))
+  })
+}
+
+scenarios <- tribble(
+  ~scenario,                     ~itn, ~irs, ~treat,
+  "No intervention",             0,    0,    0,
+  "ITNs 60%",                    0.6,  0,    0,
+  "Treatment 40%",               0,    0,    0.4,
+  "ITNs 60% + treatment 40%",    0.6,  0,    0.4,
+  "ITNs 60% + IRS 50% + treatment 40%", 0.6, 0.5, 0.4
+)
+start <- unlist(tail(out, 1)[, c("x", "e", "z")])    # start from the endemic situation
+runs <- pmap_dfr(scenarios, function(scenario, itn, irs, treat) {
+  p <- c(parms_malaria, itn = itn, irs = irs, treat = treat, t_int = 365)
+  ode(start, 0:(6 * 365), malaria_int, p) |>
+    as.data.frame() |>
+    mutate(scenario = scenario)
+})
+```
+
+```{r}
+#| label: fig-malaria-interventions
+#| fig-cap: "Prevalence of infection in humans after introducing interventions in year 1."
+ggplot(runs, aes(time / 365, x, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 1, linetype = 2) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Year", y = "Prevalence in humans", colour = NULL) +
+  theme_minimal()
+
+runs |>
+  filter(time > 5 * 365) |>
+  group_by(scenario = fct_inorder(scenario)) |>
+  summarise(mean_prevalence = scales::percent(mean(x), 0.1))
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. Calculate $R_0$ under each intervention scenario (without seasonality). Which combinations bring $R_0$ below 1?
+2. A highland district in Ethiopia has much lower mosquito density ($m = 0.1$). Repeat the analysis. Why is elimination more feasible there?
+3. Insecticide resistance reduces the extra mortality caused by ITNs and IRS by half. How does this change your conclusions?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (question 1)
+
+```{r}
+R0_scenario <- function(itn, irs, treat, ...) {
+  malaria_R0(m = base$m, a = base$a * (1 - itn * 0.5), b = base$b, c = base$c,
+             g = base$g + itn * 0.05 + irs * 0.1, n = base$n,
+             r = (1 - treat) * base$r + treat / 10)
+}
+scenarios |> mutate(R0 = round(pmap_dbl(scenarios, R0_scenario), 1))
+```
+:::
+
+## Beyond Ross–Macdonald
+
+The Ross–Macdonald model ignores important features of malaria: **acquired immunity** (which reduces disease but not always infection), **superinfection**, the **heterogeneity in biting** between people, **asymptomatic reservoirs** and the role of **gametocytes** in infectiousness to mosquitoes. More detailed models, such as the Imperial College model [@griffin2010] used by WHO, include these and are used to plan the mix of interventions per district (subnational tailoring). The principles in this chapter remain the basis of all of them.
+
+## Further reading
+
+- @smith2012: Ross, Macdonald, and a theory for the dynamics and control of mosquito-transmitted pathogens.
+- @griffin2010: model-based evaluation of intervention strategies in Africa.
+- @keeling2008, chapter 4.

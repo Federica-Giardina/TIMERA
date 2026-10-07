@@ -1,0 +1,42 @@
+# Glossary {#sec-glossary}
+
+| Term | Definition |
+|---|---|
+| **Attack rate** | Proportion of a population infected during an outbreak. |
+| **Basic reproduction number ($R_0$)** | Average number of secondary infections caused by one infectious person in a fully susceptible population. |
+| **Branching process** | Stochastic model that follows each case and the cases it causes, generation by generation. |
+| **Calibration** | Choosing parameter values so that model output matches observed data. |
+| **Compartment** | Group of people with the same infection status in a compartmental model (e.g. S, I, R). |
+| **Contact matrix** | Table of the average number of contacts between age groups (or other groups) per day. |
+| **Counterfactual** | The scenario without the intervention, used as the comparator. |
+| **Credible interval** | In Bayesian analysis, an interval containing the parameter with a given posterior probability. |
+| **Critical vaccination coverage** | Coverage needed to prevent sustained transmission: $(1 - 1/R_0)/VE$. |
+| **Deterministic model** | Model without randomness: the same inputs always give the same output. |
+| **Dispersion parameter ($k$)** | Parameter of the negative binomial offspring distribution; small $k$ means strong superspreading. |
+| **Doubling time** | Time for incidence to double during exponential growth: $\ln 2 / r$. |
+| **Effective reproduction number ($R_t$)** | Average number of secondary infections per case at time $t$, given current immunity and control measures. |
+| **Endemic** | Persistent transmission of an infection in a population. |
+| **Entomological inoculation rate (EIR)** | Number of infectious mosquito bites per person per unit time. |
+| **Extrinsic incubation period** | Time needed for the parasite or virus to develop in the vector before it can be transmitted. |
+| **Final size** | Total proportion of the population infected by the end of an epidemic. |
+| **Force of infection ($\lambda$)** | Per capita rate at which susceptible people become infected. |
+| **Generation interval** | Time between infection of a case and infection of the people it infects. |
+| **Growth rate ($r$)** | Rate of exponential increase in incidence per unit time. |
+| **Herd immunity threshold** | Proportion of the population that must be immune to prevent sustained transmission: $1 - 1/R_0$. |
+| **Incubation period** | Time from infection to symptom onset. |
+| **Infectious period** | Time during which an infected person can transmit. |
+| **Latent period** | Time from infection to becoming infectious. |
+| **Latin hypercube sampling** | Efficient method to sample parameter sets from their joint range for uncertainty analysis. |
+| **Likelihood** | Probability of the observed data given parameter values. |
+| **MCMC** | Markov chain Monte Carlo: algorithms that draw samples from a posterior distribution. |
+| **Next-generation matrix** | Matrix whose elements give the number of secondary infections in group $i$ caused by one infected person in group $j$; its largest eigenvalue is $R_0$. |
+| **Nowcasting** | Estimating recent incidence that has not yet been fully reported because of reporting delays. |
+| **Offspring distribution** | Distribution of the number of secondary cases per case. |
+| **Posterior distribution** | Distribution of parameters after combining the prior with the data. |
+| **PRCC** | Partial rank correlation coefficient: measure of the influence of a parameter on a model output, adjusted for other parameters. |
+| **Prior distribution** | Distribution describing knowledge about parameters before seeing the data. |
+| **Profile likelihood** | Likelihood maximised over all other parameters for fixed values of a parameter of interest; used for confidence intervals. |
+| **Scenario** | A *what if* projection under stated assumptions; not a forecast. |
+| **Serial interval** | Time between symptom onset in a case and symptom onset in the people it infects. |
+| **Stochastic model** | Model that includes chance; repeated runs give different results. |
+| **Superspreading** | Transmission events in which one case infects many others. |

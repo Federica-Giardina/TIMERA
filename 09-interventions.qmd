@@ -1,0 +1,208 @@
+# Modelling control interventions {#sec-interventions}
+
+*Module 2, Lesson 2 — Advanced compartmental and intervention models (Day 2)*
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+After this chapter you can:
+
+1. Link each type of intervention to the model parameter(s) it changes.
+2. Implement time-varying interventions (e.g. contact reduction) and discuss the importance of timing and duration.
+3. Model a reactive vaccination campaign with the `events` mechanism of `deSolve`, and evaluate the effect of delays.
+4. Model isolation of cases and treatment.
+5. Calculate public health outcomes: cases and deaths averted, number needed to vaccinate, and compare scenarios with a counterfactual.
+:::
+
+```{r}
+library(deSolve)
+library(tidyverse)
+```
+
+## Interventions act on parameters
+
+Recall $R_0 = c \times p \times D$ (@sec-intro). Every intervention changes one or more model parameters or moves people between compartments:
+
+| Intervention | Acts on | In the model |
+|---|---|---|
+| School closure, lockdown, social distancing | contacts $c$ | multiply $\beta$ by $(1 - \text{effect})$ during the intervention |
+| Masks, bed nets, condoms, hand washing | transmission per contact $p$ | reduce $\beta$ (possibly for a subgroup) |
+| Isolation of cases, treatment, case finding | duration of infectiousness $D$ | extra flow out of I, or shorter infectious period |
+| Quarantine of contacts | infections from E | extra flow out of E into quarantine |
+| Vaccination (routine) | susceptibles | fraction of births to V |
+| Vaccination (campaign) | susceptibles | move a fraction of S to V at a given time |
+| Prophylaxis (e.g. seasonal malaria chemoprevention) | susceptibility | temporary protection |
+| Safe burials, infection control | setting-specific transmission | reduce $\beta_F$, $\beta_H$ (@sec-adding-realism) |
+
+We use an SEIR model with an explicit **cumulative incidence** compartment `C` (it only counts new infections) so that cases are easy to compare between scenarios.
+
+```{r}
+seir_int <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + R + V
+    # contact reduction between t_start and t_end
+    reduction <- ifelse(time >= t_start & time < t_end, contact_red, 0)
+    beta_t <- beta * (1 - reduction)
+    infections <- beta_t * S * I / N
+    dS <- -infections
+    dE <-  infections - sigma * E
+    dI <-  sigma * E - gamma * I - iso * I          # iso: rate of isolation of cases
+    dR <-  gamma * I + iso * I
+    dV <-  0                                        # filled by vaccination events
+    dC <-  infections                               # cumulative infections
+    list(c(dS, dE, dI, dR, dV, dC))
+  })
+}
+
+base_parms <- c(beta = 0.5, sigma = 1 / 5, gamma = 1 / 5, iso = 0,
+                contact_red = 0, t_start = 0, t_end = 0)
+init <- c(S = 1e5 - 10, E = 0, I = 10, R = 0, V = 0, C = 0)
+times <- 0:365
+
+run <- function(parms = base_parms, ...) {
+  ode(init, times, seir_int, parms, ...) |> as.data.frame()
+}
+baseline <- run()
+last(baseline$C)          # infections without intervention (counterfactual)
+```
+
+## Contact reduction: timing and duration matter
+
+```{r}
+#| label: fig-npi
+#| fig-cap: "A 50% contact reduction lasting 60 days, started on day 20, 40 or 60, compared with no intervention (R0 = 2.5)."
+npi <- map_dfr(c(20, 40, 60), function(start) {
+  p <- base_parms
+  p[c("contact_red", "t_start", "t_end")] <- c(0.5, start, start + 60)
+  run(p) |> mutate(scenario = paste("start day", start))
+}) |>
+  bind_rows(baseline |> mutate(scenario = "no intervention"))
+
+ggplot(npi, aes(time, I, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Infectious people", colour = NULL) +
+  theme_minimal()
+
+npi |>
+  group_by(scenario) |>
+  summarise(infections = round(last(C)),
+            peak = round(max(I))) |>
+  mutate(averted = round(last(baseline$C)) - infections)
+```
+
+A temporary measure that is started early **delays** the epidemic but may not reduce its final size much: when the measure is lifted, most people are still susceptible and the epidemic resumes. Measures that are started later, close to the peak, can reduce the final size more, by preventing **overshoot** (the infections that occur after herd immunity has been reached). This is why temporary measures are mainly useful to **flatten the curve** (protect health services) and to **buy time** for permanent measures such as vaccination.
+
+## Isolation and treatment
+
+Isolating cases after on average $1/\text{iso}$ days of infectiousness removes them from transmission. With isolation at rate $\text{iso}$, the effective infectious period becomes $1/(\gamma + \text{iso})$ and
+
+$$
+R = \frac{\beta}{\gamma + \text{iso}}.
+$$
+
+```{r}
+# Isolation after on average 2, 3 or 5 days of infectiousness
+tibble(days_to_isolation = c(2, 3, 5)) |>
+  mutate(R = base_parms[["beta"]] / (base_parms[["gamma"]] + 1 / days_to_isolation))
+```
+
+This shows why **early detection** matters: shortening the time to isolation from 5 to 2 days brings $R$ from 1.25 to 0.71. In practice not all cases are detected; with a fraction $f$ detected, $R = (1-f)\,\beta/\gamma + f\,\beta/(\gamma + \text{iso})$.
+
+## Reactive vaccination campaigns
+
+A campaign vaccinates a large number of people in a short time. In `deSolve`, sudden changes in the state are implemented as **events**: at a given time, a function modifies the state.
+
+```{r}
+campaign_event <- function(day, coverage, VE) {
+  eventfun <- function(time, state, parms) {
+    moved <- state["S"] * coverage * VE
+    state["S"] <- state["S"] - moved
+    state["V"] <- state["V"] + moved
+    state
+  }
+  list(func = eventfun, time = day)
+}
+
+campaign <- function(delay, coverage = 0.7, VE = 0.9) {
+  run(events = campaign_event(day = delay, coverage = coverage, VE = VE))
+}
+```
+
+```{r}
+#| label: fig-campaign
+#| fig-cap: "A reactive vaccination campaign (70% coverage, VE 90%) implemented 30, 50 or 70 days after the start of the outbreak."
+camp <- map_dfr(c(30, 50, 70), \(d) campaign(d) |> mutate(scenario = paste("day", d))) |>
+  bind_rows(baseline |> mutate(scenario = "no campaign"))
+
+ggplot(camp, aes(time, I, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Infectious people", colour = "Campaign") +
+  theme_minimal()
+```
+
+### Outcomes: cases averted and doses per case averted
+
+```{r}
+#| label: fig-delay
+#| fig-cap: "Infections averted by a reactive campaign as a function of the delay between the start of the outbreak and the campaign."
+#| fig-height: 3.5
+delays <- seq(10, 120, by = 5)
+impact <- map_dfr(delays, function(d) {
+  out <- campaign(d)
+  doses <- out$S[out$time == d - 1] * 0.7          # doses = coverage x susceptibles at campaign
+  tibble(delay = d,
+         averted = last(baseline$C) - last(out$C),
+         doses = doses)
+}) |>
+  mutate(doses_per_infection_averted = doses / averted)
+
+ggplot(impact, aes(delay, averted)) +
+  geom_line(linewidth = 1, colour = "steelblue") +
+  labs(x = "Delay to campaign (days)", y = "Infections averted") +
+  theme_minimal()
+
+impact |> filter(delay %in% c(30, 60, 90)) |> mutate(across(-delay, \(x) signif(x, 3)))
+```
+
+::: {.callout-important}
+## Key point
+Always report the effect of an intervention relative to a **counterfactual** (what would have happened without it), using outcomes that matter to decision-makers: cases, hospitalisations and deaths averted, and resources needed (doses, beds) per outcome averted.
+:::
+
+::: {.callout-note collapse="true"}
+## Going further: health economics
+Combining outcomes averted with costs gives the **cost per case averted** or, with disability weights, the **cost per DALY averted**, which can be compared with a willingness-to-pay threshold. This is the basis of cost-effectiveness analyses of vaccines and other interventions. Transmission models are essential here because they capture indirect (herd) effects that static models miss.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. For a campaign on day 50, compare 50%, 70% and 90% coverage. Is the relationship between coverage and infections averted linear?
+2. Combine a 30% contact reduction from day 30 to day 90 with a campaign on day 60. Is the combined effect larger than the sum of the separate effects?
+3. In this model, $R_0 = 2.5$. Repeat the delay analysis for $R_0 = 1.5$ ($\beta = 0.3$). How does the importance of speed change?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (question 2)
+
+```{r}
+averted <- function(out) last(baseline$C) - last(out$C)
+p_npi <- base_parms; p_npi[c("contact_red", "t_start", "t_end")] <- c(0.3, 30, 90)
+a_npi  <- averted(run(p_npi))
+a_vacc <- averted(campaign(60))
+a_both <- averted(run(p_npi, events = campaign_event(60, 0.7, 0.9)))
+round(c(npi = a_npi, vaccination = a_vacc, sum = a_npi + a_vacc, combined = a_both))
+```
+Effects of interventions do not simply add up: because of the non-linear dynamics, combinations can be more or less than additive. A model is needed to evaluate combinations.
+:::
+
+## Summary
+
+- Each intervention changes specific parameters ($c$, $p$, $D$) or moves people between compartments.
+- Temporary measures mainly delay and flatten; their effect on the final size depends on timing.
+- Early detection and isolation reduce $R$ by shortening the infectious period.
+- Reactive campaigns are implemented as events; speed is crucial.
+- Report outcomes averted relative to a counterfactual, and resources per outcome averted.
+
+## Further reading
+
+- @vynnycky2010, chapter 5 (vaccination) and chapter 8 (interventions).
+- @keeling2008, chapter 8 (controlling infectious diseases).

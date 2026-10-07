@@ -1,0 +1,69 @@
+# Setting up R, RStudio and the course files {#sec-setup}
+
+## Install R and RStudio
+
+1. Install **R** (version 4.4 or newer) from <https://cran.r-project.org>. Choose your operating system and follow the instructions (on Windows: *Download R for Windows → base*).
+2. Install **RStudio Desktop** (free) from <https://posit.co/download/rstudio-desktop/>.
+3. Open RStudio. R runs inside RStudio; you do not need to open R separately.
+
+If you cannot install software on your computer, you can use **Posit Cloud** (<https://posit.cloud>) in a web browser.
+
+## Install the packages
+
+Copy the following code into the RStudio console and press Enter. Installation takes 5–15 minutes and requires an internet connection.
+
+```{r}
+#| eval: false
+packages <- c(
+  "tidyverse",   # data handling and plots
+  "deSolve",     # differential equations (compartmental models)
+  "outbreaks",   # historical outbreak datasets
+  "EpiEstim",    # time-varying reproduction number
+  "epichains",   # branching processes
+  "finalsize",   # final size with age structure
+  "socialmixr",  # social contact matrices
+  "coda",        # MCMC diagnostics
+  "knitr", "rmarkdown"
+)
+install.packages(setdiff(packages, rownames(installed.packages())))
+```
+
+Check that everything works:
+
+```{r}
+#| eval: false
+library(deSolve)
+out <- ode(y = c(S = 999, I = 1, R = 0), times = 0:50,
+           func = function(t, y, p) with(as.list(c(y, p)), {
+             list(c(-b * S * I / 1000, b * S * I / 1000 - g * I, g * I))
+           }),
+           parms = c(b = 0.5, g = 0.25))
+plot(out)
+```
+
+If you see four plots (S, I, R and time), you are ready.
+
+## Course files
+
+Download the course repository from GitHub: <https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*), unzip it, and open the folder as an RStudio Project (*File → New Project → Existing Directory*). All code in this book assumes that the working directory is the project folder, so that `data/...` paths work.
+
+### Datasets
+
+| File | Content | Source |
+|---|---|---|
+| `data/ebola_bdbv_2026_drc_daily.csv` | daily newly confirmed Ebola (Bundibugyo virus) cases by date of report, DR Congo, May–September 2026 | INRB situation reports, <https://github.com/INRB-UMIE/BDBV2026-Data>, cleaned (harmonised health zones, cumulative counts made non-decreasing) |
+| `data/ebola_bdbv_2026_drc_weekly.csv` | the same, aggregated per week (Monday–Sunday) | as above |
+| `data/contacts_prem2017_ethiopia.csv`, `..._mozambique.csv` | projected daily contacts by 5-year age group (all locations) | @prem2017 |
+| `data/population_wpp2017_2015.csv` | population by 5-year age group, Ethiopia and Mozambique, 2015 | UN World Population Prospects 2017 (via `socialmixr`) |
+
+Datasets from R packages: `outbreaks::influenza_england_1978_school`, `outbreaks::measles_hagelloch_1861`, `outbreaks::ebola_sierraleone_2014`.
+
+## Building this book
+
+The book is written in [Quarto](https://quarto.org). To build it locally, open the project in RStudio and click *Build → Render Book*, or run in a terminal:
+
+```bash
+quarto render
+```
+
+Computations are cached with `freeze: auto`: a chapter is only re-run when its source changes.

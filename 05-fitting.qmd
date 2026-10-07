@@ -1,0 +1,247 @@
+# Linking models to data {#sec-fitting}
+
+*Module 1, Lesson 5 — Linking models to data and basic parameter fitting (Day 6)*
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+After this chapter you can:
+
+1. Explain which model output should be compared with which type of surveillance data.
+2. Fit a compartmental model to data by least squares and by maximum likelihood with `optim()`.
+3. Calculate a confidence interval for $R_0$ with the profile likelihood.
+4. Estimate the epidemic growth rate and doubling time, and convert the growth rate to $R_0$ using the generation interval.
+5. Recognise the main sources of bias when fitting models to surveillance data.
+:::
+
+## What do we compare?
+
+Before fitting, decide which model quantity corresponds to the data:
+
+| Data | Model quantity |
+|---|---|
+| Prevalence (people currently ill, in bed, in hospital) | $I(t)$, or a compartment such as $H(t)$ |
+| Incidence (new cases per day or week) | the flow into I, $\beta S I / N$, summed over the reporting period |
+| Cumulative cases | cumulative incidence |
+| Seroprevalence | $R(t)/N$ |
+| Deaths | the flow into D |
+
+Surveillance data almost never capture all infections. A simple and useful way to account for this is a **reporting fraction** $\rho$: expected reported cases = $\rho$ × model incidence.
+
+## The boarding school data again
+
+```{r}
+library(deSolve)
+library(tidyverse)
+library(outbreaks)
+
+school <- influenza_england_1978_school |>
+  mutate(time = as.numeric(date - min(date)) + 1)
+
+sir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    list(c(-beta * S * I / N, beta * S * I / N - gamma * I, gamma * I))
+  })
+}
+
+# Model prediction of I(t) at the observation times, for given beta and gamma
+predict_I <- function(beta, gamma, times = school$time) {
+  out <- ode(c(S = 762, I = 1, R = 0), c(0, times), sir_model,
+             c(beta = beta, gamma = gamma))
+  out[-1, "I"]       # drop time 0
+}
+```
+
+## Least squares
+
+The simplest measure of fit is the **sum of squared differences** between data and model. `optim()` searches for the parameter values that minimise it. We let `optim()` work with the *logarithm* of the parameters, so that $\beta$ and $\gamma$ can never become negative.
+
+```{r}
+sum_squares <- function(log_par) {
+  pred <- predict_I(beta = exp(log_par[1]), gamma = exp(log_par[2]))
+  sum((school$in_bed - pred)^2)
+}
+
+fit_ls <- optim(par = log(c(1.5, 0.5)), fn = sum_squares)
+est_ls <- setNames(exp(fit_ls$par), c("beta", "gamma"))
+est_ls
+est_ls[["beta"]] / est_ls[["gamma"]]   # R0
+```
+
+```{r}
+#| label: fig-fit-ls
+#| fig-cap: "Least-squares fit of the SIR model to the boarding school data."
+fine <- seq(0.1, 15, by = 0.1)
+fit_curve <- tibble(time = fine,
+                    I = predict_I(est_ls[["beta"]], est_ls[["gamma"]], fine))
+ggplot() +
+  geom_point(data = school, aes(time, in_bed), size = 2) +
+  geom_line(data = fit_curve, aes(time, I), colour = "firebrick", linewidth = 1) +
+  labs(x = "Day", y = "Boys in bed") +
+  theme_minimal()
+```
+
+## Maximum likelihood
+
+Least squares treats all deviations equally. But counts are noisy, and the noise grows with the count. A **likelihood** describes how probable the observed data are for given parameter values, using a probability distribution for the observations. For counts, a natural choice is the **Poisson** distribution with mean equal to the model prediction:
+
+$$
+y_t \sim \text{Poisson}\big(\hat{I}(t; \beta, \gamma)\big), \qquad
+\log L(\beta, \gamma) = \sum_t \log P\big(y_t \mid \hat{I}(t)\big).
+$$
+
+The **maximum likelihood estimate (MLE)** is the parameter value that makes the observed data most probable. `optim()` minimises, so we minimise the *negative* log-likelihood.
+
+```{r}
+neg_log_lik <- function(log_par) {
+  pred <- predict_I(beta = exp(log_par[1]), gamma = exp(log_par[2]))
+  -sum(dpois(school$in_bed, lambda = pred, log = TRUE))
+}
+
+fit_ml <- optim(par = log(c(1.5, 0.5)), fn = neg_log_lik)
+est_ml <- setNames(exp(fit_ml$par), c("beta", "gamma"))
+est_ml
+c(R0 = est_ml[["beta"]] / est_ml[["gamma"]],
+  infectious_period_days = 1 / est_ml[["gamma"]])
+```
+
+::: {.callout-note collapse="true"}
+## Going further: overdispersion
+Surveillance counts usually vary more than a Poisson distribution allows (e.g. because of reporting batches). The **negative binomial** distribution has an extra dispersion parameter $k$ and is usually a better choice: replace `dpois(y, pred, log = TRUE)` by `dnbinom(y, mu = pred, size = k, log = TRUE)` and estimate $\log k$ as a third parameter.
+:::
+
+## Uncertainty: the profile likelihood
+
+How precise is our estimate of $R_0$? The **profile likelihood** fixes $R_0$ at a range of values, and for each value finds the best possible value of the other parameter(s). The 95% confidence interval contains all values of $R_0$ whose log-likelihood is within $1.92$ ($= \chi^2_{1, 0.95}/2$) of the maximum.
+
+```{r}
+#| label: fig-profile
+#| fig-cap: "Profile likelihood for R0. The dashed line marks the cut-off for the 95% confidence interval."
+#| fig-height: 3.5
+profile_R0 <- function(R0) {
+  nll_gamma <- function(log_gamma) {
+    gamma <- exp(log_gamma)
+    pred <- predict_I(beta = R0 * gamma, gamma = gamma)
+    -sum(dpois(school$in_bed, pred, log = TRUE))
+  }
+  optimize(nll_gamma, interval = log(c(0.1, 2)))$objective
+}
+
+profile <- tibble(R0 = seq(3.3, 3.8, by = 0.01)) |>
+  mutate(nll = map_dbl(R0, profile_R0),
+         delta = nll - min(nll))
+
+ci <- range(profile$R0[profile$delta < qchisq(0.95, 1) / 2])
+ci
+
+ggplot(profile, aes(R0, -delta)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = -qchisq(0.95, 1) / 2, linetype = 2) +
+  labs(x = expression(R[0]), y = "Log-likelihood (relative to maximum)") +
+  theme_minimal()
+```
+
+The interval is narrow because the Poisson model assumes little noise. Real-world uncertainty is usually larger: there is also uncertainty in the model *structure*, which the confidence interval does not capture.
+
+## Estimating R from the growth rate
+
+Early in an epidemic, before many people are immune, incidence grows exponentially: $\text{cases}(t) \approx C e^{r t}$. On a log scale this is a straight line with slope $r$, the **growth rate**. Two useful summaries are:
+
+- the **doubling time** $T_d = \ln 2 / r$;
+- the **reproduction number**, which depends on $r$ *and* on the generation interval [@wallinga2007]:
+
+| Model / generation interval | $R$ from $r$ |
+|---|---|
+| SIR (exponential infectious period, mean $D$) | $R = 1 + r D$ |
+| SEIR (latent $1/\sigma$, infectious $1/\gamma$) | $R = (1 + r/\sigma)(1 + r/\gamma)$ |
+| Gamma-distributed generation interval, mean $T_g$, SD $s$ | $R = (1 + r s^2/T_g)^{T_g^2/s^2}$ |
+
+The same growth rate can mean very different values of $R$: an infection with a long generation interval (TB, HIV) needs a large $R$ to grow fast, one with a short generation interval (influenza) does not.
+
+### Example: Ebola in Sierra Leone, 2014
+
+```{r}
+#| label: fig-ebola-growth
+#| fig-cap: "Weekly Ebola cases by date of onset in Sierra Leone, 2014 (outbreaks package), on a log scale. The red line is the exponential growth fitted to June–September."
+ebola_sl <- ebola_sierraleone_2014 |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, name = "cases") |>
+  mutate(t = as.numeric(week - min(week)) / 7)
+
+early <- filter(ebola_sl, week >= as.Date("2014-06-01"), week < as.Date("2014-10-01"))
+fit_growth <- glm(cases ~ t, family = poisson, data = early)
+r_day <- coef(fit_growth)[["t"]] / 7
+c(r_per_day = r_day, doubling_time_days = log(2) / r_day)
+
+ggplot(ebola_sl, aes(week, cases)) +
+  geom_col(fill = "grey70") +
+  geom_line(data = early |> mutate(fit = fitted(fit_growth)),
+            aes(y = fit), colour = "firebrick", linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Week of onset", y = "Cases (log scale)") +
+  theme_minimal()
+```
+
+```{r}
+# Serial interval for Ebola: mean 15.3 days, SD 9.3 days (WHO Ebola Response Team 2014)
+Tg <- 15.3; s <- 9.3
+(1 + r_day * s^2 / Tg)^(Tg^2 / s^2)
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. Calculate $R$ from the same growth rate assuming an SIR model with an infectious period of 15.3 days. Why is the result different?
+2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+1 + r_day * 15.3
+ci_r <- confint(fit_growth)["t", ] / 7
+(1 + ci_r * s^2 / Tg)^(Tg^2 / s^2)
+```
+The SIR formula assumes an exponentially distributed generation interval, which has more variation (many very short generations) than the observed one. Different assumptions about the generation interval lead to different values of $R$ for the same growth rate. The Poisson confidence interval is too narrow, because weekly counts are overdispersed; a quasi-Poisson or negative binomial regression gives a more honest interval.
+:::
+
+## Pitfalls when fitting to surveillance data
+
+- **Reporting changes**: an increase in confirmed cases may reflect more testing, not more transmission.
+- **Reporting delays**: the most recent weeks are incomplete (see @sec-outbreaks).
+- **Date type**: date of report ≠ date of onset ≠ date of infection.
+- **Identifiability**: some parameter combinations cannot be separated from the data. Incidence data alone determine the growth rate well, but not always $\beta$ and $\gamma$ separately. Use prior knowledge (e.g. the infectious period from clinical studies) to fix or constrain some parameters.
+- **Local optima**: `optim()` may stop at a local minimum. Try several starting values.
+
+::: {.callout-tip icon="false"}
+## Exercise
+Fit the SIR model to the boarding school data with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta$. How does the fit compare? (Hint: use `optimize()` for a single parameter.)
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+nll_beta <- function(log_beta) {
+  -sum(dpois(school$in_bed, predict_I(exp(log_beta), 1 / 2.5), log = TRUE))
+}
+fit_beta <- optimize(nll_beta, interval = log(c(0.5, 5)))
+exp(fit_beta$minimum)              # beta
+exp(fit_beta$minimum) * 2.5        # R0
+c(free_gamma = fit_ml$value, fixed_gamma = fit_beta$objective)  # negative log-likelihoods
+```
+The fit is much worse (higher negative log-likelihood): the "in bed" period in the data is shorter than 2.5 days.
+:::
+
+## Summary
+
+- Choose the model output that corresponds to the data (prevalence vs incidence) and account for under-reporting.
+- Fit by minimising a distance (least squares) or, better, maximising a likelihood (Poisson or negative binomial).
+- Quantify uncertainty with the profile likelihood; remember that it does not include structural uncertainty.
+- The growth rate is directly observable; converting it to $R$ requires the generation interval.
+
+## Further reading
+
+- @bjornstad2023, chapters 2–3 — likelihood-based fitting of epidemic models in R.
+- @wallinga2007 on growth rates and reproduction numbers.
+- @keeling2008, chapter 2.

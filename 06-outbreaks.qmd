@@ -1,0 +1,325 @@
+# Modelling in outbreak settings {#sec-outbreaks}
+
+*Module 1 — Infectious disease modelling in outbreak settings*
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+After this chapter you can:
+
+1. Explain why chance matters at the start of an outbreak, and simulate a stochastic SIR model.
+2. Calculate the probability that an introduced case leads to a large outbreak, accounting for superspreading.
+3. Use branching processes to simulate introductions and the size of transmission chains.
+4. Estimate the time-varying reproduction number $R_t$ from surveillance data with `EpiEstim`, and discuss its assumptions.
+5. Make a simple short-term projection of cases, and explain why recent data are incomplete.
+:::
+
+## Why chance matters
+
+The deterministic models of the previous chapters always produce an epidemic when $R_0 > 1$. In reality, an outbreak starts with one or a few cases, and **chance** decides what happens next: the first case may, by luck, infect nobody. Chance matters most when numbers are small:
+
+- at the **start** of an outbreak (introductions, emergence of new pathogens);
+- at the **end** of an outbreak and near **elimination** (when is it over?);
+- in **small populations** (villages, schools, prisons, camps).
+
+## A stochastic SIR model
+
+We replace the rates in the SIR model with random events. In each small time step $\Delta t$, each susceptible person is infected with probability $1 - e^{-\beta I \Delta t / N}$ and each infectious person recovers with probability $1 - e^{-\gamma \Delta t}$. The numbers of new infections and recoveries then follow **binomial** distributions (a *chain binomial* model).
+
+```{r}
+library(tidyverse)
+
+stochastic_sir <- function(beta, gamma, N, I0 = 1, days = 150, dt = 0.25) {
+  steps <- days / dt
+  S <- N - I0; I <- I0; R <- 0
+  out <- tibble(time = numeric(steps + 1), S = 0, I = 0, R = 0)
+  out[1, ] <- list(0, S, I, R)
+  for (k in 1:steps) {
+    new_inf <- rbinom(1, S, 1 - exp(-beta * I / N * dt))
+    new_rec <- rbinom(1, I, 1 - exp(-gamma * dt))
+    S <- S - new_inf
+    I <- I + new_inf - new_rec
+    R <- R + new_rec
+    out[k + 1, ] <- list(k * dt, S, I, R)
+  }
+  out
+}
+
+set.seed(42)
+runs <- map_dfr(1:30, \(i) stochastic_sir(beta = 0.3, gamma = 0.2, N = 1000) |>
+                  mutate(run = i))
+```
+
+```{r}
+#| label: fig-stoch-sir
+#| fig-cap: "Thirty simulations of a stochastic SIR model (R0 = 1.5, N = 1000, one initial case). Many introductions die out early (minor outbreaks); the others take off and resemble the deterministic epidemic."
+final <- runs |> group_by(run) |> summarise(final_size = last(R))
+ggplot(runs |> left_join(final, by = "run"),
+       aes(time, I, group = run, colour = final_size > 50)) +
+  geom_line(alpha = 0.7) +
+  scale_colour_manual(values = c(`TRUE` = "firebrick", `FALSE` = "grey50"),
+                      labels = c(`TRUE` = "major outbreak", `FALSE` = "minor outbreak")) +
+  labs(x = "Day", y = "Infectious people", colour = NULL) +
+  theme_minimal()
+
+mean(final$final_size > 50)   # proportion of major outbreaks
+1 - 1 / 1.5                   # theory: 1 - 1/R0
+```
+
+When every case has the same infectiousness, the probability that a single introduction causes a major outbreak is $1 - 1/R_0$. For $R_0 = 1.5$ this is only one in three.
+
+::: {.callout-note collapse="true"}
+## Going further: the Gillespie algorithm
+The chain binomial model uses fixed time steps. The **Gillespie algorithm** [@gillespie1977] simulates the exact timing of every event: draw the time to the next event from an exponential distribution with rate equal to the total event rate, then choose which event happens with probability proportional to its rate. It is exact but slow for large populations. See @ganyani2021 for a review of methods for stochastic epidemic models.
+:::
+
+## Superspreading and the offspring distribution
+
+The number of secondary cases caused by one case is the **offspring distribution**. Its mean is $R$. For many infections it is very **overdispersed**: most cases infect nobody, and a few cause **superspreading events** (SARS, MERS, Ebola, COVID-19, measles in health facilities). We describe this with a negative binomial distribution with mean $R$ and **dispersion parameter** $k$: the smaller $k$, the more heterogeneity [@lloydsmith2005].
+
+```{r}
+#| label: fig-offspring
+#| fig-cap: "Offspring distributions with the same mean R = 2 and different dispersion k."
+#| fig-height: 3.5
+expand_grid(k = c(0.1, 0.5, 10), secondary = 0:10) |>
+  mutate(prob = dnbinom(secondary, mu = 2, size = k),
+         k = paste("k =", k)) |>
+  ggplot(aes(secondary, prob)) +
+  geom_col(fill = "steelblue") +
+  facet_wrap(~k) +
+  labs(x = "Number of secondary cases", y = "Probability") +
+  theme_minimal()
+```
+
+The probability $q$ that the chain of transmission started by one case eventually goes extinct satisfies $q = G(q)$, where $G$ is the probability generating function of the offspring distribution. For the negative binomial:
+
+$$
+q = \left(1 + \frac{R}{k}(1 - q)\right)^{-k}.
+$$
+
+```{r}
+prob_outbreak <- function(R, k) {
+  if (R <= 1) return(0)
+  q <- uniroot(function(q) q - (1 + R / k * (1 - q))^(-k), c(0, 1 - 1e-9))$root
+  1 - q
+}
+expand_grid(R = c(1.5, 2, 3), k = c(0.1, 0.5, 1, 10)) |>
+  mutate(p_major = map2_dbl(R, k, prob_outbreak) |> round(2)) |>
+  pivot_wider(names_from = k, values_from = p_major, names_prefix = "k = ")
+```
+
+::: {.callout-important}
+## Key point
+With strong superspreading (small $k$), most introductions fizzle out — but the ones that take off often start with an explosive cluster. Targeting high-transmission settings (funerals, health facilities, mass gatherings) is especially effective.
+:::
+
+## Branching processes with `epichains`
+
+A **branching process** follows each case and the cases it infects, generation after generation, without modelling the whole population. It is ideal for introductions and for infections with $R < 1$ that cause **stuttering chains** (e.g. mpox in some settings, MERS, monkeypox, Nipah, or measles in a highly vaccinated population).
+
+```{r}
+library(epichains)
+set.seed(1)
+sizes <- simulate_chain_stats(
+  n_chains = 1000,
+  statistic = "size",
+  offspring_dist = rnbinom,
+  mu = 1.5, size = 0.5,      # R = 1.5, k = 0.5
+  stat_threshold = 500       # stop counting above 500 cases
+)
+mean(is.infinite(sizes))     # proportion reaching > 500 cases
+prob_outbreak(1.5, 0.5)      # theory
+```
+
+When $R < 1$, every chain dies out, but the **cluster size** distribution tells us how large clusters can become — which helps decide whether a cluster of, say, 10 cases indicates that $R$ has increased.
+
+```{r}
+#| label: fig-clusters
+#| fig-cap: "Distribution of cluster sizes when R = 0.7 (measles in a well-vaccinated school, or a zoonotic pathogen with limited human-to-human transmission)."
+#| fig-height: 3.5
+set.seed(2)
+clusters <- simulate_chain_stats(n_chains = 5000, statistic = "size",
+                                 offspring_dist = rnbinom, mu = 0.7, size = 0.3)
+tibble(size = as.numeric(clusters)) |>
+  ggplot(aes(size)) +
+  geom_bar(fill = "steelblue") +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 40)) +
+  labs(x = "Cluster size (cases)", y = "Number of clusters (log scale)") +
+  theme_minimal()
+mean(clusters >= 5)
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+A child with measles ($R_0 = 15$) returns from a trip and goes to a school where the vaccination coverage is $c$ and the vaccine effectiveness is 97%. The effective reproduction number is $R = R_0 (1 - c \times 0.97)$, and assume $k = 0.5$.
+
+1. What is the probability of a large outbreak for $c$ = 60%, 85% and 95%?
+2. For $c$ = 98%, what proportion of introductions leads to 5 or more cases?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+R_school <- function(coverage) 15 * (1 - coverage * 0.97)
+sapply(c(0.6, 0.85, 0.95), \(c) prob_outbreak(R_school(c), 0.5))
+R_school(0.98)
+set.seed(3)
+x <- simulate_chain_stats(n_chains = 5000, statistic = "size", offspring_dist = rnbinom,
+                          mu = R_school(0.98), size = 0.5)
+mean(x >= 5)
+```
+:::
+
+## Real-time estimation of R(t)
+
+During an outbreak, the key questions are: *is it growing or declining, and are the control measures working?* The **time-varying reproduction number** $R_t$ answers both.
+
+The method of @cori2013, implemented in `EpiEstim`, is based on the **renewal equation**: the expected number of new cases today is $R_t$ times the "infectiousness" of all past cases, weighted by the serial interval distribution $w_s$:
+
+$$
+E[I_t] = R_t \sum_{s \geq 1} w_s I_{t-s}.
+$$
+
+$R_t$ is estimated over sliding windows (by default 7 days), assuming it is constant within each window.
+
+### Ebola disease (Bundibugyo virus), DR Congo 2026
+
+In May 2026 an outbreak of Ebola disease caused by Bundibugyo virus was declared in Ituri province, DR Congo. The national institute (INRB) published situation reports with cumulative confirmed cases per health zone. The data in `data/` were cleaned from these reports (dates are **dates of report**, not of symptom onset).
+
+```{r}
+#| label: fig-ebola-2026
+#| fig-cap: "Newly confirmed Ebola cases by date of report, DR Congo 2026 (source: INRB situation reports)."
+ebola <- read_csv("data/ebola_bdbv_2026_drc_daily.csv", show_col_types = FALSE)
+ggplot(ebola, aes(date, cases)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Date of report", y = "New confirmed cases") +
+  theme_minimal()
+```
+
+The daily data have many zeros followed by large numbers: situation reports were not published every day, so cases were reported in batches. This is a property of the *reporting*, not of the epidemic. A wider estimation window smooths this out.
+
+```{r}
+library(EpiEstim)
+T_days <- nrow(ebola)
+window <- 14
+config <- make_config(list(
+  mean_si = 15.3, std_si = 9.3,              # serial interval for Ebola (West Africa 2014)
+  t_start = seq(2, T_days - window + 1),
+  t_end   = seq(window + 1, T_days)
+))
+res <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                  method = "parametric_si", config = config)
+
+rt <- res$R |>
+  transmute(date = ebola$date[t_end],
+            mean = `Mean(R)`, lower = `Quantile.0.025(R)`, upper = `Quantile.0.975(R)`)
+```
+
+```{r}
+#| label: fig-rt-ebola
+#| fig-cap: "Estimated R(t) (14-day windows) for Ebola in DR Congo, 2026, with 95% credible interval."
+ggplot(rt, aes(date)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = mean), colour = "steelblue", linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = 2) +
+  coord_cartesian(ylim = c(0, 4)) +
+  labs(x = "End of 14-day window", y = "R(t)") +
+  theme_minimal()
+```
+
+::: {.callout-warning}
+## Interpreting R(t) with care
+- **Date type.** Using report dates instead of onset dates shifts and smooths $R_t$; changes in reporting speed look like changes in transmission.
+- **Testing and case finding.** The early increase partly reflects the scale-up of testing.
+- **The serial interval** of Bundibugyo virus is poorly known; $R_t$ estimates depend on it (exercise below).
+- **Right truncation.** The most recent days are incomplete because of reporting delays: $R_t$ at the end of the series is underestimated unless the data are **nowcast**.
+- **Early estimates** are based on few cases and are very uncertain. See @gostic2020 for practical recommendations.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. Re-estimate $R_t$ with a serial interval of mean 10 days and SD 6 days. How do the estimates change? Why?
+2. Re-estimate with 7-day windows. What happens to the uncertainty?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                        method = "parametric_si",
+                        config = make_config(list(mean_si = 10, std_si = 6,
+                                                  t_start = config$t_start,
+                                                  t_end = config$t_end)))
+summary(res$R$`Mean(R)`)
+summary(res_short$R$`Mean(R)`)
+
+res_7 <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                    method = "parametric_si",
+                    config = make_config(list(mean_si = 15.3, std_si = 9.3)))
+summary(res_7$R$`Quantile.0.975(R)` - res_7$R$`Quantile.0.025(R)`)   # width, 7-day windows
+summary(res$R$`Quantile.0.975(R)` - res$R$`Quantile.0.025(R)`)       # width, 14-day windows
+```
+With a shorter serial interval, $R_t$ moves closer to 1 (above 1 when growing, it is lower; below 1 when declining, it is higher): the same growth over a shorter generation implies a smaller number of secondary cases per case. Shorter windows give more variable and more uncertain estimates, and are strongly affected by the reporting batches.
+:::
+
+## Short-term projections
+
+The same renewal equation can be run *forward* to project incidence for the coming weeks, assuming that $R_t$ stays at its latest value. We simulate many trajectories to include randomness and uncertainty in $R$.
+
+```{r}
+#| label: fig-projection
+#| fig-cap: "Four-week projection of Ebola cases assuming R stays at its last estimated value (median and 50%/90% intervals of 500 simulations)."
+project_cases <- function(incidence, si_distr, R_samples, horizon = 28) {
+  n_sim <- length(R_samples)
+  sims <- matrix(NA, n_sim, horizon)
+  for (i in 1:n_sim) {
+    inc <- incidence
+    for (h in 1:horizon) {
+      t <- length(inc) + 1
+      past <- rev(tail(inc, length(si_distr) - 1))           # I[t-1], I[t-2], ...
+      lambda <- sum(si_distr[2:(length(past) + 1)] * past)
+      inc <- c(inc, rpois(1, R_samples[i] * lambda))
+    }
+    sims[i, ] <- tail(inc, horizon)
+  }
+  sims
+}
+
+last_R <- tail(res$R, 1)
+shape <- (last_R$`Mean(R)` / last_R$`Std(R)`)^2
+R_samples <- rgamma(500, shape = shape, rate = shape / last_R$`Mean(R)`)
+set.seed(4)
+sims <- project_cases(ebola$cases, res$si_distr, R_samples)
+
+proj <- tibble(date = max(ebola$date) + 1:28,
+               median = apply(sims, 2, median),
+               lo50 = apply(sims, 2, quantile, 0.25), hi50 = apply(sims, 2, quantile, 0.75),
+               lo90 = apply(sims, 2, quantile, 0.05), hi90 = apply(sims, 2, quantile, 0.95))
+
+ggplot() +
+  geom_col(data = filter(ebola, date > max(date) - 60), aes(date, cases), fill = "grey60") +
+  geom_ribbon(data = proj, aes(date, ymin = lo90, ymax = hi90), fill = "firebrick", alpha = 0.2) +
+  geom_ribbon(data = proj, aes(date, ymin = lo50, ymax = hi50), fill = "firebrick", alpha = 0.3) +
+  geom_line(data = proj, aes(date, median), colour = "firebrick", linewidth = 1) +
+  labs(x = "Date", y = "Daily confirmed cases") +
+  theme_minimal()
+```
+
+Projections assume that nothing changes. They are useful for planning (beds, staff, vaccine doses) over a few weeks, but they quickly become unreliable: behaviour, interventions and reporting all change. Always present them as *"if current trends continue"*, with their uncertainty.
+
+## Summary
+
+- Chance matters when numbers are small: many introductions die out even when $R > 1$.
+- The probability of a major outbreak is $1 - 1/R$ without heterogeneity, and lower with superspreading (small $k$).
+- Branching processes describe introductions and stuttering chains.
+- $R_t$ can be estimated in real time from incidence and the serial interval, but depends on data quality, date type, reporting delays and the serial interval.
+- Short-term projections assume current conditions continue; report them with uncertainty.
+
+## Further reading
+
+- @cori2013 and @gostic2020 on $R_t$ estimation.
+- @lloydsmith2005 on superspreading.
+- Epiverse-TRACE tutorials (`epichains`, `EpiEstim`, `epiparameter`, and more): <https://epiverse-trace.github.io/tutorials/>.
+- The Epidemiologist R Handbook, chapter *Epidemic modelling*: <https://www.epirhandbook.com/en/new_pages/epidemic_models.html>.

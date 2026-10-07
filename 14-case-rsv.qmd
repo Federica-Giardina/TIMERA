@@ -1,0 +1,215 @@
+# Case study: RSV {#sec-case-rsv}
+
+*Case study day — respiratory syncytial virus (RSV)*
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+After this chapter you can:
+
+1. Describe the epidemiology of RSV and why young infants are at the highest risk of severe disease.
+2. Build an age-structured, seasonal model with maternal immunity, reinfection and ageing.
+3. Model two new prevention products — maternal vaccination and long-acting monoclonal antibodies — and compare their impact on infant hospitalisations.
+4. Discuss the role of timing (year-round vs seasonal administration) in the impact of RSV immunisation.
+:::
+
+```{r}
+library(deSolve)
+library(tidyverse)
+```
+
+## Background
+
+RSV is the leading cause of acute lower respiratory infection in young children worldwide. Almost all children are infected by the age of two, and reinfections occur throughout life. Severe disease and deaths are concentrated in the **first six months of life**, and most RSV deaths occur in low- and middle-income countries [@li2022rsv]. RSV circulates in seasonal epidemics, which in tropical Africa are often linked to the rainy season.
+
+Two products to protect young infants are now available:
+
+- **Maternal vaccination** (RSVpreF, given at 28–36 weeks of pregnancy): antibodies cross the placenta and protect the infant for the first months of life [@kampmann2023].
+- **Long-acting monoclonal antibodies** (nirsevimab): one injection protects an infant for about 5 months [@hammitt2022].
+
+Key questions for policy are: *How many hospitalisations can each product prevent? Should they be given year-round or only before the RSV season? Do they have indirect effects?*
+
+## Model structure
+
+We divide the population into four age groups: 0–2 months, 3–5 months, 6–11 months and ≥ 1 year. People **age** from one group to the next. Within each age group:
+
+- **M**: newborns protected by naturally acquired maternal antibodies (wanes after ~1 month on average);
+- **P**: infants protected by an immunisation product;
+- **S**: susceptible;
+- **I**: infected (infectious for ~7 days);
+- **R**: temporarily immune after infection (immunity wanes after ~ 1 year, back to S).
+
+Reinfections in older children and adults are milder: older age groups are less infectious per infection, but they make up most of the population.
+
+```{mermaid}
+%%| label: fig-rsv-structure
+%%| fig-cap: "Structure of the RSV model within each age group. People also move to the next age group (ageing)."
+flowchart LR
+  B[Births] --> M((M))
+  B -->|immunised| P((P))
+  M -->|waning| S((S))
+  P -->|waning| S
+  S -->|"λ(t)"| I((I))
+  I -->|recovery| R((R))
+  R -->|waning| S
+```
+
+```{r}
+ages <- c("0-2m", "3-5m", "6-11m", "1y+")
+width <- c(91, 91, 182, 70 * 365)           # duration of each age group (days)
+n_age <- length(ages)
+ageing <- 1 / width                         # rate of moving to the next group
+N_total <- 1e6
+births_per_day <- N_total / (70 * 365)
+
+# Hospitalisation risk per infection by age group (illustrative)
+p_hosp <- c(0.03, 0.02, 0.008, 0.0002)
+
+# Mixing: infants mix mainly with older children and adults (1y+)
+mixing <- matrix(c(1, 1, 1, 6,
+                   1, 1, 1, 6,
+                   1, 1, 2, 8,
+                   0.1, 0.1, 0.2, 10), nrow = 4, byrow = TRUE)
+# relative infectiousness: reinfections in 1y+ are milder
+infectiousness <- c(1, 1, 1, 0.4)
+```
+
+```{r}
+rsv_model <- function(time, state, parms) {
+  with(parms, {
+    st <- matrix(state[1:(5 * n_age)], nrow = n_age,
+                 dimnames = list(ages, c("M", "P", "S", "I", "R")))
+    M <- st[, "M"]; P <- st[, "P"]; S <- st[, "S"]; I <- st[, "I"]; R <- st[, "R"]
+    N <- rowSums(st)
+
+    # seasonal transmission and force of infection by age
+    season <- 1 + amp * cos(2 * pi * (time - peak) / 365)
+    lambda <- q * season * as.vector(mixing %*% (infectiousness * I / N))
+
+    # immunisation of newborns: year-round, or only in the months before the season
+    day_of_year <- time %% 365
+    in_window <- if (seasonal) (day_of_year >= window[1] & day_of_year < window[2]) else TRUE
+    cov_now <- coverage * in_window
+
+    # ageing: out of each group into the next (the last group only dies)
+    age_in <- function(x) c(0, (x * ageing)[-n_age])
+    age_out <- function(x) x * ageing
+
+    dM <- c(births_per_day * (1 - cov_now), 0, 0, 0) - M / duration_M + age_in(M) - age_out(M)
+    dP <- c(births_per_day * cov_now, 0, 0, 0) - P / duration_P + age_in(P) - age_out(P)
+    dS <- M / duration_M + P / duration_P + R / 365 - lambda * S + age_in(S) - age_out(S)
+    dI <- lambda * S - I / 7 + age_in(I) - age_out(I)
+    dR <- I / 7 - R / 365 + age_in(R) - age_out(R)
+    dHosp <- p_hosp * lambda * S                       # cumulative hospitalisations
+
+    list(c(dM, dP, dS, dI, dR, dHosp))
+  })
+}
+```
+
+Let us set up the initial state and a calibration of the transmission parameter $q$ that produces annual epidemics (in a real study, $q$, the amplitude and the timing would be fitted to surveillance data of RSV hospitalisations).
+
+```{r}
+init_state <- function() {
+  N_age <- N_total * width / sum(width)
+  M <- c(0.5, 0, 0, 0); I <- 0.001; R <- 0.1
+  st <- cbind(M = M, P = 0, S = 1 - M - I - R, I = I, R = R) * N_age
+  c(as.vector(st), rep(0, n_age))       # last n_age values: cumulative hospitalisations
+}
+
+base_parms <- list(q = 0.12, amp = 0.6, peak = 180, duration_M = 30,
+                   coverage = 0, duration_P = 150, seasonal = FALSE, window = c(0, 365),
+                   mixing = mixing, infectiousness = infectiousness)
+
+run_rsv <- function(parms, years = 12) {
+  out <- ode(init_state(), seq(0, years * 365, 7), rsv_model, parms, method = "lsoda")
+  out
+}
+
+hosp_per_year <- function(out) {
+  H <- out[, (5 * n_age + 2):(5 * n_age + 1 + n_age)]   # cumulative hospitalisations
+  colnames(H) <- ages
+  last_year <- out[, "time"] > max(out[, "time"]) - 365
+  colSums(diff(H)[last_year[-1], , drop = FALSE])
+}
+
+baseline <- run_rsv(base_parms)
+```
+
+```{r}
+#| label: fig-rsv-baseline
+#| fig-cap: "Weekly RSV infections in infants under 6 months (model, years 8–12): seasonal epidemics each year."
+I_cols <- 3 * n_age + 1:2 + 1        # I in 0-2m and 3-5m (+1 for the time column)
+tibble(time = baseline[, "time"], infants = rowSums(baseline[, I_cols])) |>
+  filter(time > 8 * 365) |>
+  ggplot(aes(time / 365, infants)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  labs(x = "Year", y = "Infected infants <6 months") +
+  theme_minimal()
+
+round(hosp_per_year(baseline))      # hospitalisations per year, by age group
+```
+
+## Comparing immunisation strategies
+
+```{r}
+strategies <- list(
+  "No immunisation"            = base_parms,
+  "Maternal vaccine, 50%"      = modifyList(base_parms, list(coverage = 0.5 * 0.7,
+                                                             duration_P = 90)),
+  "Nirsevimab year-round, 50%" = modifyList(base_parms, list(coverage = 0.5 * 0.8,
+                                                             duration_P = 150)),
+  "Nirsevimab seasonal, 50%"   = modifyList(base_parms, list(coverage = 0.5 * 0.8,
+                                                             duration_P = 150,
+                                                             seasonal = TRUE,
+                                                             window = c(30, 150)))
+)
+```
+
+Here coverage is multiplied by the efficacy against hospitalisation (about 70% for maternal vaccination, 80% for nirsevimab): we assume that "protected" infants are fully protected and the rest are not. For the seasonal strategy, only infants born during a four-month window around the start and the peak of the RSV season (days 30–150 of the model year) are immunised, so it uses about one third of the doses of the year-round strategy.
+
+```{r}
+#| label: fig-rsv-strategies
+#| fig-cap: "Annual RSV hospitalisations in infants under 1 year by immunisation strategy (population of 1 million, illustrative parameters)."
+results <- imap_dfr(strategies, function(p, name) {
+  h <- hosp_per_year(run_rsv(p))
+  tibble(strategy = name, age = factor(ages, levels = ages), hospitalisations = h)
+})
+
+results |>
+  filter(age != "1y+") |>
+  ggplot(aes(fct_inorder(strategy), hospitalisations, fill = age)) +
+  geom_col() +
+  labs(x = NULL, y = "Hospitalisations per year", fill = "Age") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))
+
+results |>
+  filter(age != "1y+") |>
+  group_by(strategy = fct_inorder(strategy)) |>
+  summarise(infant_hosp = round(sum(hospitalisations))) |>
+  mutate(averted = first(infant_hosp) - infant_hosp,
+         pct_averted = scales::percent(averted / first(infant_hosp), 1))
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. The seasonal strategy immunises fewer infants than the year-round strategy. Calculate the number of doses for each strategy (births × coverage × fraction of the year) and the **number of doses per hospitalisation averted**. Which is more efficient?
+2. Move the immunisation window so that it ends at the peak of the season, or starts after the peak. What happens?
+3. Do the strategies reduce infections in adults (indirect effects)? Why (not)?
+:::
+
+::: {.callout-note collapse="true"}
+## Hint (question 1)
+Doses per year are `births_per_day * 365 * 0.5` for year-round immunisation and `births_per_day * 120 * 0.5` for the 120-day seasonal window (50% coverage).
+:::
+
+## Discussion
+
+- Products that protect only young infants have **little indirect effect**, because infants contribute little to transmission. Their value lies in the direct protection of the group at highest risk.
+- The impact depends strongly on **timing relative to the season**. Where seasonality is weak (some tropical settings), year-round administration may be needed.
+- Real models are fitted to age-specific hospitalisation data and include more age groups, maternal antibody levels and cost-effectiveness. The illustrative parameters here must be replaced with local data before drawing conclusions.
+
+## Further reading
+
+- @li2022rsv: the global burden of RSV in children.
+- @hammitt2022 and @kampmann2023: trials of nirsevimab and maternal RSVpreF vaccination.
