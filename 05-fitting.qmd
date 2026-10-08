@@ -1,24 +1,45 @@
 # Linking models to data {#sec-fitting}
 
-*Module 1, Lesson 5 — Linking models to data and basic parameter fitting (Day 6)*
+*Module 1, Day 6 — Linking models to data and basic parameter fitting*
 
 ```{r}
 #| include: false
 source("_common.R")
 ```
 
+::: {.callout-note icon="false"}
+## Teaching plan — Day 6 · [Slides](slides/day06-fitting.html)
+| Session | Content |
+|---|---|
+| Lecture 1 (1 h) | Correspondence between models and data, observation models, least squares, likelihood and maximum likelihood estimation (@sec-fit-correspondence – @sec-fit-ml) |
+| Practical 1 | Fitting the SIR model to the boarding school outbreak (@sec-fit-p1) |
+| Lecture 2 (1 h) | Uncertainty and the profile likelihood, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-profile – @sec-fit-pitfalls) |
+| Practical 2 | Profile likelihood, growth rates and fitting to incidence data (@sec-fit-p2) |
+:::
+
 ::: {.callout-tip icon="false"}
 ## Learning objectives
 By the end of this chapter, participants should be able to:
 
-1. Identify which model output corresponds to a given type of surveillance data.
+1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
 2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
 3. Construct a confidence interval for $R_0$ using the profile likelihood.
-4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
-5. Recognise the principal sources of bias in fitting models to surveillance data.
+4. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
+5. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
+6. Recognise the principal sources of bias in fitting models to surveillance data.
 :::
 
-## Correspondence between model output and data
+```{r}
+library(deSolve)
+library(tidyverse)
+library(outbreaks)
+```
+
+::: {.session-marker}
+Lecture 1 — Data, least squares and likelihood
+:::
+
+## Correspondence between model output and data {#sec-fit-correspondence}
 
 Before fitting, the model quantity that corresponds to the observed data must be identified:
 
@@ -30,17 +51,21 @@ Before fitting, the model quantity that corresponds to the observed data must be
 | Seroprevalence | $R(t)/N$ |
 | Deaths | the flow into a compartment D |
 
-Surveillance systems rarely detect all infections. Under-ascertainment is commonly represented by a **reporting fraction** $\rho$, such that the expected number of reported cases equals $\rho$ multiplied by the model incidence.
+## Observation models
+
+A transmission model describes the *expected* course of the epidemic; the observed data deviate from it because of the **observation process**. An observation model specifies:
+
+1. **Under-ascertainment**: only a proportion $\rho$ of infections is reported, so that the expected number of reported cases is $\rho$ multiplied by the model incidence.
+2. **Random variation**: observed counts vary around their expected value. Common choices are the Poisson distribution, in which the variance equals the mean, and the negative binomial distribution, which allows for overdispersion (@sec-prelim-stats).
+3. Where relevant, **reporting delays** and the day-of-the-week pattern of reporting (@sec-nowcasting).
+
+The combination of a transmission model and an observation model determines the **likelihood** of the data.
 
 ## Data and model
 
-The boarding school influenza outbreak introduced in @sec-sir is used again. The function `predict_I()` returns the model prediction of $I(t)$ at the observation times for given values of $\beta$ and $\gamma$.
+The boarding school influenza outbreak of @sec-sir is used again. The function `predict_I()` returns the model prediction of $I(t)$ at the observation times for given values of $\beta$ and $\gamma$.
 
 ```{r}
-library(deSolve)
-library(tidyverse)
-library(outbreaks)
-
 school <- influenza_england_1978_school |>
   mutate(time = as.numeric(date - min(date)) + 1)
 
@@ -88,9 +113,11 @@ ggplot() +
   labs(x = "Day", y = "Boys confined to bed")
 ```
 
-## Maximum likelihood
+`optim()` uses an iterative algorithm (by default the Nelder–Mead simplex method): starting from the initial values `par`, it evaluates the objective function at neighbouring points and moves towards lower values until no further improvement is possible. The result may depend on the starting values if the objective function has several local minima.
 
-Least squares gives equal weight to all deviations, whereas the variability of counts increases with their magnitude. A **likelihood** expresses the probability of the observed data as a function of the parameter values, based on a probability distribution for the observations. For count data, a natural choice is the **Poisson** distribution with mean equal to the model prediction:
+## Maximum likelihood {#sec-fit-ml}
+
+Least squares gives equal weight to all deviations, whereas the variability of counts increases with their magnitude. A **likelihood** expresses the probability of the observed data as a function of the parameter values, based on the observation model. For count data with Poisson variation:
 
 $$
 y_t \sim \text{Poisson}\big(\hat{I}(t; \beta, \gamma)\big), \qquad
@@ -112,12 +139,70 @@ c(R0 = est_ml[["beta"]] / est_ml[["gamma"]],
   infectious_period_days = 1 / est_ml[["gamma"]])
 ```
 
-::: {.callout-note collapse="true"}
-## Further detail: overdispersion
-Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution includes an additional dispersion parameter $k$ and is generally more appropriate: `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter.
+Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution, with an additional dispersion parameter $k$, is then more appropriate: `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter (Exercise 5.3).
+
+::: {.session-marker}
+Practical session 1
 :::
 
-## Uncertainty: the profile likelihood
+## Practical: fitting the SIR model to the boarding school outbreak {#sec-fit-p1}
+
+::: {.callout-tip icon="false"}
+## Exercise 5.1 — Least squares and maximum likelihood
+1. Compare the estimates of $R_0$ and of the infectious period obtained by least squares and by maximum likelihood. Plot both fitted curves together with the data.
+2. Calculate the residuals (observed minus fitted) of the maximum likelihood fit. Are they larger at the peak than at the beginning and end of the outbreak? Why is this expected?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.2 — Starting values
+Run `optim()` from five different starting values (e.g. $\beta$ between 0.5 and 5, $\gamma$ between 0.1 and 2). Do all runs converge to the same estimate? Inspect `fit_ml$convergence` and `fit_ml$value`.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.3 — Negative binomial likelihood
+Fit the model with a negative binomial likelihood, estimating $\log \beta$, $\log \gamma$ and $\log k$. Compare the estimates of $R_0$ with those of the Poisson model. What does the estimate of $k$ indicate?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.4 — Fixing a parameter
+Fit the model with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta$ (hint: use `optimize()` for a single parameter). Compare the quality of the fit with that of the model in which both parameters are estimated.
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (selected)
+
+```{r}
+# Exercise 5.2
+starts <- list(c(0.5, 0.1), c(1, 0.3), c(2, 1), c(5, 2), c(3, 0.5))
+t(sapply(starts, function(s) {
+  f <- optim(log(s), neg_log_lik)
+  c(beta = exp(f$par[1]), gamma = exp(f$par[2]), nll = f$value, convergence = f$convergence)
+}))
+
+# Exercise 5.3
+nll_nb <- function(log_par) {
+  pred <- predict_I(exp(log_par[1]), exp(log_par[2]))
+  -sum(dnbinom(school$in_bed, mu = pred, size = exp(log_par[3]), log = TRUE))
+}
+fit_nb <- optim(c(log(1.5), log(0.5), log(10)), nll_nb)
+c(R0 = exp(fit_nb$par[1] - fit_nb$par[2]), k = exp(fit_nb$par[3]))
+
+# Exercise 5.4
+nll_beta <- function(log_beta) {
+  -sum(dpois(school$in_bed, predict_I(exp(log_beta), 1 / 2.5), log = TRUE))
+}
+fit_beta <- optimize(nll_beta, interval = log(c(0.5, 5)))
+c(beta = exp(fit_beta$minimum), R0 = exp(fit_beta$minimum) * 2.5)
+c(free_gamma = fit_ml$value, fixed_gamma = fit_beta$objective)  # negative log-likelihoods
+```
+A large value of $k$ indicates little overdispersion: the Poisson model is then adequate. Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit, because the period of confinement to bed in the data is shorter than 2.5 days.
+:::
+
+::: {.session-marker}
+Lecture 2 — Uncertainty and growth rates
+:::
+
+## Uncertainty: the profile likelihood {#sec-fit-profile}
 
 The precision of the estimate of $R_0$ can be assessed with the **profile likelihood**. $R_0$ is fixed at a series of values; for each value, the likelihood is maximised over the remaining parameter(s). The 95% confidence interval comprises all values of $R_0$ for which the log-likelihood lies within $1.92$ ($= \chi^2_{1, 0.95}/2$) of its maximum.
 
@@ -149,7 +234,16 @@ ggplot(profile, aes(R0, -delta)) +
   labs(x = expression(R[0]), y = "Relative log-likelihood")
 ```
 
-The interval is narrow because the Poisson model assumes limited variability. In practice, uncertainty is usually greater, since the interval does not account for uncertainty in the model *structure*.
+The interval is narrow because the Poisson model assumes limited variability. In practice, uncertainty is usually greater, since the interval does not account for overdispersion or for uncertainty in the model *structure*.
+
+## Identifiability
+
+A parameter is **identifiable** if different values produce different predictions of the data. When two parameters have the same effect on the predictions, their individual values cannot be estimated, even with perfect data. Two situations are common:
+
+- **Transmission rate and reporting fraction.** During the early, exponential phase of an epidemic, the reported incidence is approximately $\rho \, I_0 e^{r t}$. The data determine the growth rate $r$ and the product $\rho I_0$, but not $\rho$ itself. Information about $\rho$ comes from the *peak* and the *decline* of the epidemic (which depend on susceptible depletion), or from external data such as serological surveys (Exercise 5.8).
+- **Transmission rate and duration of infectiousness.** Early data determine the growth rate $r = \gamma(R_0 - 1)$, which can be reproduced by many combinations of $\beta$ and $\gamma$. The duration of infectiousness is often better taken from clinical studies.
+
+Identifiability problems are revealed by flat profile likelihoods, by strong correlations between estimates, and by estimates that depend on the starting values.
 
 ## Estimation of the reproduction number from the growth rate {#sec-growth-rate}
 
@@ -202,56 +296,98 @@ Tg <- 15.3; s <- 9.3
 (1 + r_day * s^2 / Tg)^(Tg^2 / s^2)
 ```
 
+## Pitfalls in fitting models to surveillance data {#sec-fit-pitfalls}
+
+- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
+- **Reporting delays**: the most recent observations are incomplete (@sec-nowcasting).
+- **Type of date**: the date of report, the date of symptom onset and the date of infection differ.
+- **Interventions and behaviour change** alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.
+- **Identifiability**: see above.
+- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: profile likelihood, growth rates and fitting to incidence data {#sec-fit-p2}
+
 ::: {.callout-tip icon="false"}
-## Exercise
-1. Calculate $R$ from the same growth rate under the assumption of an SIR model with a mean infectious period of 15.3 days. Explain the difference.
-2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$.
+## Exercise 5.5 — Profile likelihood for the infectious period
+Construct the profile likelihood for the mean infectious period $D = 1/\gamma$ of the boarding school outbreak (maximise over $\beta$ for each fixed value of $D$), and derive a 95% confidence interval.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.6 — Growth rate and reproduction number
+1. Calculate $R$ for the Sierra Leone data assuming an SIR model with a mean infectious period of 15.3 days. Explain the difference with the estimate based on the gamma-distributed serial interval.
+2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$. Repeat with `family = quasipoisson` and compare.
+3. Repeat the estimation of the growth rate for the periods June–July and August–September separately. Did the growth rate change?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.7 — Ebola disease, Democratic Republic of the Congo, 2026
+Using the weekly data `data/ebola_bdbv_2026_drc_weekly.csv` (confirmed cases by week of report), estimate the growth rate and doubling time over the first five weeks. Discuss why this estimate may not reflect the growth of transmission.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 5.8 — Fitting to incidence data with under-reporting
+The code below simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported.
+
+```{r}
+set.seed(10)
+N_sim <- 50000
+true <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:150, sir_model, c(beta = 0.4, gamma = 0.2))
+incidence <- -diff(true[, "S"])
+reported <- tibble(day = 1:150, cases = rpois(150, 0.3 * incidence))
+```
+
+1. Write a negative log-likelihood function with three parameters ($\log \beta$, $\log \gamma$ and $\text{logit}\, \rho$), in which the expected number of reported cases is $\rho$ multiplied by the model incidence, and fit it to all 150 days.
+2. Repeat the fit using only the first 25 days (the early growth phase; the peak occurs around day 42), starting `optim()` from three different sets of initial values. Compare the estimates of $\rho$ and $R_0$ and the values of the negative log-likelihood, and explain the result in terms of identifiability.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution
+## Solutions (selected)
 
 ```{r}
+# Exercise 5.6
 1 + r_day * 15.3
 ci_r <- confint(fit_growth)["t", ] / 7
 (1 + ci_r * s^2 / Tg)^(Tg^2 / s^2)
-```
-The SIR formula assumes an exponentially distributed generation interval, which is more dispersed (with many short generations) than the observed serial interval distribution. Different assumptions on the generation interval therefore yield different values of $R$ for the same growth rate. The Poisson confidence interval is too narrow, because weekly counts are overdispersed; a quasi-Poisson or negative binomial regression provides a more realistic interval.
-:::
 
-## Pitfalls in fitting models to surveillance data
+# Exercise 5.7
+drc <- read_csv("data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
+  mutate(t = row_number() - 1)
+g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
+c(r_per_week = coef(g)[["t"]], doubling_time_days = 7 * log(2) / coef(g)[["t"]])
 
-- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
-- **Reporting delays**: the most recent observations are incomplete (@sec-outbreaks).
-- **Type of date**: the date of report, the date of symptom onset and the date of infection differ.
-- **Identifiability**: certain combinations of parameters cannot be estimated separately from the available data. Incidence data alone determine the growth rate well, but not necessarily $\beta$ and $\gamma$ individually. External information (e.g. the infectious period from clinical studies) can be used to fix or constrain some parameters.
-- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
-
-::: {.callout-tip icon="false"}
-## Exercise
-Fit the SIR model to the boarding school data with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta$. Compare the quality of the fit with that obtained above. (Hint: use `optimize()` for a single parameter.)
-:::
-
-::: {.callout-note collapse="true"}
-## Solution
-
-```{r}
-nll_beta <- function(log_beta) {
-  -sum(dpois(school$in_bed, predict_I(exp(log_beta), 1 / 2.5), log = TRUE))
+# Exercise 5.8
+nll_inc <- function(par, days) {
+  beta <- exp(par[1]); gamma <- exp(par[2]); rho <- plogis(par[3])
+  o <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:max(days), sir_model, c(beta = beta, gamma = gamma))
+  expected <- pmax(rho * -diff(o[, "S"]), 1e-9)
+  -sum(dpois(reported$cases[days], expected[days], log = TRUE))
 }
-fit_beta <- optimize(nll_beta, interval = log(c(0.5, 5)))
-exp(fit_beta$minimum)              # beta
-exp(fit_beta$minimum) * 2.5        # R0
-c(free_gamma = fit_ml$value, fixed_gamma = fit_beta$objective)  # negative log-likelihoods
+estimate <- function(days, start) {
+  f <- optim(c(log(start[1]), log(start[2]), qlogis(start[3])), nll_inc, days = days)
+  c(R0 = exp(f$par[1] - f$par[2]), rho = plogis(f$par[3]), nll = f$value)
+}
+starts <- list(c(0.5, 0.3, 0.5), c(0.8, 0.6, 0.05), c(0.3, 0.1, 0.9))
+round(rbind(
+  all_days_start1 = estimate(1:150, starts[[1]]),
+  all_days_start2 = estimate(1:150, starts[[2]]),
+  first_25_start1 = estimate(1:25, starts[[1]]),
+  first_25_start2 = estimate(1:25, starts[[2]]),
+  first_25_start3 = estimate(1:25, starts[[3]])
+), 3)
 ```
-The fit is considerably poorer (higher negative log-likelihood): the period of confinement to bed in the data is shorter than 2.5 days.
+The SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different $R$ for the same growth rate. With the complete epidemic, the reporting fraction and $R_0$ are well estimated, because the size and timing of the peak depend on susceptible depletion. With only the early growth phase, different starting values lead to very different estimates of $R_0$ and $\rho$ with practically identical likelihood: the data determine the growth rate, but not the individual parameters.
 :::
 
 ## Summary
 
-- The model output must correspond to the data (prevalence or incidence), and under-ascertainment must be considered.
+- The model output must correspond to the data (prevalence or incidence), and an observation model must describe under-ascertainment and random variation.
 - Parameters can be estimated by minimising a distance (least squares) or, preferably, by maximising a likelihood (Poisson or negative binomial).
 - The profile likelihood provides confidence intervals, which do not include structural uncertainty.
+- Some parameters are not identifiable from early epidemic data, in particular the reporting fraction; external information is then required.
 - The growth rate is directly observable; its conversion into a reproduction number requires knowledge of the generation interval.
 
 ## Further reading
@@ -259,3 +395,4 @@ The fit is considerably poorer (higher negative log-likelihood): the period of c
 - @bjornstad2023, chapters 2–3 — likelihood-based fitting of epidemic models in R.
 - @wallinga2007 on the relationship between growth rates and reproduction numbers.
 - @keeling2008, chapter 2.
+- @pawitan2001 on likelihood-based inference.

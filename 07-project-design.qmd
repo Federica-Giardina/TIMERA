@@ -1,6 +1,21 @@
 # Designing a modelling project {#sec-project-design}
 
-*Module 1, Lessons 6–7 — Project kick-off and presentation of project ideas (Days 7–8)*
+*Module 1, Day 8 — Project kick-off and design of a modelling project*
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 8 · [Slides](slides/day08-project.html)
+| Session | Content |
+|---|---|
+| Lecture 1 (1 h) | The TIMERA project; formulation of the question; choice of the model structure (@sec-pd-project – @sec-pd-structure) |
+| Practical 1 | Project work: question, flow diagram and exploration of the data (@sec-pd-p1) |
+| Lecture 2 (1 h) | Data sources, parameters, analysis plan, presentation of project proposals (@sec-pd-data – @sec-pd-presenting) |
+| Practical 2 | Project work: parameter table, first implementation and preparation of the presentation (@sec-pd-p2) |
+:::
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
@@ -9,10 +24,15 @@ By the end of this chapter, participants should be able to:
 1. Formulate a policy-relevant question that can be addressed with a model.
 2. Select a model structure appropriate to the question, the disease and the available data.
 3. Identify data sources and parameter values, and document them in a parameter table.
-4. Present a project proposal concisely and provide structured feedback on the proposals of others.
+4. Implement and verify a first version of the model in R.
+5. Present a project proposal concisely and provide structured feedback on the proposals of others.
 :::
 
-## The TIMERA project
+::: {.session-marker}
+Lecture 1 — The question and the model structure
+:::
+
+## The TIMERA project {#sec-pd-project}
 
 Throughout the programme, participants develop a modelling project, individually or in small groups, using **their own data** or one of the datasets provided. The project begins in Module 1 with the formulation of the question, continues during the inter-module period with initial analyses and remote mentoring, and is completed in Module 2 with the application of advanced methods and the preparation of a policy brief. A step-by-step guide and templates are provided in @sec-project-guide.
 
@@ -29,25 +49,9 @@ A suitable modelling question is **specific**, **answerable** with the data and 
 | **Outcome** | Which results will be reported? | Cases and deaths averted over 12 months; doses per case averted |
 | **Time horizon** | Over which period? | 12 months |
 
-Questions that are *too broad* (e.g. "model malaria in Mozambique") cannot be answered; questions that do not require a transmission model (e.g. "what was the incidence in 2024?") are more appropriately answered with descriptive methods.
+Questions that are *too broad* (e.g. "model malaria in Mozambique") cannot be answered; questions that do not require a transmission model (e.g. "what was the incidence in 2024?") are more appropriately answered with descriptive methods. A transmission model is required when the answer depends on **indirect effects**, **thresholds** or **non-linear dynamics** (@sec-intro).
 
-::: {.callout-tip icon="false"}
-## Exercise
-Reformulate the following questions so that they include all the elements listed above:
-
-1. "How does cholera spread in our province?"
-2. "Is the tuberculosis programme effective?"
-3. "What is $R_0$ of mpox?"
-:::
-
-::: {.callout-note collapse="true"}
-## Possible answers
-1. "How many cholera cases could be averted in district X during the next rainy season by a reactive oral cholera vaccination campaign reaching 70% of the population within four weeks of outbreak detection, compared with water, sanitation and hygiene (WASH) interventions alone?"
-2. "What would be the effect on tuberculosis incidence in region Y by 2035 of increasing the case detection ratio from 60% to 80%, compared with current practice?"
-3. "Is transmission of clade Ib mpox in province Z self-sustaining ($R > 1$), and how does $R$ differ between sexual and household contacts?" — an *estimation* question.
-:::
-
-## Step 2: choice of model structure
+## Step 2: choice of model structure {#sec-pd-structure}
 
 The **simplest structure adequate for the question** should be selected. The natural history of the disease and the nature of the intervention determine which components are required:
 
@@ -61,10 +65,60 @@ The **simplest structure adequate for the question** should be selected. The nat
 | The question concerns introductions, small populations or elimination | a stochastic model or branching process | @sec-stochastic |
 | The intervention varies over time | time-varying parameters | @sec-interventions |
 | Long latency and reactivation are important | fast and slow latent compartments | @sec-case-tb |
+| The question concerns the current course of an outbreak | statistical outbreak analytics ($R_t$, nowcasting) rather than a mechanistic model | @sec-outbreaks |
 
-The flow diagram should be drawn **before** the model is implemented, and discussed with experts in the disease and the programme.
+The flow diagram should be drawn **before** the model is implemented, and discussed with experts in the disease and the programme. The model should be no more complex than the data and the time available allow: every additional compartment requires parameters, and every parameter requires a source.
 
-## Step 3: data and parameters
+::: {.session-marker}
+Practical session 1
+:::
+
+## Practical: question, flow diagram and data {#sec-pd-p1}
+
+The practical sessions of Day 8 are devoted to the participants' own projects, with the support of the facilitators. Participants work in their project groups.
+
+::: {.callout-tip icon="false"}
+## Exercise 7.1 — Formulating questions
+As a preparation, reformulate the following questions so that they include all the elements listed in Step 1:
+
+1. "How does cholera spread in our province?"
+2. "Is the tuberculosis programme effective?"
+3. "What is $R_0$ of mpox?"
+:::
+
+::: {.callout-note collapse="true"}
+## Possible answers
+1. "How many cholera cases could be averted in district X during the next rainy season by a reactive oral cholera vaccination campaign reaching 70% of the population within four weeks of outbreak detection, compared with water, sanitation and hygiene (WASH) interventions alone?"
+2. "What would be the effect on tuberculosis incidence in region Y by 2035 of increasing the case detection ratio from 60% to 80%, compared with current practice?"
+3. "Is transmission of clade Ib mpox in province Z self-sustaining ($R > 1$), and how does $R$ differ between sexual and household contacts?" — an *estimation* question, which may be addressed with the methods of @sec-outbreaks.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 7.2 — The project question
+Formulate the question of your project using the table of Step 1. Write it in one sentence and identify the decision-maker who would use the answer.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 7.3 — The flow diagram
+Draw the flow diagram of your model on paper. For each arrow, write the per capita rate and its meaning. List the principal assumptions, and identify which of them could affect the answer to your question.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 7.4 — Exploration of the data
+Import the data available for your project into R and produce:
+
+1. a description of the dataset (variables, period, geographical units, completeness);
+2. an epidemic curve, or a time series of the outcome of interest;
+3. a list of the data still required, and of the institutions that hold them.
+
+The R code of @sec-r-epi can be used as a template. Participants without their own data may use one of the datasets of @sec-setup.
+:::
+
+::: {.session-marker}
+Lecture 2 — Data, parameters and analysis plan
+:::
+
+## Step 3: data and parameters {#sec-pd-data}
 
 ### Data sources
 
@@ -94,6 +148,8 @@ All parameters should be documented in a table **before** implementation. This e
 
 *Illustrative values for a measles model; values must be verified against the literature for the specific setting.*
 
+Parameter values may be obtained from three sources, in decreasing order of preference for the local context: **local data** (e.g. coverage surveys, line lists), **estimation by fitting** the model to local data (@sec-fitting), and **published literature**, preferably from comparable settings. Systematic reviews and parameter databases (e.g. the `epiparameter` R package) facilitate the search.
+
 ## Step 4: analysis plan
 
 1. **Implementation** of the model and verification of its behaviour (no negative compartment sizes; constant $N$ where appropriate; $R_0$ consistent with the simulated growth).
@@ -103,28 +159,19 @@ All parameters should be documented in a table **before** implementation. This e
 5. **Sensitivity and uncertainty analysis** (@sec-sensitivity).
 6. **Communication** of the results to decision-makers (@sec-policy).
 
-## Presentation of project proposals (Day 8)
+## Presentation of project proposals {#sec-pd-presenting}
 
-Each group presents its proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion:
+On Day 10, each group presents its proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion:
 
 1. **Problem**: the public health issue and the decision to be informed.
-2. **Question**: formulated in one sentence, using the elements above.
+2. **Question**: formulated in one sentence, using the elements of Step 1.
 3. **Model**: flow diagram and principal assumptions.
 4. **Data**: data available and data still required.
 5. **Expected outputs and timeline**: what will be delivered to the decision-maker, and when.
 
-### Structured feedback
+Peer feedback addresses four questions: Is the question clear and relevant to a decision? Is the model structure appropriate for the question (neither too simple nor unnecessarily complex)? Are the data sufficient and available in time? Is the plan feasible within the time available? Each reviewer identifies at least one strength and one suggestion for improvement.
 
-Peer feedback addresses four questions:
-
-- Is the question clear and relevant to a decision?
-- Is the model structure appropriate for the question (neither too simple nor unnecessarily complex)?
-- Are the data sufficient and available in time?
-- Is the plan feasible within the time available?
-
-Each reviewer identifies at least one strength and one suggestion for improvement.
-
-## Examples of project topics
+### Examples of project topics
 
 - **Cholera, Mozambique**: impact and timing of reactive oral cholera vaccination campaigns following cyclone-associated outbreaks (SIWR model, @sec-adding-realism).
 - **Malaria, Ethiopia**: effect of combining indoor residual spraying and insecticide-treated nets in a highland district with seasonal transmission (Ross–Macdonald model, @sec-case-malaria).
@@ -133,9 +180,73 @@ Each reviewer identifies at least one strength and one suggestion for improvemen
 - **RSV**: expected effect of maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations (@sec-case-rsv).
 - **Ebola or Marburg virus disease**: probability that an imported case results in an outbreak, and the effect of more rapid isolation (@sec-stochastic).
 
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: parameter table and first implementation {#sec-pd-p2}
+
+::: {.callout-tip icon="false"}
+## Exercise 7.5 — The parameter table
+Complete the parameter table of your project (Template 2 in @sec-project-guide), including the value, a plausible range, the unit and the source of each parameter. Mark the parameters that will be estimated by fitting.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 7.6 — A first implementation
+Implement the model of your flow diagram in R, using the template below. Solve it with the base-case parameter values and perform the checks.
+:::
+
+```{r}
+#| eval: false
+# ---------------------------------------------------------------
+# Project: <title>             Author(s): <names>      Date: <date>
+# Purpose: first implementation of the transmission model
+# ---------------------------------------------------------------
+library(deSolve)
+library(tidyverse)
+
+# 1. Parameters (from the parameter table)
+parms <- c(beta = 0.5, sigma = 1 / 5, gamma = 1 / 5)
+
+# 2. Initial state
+init <- c(S = 99990, E = 0, I = 10, R = 0)
+
+# 3. Model equations: one line per compartment, inflows minus outflows
+model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + R
+    dS <- -beta * S * I / N
+    dE <-  beta * S * I / N - sigma * E
+    dI <-  sigma * E - gamma * I
+    dR <-  gamma * I
+    list(c(dS, dE, dI, dR))
+  })
+}
+
+# 4. Solution
+out <- ode(init, seq(0, 365, 1), model, parms) |> as.data.frame()
+
+# 5. Checks
+stopifnot(all(out[, -1] >= -1e-6))                       # no negative compartments
+range(rowSums(out[, -1]))                                # population size constant?
+parms[["beta"]] / parms[["gamma"]]                       # R0 implied by the parameters
+
+# 6. Output
+out |>
+  pivot_longer(-time) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line()
+```
+
+::: {.callout-tip icon="false"}
+## Exercise 7.7 — Preparation of the presentation
+Prepare the five slides of the project proposal for Day 10, and exchange them with another group for feedback using the four questions above.
+:::
+
 ## Summary
 
 - A modelling project starts from a decision; the question specifies population, intervention, comparator, outcome and time horizon.
 - The simplest adequate model should be chosen, and the flow diagram drawn before implementation.
 - All parameters, their uncertainty and their sources are documented in a parameter table.
+- A first implementation is verified with simple checks before it is used for analysis.
 - The analysis plan covers implementation, calibration, validation, scenarios, sensitivity analysis and communication.

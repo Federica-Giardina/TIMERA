@@ -1,11 +1,21 @@
 # Adding realism to models {#sec-adding-realism}
 
-*Module 1, Lesson 8 — Adding realism to models (Days 9–10)*
+*Module 1, Day 9 — Adding realism to models*
 
 ```{r}
 #| include: false
 source("_common.R")
 ```
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 9 · [Slides](slides/day09-realism.html)
+| Session | Content |
+|---|---|
+| Lecture 1 (1 h) | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
+| Practical 1 | Age-structured and seasonal models (@sec-ar-p1) |
+| Lecture 2 (1 h) | Disease-specific structures: vector-borne diseases, tuberculosis, cholera and Ebola virus disease (@sec-ar-vector – @sec-ar-ebola) |
+| Practical 2 | Cholera and Ebola models (@sec-ar-p2) |
+:::
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
@@ -24,7 +34,11 @@ library(deSolve)
 library(tidyverse)
 ```
 
-## Respiratory infections and measles: age structure
+::: {.session-marker}
+Lecture 1 — Age structure and seasonality
+:::
+
+## Respiratory infections and measles: age structure {#sec-ar-age}
 
 Children have more contacts than adults, predominantly with other children. When an intervention targets specific age groups (e.g. school closure, vaccination of children under five years, maternal vaccination), the model must distinguish age groups and describe **who mixes with whom**.
 
@@ -124,14 +138,8 @@ ggplot(scen, aes(age, attack_rate, fill = children)) +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 ```
 
-::: {.callout-tip icon="false"}
-## Exercise
-1. Which age groups contribute most cases in each scenario?
-2. Repeat the analysis for Mozambique (`data/contacts_prem2017_mozambique.csv`). Do the results differ?
-3. The `finalsize` package calculates the final size of age-structured epidemics directly, without solving the differential equations. Consult its documentation and compare the results.
-:::
 
-## Seasonality
+## Seasonality {#sec-ar-seasonality}
 
 The transmission of many infections varies over the year: with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, with school terms for measles and influenza, and with cold or rainy seasons for RSV. A simple representation is a **seasonally forced** transmission rate:
 
@@ -172,7 +180,56 @@ ggplot(seas, aes(time / 365, I, colour = seasonality)) +
 
 In the absence of seasonality, the epidemic settles into a stable endemic equilibrium after damped oscillations; with seasonal forcing, annual epidemics persist (@fig-seasonal).
 
-## Vector-borne diseases (malaria, dengue)
+::: {.session-marker}
+Practical session 1
+:::
+
+## Practical: age-structured and seasonal models {#sec-ar-p1}
+
+::: {.callout-tip icon="false"}
+## Exercise 8.1 — Age-structured measles model
+1. Which age groups contribute most cases in each scenario?
+2. Repeat the analysis for Mozambique (`data/contacts_prem2017_mozambique.csv`). Do the results differ?
+3. The `finalsize` package calculates the final size of age-structured epidemics directly, without solving the differential equations. Consult its documentation and compare the results.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 8.2 — A school closure
+School closure reduces contacts among children of school age. Using the Ethiopian contact matrix `C`, reduce by 50% the contacts between participants aged 5–19 years and contacts aged 5–19 years (rows and columns 2–4), keeping the value of `q`.
+
+1. Calculate $R_0$ with the modified matrix using `R0_from_q()` (temporarily replacing `C`).
+2. Run the measles scenario with 60% immunity in children using the modified matrix. How much does the closure reduce the number of cases, and in which age groups?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 8.3 — Seasonal forcing
+Using `sirs_seasonal()`, simulate the model with seasonal amplitudes $a$ = 0, 0.1, 0.3 and 0.5 for 20 years. Describe how the amplitude affects the regularity and the size of the annual epidemics. Change the peak of transmission $\phi$ to day 180: what changes?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 8.1–8.2, selected)
+
+```{r}
+# Exercise 8.1, question 2
+contacts_moz <- read_csv("data/contacts_prem2017_mozambique.csv", show_col_types = FALSE)
+round(rowSums(as.matrix(contacts_moz[, -1]))[1:6], 1)
+
+# Exercise 8.2
+C_original <- C
+C[2:4, 2:4] <- 0.5 * C[2:4, 2:4]
+R0_closure <- R0_from_q(q, D)
+closure <- run_measles(0.6)
+C <- C_original                                   # restore the original matrix
+c(R0_without = R0_from_q(q, D), R0_with_closure = R0_closure)
+c(cases_without = round(sum(run_measles(0.6)$cases)), cases_with_closure = round(sum(closure$cases)))
+```
+:::
+
+::: {.session-marker}
+Lecture 2 — Disease-specific model structures
+:::
+
+## Vector-borne diseases (malaria, dengue) {#sec-ar-vector}
 
 Malaria is not transmitted directly between humans but through *Anopheles* mosquitoes. A model must therefore include both a **human** and a **vector** population, with transmission in both directions. A central insight of Ross and Macdonald is that the **daily survival** of the mosquito enters the expression for $R_0$ *exponentially*, because the mosquito must survive the extrinsic incubation period of 10–12 days before it can transmit. This explains the effectiveness of interventions that kill adult mosquitoes, such as insecticide-treated nets and indoor residual spraying. These aspects are developed in @sec-case-malaria.
 
@@ -238,13 +295,8 @@ ggplot(cholera, aes(time, I, colour = WASH)) +
   labs(x = "Day", y = "Infectious persons", colour = NULL)
 ```
 
-::: {.callout-tip icon="false"}
-## Exercise
-1. Explain why the epidemic declines slowly after the WASH intervention begins. (Hint: consider the parameter $\xi$.)
-2. Add a reactive oral cholera vaccination campaign: on day 30, transfer 50% of the remaining susceptible individuals to R (coverage multiplied by vaccine effectiveness). Use the `events` argument of `ode()` (see `?events`) or run the model in two consecutive parts. Compare the effect with that of the WASH intervention.
-:::
 
-## Ebola and viral haemorrhagic fevers: settings of transmission
+## Ebola and viral haemorrhagic fevers: settings of transmission {#sec-ar-ebola}
 
 Ebola virus is transmitted through direct contact with body fluids. Transmission occurs in the **community**, in **health facilities** with inadequate infection prevention and control, and at **funerals**, where relatives may wash and touch the body of the deceased. @legrand2007 developed a model in which infectious individuals may be hospitalised (H) and deceased individuals pass through a funeral compartment (F) before burial. Each setting is characterised by its own transmission rate, so that the contribution of each setting to $R_0$, and the effect of safe burials or improved infection control, can be evaluated.
 
@@ -314,14 +366,42 @@ ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
   guides(colour = guide_legend(nrow = 2))
 ```
 
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: cholera and Ebola models {#sec-ar-p2}
+
 ::: {.callout-tip icon="false"}
-## Exercise
+## Exercise 8.4 — Cholera interventions
+1. Explain why the epidemic declines slowly after the WASH intervention begins. (Hint: consider the parameter $\xi$.)
+2. Add a reactive oral cholera vaccination campaign: on day 30, transfer 50% of the remaining susceptible individuals to R (coverage multiplied by vaccine effectiveness). Use the `events` argument of `ode()` (see `?events`) or run the model in two consecutive parts. Compare the effect with that of the WASH intervention.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 8.4, question 2)
+
+```{r}
+# Run until day 30, vaccinate 50% of susceptibles, continue until day 365
+p0 <- parms_cholera
+part1 <- ode(init, 0:30, siwr_model, p0)
+state30 <- part1[nrow(part1), -1]
+state30["R"] <- state30["R"] + 0.5 * state30["S"]; state30["S"] <- 0.5 * state30["S"]
+part2 <- ode(state30, 30:365, siwr_model, p0)
+c(no_intervention = filter(cholera, WASH == "0% reduction") |> pull(R) |> last(),
+  vaccination = last(part2[, "R"])) |> round()
+```
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 8.5 — Ebola transmission settings
 1. Calculate the reproduction number under both interventions (the sum of the three contributions). Is it below 1?
 2. Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (`onset_end`) from 5 to 3 days from day 60. Which combination of interventions reduces $R$ below 1?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution (question 1)
+## Solution (Exercise 8.5, question 1)
 
 ```{r}
 with(as.list(parms_ebola), c(
@@ -331,6 +411,15 @@ with(as.list(parms_ebola), c(
 )) |> sum()
 ```
 The reproduction number remains slightly above 1, since community transmission alone contributes $R = 0.9$. Safe burials and infection control are therefore insufficient on their own; contact tracing, early isolation and, for Zaire ebolavirus, ring vaccination are also required.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 8.6 — A model for dengue
+Dengue is transmitted by *Aedes* mosquitoes; infected humans have a latent period of about 5 days and are infectious for about 5 days, and mosquitoes become infectious after an extrinsic incubation period of about 10 days and remain infectious for life.
+
+1. Draw the flow diagram of a model with SEIR compartments for humans and SEI compartments for mosquitoes, indicating the cross-species transmission.
+2. Write the equations, following the structure of the Ross–Macdonald model (@sec-case-malaria).
+3. Which interventions act on which parameters?
 :::
 
 ## Summary

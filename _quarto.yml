@@ -1,6 +1,10 @@
 project:
   type: book
   output-dir: _book
+  resources:
+    - "slides/*.html"
+    - "slides/*_files/**"
+    - "images/*.svg"
 
 book:
   title: "Infectious Disease Modelling for Epidemic Response"
@@ -19,7 +23,7 @@ book:
         - 00a-prelim-r.qmd
         - 00b-prelim-stats-epi.qmd
         - 00c-prelim-maths.qmd
-    - part: "Module 1 — Foundations"
+    - part: module1.qmd
       chapters:
         - 01-introduction.qmd
         - 02-r-epi-modelling.qmd

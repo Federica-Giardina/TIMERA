@@ -1,11 +1,21 @@
 # Modelling in outbreak settings {#sec-outbreaks}
 
-*Module 1 — Infectious disease modelling in outbreak settings*
+*Module 1, Day 7 — Infectious disease modelling in outbreak settings*
 
 ```{r}
 #| include: false
 source("_common.R")
 ```
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 7 · [Slides](slides/day07-outbreaks.html)
+| Session | Content |
+|---|---|
+| Lecture 1 (1 h) | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
+| Practical 1 | Delay distributions and the case fatality ratio (@sec-ob-p1) |
+| Lecture 2 (1 h) | Reporting delays and nowcasting, real-time estimation of $R_t$, short-term projections (@sec-nowcasting – @sec-projections) |
+| Practical 2 | Nowcasting, $R_t$ and projections (@sec-ob-p2) |
+:::
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
@@ -26,7 +36,11 @@ library(outbreaks)
 library(EpiEstim)
 ```
 
-## Key questions in the early phase of an outbreak
+::: {.session-marker}
+Lecture 1 — Delays, growth and severity
+:::
+
+## Key questions in the early phase of an outbreak {#sec-ob-questions}
 
 In the early phase of an outbreak, decisions must be taken on the basis of limited and incomplete data. The analysis of these data — sometimes referred to as **outbreak analytics** — aims to answer a small number of questions that determine the scale and type of the response [@cori2017]:
 
@@ -124,25 +138,6 @@ ggplot(pairs, aes(serial_interval)) +
   labs(x = "Serial interval (days)", y = "Density")
 ```
 
-::: {.callout-tip icon="false"}
-## Exercise
-Using the `contacts` table of `ebola_sim_clean`, which lists infector–infectee pairs, estimate the serial interval distribution of the simulated Ebola outbreak. Compare the mean with the value of 15.3 days reported for the West African epidemic [@who2014ebola].
-:::
-
-::: {.callout-note collapse="true"}
-## Solution
-
-```{r}
-ebola_pairs <- contacts |>
-  inner_join(linelist |> select(infector = case_id, onset_infector = date_of_onset),
-             by = "infector") |>
-  inner_join(linelist |> select(case_id, onset = date_of_onset), by = "case_id") |>
-  mutate(si = as.numeric(onset - onset_infector)) |>
-  filter(si > 0)
-fit <- fitdist(ebola_pairs$si, "gamma")
-fit$estimate[["shape"]] / fit$estimate[["rate"]]
-```
-:::
 
 ## Early growth {#sec-early-growth}
 
@@ -209,6 +204,81 @@ cfr |>
 ```
 
 The CFR estimated from reported cases is a *case* fatality ratio, not an *infection* fatality ratio: if mild cases are not detected, it overestimates the risk of death per infection.
+
+::: {.session-marker}
+Practical session 1
+:::
+
+## Practical: delay distributions and the case fatality ratio {#sec-ob-p1}
+
+The exercises use the simulated Ebola line list (`linelist`, `contacts`) and the objects created in @sec-delays and @sec-cfr.
+
+::: {.callout-tip icon="false"}
+## Exercise 6.1 — Serial interval of Ebola virus disease
+Using the `contacts` table of `ebola_sim_clean`, which lists infector–infectee pairs, estimate the serial interval distribution of the simulated Ebola outbreak. Compare the mean with the value of 15.3 days reported for the West African epidemic [@who2014ebola].
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 6.1)
+
+```{r}
+ebola_pairs <- contacts |>
+  inner_join(linelist |> select(infector = case_id, onset_infector = date_of_onset),
+             by = "infector") |>
+  inner_join(linelist |> select(case_id, onset = date_of_onset), by = "case_id") |>
+  mutate(si = as.numeric(onset - onset_infector)) |>
+  filter(si > 0)
+fit <- fitdist(ebola_pairs$si, "gamma")
+fit$estimate[["shape"]] / fit$estimate[["rate"]]
+```
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.2 — Incubation period and contact follow-up
+1. Compare the gamma, lognormal and Weibull distributions fitted to the incubation period with `plot(fits$gamma)` and with `gofstat(fits)`.
+2. Calculate the 95th and 99th percentiles of the incubation period under each distribution. Which duration of contact follow-up would you recommend, and how sensitive is the recommendation to the choice of distribution?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.3 — Case fatality ratio by group
+1. Using the cases with a known outcome (`known`), calculate the CFR with 95% confidence intervals by hospital and by gender (hint: `binom.test()`).
+2. Calculate the CFR among cases with onset before and after 1 October 2014. Is there evidence of a change in severity, for instance as a result of improved case management?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.4 — Sensitivity of the delay-adjusted CFR
+Repeat the calculation of the delay-adjusted CFR assuming an onset-to-death delay with half the estimated mean (keep the same shape parameter, double the rate). How do the estimates change during the growth phase of the outbreak, and why?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 6.2–6.4, selected)
+
+```{r}
+# Exercise 6.2
+sapply(fits, function(f) unlist(quantile(f, probs = c(0.95, 0.99))$quantiles)) |> round(1)
+
+# Exercise 6.3
+known |>
+  group_by(hospital) |>
+  summarise(deaths = sum(outcome == "Death"), cases = n()) |>
+  mutate(cfr = deaths / cases,
+         lower = map2_dbl(deaths, cases, \(d, n) binom.test(d, n)$conf.int[1]),
+         upper = map2_dbl(deaths, cases, \(d, n) binom.test(d, n)$conf.int[2])) |>
+  mutate(across(c(cfr, lower, upper), \(x) round(x, 2)))
+
+# Exercise 6.4
+death_fit$estimate[["rate"]] <- 2 * death_fit$estimate[["rate"]]
+cfr_short <- map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks")), cfr_at)
+death_fit <- fitdist(onset_to_death, "gamma")          # restore the original fit
+cbind(date = format(cfr$date), original = round(cfr$delay_adjusted, 2),
+      short_delay = round(cfr_short$delay_adjusted, 2))[1:6, ]
+```
+A shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
+:::
+
+::: {.session-marker}
+Lecture 2 — Nowcasting, $R_t$ and projections
+:::
 
 ## Reporting delays and nowcasting {#sec-nowcasting}
 
@@ -316,32 +386,6 @@ ggplot(rt, aes(date)) +
 - **Early estimates** are based on few cases and are highly uncertain [@gostic2020].
 :::
 
-::: {.callout-tip icon="false"}
-## Exercise
-1. Repeat the estimation of $R_t$ with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?
-2. Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?
-:::
-
-::: {.callout-note collapse="true"}
-## Solution
-
-```{r}
-res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
-                        method = "parametric_si",
-                        config = make_config(list(mean_si = 10, std_si = 6,
-                                                  t_start = config$t_start,
-                                                  t_end = config$t_end)))
-summary(res$R$`Mean(R)`)
-summary(res_short$R$`Mean(R)`)
-
-res_7 <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
-                    method = "parametric_si",
-                    config = make_config(list(mean_si = 15.3, std_si = 9.3)))
-summary(res_7$R$`Quantile.0.975(R)` - res_7$R$`Quantile.0.025(R)`)   # 7-day windows
-summary(res$R$`Quantile.0.975(R)` - res$R$`Quantile.0.025(R)`)       # 14-day windows
-```
-With a shorter serial interval the estimates move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case. Shorter windows yield more variable and more uncertain estimates, and are strongly affected by batch reporting.
-:::
 
 ## Short-term projections {#sec-projections}
 
@@ -389,6 +433,77 @@ ggplot() +
 ```
 
 Projections assume that current conditions persist. They are useful for planning resources (beds, staff, vaccine doses) over a few weeks, but their reliability decreases rapidly with the projection horizon, as behaviour, interventions and reporting change. They should be presented as conditional statements (*"if current trends continue"*), together with their uncertainty. The prediction interval shown here includes uncertainty in $R_t$ and Poisson variation only; it does not include uncertainty in the serial interval or the irregularity of reporting, and is therefore too narrow.
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: nowcasting, $R_t$ and projections {#sec-ob-p2}
+
+::: {.callout-tip icon="false"}
+## Exercise 6.5 — Nowcasting at different dates
+Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.6 — Sensitivity of $R_t$ estimates
+1. Repeat the estimation of $R_t$ with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?
+2. Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 6.6)
+
+```{r}
+res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                        method = "parametric_si",
+                        config = make_config(list(mean_si = 10, std_si = 6,
+                                                  t_start = config$t_start,
+                                                  t_end = config$t_end)))
+summary(res$R$`Mean(R)`)
+summary(res_short$R$`Mean(R)`)
+
+res_7 <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                    method = "parametric_si",
+                    config = make_config(list(mean_si = 15.3, std_si = 9.3)))
+summary(res_7$R$`Quantile.0.975(R)` - res_7$R$`Quantile.0.025(R)`)   # 7-day windows
+summary(res$R$`Quantile.0.975(R)` - res$R$`Quantile.0.025(R)`)       # 14-day windows
+```
+With a shorter serial interval the estimates move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case. Shorter windows yield more variable and more uncertain estimates, and are strongly affected by batch reporting.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.7 — $R_t$ of measles in Hagelloch
+Estimate $R_t$ for the Hagelloch measles outbreak from the daily number of cases by date of prodrome, using the serial interval estimated in @sec-delays (`si_mean`, `si_sd`) and 7-day windows. When did $R_t$ fall below 1? Compare the mean $R_t$ in the first two weeks with the mean number of secondary cases per case calculated in @sec-intro-p1.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.8 — Projection scenarios
+Using `project_cases()`, project the Ebola cases for four weeks under three scenarios: $R$ fixed at 0.8, at 1.0 and at 1.2 (use `R_samples <- rep(R, 500)`). Calculate the median and 90% interval of the total number of cases over the four weeks in each scenario, and discuss how such scenarios could support planning of treatment-centre capacity.
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 6.5, 6.7 and 6.8, selected)
+
+```{r}
+# Exercise 6.7
+measles_daily <- hagelloch |>
+  count(date = date_of_prodrome, name = "I") |>
+  complete(date = seq(min(date), max(date), by = "day"), fill = list(I = 0))
+rt_measles <- estimate_R(incid = measles_daily |> rename(dates = date), method = "parametric_si",
+                         config = make_config(list(mean_si = si_mean, std_si = si_sd)))
+head(rt_measles$R[, c("t_start", "t_end", "Mean(R)", "Quantile.0.025(R)", "Quantile.0.975(R)")])
+
+# Exercise 6.8
+set.seed(8)
+projections <- sapply(c(0.8, 1, 1.2), function(R) {
+  totals <- rowSums(project_cases(ebola$cases, res$si_distr, rep(R, 500)))
+  round(quantile(totals, c(0.05, 0.5, 0.95)))
+})
+colnames(projections) <- c("R = 0.8", "R = 1.0", "R = 1.2")
+projections
+```
+:::
 
 ## Summary
 

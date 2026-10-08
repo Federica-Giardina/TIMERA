@@ -1,0 +1,31 @@
+# Module 1 — Foundations {.unnumbered}
+
+Module 1 introduces the principles of infectious disease modelling, the implementation of compartmental models in R, the analysis of outbreak data and the design of a modelling project. With the exception of the R days, each teaching day follows the same structure:
+
+| Time (indicative) | Session |
+|---|---|
+| 08:30–09:30 | **Lecture 1** (1 hour) |
+| 09:45–12:30 | **Practical session 1** in R, in pairs |
+| 13:30–14:30 | **Lecture 2** (1 hour) |
+| 14:45–17:00 | **Practical session 2** in R, in pairs, followed by a short plenary discussion |
+
+The lectures concentrate on concepts and theory; the practical sessions apply them in R, using the code and exercises of the corresponding chapter. The slides of each lecture are linked below and at the start of each chapter.
+
+## Programme
+
+| Day | Topic | Lecture 1 | Practical 1 | Lecture 2 | Practical 2 | Chapter | Slides |
+|---|---|---|---|---|---|---|---|
+| 1 | Introduction | Why model infectious diseases? | Describing historical outbreaks | Key quantities and types of models | Generations of infection and $R_0$ | @sec-intro | [Day 1](slides/day01-introduction.html) |
+| 2–3 | R for outbreak data and modelling | — | Data cleaning and description of an outbreak | — | Programming and simulating models | @sec-r-epi | — |
+| 4 | The SIR model | Compartments, equations and numerical solution | Implementing the SIR model | Threshold, final size and herd immunity | Final size, herd immunity and the boarding school outbreak | @sec-sir | [Day 4](slides/day04-sir.html) |
+| 5 | Extending simple models | Latency and demography | SEIR, SEIRD and endemic dynamics | Waning immunity and vaccination | Vaccination programmes and age shifts | @sec-extending | [Day 5](slides/day05-extending.html) |
+| 6 | Linking models to data | Data, least squares and likelihood | Fitting the SIR model | Uncertainty and growth rates | Profile likelihood and growth rates | @sec-fitting | [Day 6](slides/day06-fitting.html) |
+| 7 | Modelling in outbreak settings | Delays, growth and severity | Delay distributions and the case fatality ratio | Nowcasting, $R_t$ and projections | Nowcasting, $R_t$ and projections | @sec-outbreaks | [Day 7](slides/day07-outbreaks.html) |
+| 8 | Designing a modelling project | The question and the model structure | Project work: question and flow diagram | Data, parameters and analysis plan | Project work: parameter table and first implementation | @sec-project-design | [Day 8](slides/day08-project.html) |
+| 9 | Adding realism | Age structure and seasonality | Age-structured and seasonal models | Disease-specific model structures | Cholera and Ebola models | @sec-adding-realism | [Day 9](slides/day09-realism.html) |
+| 10 | Project presentations and recapitulation | — | Presentation of project proposals (@sec-project-design) | — | Recapitulation, questions and preparation of the inter-module period | — | — |
+
+::: {.callout-note}
+## Relation to the participant manual
+Compared with the draft schedule of the participant manual, a dedicated day on modelling in outbreak settings (Day 7) has been included; the project kick-off and the guidance on project design are combined on Day 8, and project proposals are presented on Day 10.
+:::

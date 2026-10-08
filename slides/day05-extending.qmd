@@ -1,0 +1,298 @@
+---
+title: "Extending simple models"
+subtitle: "Module 1 · Day 5 — latency, demography and vaccination"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+seir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + R
+    list(c(-beta * S * I / N, beta * S * I / N - sigma * E, sigma * E - gamma * I, gamma * I))
+  })
+}
+sir_demog <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    lambda <- beta * (I + iota) / N
+    list(c(mu * N - lambda * S - mu * S, lambda * S - (gamma + mu) * I, gamma * I - mu * R))
+  })
+}
+sir_vacc <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R + V
+    v_t <- ifelse(time >= t_vacc, v, 0)
+    lambda <- beta * (I + iota) / N
+    list(c((1 - v_t) * mu * N - lambda * S - mu * S, lambda * S - (gamma + mu) * I,
+           gamma * I - mu * R, v_t * mu * N - mu * V))
+  })
+}
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Latency and demography |
+| Practical 1 | SEIR, SEIRD and endemic dynamics |
+| **Lecture 2** | Waning immunity and vaccination |
+| Practical 2 | Vaccination programmes and age shifts |
+
+Course book: Chapter "Extending simple models"
+
+# Lecture 1 — Latency and demography
+
+## Learning objectives
+
+By the end of this lecture, participants should be able to:
+
+- construct a compartmental model from a verbal description;
+- explain the effect of a latent period on epidemic dynamics;
+- explain why infections become endemic when births are included;
+- relate the mean age at infection to $R_0$.
+
+## Building a compartmental model in four steps
+
+1. **States** relevant to transmission (susceptible, latent, infectious, immune, vaccinated…)
+2. **Flows** between states (arrows)
+3. **Rates**: per capita rate × number in the compartment of origin
+4. **Equations**: inflows − outflows, one per compartment
+
+::: {.key}
+Draw the diagram **before** writing equations or code.
+:::
+
+## The SEIR model
+
+![](../images/seir.svg){.diagram fig-align="center" width="90%"}
+
+$$
+\frac{dE}{dt} = \beta \frac{S I}{N} - \sigma E \qquad \frac{dI}{dt} = \sigma E - \gamma I
+$$
+
+- Mean latent period $1/\sigma$
+- $R_0 = \beta/\gamma$ is **unchanged** (if no one dies during latency)
+
+## Effect of the latent period
+
+```{r}
+times <- 0:200
+both <- bind_rows(
+  SIR = ode(c(S = 9999, I = 1, R = 0), times, sir_model, c(beta = 0.6, gamma = 0.2)) |> as.data.frame(),
+  SEIR = ode(c(S = 9999, E = 0, I = 1, R = 0), times, seir_model,
+             c(beta = 0.6, sigma = 0.2, gamma = 0.2)) |> as.data.frame(),
+  .id = "model")
+pA <- ggplot(both, aes(time, I, colour = model)) + geom_line(linewidth = 1.2) +
+  labs(x = "Day", y = "Infectious", colour = NULL)
+pB <- ggplot(both, aes(time, R / 1e4, colour = model)) + geom_line(linewidth = 1.2) +
+  scale_y_continuous(labels = scales::percent) + labs(x = "Day", y = "Cumulative infected", colour = NULL)
+patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bottom")
+```
+
+**Slower**, **lower** peak — **same** final size
+
+## Why the latent period matters
+
+- The observed **growth rate** depends on $R_0$ **and** the generation interval
+  - same growth rate ≠ same $R_0$ (Day 6)
+- The latent period is a **window for contact tracing and quarantine**
+  - quarantine of contacts prevents onward transmission before infectiousness starts
+- Example: Ebola virus disease — latent period ≈ 9 days, quarantine of 21 days
+
+## Adding births and deaths
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= \mu N - \beta \frac{S I}{N} - \mu S \\
+\frac{dI}{dt} &= \beta \frac{S I}{N} - (\gamma + \mu) I \\
+\frac{dR}{dt} &= \gamma I - \mu R
+\end{aligned}
+$$
+
+- Life expectancy $L = 1/\mu$; $R_0 = \beta/(\gamma + \mu)$
+- Births **replenish** the susceptible population
+
+## Endemic dynamics: measles
+
+```{r}
+gamma <- 1 / 7; mu <- 1 / (50 * 365); R0 <- 15
+parms <- c(beta = R0 * (gamma + mu), gamma = gamma, mu = mu, iota = 0.1)
+endemic <- ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, parms) |>
+  as.data.frame()
+ggplot(endemic, aes(time / 365, I)) +
+  geom_line(colour = "#D55E00", linewidth = 0.9) +
+  scale_y_log10(labels = scales::comma) +
+  labs(x = "Years", y = "Infectious (log scale)")
+```
+
+Recurrent epidemics every ≈ 1.5–2 years; endemic equilibrium $S^*/N = 1/R_0$
+
+## Inter-epidemic interval
+
+$$
+T \approx 2\pi\sqrt{A \, D}
+$$
+
+- $A$: mean age at infection · $D$: generation time
+- Measles before vaccination: biennial epidemics
+- In reality, **seasonality** (school terms) and **chance** sustain the oscillations (Day 9)
+
+## The mean age at infection
+
+At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$:
+
+$$
+A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
+$$
+
+| Infection | $R_0$ | Mean age at infection ($L$ = 60 years) |
+|---|---|---|
+| Measles | 15 | ≈ 4 years |
+| Rubella | 6 | ≈ 12 years |
+| Mumps | 5 | ≈ 15 years |
+
+- Conversely, from serology: $R_0 \approx 1 + L/A$
+
+## Summary of Lecture 1
+
+- Four steps: states → flows → rates → equations
+- Latency slows the epidemic; same $R_0$ and final size
+- Births make infections **endemic**, with recurrent epidemics
+- Mean age at infection ≈ $L/(R_0 - 1)$
+
+## Practical session 1
+
+::: {.practical}
+**SEIR, SEIRD and endemic dynamics**
+
+- Latent period and speed of growth
+- An SEIRD model for cholera; effect of case management
+- Endemic measles: inter-epidemic interval, young populations
+
+Course book: Practical "SEIR, SEIRD and endemic dynamics" (Exercises 4.1–4.3)
+:::
+
+# Lecture 2 — Waning immunity and vaccination
+
+## Learning objectives
+
+By the end of this lecture, participants should be able to:
+
+- describe the consequences of waning immunity;
+- model routine vaccination of newborns;
+- explain the honeymoon period and the immunity gap;
+- explain why vaccination increases the age at infection, and its implications for rubella.
+
+## Waning immunity: the SIRS model
+
+- Immunity lost at rate $\omega$ (mean duration $1/\omega$): flow from R to S
+- Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)
+
+```{r}
+#| fig-height: 3.4
+sirs <- function(time, state, parms) with(as.list(c(state, parms)), {
+  N <- S + I + R
+  list(c(-beta * S * I / N + omega * R, beta * S * I / N - gamma * I, gamma * I - omega * R))
+})
+map_dfr(c(1, 5), \(y) ode(c(S = 99990, I = 10, R = 0), seq(0, 3650, 5), sirs,
+                          c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (y * 365))) |>
+          as.data.frame() |> mutate(immunity = paste(y, "year(s)"))) |>
+  ggplot(aes(time / 365, I / 1e5, colour = immunity)) +
+  geom_line(linewidth = 1.1) + scale_y_continuous(labels = scales::percent) +
+  labs(x = "Years", y = "Prevalence", colour = "Mean duration of immunity")
+```
+
+## Routine vaccination of newborns
+
+A proportion $v$ (coverage × effectiveness) of newborns is immunised:
+
+$$
+\frac{dS}{dt} = (1 - v)\mu N - \beta \frac{S I}{N} - \mu S, \qquad \frac{dV}{dt} = v \mu N - \mu V
+$$
+
+- Effective reproduction number at the new equilibrium: $R_0(1-v)$
+- Elimination requires $v > 1 - 1/R_0$
+
+## The honeymoon period
+
+```{r}
+start <- tail(endemic, 1)
+init <- c(S = start$S, I = start$I, R = start$R, V = 0)
+map_dfr(c(0.8, 0.95), \(v) ode(init, seq(0, 60 * 365, 7), sir_vacc, c(parms, v = v, t_vacc = 20 * 365)) |>
+          as.data.frame() |> mutate(coverage = scales::percent(v))) |>
+  ggplot(aes(time / 365, pmax(I, 0.1), colour = coverage)) +
+  geom_line(linewidth = 0.9) + scale_y_log10() + geom_vline(xintercept = 20, linetype = 2) +
+  labs(x = "Years", y = "Infectious (log scale)", colour = "Effective coverage")
+```
+
+Measles, $R_0$ = 15 · vaccination starts in year 20
+
+## The immunity gap
+
+- After introduction of vaccination: **years with very few cases**
+- Unvaccinated susceptibles accumulate → **immunity gap**
+- If coverage < critical level: transmission **resumes**, often with outbreaks in older children
+
+::: {.key}
+A period without cases does not mean the disease is under control.
+:::
+
+- Models estimate the size of the gap and the timing of the next outbreak → **catch-up campaigns**
+
+## The shift in the age at infection
+
+With effective coverage $v$, among those still infected:
+
+$$
+A_v \approx \frac{L}{R_0(1 - v) - 1}
+$$
+
+| Coverage | Rubella ($R_0$ = 6) | Measles ($R_0$ = 15) |
+|---|---|---|
+| 0% | 12 years | 4 years |
+| 50% | 30 years | 9 years |
+| 70% | 75 years | 17 years |
+
+## Rubella and congenital rubella syndrome
+
+- Rubella in **pregnancy** → congenital rubella syndrome (CRS)
+- Moderate childhood coverage:
+  - fewer infections overall
+  - but infections shift to **women of reproductive age**
+  - CRS cases may **increase**
+- WHO: introduce rubella vaccine only when **high coverage** can be achieved and sustained
+
+## Vaccination campaigns
+
+- **Routine** immunisation: continuous protection of birth cohorts
+- **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
+  - catch-up after the honeymoon period
+  - outbreak response (Module 2)
+- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015]
+
+## Summary of Lecture 2
+
+- Waning immunity allows persistence without births
+- Vaccination below the critical coverage → honeymoon period, then resurgence
+- Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)
+- Models help plan **routine** schedules and **catch-up campaigns**
+
+## Practical session 2
+
+::: {.practical}
+**Vaccination programmes and age shifts**
+
+- Waning immunity and endemic prevalence
+- The critical vaccination coverage
+- A catch-up campaign
+- Rubella and congenital rubella syndrome
+
+Course book: Practical "Vaccination programmes and age shifts" (Exercises 4.4–4.7)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::
