@@ -6,8 +6,8 @@ The book follows the structure of the two face-to-face modules of the programme:
 
 | Part | Content | Participant manual |
 |---|---|---|
-| **Preliminary learning** | R for infectious disease modelling; statistical and epidemiological concepts; mathematical background | Pre-course self-study |
-| **Module 1 — Foundations** | Rationale for modelling, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
+| **Preliminary learning** | Introduction to R; statistical and epidemiological concepts; mathematical background | Pre-course self-study |
+| **Module 1 — Foundations** | Rationale for modelling, R for outbreak data and modelling, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
 | **Module 2 — Applied modelling and policy** | Modelling control interventions, stochastic models, sensitivity and uncertainty analysis, Bayesian inference, translation of model results into policy | Module 2, Lessons 2–8 |
 | **Case studies** | Malaria, respiratory syncytial virus (RSV), tuberculosis | One day each |
 | **Appendices** | Software installation, project guide and templates, glossary | Project integration labs |

@@ -156,7 +156,7 @@ bind_rows(euler(5), euler(1)) |>
   labs(x = "Time (days)", y = "N", colour = "Euler's method")
 ```
 
-The error of Euler's method decreases as the step size decreases. The function `ode()` of the `deSolve` package, used throughout this book, applies more accurate methods that adapt the step size automatically (@sec-sir-ode). The discrete-time SIR model of @sec-r is equivalent to Euler's method with a step of one day.
+The error of Euler's method decreases as the step size decreases. The function `ode()` of the `deSolve` package, used throughout this book, applies more accurate methods that adapt the step size automatically (@sec-sir-ode). The discrete-time SIR model of @sec-r-epi is equivalent to Euler's method with a step of one day.
 
 ## Equilibria and stability
 

@@ -22,6 +22,7 @@ book:
     - part: "Module 1 — Foundations"
       chapters:
         - 01-introduction.qmd
+        - 02-r-epi-modelling.qmd
         - 03-sir-model.qmd
         - 04-extending-models.qmd
         - 05-fitting.qmd

@@ -200,4 +200,4 @@ The validity of model results depends on the underlying assumptions and data. Co
 
 - Vynnycky and White, *An Introduction to Infectious Disease Modelling*, chapters 1–2 [@vynnycky2010].
 - Bjørnstad et al., *Modeling infectious epidemics* [@bjornstad2020sir].
-- *Equations of Disease*: <https://equationsofdisease.com>.
+- Companion website of Vynnycky and White, with model files and exercises: <https://anintroductiontoinfectiousdiseasemodelling.com>.

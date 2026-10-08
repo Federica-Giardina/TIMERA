@@ -1,6 +1,6 @@
-# R for infectious disease modelling {#sec-r}
+# Introduction to R {#sec-r}
 
-*Preliminary learning — R and RStudio*
+*Preliminary learning — R and RStudio basics*
 
 ```{r}
 #| include: false
@@ -12,13 +12,14 @@ source("_common.R")
 By the end of this chapter, participants should be able to:
 
 1. Use the RStudio interface, create and save scripts, and work within an RStudio Project.
-2. Create and manipulate objects, vectors and data frames, and write simple functions.
-3. Import a dataset, manage dates, and aggregate a line list into an epidemic curve.
-4. Produce basic graphs with `ggplot2`.
-5. Use loops to advance a model in discrete time, and generate random numbers from common probability distributions.
+2. Create objects of the principal data types, and select elements of vectors and data frames.
+3. Use built-in functions and packages, consult help pages and write simple functions.
+4. Import a dataset and manipulate it with the principal `tidyverse` functions.
+5. Produce basic graphs with `ggplot2`.
+6. Use conditional statements and `for` loops.
 :::
 
-Because the purpose of this chapter is to teach R, the code used to produce figures is displayed here, unlike in the other chapters of the book. Installation instructions are given in @sec-setup.
+This chapter introduces the basic elements of the R language. It does not assume previous programming experience. The application of R to the analysis of outbreak data and to modelling is the subject of @sec-r-epi in Module 1, and R is used in the practical sessions of every chapter of the book. Because the purpose of this chapter is to teach R, the code used to produce figures is displayed here, unlike in most other chapters. Installation instructions are given in @sec-setup.
 
 ## Interactive tutorials
 
@@ -34,197 +35,292 @@ Participants without previous experience in R are expected to complete the **App
 | 6 | Data visualisation with `ggplot2` |
 | 7 (optional) | Obtaining help and using AI tools |
 
-The remainder of this chapter summarises the elements of R that are used most frequently in this book.
+The remainder of this chapter summarises the same material in a compact form, for reference.
 
-## The RStudio interface and projects
+## RStudio and projects
 
-RStudio has four panes: the **script editor** (top left), in which code is written and saved; the **console** (bottom left), in which code is executed; the **environment** (top right), which lists the objects in memory; and the **files, plots and help** pane (bottom right). Code in a script is executed line by line with *Ctrl + Enter* (*Cmd + Enter* on macOS).
+RStudio has four panes: the **script editor** (top left), in which code is written and saved; the **console** (bottom left), in which code is executed; the **environment** (top right), which lists the objects in memory; and the **files, plots and help** pane (bottom right). A line of code in a script is executed with *Ctrl + Enter* (*Cmd + Enter* on macOS); text after `#` is a comment and is not executed.
 
-It is recommended to work within an **RStudio Project** (*File → New Project*), so that all file paths are relative to the project folder, and to store data, scripts and outputs in separate sub-folders (`data/`, `R/`, `output/`).
+Work should be organised in an **RStudio Project** (*File → New Project*). All file paths are then relative to the project folder, so that the analysis can be moved to another computer without modification.
 
-## Objects, vectors and types
-
-```{r}
-N <- 1000                     # an object: population size
-gamma <- 1 / 7                # recovery rate per day (mean infectious period 7 days)
-days <- 0:10                  # an integer vector
-cases <- c(1, 2, 4, 7, 12)    # a numeric vector created with c()
-cumsum(cases)                 # cumulative number of cases
-cases / N * 100000            # incidence per 100,000 (vectorised arithmetic)
-cases[2:3]                    # elements 2 and 3
-cases[cases > 3]              # elements greater than 3
-
-district <- c("Adama", "Hawassa", "Bahir Dar")   # character vector
-is_urban <- c(TRUE, TRUE, FALSE)                 # logical vector
-class(district); class(is_urban)
-```
-
-The most frequently used operators are `<-` (assignment), `+ - * / ^` (arithmetic), `== != < > <= >=` (comparison), `& |` (logical *and*, *or*), `%in%` (membership) and `$` (extraction of a column from a data frame).
-
-## Functions
-
-A function encapsulates a calculation so that it can be reused with different inputs. R provides many built-in functions (`mean()`, `sum()`, `exp()`, `log()`), and additional functions are provided by **packages**, which are installed once with `install.packages()` and loaded in each session with `library()`. Help on any function is obtained with `?function_name`.
-
-Most of the models in this book are written as user-defined functions:
+## R as a calculator
 
 ```{r}
-herd_immunity <- function(R0) {
-  1 - 1 / R0
-}
-herd_immunity(R0 = c(1.5, 3, 15))
-
-incidence_rate <- function(cases, population, per = 1e5) {
-  cases / population * per
-}
-incidence_rate(cases = 250, population = 1.2e6)
+3 + 4 * 2          # multiplication before addition
+(3 + 4) * 2
+10 / 4
+2^10               # power
+sqrt(16)
+exp(1)             # the number e
+log(100)           # natural logarithm
+log10(100)         # logarithm with base 10
+round(3.14159, 2)
 ```
 
-## Data frames and the tidyverse
+## Objects and assignment
 
-Surveillance data and model output are both stored as **data frames**, with one row per observation and one column per variable. The `tidyverse` collection of packages provides consistent functions for data management; the pipe operator `|>` passes the result of one function to the next.
+Values are stored in **objects** with the assignment operator `<-`. Object names are case-sensitive, cannot start with a number, and should be informative.
+
+```{r}
+population <- 250000
+cases <- 375
+incidence <- cases / population * 100000
+incidence
+```
+
+## Data types and vectors
+
+A **vector** is an ordered collection of values of the same type, created with `c()`. The principal types are numeric, character (text), logical (`TRUE`/`FALSE`), factor (categorical variable with defined levels) and date.
+
+```{r}
+age <- c(4, 12, 35, 67, 23)                              # numeric
+sex <- c("female", "male", "male", "female", "female")   # character
+vaccinated <- c(TRUE, FALSE, TRUE, TRUE, FALSE)          # logical
+age_group <- factor(c("0-14", "0-14", "15-64", "65+", "15-64"),
+                    levels = c("0-14", "15-64", "65+"))  # factor
+visit <- as.Date(c("2026-03-01", "2026-03-04", "2026-03-04", "2026-03-09", "2026-03-12"))
+
+class(age); class(sex); class(vaccinated); class(age_group); class(visit)
+length(age)
+```
+
+Arithmetic and comparisons are **vectorised**: they are applied to each element.
+
+```{r}
+age * 12                   # age in months
+age >= 15                  # logical vector
+sum(vaccinated)            # TRUE counts as 1
+mean(vaccinated)           # proportion vaccinated
+table(age_group)
+```
+
+### Selecting elements
+
+```{r}
+age[2]                     # second element
+age[c(1, 3)]               # first and third elements
+age[-1]                    # all except the first
+age[age >= 15]             # elements meeting a condition
+sex[vaccinated]            # sex of vaccinated persons
+```
+
+### Missing values
+
+Missing values are represented by `NA`. Most summary functions return `NA` if any value is missing, unless `na.rm = TRUE` is specified.
+
+```{r}
+weight <- c(12.5, NA, 70.2, 64.0, 58.3)
+mean(weight)
+mean(weight, na.rm = TRUE)
+is.na(weight)
+sum(is.na(weight))
+```
+
+### Operators
+
+| Operator | Meaning |
+|---|---|
+| `<-` | assignment |
+| `+ - * / ^` | arithmetic |
+| `== != < > <= >=` | comparison |
+| `& \| !` | logical *and*, *or*, *not* |
+| `%in%` | membership, e.g. `sex %in% c("female")` |
+| `$` | extraction of a column from a data frame |
+| `\|>` | pipe: passes the result on the left to the function on the right |
+
+## Functions and packages
+
+A **function** takes inputs (*arguments*) and returns an output. Arguments can be given by position or by name; arguments with default values can be omitted.
+
+```{r}
+round(123.456, digits = 1)
+seq(from = 0, to = 20, by = 5)
+rep("A", times = 3)
+paste("District", 1:3)
+```
+
+Additional functions are provided by **packages**. A package is installed once with `install.packages("name")` and loaded in each session with `library(name)`. The help page of a function is displayed with `?function_name`, e.g. `?seq`.
+
+### Writing functions
+
+User-defined functions avoid repeating code:
+
+```{r}
+incidence_per_100k <- function(cases, population) {
+  cases / population * 100000
+}
+incidence_per_100k(cases = 375, population = 250000)
+incidence_per_100k(cases = c(10, 50, 120), population = c(20000, 80000, 150000))
+```
+
+## Conditional statements and loops
+
+`if` executes code only when a condition is true; `ifelse()` applies a condition to every element of a vector.
+
+```{r}
+coverage <- 0.82
+if (coverage >= 0.95) {
+  message("Coverage target reached")
+} else {
+  message("Coverage below target")
+}
+
+ifelse(age >= 15, "adult", "child")
+```
+
+A `for` loop repeats a block of code for each value of a sequence:
+
+```{r}
+savings <- numeric(5)        # empty vector of length 5
+savings[1] <- 100
+for (year in 2:5) {
+  savings[year] <- savings[year - 1] * 1.10   # 10% interest per year
+}
+savings
+```
+
+## Lists
+
+A **list** can contain objects of different types and lengths, and is often used to store parameters or the results of an analysis.
+
+```{r}
+parameters <- list(country = "Mozambique", year = 2026, rates = c(0.1, 0.25))
+parameters$country
+parameters[["rates"]]
+```
+
+## Data frames
+
+A **data frame** is a table in which each column is a vector and each row an observation. A `tibble` is the `tidyverse` version of a data frame.
 
 ```{r}
 library(tidyverse)
 
-surveillance <- tibble(
-  district = rep(c("A", "B"), each = 4),
-  week = rep(1:4, times = 2),
-  cases = c(3, 8, 15, 22, 1, 1, 4, 6),
-  population = rep(c(50000, 120000), each = 4)
+patients <- tibble(
+  id = 1:5,
+  age = age,
+  sex = sex,
+  vaccinated = vaccinated,
+  visit = visit
 )
-
-surveillance |>
-  filter(week >= 2) |>                                   # select rows
-  mutate(incidence = cases / population * 1e5) |>      # create a new variable
-  group_by(district) |>                                  # group
-  summarise(total_cases = sum(cases),                    # summarise per group
-            mean_incidence = mean(incidence))
+patients
+patients$age            # one column
+nrow(patients); ncol(patients)
+summary(patients$age)
 ```
 
-Other frequently used functions include `select()` (columns), `arrange()` (sorting), `count()`, `left_join()` (combination of datasets), and `pivot_longer()` / `pivot_wider()` (conversion between long and wide formats).
+### Data manipulation with dplyr
 
-## Dates
+The principal functions of the `dplyr` package each perform one operation and are combined with the pipe `|>`:
 
-Epidemiological data are organised by date. The `lubridate` package, part of the tidyverse, converts text to dates and performs date arithmetic.
+| Function | Operation |
+|---|---|
+| `filter()` | select rows |
+| `select()` | select columns |
+| `mutate()` | create or modify columns |
+| `arrange()` | sort rows |
+| `group_by()` and `summarise()` | summarise by group |
+| `count()` | count rows by group |
+| `left_join()` | combine two tables by a common column |
 
 ```{r}
-onset  <- ymd(c("2026-05-14", "2026-05-20", "2026-06-02"))
-report <- ymd(c("2026-05-19", "2026-05-23", "2026-06-12"))
-report - onset                                     # reporting delay
-as.numeric(report - onset)                         # in days
-epiweek(onset)                                     # epidemiological week
-floor_date(onset, "week", week_start = 1)          # Monday of the week
+patients |>
+  filter(age >= 15) |>
+  mutate(age_months = age * 12) |>
+  select(id, sex, age, age_months) |>
+  arrange(desc(age))
+
+patients |>
+  group_by(sex) |>
+  summarise(n = n(), mean_age = mean(age), prop_vaccinated = mean(vaccinated))
 ```
 
-## From a line list to an epidemic curve
+### Long and wide formats
 
-Surveillance data are frequently available as a **line list**, with one row per case, whereas models require **counts per unit of time**. The `outbreaks` package contains several historical line lists; the example below uses the measles outbreak of 1861 in Hagelloch, Germany.
-
-```{r}
-library(outbreaks)
-linelist <- measles_hagelloch_1861
-glimpse(linelist[, c("case_ID", "date_of_prodrome", "age", "gender")])
-
-epicurve <- linelist |>
-  count(date = date_of_prodrome, name = "cases") |>
-  complete(date = seq(min(date), max(date), by = "day"), fill = list(cases = 0))
-
-epicurve_week <- linelist |>
-  mutate(week = floor_date(date_of_prodrome, "week", week_start = 1)) |>
-  count(week, name = "cases")
-epicurve_week
-```
-
-## Visualisation with ggplot2
-
-A `ggplot2` graph is constructed from a data frame, an *aesthetic mapping* of variables to visual properties (`aes()`), and one or more *geometries* (`geom_...()`).
+Data in **wide** format have one column per variable or time point; data in **long** format have one row per observation and a column identifying the variable. Long format is required by `ggplot2`.
 
 ```{r}
-ggplot(epicurve, aes(date, cases)) +
-  geom_col(fill = "steelblue") +
-  labs(x = "Date of prodrome", y = "Daily cases",
-       title = "Measles, Hagelloch 1861")
-```
-
-Model output is usually converted to *long* format before plotting, so that each compartment becomes a separate line:
-
-```{r}
-model_output <- tibble(day = 0:5, S = c(99, 97, 92, 80, 60, 45),
-                       I = c(1, 3, 7, 16, 28, 35), R = c(0, 0, 1, 4, 12, 20))
-model_output |>
-  pivot_longer(c(S, I, R), names_to = "compartment", values_to = "n") |>
-  ggplot(aes(day, n, colour = compartment)) +
-  geom_line(linewidth = 1) +
-  labs(x = "Day", y = "Number of persons", colour = NULL)
-```
-
-## Loops: advancing a model in time
-
-A `for` loop repeats a calculation. The simplest way to simulate an epidemic is to update the number of individuals in each state at every time step (a **difference equation** model). The loop below implements a complete SIR model in discrete time; the model itself is explained in @sec-sir, and the continuous-time version, solved with the `deSolve` package, in @sec-sir-ode.
-
-```{r}
-beta <- 0.3; gamma <- 0.1; N <- 1000
-n_days <- 100
-S <- I <- R <- numeric(n_days)       # empty vectors
-S[1] <- 999; I[1] <- 1; R[1] <- 0    # initial conditions
-
-for (t in 2:n_days) {
-  new_inf <- beta * S[t - 1] * I[t - 1] / N
-  new_rec <- gamma * I[t - 1]
-  S[t] <- S[t - 1] - new_inf
-  I[t] <- I[t - 1] + new_inf - new_rec
-  R[t] <- R[t - 1] + new_rec
-}
-max(I)          # peak prevalence
-which.max(I)    # day of the peak
-```
-
-## Random numbers
-
-Stochastic models and simulation-based methods use random numbers. For each probability distribution, R provides four functions: `d...` (probability or density), `p...` (cumulative probability), `q...` (quantile) and `r...` (random draws). Probability distributions are discussed in @sec-prelim-stats.
-
-```{r}
-set.seed(2027)                        # makes the random numbers reproducible
-rbinom(5, size = 100, prob = 0.1)     # 5 draws: infections among 100 contacts
-rpois(5, lambda = 3)                  # 5 draws: daily counts with mean 3
-dpois(0, lambda = 3)                  # probability of zero cases
-pgamma(21, shape = 3.3, rate = 0.33)  # probability that a delay is at most 21 days
+wide <- tibble(district = c("A", "B"), `2024` = c(120, 85), `2025` = c(140, 60))
+long <- wide |> pivot_longer(-district, names_to = "year", values_to = "cases")
+long
+long |> pivot_wider(names_from = year, values_from = cases)
 ```
 
 ## Importing and exporting data
 
 ```{r}
 #| eval: false
-ebola <- read_csv("data/ebola_bdbv_2026_drc_daily.csv")      # text (CSV) files
-library(readxl); contacts <- read_excel("contacts.xlsx")      # Excel files
-write_csv(epicurve_week, "output/epicurve_week.csv")          # export
+library(readr)
+data <- read_csv("data/my_data.csv")          # text files with comma-separated values
+library(readxl)
+data <- read_excel("data/my_data.xlsx")       # Excel files
+write_csv(data, "output/my_data_clean.csv")   # export
 ```
+
+After importing a dataset, it should be inspected with `head()`, `glimpse()`, `summary()` and `View()`.
+
+## Graphs with ggplot2
+
+A `ggplot2` graph is constructed from three components: a data frame, an **aesthetic mapping** of variables to visual properties with `aes()`, and one or more **geometries** (`geom_point()`, `geom_line()`, `geom_col()`, `geom_histogram()`, etc.). Labels are added with `labs()` and panels with `facet_wrap()`.
+
+```{r}
+ggplot(long, aes(x = year, y = cases, fill = district)) +
+  geom_col(position = "dodge") +
+  labs(x = "Year", y = "Number of cases", fill = "District")
+```
+
+```{r}
+growth <- tibble(day = 0:30, children = 50 * 1.08^(0:30), adults = 30 * 1.05^(0:30)) |>
+  pivot_longer(-day, names_to = "group", values_to = "cases")
+
+ggplot(growth, aes(day, cases, colour = group)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Cases", colour = "Age group")
+```
+
+## Random numbers
+
+R generates random numbers from many probability distributions, for example `runif()` (uniform), `rnorm()` (normal), `rbinom()` (binomial) and `rpois()` (Poisson). `set.seed()` makes the results reproducible.
+
+```{r}
+set.seed(2027)
+rnorm(3, mean = 0, sd = 1)
+rbinom(5, size = 10, prob = 0.3)
+sample(1:6, size = 4, replace = TRUE)   # four throws of a die
+```
+
+## Errors and help
+
+Error messages indicate where execution failed. Common causes include misspelled object names (`object 'x' not found`), packages that have not been loaded (`could not find function`), unmatched brackets or quotes, and code executed in the wrong order. Further help is available from the help pages (`?function`), the package documentation, the Epidemiologist R Handbook and online forums such as Stack Overflow and Posit Community. AI assistants can explain error messages and suggest code, but their suggestions must be checked and understood before use.
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-1. Using the Hagelloch line list, construct an epidemic curve stratified by `gender`.
-2. Calculate the number of cases and the median age of cases by `class` (school class).
-3. Modify the discrete-time SIR model above so that it runs for 200 days with $\beta = 0.2$. How do the peak prevalence and the day of the peak change?
-4. Simulate 1,000 draws from a Poisson distribution with mean 4 and compare their mean and variance.
+1. Create a vector with the weekly numbers of cases 3, 7, 12, 25, 31 and 28. Calculate the total, the mean and the week with the highest number of cases.
+2. Write a function `percent_change(old, new)` that returns the percentage change between two values, and apply it to consecutive weeks of the vector above (hint: `x[-1]` and `x[-length(x)]`).
+3. Using the `patients` data frame, calculate the proportion vaccinated among children and adults.
+4. Create a data frame with two columns, `week` (1–6) and `cases` (the vector of question 1), and plot the cases as a bar chart.
 :::
 
 ::: {.callout-note collapse="true"}
 ## Solution
 
 ```{r}
-linelist |>
-  count(date = date_of_prodrome, gender) |>
-  ggplot(aes(date, n, fill = gender)) +
-  geom_col()
+x <- c(3, 7, 12, 25, 31, 28)
+c(total = sum(x), mean = mean(x), peak_week = which.max(x))
 
-linelist |>
-  group_by(class) |>
-  summarise(cases = n(), median_age = median(age))
+percent_change <- function(old, new) (new - old) / old * 100
+round(percent_change(x[-length(x)], x[-1]), 1)
 
-x <- rpois(1000, lambda = 4)
-c(mean = mean(x), variance = var(x))
+patients |>
+  mutate(group = ifelse(age >= 15, "adult", "child")) |>
+  group_by(group) |>
+  summarise(prop_vaccinated = mean(vaccinated))
+
+tibble(week = 1:6, cases = x) |>
+  ggplot(aes(week, cases)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Week", y = "Cases")
 ```
-For the Poisson distribution, the mean and the variance are equal.
 :::
 
 ## Self-assessment
@@ -233,17 +329,17 @@ Participants should be able to perform the following tasks without assistance be
 
 - [ ] Create an RStudio Project, open a script and execute it line by line.
 - [ ] Install and load a package, and consult the help page of a function.
-- [ ] Import a CSV file and inspect it with `head()`, `glimpse()` and `summary()`.
-- [ ] Select, filter, create and summarise variables with `select()`, `filter()`, `mutate()`, `group_by()` and `summarise()`.
-- [ ] Convert text to dates and calculate intervals between dates.
-- [ ] Produce an epidemic curve with `ggplot2`.
+- [ ] Create vectors of different types, select elements and handle missing values.
 - [ ] Write a function with two arguments.
-- [ ] Write a `for` loop that updates a vector.
+- [ ] Import a CSV file and inspect it with `head()`, `glimpse()` and `summary()`.
+- [ ] Use `filter()`, `select()`, `mutate()`, `group_by()` and `summarise()`.
+- [ ] Convert a table between wide and long formats.
+- [ ] Produce a bar chart and a line graph with `ggplot2`.
+- [ ] Write an `if` statement and a `for` loop.
 
 ## Additional resources
 
 - **Applied Epi interactive R tutorials** (English, French, Portuguese, Spanish): <https://www.appliedepi.org/resources/tutorials.html>.
-- **The Epidemiologist R Handbook** (Batra N. et al.; available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping, epidemic curves and `ggplot2`.
+- **The Epidemiologist R Handbook** (available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping and `ggplot2`.
 - **R for Data Science**, 2nd edition (Wickham H., Çetinkaya-Rundel M., Grolemund G.): <https://r4ds.hadley.nz>.
-- **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> — functions, objects and loops.
-- **Epiverse-TRACE tutorials** on outbreak analytics in R: <https://epiverse-trace.github.io/tutorials/>.
+- **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> — objects, functions and loops.
