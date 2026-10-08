@@ -6,7 +6,8 @@ Course book (Quarto) for the **Training Initiative for Modelling Epidemic Respon
 
 | Part | Chapters |
 |---|---|
-| Module 1 — Foundations | 01 introduction · 02 R for modellers (AAU) · 03 SIR · 04 SEIR, demography, vaccination · 05 fitting · 06 early outbreak analytics · 07 project design · 08 adding realism |
+| Preliminary learning | 00a R · 00b statistics and epidemiological concepts · 00c mathematical background |
+| Module 1 — Foundations | 01 introduction · 03 SIR · 04 SEIR, demography, vaccination · 05 fitting · 06 early outbreak analytics · 07 project design · 08 adding realism |
 | Module 2 — Applied | 09 interventions · 10 stochastic models · 11 sensitivity & uncertainty · 12 Bayesian fitting · 13 from models to policy |
 | Case studies | 14 malaria · 15 RSV · 16 TB (KNCV) |
 | Appendices | A setup · B project guide & templates · C glossary · references |

@@ -1,0 +1,249 @@
+# R for infectious disease modelling {#sec-r}
+
+*Preliminary learning — R and RStudio*
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+By the end of this chapter, participants should be able to:
+
+1. Use the RStudio interface, create and save scripts, and work within an RStudio Project.
+2. Create and manipulate objects, vectors and data frames, and write simple functions.
+3. Import a dataset, manage dates, and aggregate a line list into an epidemic curve.
+4. Produce basic graphs with `ggplot2`.
+5. Use loops to advance a model in discrete time, and generate random numbers from common probability distributions.
+:::
+
+Because the purpose of this chapter is to teach R, the code used to produce figures is displayed here, unlike in the other chapters of the book. Installation instructions are given in @sec-setup.
+
+## Interactive tutorials
+
+Participants without previous experience in R are expected to complete the **Applied Epi interactive R tutorials** (sessions 1–6), which are available free of charge in English, French, Portuguese and Spanish at <https://www.appliedepi.org/resources/tutorials.html>. Each session requires approximately 2–4 hours:
+
+| Session | Topic |
+|---|---|
+| 1 | Installation of R and RStudio |
+| 2 | Data preparation |
+| 3 | R syntax |
+| 4 | Data cleaning |
+| 5 | Summary tables |
+| 6 | Data visualisation with `ggplot2` |
+| 7 (optional) | Obtaining help and using AI tools |
+
+The remainder of this chapter summarises the elements of R that are used most frequently in this book.
+
+## The RStudio interface and projects
+
+RStudio has four panes: the **script editor** (top left), in which code is written and saved; the **console** (bottom left), in which code is executed; the **environment** (top right), which lists the objects in memory; and the **files, plots and help** pane (bottom right). Code in a script is executed line by line with *Ctrl + Enter* (*Cmd + Enter* on macOS).
+
+It is recommended to work within an **RStudio Project** (*File → New Project*), so that all file paths are relative to the project folder, and to store data, scripts and outputs in separate sub-folders (`data/`, `R/`, `output/`).
+
+## Objects, vectors and types
+
+```{r}
+N <- 1000                     # an object: population size
+gamma <- 1 / 7                # recovery rate per day (mean infectious period 7 days)
+days <- 0:10                  # an integer vector
+cases <- c(1, 2, 4, 7, 12)    # a numeric vector created with c()
+cumsum(cases)                 # cumulative number of cases
+cases / N * 100000            # incidence per 100,000 (vectorised arithmetic)
+cases[2:3]                    # elements 2 and 3
+cases[cases > 3]              # elements greater than 3
+
+district <- c("Adama", "Hawassa", "Bahir Dar")   # character vector
+is_urban <- c(TRUE, TRUE, FALSE)                 # logical vector
+class(district); class(is_urban)
+```
+
+The most frequently used operators are `<-` (assignment), `+ - * / ^` (arithmetic), `== != < > <= >=` (comparison), `& |` (logical *and*, *or*), `%in%` (membership) and `$` (extraction of a column from a data frame).
+
+## Functions
+
+A function encapsulates a calculation so that it can be reused with different inputs. R provides many built-in functions (`mean()`, `sum()`, `exp()`, `log()`), and additional functions are provided by **packages**, which are installed once with `install.packages()` and loaded in each session with `library()`. Help on any function is obtained with `?function_name`.
+
+Most of the models in this book are written as user-defined functions:
+
+```{r}
+herd_immunity <- function(R0) {
+  1 - 1 / R0
+}
+herd_immunity(R0 = c(1.5, 3, 15))
+
+incidence_rate <- function(cases, population, per = 1e5) {
+  cases / population * per
+}
+incidence_rate(cases = 250, population = 1.2e6)
+```
+
+## Data frames and the tidyverse
+
+Surveillance data and model output are both stored as **data frames**, with one row per observation and one column per variable. The `tidyverse` collection of packages provides consistent functions for data management; the pipe operator `|>` passes the result of one function to the next.
+
+```{r}
+library(tidyverse)
+
+surveillance <- tibble(
+  district = rep(c("A", "B"), each = 4),
+  week = rep(1:4, times = 2),
+  cases = c(3, 8, 15, 22, 1, 1, 4, 6),
+  population = rep(c(50000, 120000), each = 4)
+)
+
+surveillance |>
+  filter(week >= 2) |>                                   # select rows
+  mutate(incidence = cases / population * 1e5) |>      # create a new variable
+  group_by(district) |>                                  # group
+  summarise(total_cases = sum(cases),                    # summarise per group
+            mean_incidence = mean(incidence))
+```
+
+Other frequently used functions include `select()` (columns), `arrange()` (sorting), `count()`, `left_join()` (combination of datasets), and `pivot_longer()` / `pivot_wider()` (conversion between long and wide formats).
+
+## Dates
+
+Epidemiological data are organised by date. The `lubridate` package, part of the tidyverse, converts text to dates and performs date arithmetic.
+
+```{r}
+onset  <- ymd(c("2026-05-14", "2026-05-20", "2026-06-02"))
+report <- ymd(c("2026-05-19", "2026-05-23", "2026-06-12"))
+report - onset                                     # reporting delay
+as.numeric(report - onset)                         # in days
+epiweek(onset)                                     # epidemiological week
+floor_date(onset, "week", week_start = 1)          # Monday of the week
+```
+
+## From a line list to an epidemic curve
+
+Surveillance data are frequently available as a **line list**, with one row per case, whereas models require **counts per unit of time**. The `outbreaks` package contains several historical line lists; the example below uses the measles outbreak of 1861 in Hagelloch, Germany.
+
+```{r}
+library(outbreaks)
+linelist <- measles_hagelloch_1861
+glimpse(linelist[, c("case_ID", "date_of_prodrome", "age", "gender")])
+
+epicurve <- linelist |>
+  count(date = date_of_prodrome, name = "cases") |>
+  complete(date = seq(min(date), max(date), by = "day"), fill = list(cases = 0))
+
+epicurve_week <- linelist |>
+  mutate(week = floor_date(date_of_prodrome, "week", week_start = 1)) |>
+  count(week, name = "cases")
+epicurve_week
+```
+
+## Visualisation with ggplot2
+
+A `ggplot2` graph is constructed from a data frame, an *aesthetic mapping* of variables to visual properties (`aes()`), and one or more *geometries* (`geom_...()`).
+
+```{r}
+ggplot(epicurve, aes(date, cases)) +
+  geom_col(fill = "steelblue") +
+  labs(x = "Date of prodrome", y = "Daily cases",
+       title = "Measles, Hagelloch 1861")
+```
+
+Model output is usually converted to *long* format before plotting, so that each compartment becomes a separate line:
+
+```{r}
+model_output <- tibble(day = 0:5, S = c(99, 97, 92, 80, 60, 45),
+                       I = c(1, 3, 7, 16, 28, 35), R = c(0, 0, 1, 4, 12, 20))
+model_output |>
+  pivot_longer(c(S, I, R), names_to = "compartment", values_to = "n") |>
+  ggplot(aes(day, n, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Number of persons", colour = NULL)
+```
+
+## Loops: advancing a model in time
+
+A `for` loop repeats a calculation. The simplest way to simulate an epidemic is to update the number of individuals in each state at every time step (a **difference equation** model). The loop below implements a complete SIR model in discrete time; the model itself is explained in @sec-sir, and the continuous-time version, solved with the `deSolve` package, in @sec-sir-ode.
+
+```{r}
+beta <- 0.3; gamma <- 0.1; N <- 1000
+n_days <- 100
+S <- I <- R <- numeric(n_days)       # empty vectors
+S[1] <- 999; I[1] <- 1; R[1] <- 0    # initial conditions
+
+for (t in 2:n_days) {
+  new_inf <- beta * S[t - 1] * I[t - 1] / N
+  new_rec <- gamma * I[t - 1]
+  S[t] <- S[t - 1] - new_inf
+  I[t] <- I[t - 1] + new_inf - new_rec
+  R[t] <- R[t - 1] + new_rec
+}
+max(I)          # peak prevalence
+which.max(I)    # day of the peak
+```
+
+## Random numbers
+
+Stochastic models and simulation-based methods use random numbers. For each probability distribution, R provides four functions: `d...` (probability or density), `p...` (cumulative probability), `q...` (quantile) and `r...` (random draws). Probability distributions are discussed in @sec-prelim-stats.
+
+```{r}
+set.seed(2027)                        # makes the random numbers reproducible
+rbinom(5, size = 100, prob = 0.1)     # 5 draws: infections among 100 contacts
+rpois(5, lambda = 3)                  # 5 draws: daily counts with mean 3
+dpois(0, lambda = 3)                  # probability of zero cases
+pgamma(21, shape = 3.3, rate = 0.33)  # probability that a delay is at most 21 days
+```
+
+## Importing and exporting data
+
+```{r}
+#| eval: false
+ebola <- read_csv("data/ebola_bdbv_2026_drc_daily.csv")      # text (CSV) files
+library(readxl); contacts <- read_excel("contacts.xlsx")      # Excel files
+write_csv(epicurve_week, "output/epicurve_week.csv")          # export
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. Using the Hagelloch line list, construct an epidemic curve stratified by `gender`.
+2. Calculate the number of cases and the median age of cases by `class` (school class).
+3. Modify the discrete-time SIR model above so that it runs for 200 days with $\beta = 0.2$. How do the peak prevalence and the day of the peak change?
+4. Simulate 1,000 draws from a Poisson distribution with mean 4 and compare their mean and variance.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution
+
+```{r}
+linelist |>
+  count(date = date_of_prodrome, gender) |>
+  ggplot(aes(date, n, fill = gender)) +
+  geom_col()
+
+linelist |>
+  group_by(class) |>
+  summarise(cases = n(), median_age = median(age))
+
+x <- rpois(1000, lambda = 4)
+c(mean = mean(x), variance = var(x))
+```
+For the Poisson distribution, the mean and the variance are equal.
+:::
+
+## Self-assessment
+
+Participants should be able to perform the following tasks without assistance before the first module:
+
+- [ ] Create an RStudio Project, open a script and execute it line by line.
+- [ ] Install and load a package, and consult the help page of a function.
+- [ ] Import a CSV file and inspect it with `head()`, `glimpse()` and `summary()`.
+- [ ] Select, filter, create and summarise variables with `select()`, `filter()`, `mutate()`, `group_by()` and `summarise()`.
+- [ ] Convert text to dates and calculate intervals between dates.
+- [ ] Produce an epidemic curve with `ggplot2`.
+- [ ] Write a function with two arguments.
+- [ ] Write a `for` loop that updates a vector.
+
+## Additional resources
+
+- **Applied Epi interactive R tutorials** (English, French, Portuguese, Spanish): <https://www.appliedepi.org/resources/tutorials.html>.
+- **The Epidemiologist R Handbook** (Batra N. et al.; available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping, epidemic curves and `ggplot2`.
+- **R for Data Science**, 2nd edition (Wickham H., Çetinkaya-Rundel M., Grolemund G.): <https://r4ds.hadley.nz>.
+- **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> — functions, objects and loops.
+- **Epiverse-TRACE tutorials** on outbreak analytics in R: <https://epiverse-trace.github.io/tutorials/>.

@@ -14,10 +14,14 @@ book:
   chapters:
     - index.qmd
     - preface.qmd
+    - part: 00-prelim.qmd
+      chapters:
+        - 00a-prelim-r.qmd
+        - 00b-prelim-stats-epi.qmd
+        - 00c-prelim-maths.qmd
     - part: "Module 1 — Foundations"
       chapters:
         - 01-introduction.qmd
-        - 02-working-with-r.qmd
         - 03-sir-model.qmd
         - 04-extending-models.qmd
         - 05-fitting.qmd

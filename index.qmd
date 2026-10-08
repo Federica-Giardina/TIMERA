@@ -6,14 +6,15 @@ The book follows the structure of the two face-to-face modules of the programme:
 
 | Part | Content | Participant manual |
 |---|---|---|
-| **Module 1 — Foundations** | Rationale for modelling, R for modellers, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
+| **Preliminary learning** | R for infectious disease modelling; statistical and epidemiological concepts; mathematical background | Pre-course self-study |
+| **Module 1 — Foundations** | Rationale for modelling, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
 | **Module 2 — Applied modelling and policy** | Modelling control interventions, stochastic models, sensitivity and uncertainty analysis, Bayesian inference, translation of model results into policy | Module 2, Lessons 2–8 |
 | **Case studies** | Malaria, respiratory syncytial virus (RSV), tuberculosis | One day each |
 | **Appendices** | Software installation, project guide and templates, glossary | Project integration labs |
 
 ## Intended audience {.unnumbered}
 
-The needs assessment conducted before the programme indicated that most participants have extensive experience in surveillance and in the statistical analysis of epidemiological data, but limited experience with mathematical, stochastic and Bayesian models. The material is designed accordingly: familiarity with epidemiological concepts is assumed, whereas modelling concepts and R programming are introduced progressively. No mathematics beyond rates, proportions and elementary algebra is required; differential equations are explained conceptually and solved numerically.
+The needs assessment conducted before the programme indicated that most participants have extensive experience in surveillance and in the statistical analysis of epidemiological data, but limited experience with mathematical, stochastic and Bayesian models. The material is designed accordingly: modelling concepts and R programming are introduced progressively, and the background in R, statistics, epidemiology and mathematics that is assumed in the modules is summarised in the *Preliminary learning* part. No mathematics beyond rates, proportions and elementary algebra is required; differential equations are explained conceptually and solved numerically.
 
 Examples are drawn from diseases of public health importance in the participants' countries, including malaria, tuberculosis, cholera, measles, Ebola and other viral haemorrhagic fevers, and respiratory infections.
 
@@ -30,7 +31,7 @@ The code that defines and solves the models is shown in full and can be executed
 
 ## Partners {.unnumbered}
 
-TIMERA is a collaboration between Radboud university medical center (Radboudumc), Addis Ababa University (AAU), KNCV Tuberculosis Foundation and partner institutions in Ethiopia, Mozambique and other African countries. Chapters developed by partner institutions are indicated at the start of the chapter.
+TIMERA is a collaboration between Radboud university medical center (Radboudumc), KNCV Tuberculosis Foundation and partner institutions in Ethiopia, Mozambique and other African countries. Chapters developed by partner institutions are indicated at the start of the chapter.
 
 ## Licence {.unnumbered}
 

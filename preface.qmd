@@ -8,7 +8,7 @@ source("_common.R")
 ## Preparation before the first module {.unnumbered}
 
 1. Install R, RStudio and the packages used in this book (@sec-setup).
-2. Participants without previous experience in R are expected to complete the **pre-course interactive R tutorials** of the Applied Epi tutorial series (sessions 1–6), available in English, French and Portuguese at <https://www.appliedepi.org/resources/tutorials.html>. Each session requires approximately 2–4 hours.
+2. Study the three chapters of the **Preliminary learning** part: R for infectious disease modelling (@sec-r), statistical and epidemiological concepts (@sec-prelim-stats) and mathematical background (@sec-prelim-maths). Participants without previous experience in R are expected to complete the Applied Epi interactive R tutorials referred to in @sec-r. The self-assessment checklist at the end of each chapter indicates whether further study is required.
 3. Participants are asked to identify a public health question from their own professional context that could be addressed with a model. This question forms the basis of the course project (@sec-project-design).
 
 ## Organisation of the teaching days {.unnumbered}

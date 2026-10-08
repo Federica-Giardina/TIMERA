@@ -1,0 +1,16 @@
+# Preliminary learning {.unnumbered}
+
+The chapters in this part summarise the background knowledge assumed in Modules 1 and 2. They are intended for self-study **before the first face-to-face module**, and as a reference during the programme. Each chapter contains a concise presentation of the material, exercises with solutions, a self-assessment checklist and references to additional sources.
+
+| Chapter | Content | Estimated study time |
+|---|---|---|
+| @sec-r | R and RStudio: objects, functions, data frames, dates, visualisation, loops and random numbers | 15–25 hours for participants new to R; 2–4 hours otherwise |
+| @sec-prelim-stats | Measures of disease frequency, surveillance data, probability distributions, estimation, likelihood and regression for counts | 6–10 hours |
+| @sec-prelim-maths | Rates and probabilities, exponential growth, derivatives and differential equations, equilibria, matrices and numerical methods | 6–10 hours |
+
+Participants already familiar with a topic may use the self-assessment checklist at the end of each chapter to decide whether further study is required. Topics that are covered in detail in the modules themselves — for instance compartmental models or the reproduction number — are introduced only briefly here.
+
+::: {.callout-note}
+## Recommended order
+Participants without previous experience in R should begin with the interactive tutorials referred to in @sec-r, as the exercises in the other two chapters also use R.
+:::
