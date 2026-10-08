@@ -1,37 +1,37 @@
 # Welcome {.unnumbered}
 
-This is the course book of **TIMERA**, the *Training Initiative for Modelling Epidemic Response in Africa*. It contains the lecture notes and hands-on R exercises for the infectious disease modelling training programme for public health professionals, epidemiologists and data analysts working in African national public health institutes, universities and programmes.
+This book contains the lecture notes and practical exercises of **TIMERA**, the *Training Initiative for Modelling Epidemic Response in Africa*. The programme provides training in infectious disease modelling for public health professionals, epidemiologists and data analysts working in national public health institutes, universities and disease control programmes in Africa.
 
-The book follows the two face-to-face modules of the programme:
+The book follows the structure of the two face-to-face modules of the programme:
 
 | Part | Content | Participant manual |
 |---|---|---|
-| **Module 1 — Foundations** | What models are for, R for modellers, the SIR and SEIR models, vaccination, fitting models to data, outbreak analytics, designing a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
-| **Module 2 — Applied modelling and policy** | Modelling control interventions, sensitivity and uncertainty analysis, Bayesian fitting, translating model results into policy | Module 2, Lessons 2–8 |
-| **Case studies** | Malaria, RSV, tuberculosis | One day each |
-| **Appendices** | Setting up R, a step-by-step project guide with templates, a glossary | Project labs |
+| **Module 1 — Foundations** | Rationale for modelling, R for modellers, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
+| **Module 2 — Applied modelling and policy** | Modelling control interventions, stochastic models, sensitivity and uncertainty analysis, Bayesian inference, translation of model results into policy | Module 2, Lessons 2–8 |
+| **Case studies** | Malaria, respiratory syncytial virus (RSV), tuberculosis | One day each |
+| **Appendices** | Software installation, project guide and templates, glossary | Project integration labs |
 
-## Who this book is for {.unnumbered}
+## Intended audience {.unnumbered}
 
-The needs assessment carried out before the programme showed that most participants have many years of experience in surveillance and statistical analysis of epidemiological data, but little or no experience with mathematical models, stochastic models or Bayesian methods. The book is written for exactly this group: we assume that you know epidemiology, and we build the modelling and the R skills step by step. No mathematics beyond rates, proportions and a little algebra is needed; differential equations are explained in words and solved by the computer.
+The needs assessment conducted before the programme indicated that most participants have extensive experience in surveillance and in the statistical analysis of epidemiological data, but limited experience with mathematical, stochastic and Bayesian models. The material is designed accordingly: familiarity with epidemiological concepts is assumed, whereas modelling concepts and R programming are introduced progressively. No mathematics beyond rates, proportions and elementary algebra is required; differential equations are explained conceptually and solved numerically.
 
-The examples come from diseases that matter in the participants' countries: malaria, tuberculosis, cholera, measles, Ebola and other viral haemorrhagic fevers, RSV and other respiratory infections.
+Examples are drawn from diseases of public health importance in the participants' countries, including malaria, tuberculosis, cholera, measles, Ebola and other viral haemorrhagic fevers, and respiratory infections.
 
-## How the book is built {.unnumbered}
+## Structure of the chapters {.unnumbered}
 
-Every chapter has the same structure:
+Each chapter contains:
 
-- **Learning objectives** at the start;
-- short sections of explanation, each followed by **R code you can run**;
-- **exercises**, with solutions you can unfold;
-- a **summary** and **further reading** at the end.
+- a statement of **learning objectives**;
+- the theoretical background, accompanied by **R code** that reproduces the analyses;
+- **exercises** with solutions;
+- a **summary** and suggestions for **further reading**.
 
-All the code in this book runs. You are encouraged to copy it into RStudio, run it, and change it: changing parameter values and seeing what happens is the fastest way to develop intuition for epidemic dynamics.
+The code that defines and solves the models is shown in full and can be executed in RStudio. The code that produces figures and tables is not displayed, in order to focus attention on the modelling; it is available in the source files of the book.
 
 ## Partners {.unnumbered}
 
-TIMERA is a collaboration between Radboud university medical center (Radboudumc), Addis Ababa University (AAU), KNCV Tuberculosis Foundation and partner institutes in Ethiopia, Mozambique and other African countries. Chapters developed by partners are indicated at the start of each chapter.
+TIMERA is a collaboration between Radboud university medical center (Radboudumc), Addis Ababa University (AAU), KNCV Tuberculosis Foundation and partner institutions in Ethiopia, Mozambique and other African countries. Chapters developed by partner institutions are indicated at the start of the chapter.
 
-## License {.unnumbered}
+## Licence {.unnumbered}
 
-This book is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/). Datasets keep the license of their original source (see @sec-setup).
+This book is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/). Datasets and reproduced figures retain the licence of their original source, as indicated in the text and in @sec-setup.

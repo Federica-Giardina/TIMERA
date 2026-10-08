@@ -1,32 +1,37 @@
 # How to use this book {.unnumbered}
 
-## Before the first module {.unnumbered}
+```{r}
+#| include: false
+source("_common.R")
+```
 
-1. Install R and RStudio and the packages used in this book (@sec-setup).
-2. If you are new to R, complete the **pre-course interactive R tutorials** of the Applied Epi tutorial series (sessions 1–6), available in English, French and Portuguese: <https://www.appliedepi.org/resources/tutorials.html>. Each session takes 2–4 hours.
-3. Think about a public health question from your own work that a model might help answer. You will develop it into your course project (@sec-project-design).
+## Preparation before the first module {.unnumbered}
 
-## During the modules {.unnumbered}
+1. Install R, RStudio and the packages used in this book (@sec-setup).
+2. Participants without previous experience in R are expected to complete the **pre-course interactive R tutorials** of the Applied Epi tutorial series (sessions 1–6), available in English, French and Portuguese at <https://www.appliedepi.org/resources/tutorials.html>. Each session requires approximately 2–4 hours.
+3. Participants are asked to identify a public health question from their own professional context that could be addressed with a model. This question forms the basis of the course project (@sec-project-design).
 
-Each day starts with a lecture based on one chapter, followed by a hands-on session in which you work through the code and the exercises in pairs. **Type the code yourself** rather than only copying it: typing slowly makes you read every line.
+## Organisation of the teaching days {.unnumbered}
+
+Each day consists of a lecture based on one chapter, followed by a practical session in which participants work through the code and the exercises in pairs. Typing the code, rather than copying it, is recommended, as it encourages careful reading of each line.
 
 ## Conventions {.unnumbered}
 
-Code that you can run looks like this, with the output underneath preceded by `##`:
+Code is displayed in grey boxes; the output appears underneath, preceded by `##`:
 
 ```{r}
 R0 <- 2.5
 1 - 1 / R0   # herd immunity threshold
 ```
 
-Exercises look like this:
+Exercises are presented as follows:
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-Compute the herd immunity threshold for measles, with $R_0 = 15$.
+Compute the herd immunity threshold for measles, assuming $R_0 = 15$.
 :::
 
-and their solutions are hidden until you click on them:
+Solutions are collapsed and can be expanded:
 
 ::: {.callout-note collapse="true"}
 ## Solution
@@ -34,32 +39,33 @@ and their solutions are hidden until you click on them:
 ```{r}
 1 - 1 / 15
 ```
-About 93% of the population must be immune.
+Approximately 93% of the population must be immune.
 :::
 
 Key messages are highlighted:
 
 ::: {.callout-important}
 ## Key point
-A model is a tool to structure your reasoning about *what could happen if...*. It is never more reliable than its assumptions.
+A model is a tool for structured reasoning about the consequences of assumptions. Its conclusions are only as reliable as those assumptions.
 :::
 
-Boxes marked *Going further* contain optional material for participants who want more depth:
+Optional material for participants who wish to study a topic in more depth is collapsed under the heading *Further detail*:
 
 ::: {.callout-note collapse="true"}
-## Going further
+## Further detail
 Optional material is collapsed by default.
 :::
 
 ## Packages used in this book {.unnumbered}
 
-| Package | Used for |
+| Package | Purpose |
 |---|---|
-| `tidyverse` | data handling and plots |
-| `deSolve` | solving differential equations (compartmental models) |
+| `tidyverse` | data management and visualisation |
+| `deSolve` | numerical solution of differential equations (compartmental models) |
 | `outbreaks` | historical outbreak datasets |
-| `EpiEstim` | time-varying reproduction number $R_t$ |
-| `epichains` | branching processes |
-| `finalsize` | final epidemic size with age structure |
+| `fitdistrplus` | fitting parametric distributions to epidemiological delays |
+| `EpiEstim` | estimation of the time-varying reproduction number $R_t$ |
+| `epichains` | simulation of branching processes |
+| `finalsize` | final epidemic size in age-structured populations |
 | `socialmixr` | social contact matrices |
-| `coda` | diagnostics of Bayesian samplers |
+| `coda` | convergence diagnostics for Markov chain Monte Carlo |

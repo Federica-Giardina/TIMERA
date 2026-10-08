@@ -1,68 +1,68 @@
 # Designing a modelling project {#sec-project-design}
 
-*Module 1, Lessons 6–7 — Project kick-off and project idea presentations (Days 7–8)*
+*Module 1, Lessons 6–7 — Project kick-off and presentation of project ideas (Days 7–8)*
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
-After this chapter you can:
+By the end of this chapter, participants should be able to:
 
-1. Formulate a policy-relevant question that a model can answer.
-2. Choose a model structure that fits the question, the disease and the available data.
+1. Formulate a policy-relevant question that can be addressed with a model.
+2. Select a model structure appropriate to the question, the disease and the available data.
 3. Identify data sources and parameter values, and document them in a parameter table.
-4. Present a project idea in five minutes and give structured feedback on others' ideas.
+4. Present a project proposal concisely and provide structured feedback on the proposals of others.
 :::
 
 ## The TIMERA project
 
-Throughout the programme you work on a modelling project, alone or in a small group, using **your own data** or one of the datasets provided. The project runs from Module 1 (idea), through the period between the modules (first analyses, with remote mentoring), to Module 2 (advanced methods, policy brief) and the final project period. The step-by-step guide and templates are in @sec-project-guide.
+Throughout the programme, participants develop a modelling project, individually or in small groups, using **their own data** or one of the datasets provided. The project begins in Module 1 with the formulation of the question, continues during the inter-module period with initial analyses and remote mentoring, and is completed in Module 2 with the application of advanced methods and the preparation of a policy brief. A step-by-step guide and templates are provided in @sec-project-guide.
 
-## Step 1: the question
+## Step 1: formulation of the question
 
-A good modelling question is **specific**, **answerable** with the data and time available, and **useful** for a decision. The following checklist helps to sharpen it:
+A suitable modelling question is **specific**, **answerable** with the data and time available, and **relevant** to a decision. The following elements help to define it:
 
-| Element | Ask yourself | Example |
+| Element | Guiding question | Example |
 |---|---|---|
-| **Decision** | Which decision will the result inform, and who takes it? | The regional health bureau must choose where to run a reactive measles campaign |
-| **Population & setting** | Where, who, which period? | Children 6 months–14 years in three woredas, 2027 |
-| **Intervention(s)** | What is being compared? | Campaign targeting 6–59 months vs 6 months–14 years |
-| **Comparator** | Against what? | No campaign (routine immunisation only) |
-| **Outcome** | What will you report? | Cases and deaths averted in the next 12 months; doses per case averted |
+| **Decision** | Which decision will the result inform, and who is responsible for it? | The regional health bureau must decide where to conduct a reactive measles vaccination campaign |
+| **Population and setting** | Where, in whom, and over which period? | Children aged 6 months to 14 years in three districts, 2027 |
+| **Intervention(s)** | Which options are compared? | Campaign targeting children aged 6–59 months versus 6 months–14 years |
+| **Comparator** | Against which reference? | No campaign (routine immunisation only) |
+| **Outcome** | Which results will be reported? | Cases and deaths averted over 12 months; doses per case averted |
 | **Time horizon** | Over which period? | 12 months |
 
-Questions that are *too broad* ("model malaria in Mozambique") cannot be answered; questions that are *too narrow* or do not need a model ("what was the incidence in 2024?") are better answered with descriptive statistics.
+Questions that are *too broad* (e.g. "model malaria in Mozambique") cannot be answered; questions that do not require a transmission model (e.g. "what was the incidence in 2024?") are more appropriately answered with descriptive methods.
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-Rewrite these questions so that they meet the checklist:
+Reformulate the following questions so that they include all the elements listed above:
 
 1. "How does cholera spread in our province?"
-2. "Is the TB programme working?"
+2. "Is the tuberculosis programme effective?"
 3. "What is $R_0$ of mpox?"
 :::
 
 ::: {.callout-note collapse="true"}
 ## Possible answers
-1. "How many cholera cases could be averted in the next rainy season in district X by a reactive oral cholera vaccine campaign reaching 70% of the population within 4 weeks of outbreak detection, compared with WASH interventions alone?"
-2. "What would be the impact on TB incidence in region Y by 2035 of increasing the case detection rate from 60% to 80%, compared with the current situation?"
-3. "Is the transmission of clade Ib mpox in province Z self-sustaining ($R > 1$), and how does $R$ differ between sexual and household contacts?" — note that this is an *estimation* question.
+1. "How many cholera cases could be averted in district X during the next rainy season by a reactive oral cholera vaccination campaign reaching 70% of the population within four weeks of outbreak detection, compared with water, sanitation and hygiene (WASH) interventions alone?"
+2. "What would be the effect on tuberculosis incidence in region Y by 2035 of increasing the case detection ratio from 60% to 80%, compared with current practice?"
+3. "Is transmission of clade Ib mpox in province Z self-sustaining ($R > 1$), and how does $R$ differ between sexual and household contacts?" — an *estimation* question.
 :::
 
-## Step 2: the model
+## Step 2: choice of model structure
 
-Choose the **simplest structure that can answer the question**. Use the natural history of the disease and the intervention to decide which compartments are needed:
+The **simplest structure adequate for the question** should be selected. The natural history of the disease and the nature of the intervention determine which components are required:
 
-| If ... | then include ... | Chapter |
+| Condition | Required component | Chapter |
 |---|---|---|
-| there is a latent period that matters (quarantine, timing) | an E compartment | @sec-extending |
-| immunity wanes | flow from R to S | @sec-extending |
-| the time horizon is years | births and deaths | @sec-extending |
-| the intervention targets age groups, or contacts differ by age | age structure and a contact matrix | @sec-adding-realism |
-| transmission goes through vectors or the environment | vector or water compartments | @sec-adding-realism, @sec-case-malaria |
-| the question concerns introductions, small populations or elimination | a stochastic model or branching process | @sec-outbreaks |
-| the intervention changes over time | time-varying parameters | @sec-interventions |
-| there is long latency and reactivation | fast and slow latent compartments | @sec-case-tb |
+| The latent period is relevant (e.g. quarantine, timing) | an exposed (E) compartment | @sec-extending |
+| Immunity wanes | a flow from R to S | @sec-extending |
+| The time horizon extends over years | births and deaths | @sec-extending |
+| The intervention targets specific age groups, or contact patterns differ by age | age structure and a contact matrix | @sec-adding-realism |
+| Transmission occurs through vectors or the environment | vector or environmental compartments | @sec-adding-realism, @sec-case-malaria |
+| The question concerns introductions, small populations or elimination | a stochastic model or branching process | @sec-stochastic |
+| The intervention varies over time | time-varying parameters | @sec-interventions |
+| Long latency and reactivation are important | fast and slow latent compartments | @sec-case-tb |
 
-Draw the flow diagram **before** writing code, and discuss it with someone who knows the disease.
+The flow diagram should be drawn **before** the model is implemented, and discussed with experts in the disease and the programme.
 
 ## Step 3: data and parameters
 
@@ -71,71 +71,71 @@ Draw the flow diagram **before** writing code, and discuss it with someone who k
 | Source | Content | Use |
 |---|---|---|
 | National surveillance (IDSR, DHIS2) | weekly cases and deaths by district | fitting, $R_t$, validation |
-| Outbreak line lists | onset, report, outcome per case | epidemic curves, delays, serial interval |
-| DHS / MICS surveys | vaccination coverage, bed-net use, care seeking | intervention coverage |
-| Serosurveys | immunity by age | initial conditions, force of infection |
+| Outbreak line lists | dates of onset, report and outcome per case | epidemic curves, delays, serial interval |
+| DHS and MICS surveys | vaccination coverage, use of bed nets, health-care seeking | intervention coverage |
+| Serological surveys | immunity by age | initial conditions, force of infection |
 | Census, WorldPop, UN World Population Prospects | population by age and area | population size, births |
-| Contact surveys, synthetic contact matrices [@prem2017] | contacts by age | age-structured models |
-| Published literature, `epiparameter` package | natural history parameters | parameter values |
-| WHO/UNICEF estimates (WUENIC) | national immunisation coverage | vaccination scenarios |
+| Contact surveys and projected contact matrices [@prem2017] | contacts by age | age-structured models |
+| Published literature, the `epiparameter` package | natural history parameters | parameter values |
+| WHO/UNICEF estimates of national immunisation coverage (WUENIC) | national vaccination coverage | vaccination scenarios |
 
 ### The parameter table
 
-Document every parameter in a table **before** you start coding. This makes your assumptions transparent and is the basis of the sensitivity analysis (@sec-sensitivity).
+All parameters should be documented in a table **before** implementation. This ensures transparency of assumptions and forms the basis of the sensitivity analysis (@sec-sensitivity).
 
 | Parameter | Symbol | Value | Range | Unit | Source |
 |---|---|---|---|---|---|
 | Latent period | $1/\sigma$ | 10 | 8–12 | days | literature |
 | Infectious period | $1/\gamma$ | 8 | 6–10 | days | literature |
 | Basic reproduction number | $R_0$ | 15 | 12–18 | — | literature |
-| Vaccine effectiveness (1 dose) | $VE$ | 0.85 | 0.80–0.93 | — | literature |
-| Routine coverage, MCV1 | $v$ | 0.70 | 0.60–0.80 | — | DHS 2019 |
-| Population | $N$ | 250,000 | — | persons | census projection |
+| Vaccine effectiveness (one dose) | $VE$ | 0.85 | 0.80–0.93 | — | literature |
+| Routine coverage, first dose of measles-containing vaccine | $v$ | 0.70 | 0.60–0.80 | — | DHS |
+| Population size | $N$ | 250,000 | — | persons | census projection |
 
-*(Illustrative values for a measles model; check them against the literature for your setting.)*
+*Illustrative values for a measles model; values must be verified against the literature for the specific setting.*
 
-## Step 4: the analysis plan
+## Step 4: analysis plan
 
-1. **Implement** the model and check that it behaves sensibly (no negative numbers, $N$ constant when it should be, $R_0$ as expected).
-2. **Calibrate** to data (@sec-fitting, @sec-bayesian), or justify why parameters are taken from the literature.
-3. **Validate**: does the model reproduce data not used in fitting?
-4. **Scenarios**: interventions compared with the counterfactual (@sec-interventions).
-5. **Sensitivity and uncertainty** (@sec-sensitivity).
-6. **Communicate** to the decision-maker (@sec-policy).
+1. **Implementation** of the model and verification of its behaviour (no negative compartment sizes; constant $N$ where appropriate; $R_0$ consistent with the simulated growth).
+2. **Calibration** to data (@sec-fitting, @sec-bayesian), or justification for the use of literature values.
+3. **Validation** against data not used for calibration.
+4. **Scenarios** comparing interventions with a counterfactual (@sec-interventions).
+5. **Sensitivity and uncertainty analysis** (@sec-sensitivity).
+6. **Communication** of the results to decision-makers (@sec-policy).
 
-## Presenting your project idea (Day 8)
+## Presentation of project proposals (Day 8)
 
-Each group has **5 minutes** and **5 slides**, followed by 10 minutes of feedback:
+Each group presents its proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion:
 
-1. **The problem**: the public health issue and the decision.
-2. **The question**: in one sentence, using the checklist above.
-3. **The model**: flow diagram and key assumptions.
-4. **The data**: what you have, what you still need.
-5. **Expected output and timeline**: what the decision-maker will receive, and when.
+1. **Problem**: the public health issue and the decision to be informed.
+2. **Question**: formulated in one sentence, using the elements above.
+3. **Model**: flow diagram and principal assumptions.
+4. **Data**: data available and data still required.
+5. **Expected outputs and timeline**: what will be delivered to the decision-maker, and when.
 
-### Giving feedback
+### Structured feedback
 
-Peer feedback is structured around four questions:
+Peer feedback addresses four questions:
 
-- Is the question clear and relevant for a decision?
-- Is the model structure appropriate for the question (not too simple, not too complex)?
+- Is the question clear and relevant to a decision?
+- Is the model structure appropriate for the question (neither too simple nor unnecessarily complex)?
 - Are the data sufficient and available in time?
-- Is the plan feasible in the time available?
+- Is the plan feasible within the time available?
 
-Give at least one point that is strong and one suggestion for improvement.
+Each reviewer identifies at least one strength and one suggestion for improvement.
 
-## Example project ideas
+## Examples of project topics
 
-- **Cholera, Mozambique**: impact and timing of reactive oral cholera vaccination campaigns after cyclone-related outbreaks (SIWR model, @sec-adding-realism).
-- **Malaria, Ethiopia**: effect of combining indoor residual spraying and bed nets in a highland district with seasonal transmission (Ross–Macdonald model, @sec-case-malaria).
-- **Measles, Ethiopia or Nigeria**: size of the immunity gap and the need for a catch-up campaign after a period of low coverage (@sec-extending, @sec-adding-realism).
-- **TB**: impact of active case finding among household contacts (@sec-case-tb).
-- **RSV**: expected impact of maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations (@sec-case-rsv).
-- **Ebola or Marburg**: probability that an imported case leads to an outbreak, and the effect of faster isolation (@sec-outbreaks).
+- **Cholera, Mozambique**: impact and timing of reactive oral cholera vaccination campaigns following cyclone-associated outbreaks (SIWR model, @sec-adding-realism).
+- **Malaria, Ethiopia**: effect of combining indoor residual spraying and insecticide-treated nets in a highland district with seasonal transmission (Ross–Macdonald model, @sec-case-malaria).
+- **Measles, Ethiopia or Nigeria**: magnitude of the immunity gap and the need for a catch-up campaign following a period of low coverage (@sec-extending, @sec-adding-realism).
+- **Tuberculosis**: impact of active case finding among household contacts (@sec-case-tb).
+- **RSV**: expected effect of maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations (@sec-case-rsv).
+- **Ebola or Marburg virus disease**: probability that an imported case results in an outbreak, and the effect of more rapid isolation (@sec-stochastic).
 
 ## Summary
 
-- Start from the decision; formulate a specific question with population, intervention, comparator, outcome and time horizon.
-- Choose the simplest model that answers it, and draw the flow diagram first.
-- Document all parameters, their uncertainty and sources in a parameter table.
-- Plan the analysis from implementation to communication.
+- A modelling project starts from a decision; the question specifies population, intervention, comparator, outcome and time horizon.
+- The simplest adequate model should be chosen, and the flow diagram drawn before implementation.
+- All parameters, their uncertainty and their sources are documented in a parameter table.
+- The analysis plan covers implementation, calibration, validation, scenarios, sensitivity analysis and communication.

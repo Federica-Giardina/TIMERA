@@ -1,35 +1,40 @@
 # Working with R for modelling {#sec-r}
 
-*Module 1, Lesson 2 — Intro to R and RStudio, data handling, descriptive epidemiology (Days 2–3)*
+*Module 1, Lesson 2 — Introduction to R and RStudio, data management and descriptive epidemiology (Days 2–3)*
+
+```{r}
+#| include: false
+source("_common.R")
+```
 
 ::: {.callout-note}
 ## About this chapter
-The full R sessions of Days 2–3 (data handling, visualisation and descriptive epidemiology in R) are developed and taught by **Addis Ababa University (AAU)**, building on the pre-course Applied Epi tutorials. This chapter is a compact **R toolkit for modellers**: the R skills that the following chapters use. Use it as a reference.
+The R sessions of Days 2–3 (data management, visualisation and descriptive epidemiology in R) are developed and taught by **Addis Ababa University (AAU)** and build on the pre-course Applied Epi tutorials. This chapter provides a concise reference of the R elements used in the remainder of the book. Because the visualisation of data is part of the subject matter of this chapter, the plotting code is displayed here, unlike in the other chapters.
 :::
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
-After this chapter you can:
+By the end of this chapter, participants should be able to:
 
-1. Create objects, vectors and data frames, and write your own functions.
-2. Use a `for` loop to step a model forward in time.
-3. Import a dataset, aggregate a line list into an epidemic curve, and plot it with `ggplot2`.
+1. Create objects, vectors and data frames, and write simple functions.
+2. Use a `for` loop to advance a model in discrete time steps.
+3. Import a dataset, aggregate a line list into an epidemic curve and display it with `ggplot2`.
 :::
 
 ## Objects and vectors
 
 ```{r}
 N <- 1000                     # an object: population size
-gamma <- 1 / 7                # recovery rate per day (infectious period of 7 days)
+gamma <- 1 / 7                # recovery rate per day (mean infectious period of 7 days)
 days <- 0:10                  # a vector of integers
-cases <- c(1, 2, 4, 7, 12)    # a vector built with c()
-cumsum(cases)                 # cumulative cases
+cases <- c(1, 2, 4, 7, 12)    # a vector created with c()
+cumsum(cases)                 # cumulative number of cases
 cases / N * 100000            # incidence per 100,000 (vectorised arithmetic)
 ```
 
 ## Functions
 
-A function packs a calculation so you can reuse it with different inputs. Most of this book consists of small functions.
+A function encapsulates a calculation so that it can be reused with different inputs. Most of the models in this book are written as functions.
 
 ```{r}
 herd_immunity <- function(R0) {
@@ -38,9 +43,9 @@ herd_immunity <- function(R0) {
 herd_immunity(R0 = c(1.5, 3, 15))
 ```
 
-## Loops: stepping through time
+## Loops: advancing a model in time
 
-The simplest way to simulate an epidemic is to update the number of people in each state day by day. This is a **difference equation** model, and the loop below is a complete SIR model (we will explain it in @sec-sir).
+The simplest way to simulate an epidemic is to update the number of individuals in each state at every time step. This is a **difference equation** model. The loop below implements a complete SIR model in discrete time; the model itself is described in @sec-sir.
 
 ```{r}
 beta <- 0.3; gamma <- 0.1; N <- 1000
@@ -61,26 +66,25 @@ which.max(I)    # day of the peak
 
 ## Data frames and the tidyverse
 
-Model output and surveillance data are both stored as **data frames**: one row per time point (or per case), one column per variable.
+Model output and surveillance data are both stored as **data frames**, with one row per time point (or per case) and one column per variable.
 
 ```{r}
 library(tidyverse)
 sim <- tibble(day = 1:n_days, S = S, I = I, R = R)
 head(sim, 3)
 
-# Long format: one row per day and compartment, convenient for ggplot
+# Long format: one row per day and compartment, as required by ggplot2
 sim_long <- sim |>
   pivot_longer(c(S, I, R), names_to = "compartment", values_to = "n")
 
 ggplot(sim_long, aes(day, n, colour = compartment)) +
   geom_line(linewidth = 1) +
-  labs(x = "Day", y = "Number of people", colour = NULL) +
-  theme_minimal()
+  labs(x = "Day", y = "Number of persons", colour = NULL)
 ```
 
 ## From a line list to an epidemic curve
 
-Surveillance data often arrive as a **line list**: one row per case. Models need **counts per time unit**. The `outbreaks` package contains several historical line lists; here we use the 1861 measles outbreak in Hagelloch, Germany.
+Surveillance data are frequently available as a **line list**, with one row per case, whereas models require **counts per unit of time**. The `outbreaks` package contains several historical line lists; the example below uses the measles outbreak of 1861 in Hagelloch, Germany.
 
 ```{r}
 library(outbreaks)
@@ -94,11 +98,10 @@ epicurve <- linelist |>
 ggplot(epicurve, aes(date, cases)) +
   geom_col(fill = "steelblue") +
   labs(x = "Date of prodrome", y = "Daily cases",
-       title = "Measles, Hagelloch 1861") +
-  theme_minimal()
+       title = "Measles, Hagelloch 1861")
 ```
 
-Weekly aggregation is often more readable, and is the format in which many African surveillance systems (e.g. IDSR) report:
+Weekly aggregation, the format used by many integrated disease surveillance systems (IDSR), is often easier to interpret:
 
 ```{r}
 epicurve_week <- linelist |>
@@ -107,7 +110,7 @@ epicurve_week <- linelist |>
 epicurve_week
 ```
 
-## Reading your own data
+## Importing data
 
 ```{r}
 #| eval: false
@@ -115,11 +118,11 @@ library(readr)
 ebola <- read_csv("data/ebola_bdbv_2026_drc_daily.csv")
 ```
 
-Work inside an **RStudio Project** (*File → New Project*) so that file paths are relative to the project folder, and keep data, scripts and outputs in separate sub-folders.
+It is recommended to work within an **RStudio Project** (*File → New Project*), so that file paths are relative to the project folder, and to store data, scripts and outputs in separate sub-folders.
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-1. Using the Hagelloch line list, make an epidemic curve stratified by `gender` (hint: `count(date_of_prodrome, gender)` and `fill = gender`).
+1. Using the Hagelloch line list, construct an epidemic curve stratified by `gender` (hint: `count(date_of_prodrome, gender)` and `fill = gender`).
 2. Write a function `incidence_rate(cases, population, per = 1e5)` that returns the incidence per `per` persons.
 :::
 
@@ -130,8 +133,7 @@ Work inside an **RStudio Project** (*File → New Project*) so that file paths a
 linelist |>
   count(date = date_of_prodrome, gender) |>
   ggplot(aes(date, n, fill = gender)) +
-  geom_col() +
-  theme_minimal()
+  geom_col()
 
 incidence_rate <- function(cases, population, per = 1e5) {
   cases / population * per
@@ -142,11 +144,12 @@ incidence_rate(cases = 188, population = 577)
 
 ## Summary
 
-- Models in R are built from a few elements: objects, vectors, functions and loops.
-- Use data frames in *long* format for plotting with `ggplot2`.
-- Aggregate line lists into daily or weekly counts before comparing them with a model.
+- Models in R are constructed from a small number of elements: objects, vectors, functions and loops.
+- Data frames in *long* format are convenient for plotting with `ggplot2`.
+- Line lists must be aggregated into daily or weekly counts before comparison with model output.
+- Continuous-time models are solved numerically with the `deSolve` package, which is introduced in @sec-sir-ode.
 
 ## Further reading
 
-- *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — especially chapters on cleaning data, dates, epidemic curves and ggplot.
+- *The Epidemiologist R Handbook*: <https://www.epirhandbook.com>, in particular the chapters on data cleaning, dates, epidemic curves and `ggplot2`.
 - *Hands-On Programming with R*: <https://rstudio-education.github.io/hopr/>.

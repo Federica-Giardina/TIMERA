@@ -27,14 +27,15 @@ book:
     - part: "Module 2 — Applied modelling and policy"
       chapters:
         - 09-interventions.qmd
-        - 10-sensitivity.qmd
-        - 11-bayesian.qmd
-        - 12-policy.qmd
+        - 10-stochastic.qmd
+        - 11-sensitivity.qmd
+        - 12-bayesian.qmd
+        - 13-policy.qmd
     - part: "Case studies"
       chapters:
-        - 13-case-malaria.qmd
-        - 14-case-rsv.qmd
-        - 15-case-tb.qmd
+        - 14-case-malaria.qmd
+        - 15-case-rsv.qmd
+        - 16-case-tb.qmd
   appendices:
     - A-setup.qmd
     - B-project-guide.qmd
@@ -48,18 +49,10 @@ format:
     theme:
       light: cosmo
       dark: darkly
+    css: styles.css
     code-copy: true
     code-link: true
     number-depth: 2
-
-knitr:
-  opts_chunk:
-    comment: "##"
-    fig.align: center
-    fig.width: 7
-    fig.height: 4
-    message: false
-    warning: false
 
 execute:
   freeze: auto

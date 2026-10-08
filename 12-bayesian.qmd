@@ -1,0 +1,270 @@
+# Bayesian model fitting {#sec-bayesian}
+
+*Module 2, Lesson 4 — Introduction to Bayesian model fitting (Day 4)*
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+By the end of this chapter, participants should be able to:
+
+1. Explain the components of Bayes' theorem — prior, likelihood and posterior — in the context of epidemic models.
+2. Compute the posterior distribution of a single parameter on a grid.
+3. Implement a Metropolis–Hastings algorithm to fit a compartmental model to outbreak data.
+4. Assess the convergence of Markov chain Monte Carlo (MCMC) samplers with trace plots, the effective sample size and $\hat{R}$.
+5. Summarise posterior distributions and perform posterior predictive checks.
+:::
+
+```{r}
+library(deSolve)
+library(tidyverse)
+library(outbreaks)
+library(coda)
+```
+
+## Rationale for the Bayesian approach
+
+In @sec-fitting the parameter values that maximise the likelihood were obtained. The **Bayesian** approach addresses a related question: *given the data and prior knowledge, how plausible is each parameter value?* It offers three advantages for infectious disease modelling:
+
+1. **Prior knowledge** can be incorporated formally. For instance, clinical studies indicate that the infectious period of influenza lies between one and five days; this information can compensate for the limited information in the data when not all parameters are identifiable.
+2. **Uncertainty** in all parameters is described by a joint probability distribution and propagates naturally to predictions and scenarios.
+3. The approach extends to **complex models** (many parameters, hierarchical structures, missing data) for which maximum likelihood estimation is difficult.
+
+## Bayes' theorem
+
+$$
+\underbrace{p(\theta \mid y)}_{\text{posterior}} \;\propto\; \underbrace{p(y \mid \theta)}_{\text{likelihood}} \times \underbrace{p(\theta)}_{\text{prior}}
+$$
+
+- The **prior distribution** $p(\theta)$ represents knowledge about the parameters $\theta$ before observing the data.
+- The **likelihood** $p(y \mid \theta)$ is defined as in @sec-fitting.
+- The **posterior distribution** $p(\theta \mid y)$ combines both sources of information.
+
+### Grid approximation for a single parameter
+
+In a serological survey after a measles outbreak, 34 of 120 children tested positive. The proportion $\pi$ infected is to be estimated. With a single parameter, the product of prior and likelihood can be evaluated on a grid of values. The prior, a Beta(4, 16) distribution, represents the belief — based on a previous outbreak — that the attack rate is approximately 20%.
+
+```{r}
+grid <- tibble(pi = seq(0.001, 0.999, length.out = 1000)) |>
+  mutate(prior = dbeta(pi, 4, 16),                        # prior centred on 20%
+         likelihood = dbinom(34, 120, pi),
+         posterior = prior * likelihood,
+         across(c(prior, likelihood, posterior), \(x) x / sum(x)))   # normalisation
+
+# Posterior mean and 95% credible interval
+post_draws <- sample(grid$pi, 1e4, replace = TRUE, prob = grid$posterior)
+c(mean = mean(post_draws), quantile(post_draws, c(0.025, 0.975)))
+```
+
+```{r}
+#| label: fig-grid
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Prior distribution, scaled likelihood and posterior distribution of the proportion infected (34 positive of 120 tested)."
+grid |>
+  pivot_longer(-pi) |>
+  mutate(name = factor(name, levels = c("prior", "likelihood", "posterior"),
+                       labels = c("Prior", "Likelihood (scaled)", "Posterior"))) |>
+  ggplot(aes(pi, value, colour = name)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(xlim = c(0, 0.6)) +
+  labs(x = "Proportion infected", y = "Density (normalised)", colour = NULL)
+```
+
+The posterior distribution lies between the prior and the likelihood, closer to the latter because 120 observations carry more information than the prior (@fig-grid).
+
+Grid approximation is feasible for one or two parameters. For larger numbers of parameters the number of grid points becomes prohibitive, and **Markov chain Monte Carlo (MCMC)** methods are used instead.
+
+## MCMC: the Metropolis–Hastings algorithm
+
+MCMC methods generate a sequence (*chain*) of parameter values whose distribution converges to the posterior distribution. The **random-walk Metropolis–Hastings** algorithm proceeds as follows:
+
+1. Choose an initial value $\theta_0$.
+2. Propose a new value $\theta^* = \theta_{i} + \varepsilon$, where $\varepsilon$ is a small random perturbation.
+3. Compute the ratio $a = \dfrac{p(y \mid \theta^*) \, p(\theta^*)}{p(y \mid \theta_i) \, p(\theta_i)}$.
+4. Accept $\theta^*$ with probability $\min(1, a)$; otherwise retain $\theta_i$.
+5. Repeat steps 2–4 a large number of times.
+
+Proposals with a higher posterior density are always accepted; proposals with a lower density are accepted with a probability that decreases with the ratio. In the long run, the chain visits each region of the parameter space in proportion to its posterior probability.
+
+### Application to the boarding school data
+
+$R_0$ and the infectious period $D = 1/\gamma$ of the SIR model are estimated with the following priors:
+
+- $R_0 \sim \text{Uniform}(1, 10)$, representing limited prior knowledge;
+- $D \sim \text{Gamma}$ with mean 2 days and standard deviation 1 day, representing prior knowledge on influenza.
+
+The sampler operates on the logarithm of the parameters, so that proposals cannot be negative; this requires the addition of the logarithm of the Jacobian of the transformation to the log-posterior.
+
+```{r}
+school <- influenza_england_1978_school |>
+  mutate(time = as.numeric(date - min(date)) + 1)
+
+sir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    list(c(-beta * S * I / N, beta * S * I / N - gamma * I, gamma * I))
+  })
+}
+
+log_posterior <- function(log_theta) {
+  R0 <- exp(log_theta[1]); D <- exp(log_theta[2])
+  log_prior <- dunif(R0, 1, 10, log = TRUE) +
+    dgamma(D, shape = 4, rate = 2, log = TRUE)          # mean 2, SD 1
+  if (!is.finite(log_prior)) return(-Inf)
+  out <- ode(c(S = 762, I = 1, R = 0), c(0, school$time), sir_model,
+             c(beta = R0 / D, gamma = 1 / D))
+  pred <- pmax(out[-1, "I"], 1e-6)
+  log_lik <- sum(dpois(school$in_bed, pred, log = TRUE))
+  log_lik + log_prior + sum(log_theta)                  # + log Jacobian of the transformation
+}
+
+metropolis <- function(log_post, init, n_iter, step) {
+  k <- length(init)
+  chain <- matrix(NA, n_iter, k)
+  current <- init
+  current_lp <- log_post(current)
+  accepted <- 0
+  for (i in 1:n_iter) {
+    proposal <- current + rnorm(k, 0, step)
+    proposal_lp <- log_post(proposal)
+    if (log(runif(1)) < proposal_lp - current_lp) {
+      current <- proposal; current_lp <- proposal_lp
+      accepted <- accepted + 1
+    }
+    chain[i, ] <- current
+  }
+  attr(chain, "acceptance") <- accepted / n_iter
+  chain
+}
+```
+
+Three chains are run from different initial values:
+
+```{r}
+set.seed(123)
+starts <- list(log(c(2, 1)), log(c(5, 3)), log(c(3, 1.5)))
+chains <- map(starts, \(s) metropolis(log_posterior, s, n_iter = 4000, step = c(0.02, 0.02)))
+sapply(chains, attr, "acceptance")     # acceptance rates of roughly 0.2-0.4 are desirable
+```
+
+## Assessment of convergence
+
+Before the samples are used, it must be verified that the chains have **converged** to the posterior distribution and **mix** well. The initial part of each chain (*burn-in*), during which the chain moves away from its starting value, is discarded.
+
+```{r}
+#| label: fig-trace
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Trace plots of three chains for $R_0$ and the infectious period $D$ (back-transformed). The first 1,000 iterations (left of the dashed line) are discarded as burn-in."
+traces <- map_dfr(seq_along(chains), function(j) {
+  tibble(iteration = seq_len(nrow(chains[[j]])),
+         R0 = exp(chains[[j]][, 1]), D = exp(chains[[j]][, 2]), chain = factor(j))
+})
+traces |>
+  pivot_longer(c(R0, D)) |>
+  ggplot(aes(iteration, value, colour = chain)) +
+  geom_line(alpha = 0.7) +
+  geom_vline(xintercept = 1000, linetype = 2) +
+  facet_wrap(~name, scales = "free_y", ncol = 1) +
+  labs(x = "Iteration", y = NULL, colour = "Chain")
+```
+
+```{r}
+burn <- 1000
+mcmc_chains <- mcmc.list(map(chains, function(ch) {
+  mcmc(cbind(R0 = exp(ch[-(1:burn), 1]), D = exp(ch[-(1:burn), 2])))
+}))
+gelman.diag(mcmc_chains)     # R-hat: values close to 1 (< 1.05) indicate convergence
+effectiveSize(mcmc_chains)   # effective number of independent samples
+```
+
+- **Trace plots** should show overlapping chains without trends (@fig-trace).
+- **$\hat{R}$** (the Gelman–Rubin statistic) compares the variability within and between chains; values below 1.05 are consistent with convergence.
+- The **effective sample size** accounts for autocorrelation; at least several hundred effective samples are recommended.
+
+## Summary of the posterior distribution
+
+```{r}
+posterior <- as_tibble(as.matrix(mcmc_chains))
+summary(mcmc_chains)$quantiles
+```
+
+```{r}
+#| label: fig-posterior
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Posterior distributions of $R_0$ and of the infectious period $D$. The dashed line shows the prior distribution of $D$."
+posterior |>
+  pivot_longer(everything()) |>
+  ggplot(aes(value)) +
+  geom_density(fill = "#0072B2", alpha = 0.4, colour = "#0072B2") +
+  geom_line(data = tibble(name = "D", value = seq(1.5, 3, by = 0.01),
+                          prior = dgamma(value, 4, 2)),
+            aes(value, prior), linetype = 2) +
+  facet_wrap(~name, scales = "free") +
+  labs(x = NULL, y = "Density")
+```
+
+## Posterior predictive check
+
+The adequacy of the fitted model is assessed by simulating observations from the model for a large number of posterior draws, including Poisson observation noise, and comparing the simulated with the observed data.
+
+```{r}
+set.seed(1)
+draws <- slice_sample(posterior, n = 200)
+times_obs <- 1:14
+pp <- map_dfr(seq_len(nrow(draws)), function(i) {
+  out <- ode(c(S = 762, I = 1, R = 0), c(0, times_obs), sir_model,
+             c(beta = draws$R0[i] / draws$D[i], gamma = 1 / draws$D[i]))
+  tibble(time = times_obs, sim = rpois(length(times_obs), out[-1, "I"]))
+}) |>
+  group_by(time) |>
+  summarise(median = median(sim), lo = quantile(sim, 0.025), hi = quantile(sim, 0.975))
+```
+
+```{r}
+#| label: fig-ppc
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Posterior predictive check: median and 95% interval of simulated observations based on 200 posterior draws (line and band), and observed data (points)."
+ggplot(pp, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#0072B2", alpha = 0.25) +
+  geom_line(aes(y = median), colour = "#0072B2", linewidth = 1) +
+  geom_point(data = school, aes(time, in_bed), size = 2) +
+  labs(x = "Day", y = "Boys confined to bed")
+```
+
+::: {.callout-tip icon="false"}
+## Exercise
+1. Replace the informative prior for $D$ by a vague prior, `dunif(D, 0.1, 20, log = TRUE)`. How do the posterior distributions change? Why does the prior have little influence in this example?
+2. Replace the Poisson likelihood by a negative binomial likelihood with dispersion parameter $k$, estimating $\log k$ as a third parameter with a vague prior. How do the credible intervals change?
+3. Run the sampler with step sizes `c(0.2, 0.2)` and `c(0.001, 0.001)`. Examine the acceptance rate and the trace plots, and explain the problems that arise.
+:::
+
+## Software for Bayesian inference
+
+Writing a sampler is instructive, but dedicated software is recommended for applied work:
+
+| Software | Characteristics |
+|---|---|
+| **Stan** (`rstan`, `cmdstanr`) | Hamiltonian Monte Carlo; efficient for continuous parameters; built-in ODE solvers |
+| **`EpiNow2`** | Bayesian estimation of $R_t$ and nowcasting, accounting for delays |
+| **`odin` with `monty` / `mcstate`** | fast compartmental models and particle MCMC for stochastic models |
+| **`BayesianTools`** | general-purpose MCMC samplers for user-defined likelihoods |
+
+## Summary
+
+- The posterior distribution is proportional to the product of likelihood and prior; priors allow external knowledge to be incorporated.
+- Grid approximation is feasible for one or two parameters; MCMC is required for more.
+- The Metropolis–Hastings algorithm proposes new values and accepts or rejects them according to the ratio of posterior densities.
+- Convergence (trace plots, $\hat{R}$, effective sample size) and model adequacy (posterior predictive checks) must always be assessed.
+
+## Further reading
+
+- @bjornstad2023, chapter on Bayesian inference for epidemic models.
+- Gelman A. et al., *Bayesian Data Analysis*, 3rd edition (CRC Press, 2013), chapters 1–2 and 11.
+- McElreath R., *Statistical Rethinking*, 2nd edition (CRC Press, 2020), chapters 2–4.

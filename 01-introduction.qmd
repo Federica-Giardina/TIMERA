@@ -1,134 +1,147 @@
-# Why model infectious diseases? {#sec-intro}
+# Introduction to infectious disease modelling {#sec-intro}
 
 *Module 1, Lesson 1 — Orientation and modelling overview*
 
+```{r}
+#| include: false
+source("_common.R")
+```
+
 ::: {.callout-tip icon="false"}
 ## Learning objectives
-After this chapter you can:
+By the end of this chapter, participants should be able to:
 
-1. Explain what a mathematical model of an infectious disease is, and how it differs from a statistical model.
-2. Give examples of questions that models have answered for public health in Africa and elsewhere.
-3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial interval, the basic and effective reproduction number.
-4. Distinguish between deterministic and stochastic, compartmental and individual-based models.
-5. Describe the modelling cycle and the main limitations of models.
+1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
+2. Give examples of public health questions that have been addressed with transmission models.
+3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
+4. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
+5. Describe the modelling cycle and the principal limitations of models.
 :::
 
-## Infectious diseases are different
+## The distinctive nature of infectious diseases
 
-In most of epidemiology, the outcome of one person does not depend on the outcome of another: my risk of diabetes does not depend on whether my neighbour has diabetes. For infectious diseases this is not true. **Cases cause cases.** My risk of measles depends on how many of the people I meet are infectious *today*, which in turn depends on how many people were infected last week, and on how many people are immune.
+In most areas of epidemiology, the outcome of one individual is assumed to be independent of the outcomes of others: the risk of diabetes in one person does not depend on whether a neighbour has diabetes. For infectious diseases this assumption does not hold, because **cases generate further cases**. The risk of measles infection for a given individual depends on the number of infectious persons encountered, which in turn depends on the number of infections that occurred in the preceding days and on the proportion of the population that is immune.
 
-This **dependence between events** has three consequences that make infectious diseases special:
+This **dependence between events** has three important consequences:
 
-1. **Non-linear dynamics.** Incidence can grow exponentially, peak and decline even without any intervention, simply because susceptible people are used up.
-2. **Indirect effects.** Vaccinating one person also protects the people they would otherwise have infected (herd immunity). The effect of an intervention at population level is therefore *larger* than the sum of its effects on the individuals who receive it.
-3. **Thresholds.** Below a critical level of transmission, an infection cannot persist. A small change in coverage of an intervention can make the difference between elimination and continued transmission.
+1. **Non-linear dynamics.** Incidence may increase exponentially, reach a peak and decline in the absence of any intervention, as a result of the depletion of susceptible individuals.
+2. **Indirect effects.** Vaccination of one individual also protects those whom that individual would otherwise have infected (herd protection). The population-level effect of an intervention can therefore exceed the sum of its effects on the individuals who receive it.
+3. **Thresholds.** Below a critical level of transmission an infection cannot persist. A modest change in the coverage of an intervention may determine whether transmission is interrupted or sustained.
 
-Standard statistical methods describe *what has happened* in the data. Mathematical (or *mechanistic*, or *transmission*) models describe *how transmission happens*, and can therefore be used to explore what *would* happen under different conditions: a different vaccination coverage, a school closure, a faster case-finding strategy.
+Statistical models describe patterns in observed data. Mathematical models — also referred to as *mechanistic* or *transmission* models — describe the process by which transmission occurs, and can therefore be used to explore what *would* happen under conditions that have not been observed, such as a different vaccination coverage, the closure of schools or a faster case-finding strategy.
 
 | | Statistical model | Mathematical (transmission) model |
 |---|---|---|
-| Starts from | the data | the biology and the transmission process |
-| Typical question | Is X associated with Y? What is the trend? | What happens if we change X? |
-| Assumes independence of cases? | usually yes | no — infection depends on who is infectious |
-| Main strength | estimating associations from data | exploring scenarios, counterfactuals, indirect effects |
-| Main weakness | cannot extrapolate beyond observed conditions | results depend heavily on structural assumptions |
+| Point of departure | observed data | biological and transmission process |
+| Typical question | Is X associated with Y? What is the trend? | What would happen if X were changed? |
+| Independence of cases | usually assumed | not assumed: infection risk depends on the number of infectious individuals |
+| Principal strength | estimation of associations | exploration of scenarios, counterfactuals and indirect effects |
+| Principal limitation | limited extrapolation beyond observed conditions | results depend on structural assumptions |
 
-In practice the two are complementary: we use statistics to estimate the parameters of transmission models from data (@sec-fitting, @sec-bayesian).
+The two approaches are complementary: statistical methods are used to estimate the parameters of transmission models from data (@sec-fitting, @sec-bayesian).
 
-## A short history
+## Historical development
 
-- **1760 — Daniel Bernoulli** used a mathematical model to show that variolation against smallpox, despite its risk, would increase life expectancy by about three years [@bernoulli1766]. This is the first known use of a model to evaluate an intervention.
-- **1911 — Ronald Ross** showed that malaria could be eliminated without killing every mosquito: it is sufficient to bring the mosquito population below a *threshold* [@ross1911]. This was later developed by George Macdonald into the Ross–Macdonald model, which still underlies malaria control policy (@sec-case-malaria).
-- **1927 — Kermack and McKendrick** formulated the SIR model and showed that an epidemic stops before everybody has been infected [@kermack1927]. We study this model in @sec-sir.
-- **1970s–1990s — Anderson and May** brought models into mainstream public health: vaccination programmes, HIV, helminths [@anderson1991].
-- **2000s–today** — models informed the response to SARS, pandemic influenza, Ebola in West Africa [@who2014ebola], cholera, COVID-19 and mpox, and are used routinely to plan vaccination, malaria and TB programmes.
+- **1760 — Daniel Bernoulli** used a mathematical model to demonstrate that variolation against smallpox, despite its risks, would increase life expectancy by approximately three years [@bernoulli1766]. This is the earliest known use of a model to evaluate a public health intervention.
+- **1911 — Ronald Ross** showed that malaria transmission could be interrupted without eliminating all mosquitoes, provided that the mosquito population was reduced below a *threshold* density [@ross1911]. George Macdonald subsequently extended this work into the Ross–Macdonald model, which continues to underpin malaria control policy (@sec-case-malaria).
+- **1927 — Kermack and McKendrick** formulated the SIR model and showed that an epidemic terminates before all susceptible individuals have been infected [@kermack1927] (@sec-sir).
+- **1970s–1990s — Anderson and May** established the use of models in public health, including vaccination programmes, HIV and helminth infections [@anderson1991].
+- **2000s to present** — models have informed the response to SARS, pandemic influenza, Ebola virus disease in West Africa [@who2014ebola], cholera, COVID-19 and mpox, and are used routinely in the planning of vaccination, malaria and tuberculosis programmes.
 
-## What models are used for
+## Applications of models in public health
 
-Modelling questions in public health usually fall into one of four groups:
+Modelling questions in public health generally belong to one of four categories:
 
 | Purpose | Example question | Chapter |
 |---|---|---|
-| **Understanding** | Why do measles epidemics occur every 2–3 years? Why did the cholera outbreak stop? | @sec-sir, @sec-extending |
-| **Estimating** | What is $R_0$ of this new pathogen? Is the outbreak still growing? | @sec-fitting, @sec-outbreaks |
-| **Projecting / forecasting** | How many hospital beds will we need in four weeks? | @sec-outbreaks |
-| **Evaluating interventions** | Which vaccination strategy prevents most deaths? What is the impact of bed nets plus seasonal malaria chemoprevention? | @sec-interventions, case studies |
+| **Understanding** | Why do measles epidemics recur every two to three years? Why did a cholera outbreak end? | @sec-sir, @sec-extending |
+| **Estimation** | What is $R_0$ of a newly emerged pathogen? Is the outbreak still growing? | @sec-fitting, @sec-outbreaks |
+| **Projection and forecasting** | How many hospital beds will be required in four weeks? | @sec-outbreaks |
+| **Evaluation of interventions** | Which vaccination strategy averts the most deaths? What is the combined effect of insecticide-treated nets and seasonal malaria chemoprevention? | @sec-interventions, case studies |
 
 ::: {.callout-important}
 ## Key point
-Start from the **public health question**, not from the model. The question decides which model is appropriate, what data are needed and what output is useful for the decision-maker.
+A modelling study should start from the **public health question**, not from the model. The question determines the appropriate model structure, the data required and the form of output that is useful to the decision-maker.
 :::
 
 ## Key epidemiological quantities
 
-The natural history of an infection has two parallel timelines: one for **infectiousness** and one for **symptoms**.
+The natural history of an infection comprises two parallel timelines, one concerning **infectiousness** and the other concerning **symptoms** (@fig-natural-history).
 
 ```{r}
 #| label: fig-natural-history
-#| fig-cap: "The natural history of infection. The latent period ends when the person becomes infectious; the incubation period ends when symptoms start. For some diseases (e.g. influenza, COVID-19) infectiousness starts before symptoms; for others (e.g. Ebola, SARS) it starts at or after symptom onset."
-#| fig-height: 3
-library(ggplot2)
-timeline <- data.frame(
-  track = factor(c("Infectiousness", "Infectiousness", "Infectiousness",
-                   "Symptoms", "Symptoms", "Symptoms"),
-                 levels = c("Symptoms", "Infectiousness")),
-  phase = c("Latent period", "Infectious period", "Non-infectious",
-            "Incubation period", "Symptomatic", "Recovered"),
+#| echo: false
+#| fig-height: 2.8
+#| fig-cap: "Natural history of infection. The latent period ends when the infected person becomes infectious; the incubation period ends at symptom onset. For some infections (e.g. influenza, COVID-19) infectiousness begins before symptom onset; for others (e.g. Ebola virus disease, SARS) it begins at or after symptom onset. Durations are illustrative."
+segments <- data.frame(
+  track = c("Infectiousness", "Infectiousness", "Infectiousness",
+            "Clinical course", "Clinical course", "Clinical course"),
+  phase = c("Latent period", "Infectious period", "Not infectious",
+            "Incubation period", "Symptomatic period", "Recovered"),
   start = c(0, 3, 10, 0, 5, 12),
-  end   = c(3, 10, 14, 5, 12, 14)
+  end   = c(3, 10, 14, 5, 12, 14),
+  fill  = c("#fde9c8", "#f8d3cf", "#eeeeee", "#fde9c8", "#f8d3cf", "#d8eed8")
 )
-ggplot(timeline) +
-  geom_rect(aes(xmin = start, xmax = end, ymin = as.numeric(track) - 0.35,
-                ymax = as.numeric(track) + 0.35, fill = phase), colour = "white") +
-  geom_text(aes(x = (start + end) / 2, y = as.numeric(track), label = phase), size = 3.2) +
-  scale_y_continuous(breaks = 1:2, labels = levels(timeline$track)) +
-  scale_fill_brewer(palette = "Pastel1", guide = "none") +
-  annotate("text", x = 0, y = 2.6, label = "infection", hjust = 0, size = 3) +
+segments$y <- ifelse(segments$track == "Infectiousness", 2, 1)
+ggplot(segments) +
+  geom_rect(aes(xmin = start, xmax = end, ymin = y - 0.32, ymax = y + 0.32, fill = fill),
+            colour = "white", linewidth = 1) +
+  geom_text(aes(x = (start + end) / 2, y = y, label = phase), size = 3.4) +
+  scale_fill_identity() +
+  annotate("segment", x = 0, xend = 0, y = 0.55, yend = 2.45, linetype = 2, colour = "grey40") +
+  annotate("text", x = 0, y = 2.6, label = "Infection", size = 3.4, hjust = 0) +
+  annotate("segment", x = 5, xend = 5, y = 0.55, yend = 1.4, linetype = 3, colour = "grey40") +
+  annotate("text", x = 5, y = 0.45, label = "Symptom onset", size = 3.4) +
+  scale_y_continuous(breaks = 1:2, labels = c("Clinical course", "Infectiousness"),
+                     limits = c(0.35, 2.7)) +
+  scale_x_continuous(breaks = seq(0, 14, 2)) +
   labs(x = "Days since infection", y = NULL) +
-  theme_minimal()
+  theme(panel.grid.major.y = element_blank())
 ```
 
-- **Latent period**: from infection to becoming infectious.
-- **Incubation period**: from infection to symptom onset. Usually *observable* (if the time of exposure is known).
-- **Infectious period**: the time during which a person can transmit.
-- **Generation interval**: the time between infection of a case and infection of the people they infect. This determines how *fast* an epidemic grows.
-- **Serial interval**: the time between symptom onset of a case and symptom onset of the people they infect. Easier to observe than the generation interval, and often used in its place.
+- **Latent period**: the interval from infection to the onset of infectiousness.
+- **Incubation period**: the interval from infection to symptom onset. It is observable when the time of exposure is known.
+- **Infectious period**: the interval during which an infected person can transmit the pathogen.
+- **Generation interval**: the interval between the infection of a case and the infection of the persons whom that case infects. It determines the *speed* of epidemic growth.
+- **Serial interval**: the interval between symptom onset in a case and symptom onset in the persons whom that case infects. It is more readily observed than the generation interval and is frequently used as a proxy for it.
 
 ### The reproduction number
 
-The **basic reproduction number** $R_0$ is the average number of secondary infections caused by one typical infectious person in a *fully susceptible* population. It can be written as the product of three quantities:
+The **basic reproduction number** $R_0$ is the average number of secondary infections generated by one typical infectious individual in a *fully susceptible* population. It can be expressed as the product of three quantities:
 
 $$
 R_0 = \underbrace{c}_{\text{contacts per day}} \times \underbrace{p}_{\text{probability of transmission per contact}} \times \underbrace{D}_{\text{duration of infectiousness (days)}}
 $$
 
-This decomposition is useful because each factor corresponds to a family of interventions:
+This decomposition is useful because each factor corresponds to a class of interventions:
 
-- **reduce contacts** $c$: isolation, quarantine, school closure, safe burials;
-- **reduce transmission per contact** $p$: condoms, masks, bed nets, hand washing, water treatment;
-- **reduce the duration of infectiousness** $D$: early diagnosis and treatment (TB, malaria), case finding.
+- **reduction of contacts** $c$: isolation, quarantine, school closure, safe burials;
+- **reduction of the probability of transmission per contact** $p$: condoms, face masks, insecticide-treated nets, hand hygiene, water treatment;
+- **reduction of the duration of infectiousness** $D$: early diagnosis and treatment (e.g. tuberculosis, malaria), active case finding.
 
-The **effective reproduction number** $R_t$ (or $R_e$) is the average number of secondary cases per case at time $t$, when part of the population is already immune and control measures may be in place. If $R_t > 1$ the epidemic grows; if $R_t < 1$ it declines.
+The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average number of secondary cases per case at time $t$, when part of the population is immune and control measures may be in place. The epidemic grows if $R_t > 1$ and declines if $R_t < 1$.
 
-```{r}
-#| label: tbl-R0
-#| tbl-cap: "Approximate basic reproduction numbers and generation times. Values vary between settings and studies."
-knitr::kable(data.frame(
-  Disease = c("Measles", "Pertussis", "Varicella", "Mumps", "Rubella",
-              "Smallpox", "COVID-19 (ancestral strain)", "Ebola", "Pandemic influenza",
-              "Seasonal influenza"),
-  R0 = c("12–18", "12–17", "8–10", "4–7", "5–7", "4–6", "2–3", "1.5–2.5", "1.4–2", "1.2–1.5"),
-  `Generation time (days)` = c("12", "20", "15", "18", "18", "18", "5–6", "15", "3", "3"),
-  check.names = FALSE
-))
-```
+: Approximate basic reproduction numbers and generation times. Values vary between settings and studies [@anderson1991; @vynnycky2010]. {#tbl-R0}
+
+| Disease | $R_0$ | Generation time (days) |
+|---|---|---|
+| Measles | 12–18 | 12 |
+| Pertussis | 12–17 | 20 |
+| Varicella | 8–10 | 15 |
+| Mumps | 4–7 | 18 |
+| Rubella | 5–7 | 18 |
+| Smallpox | 4–6 | 18 |
+| COVID-19 (ancestral strain) | 2–3 | 5–6 |
+| Ebola virus disease | 1.5–2.5 | 15 |
+| Pandemic influenza | 1.4–2 | 3 |
+| Seasonal influenza | 1.2–1.5 | 3 |
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-In a population, each person has on average 10 contacts per day, the probability of transmission per contact is 2%, and people are infectious for 7 days.
+In a given population, each person has on average 10 contacts per day, the probability of transmission per contact is 2%, and infected persons remain infectious for 7 days.
 
-1. What is $R_0$?
-2. An intervention halves the number of contacts. What is $R_0$ now? Will the epidemic grow?
+1. Calculate $R_0$.
+2. An intervention halves the number of contacts. Calculate the reproduction number under the intervention. Will the epidemic grow?
 :::
 
 ::: {.callout-note collapse="true"}
@@ -139,64 +152,52 @@ c_contacts <- 10; p <- 0.02; D <- 7
 c_contacts * p * D
 (c_contacts / 2) * p * D
 ```
-$R_0 = 1.4$. Halving contacts gives $R = 0.7 < 1$: the epidemic declines.
+$R_0 = 1.4$. Halving the number of contacts yields $R = 0.7 < 1$; the epidemic declines.
 :::
 
-## Types of models
+## Classification of models
 
-| Choice | Option A | Option B |
+| Dimension | Option A | Option B |
 |---|---|---|
-| Randomness | **Deterministic**: same input → same output; describes the *average* behaviour | **Stochastic**: includes chance; each run is different. Needed for small numbers (start of an outbreak, elimination) |
-| Unit | **Compartmental** (population-based): people grouped by infection state (S, I, R) | **Individual-based** (agent-based): each person simulated separately |
-| Time | **Continuous** (differential equations) | **Discrete** (difference equations, daily or weekly steps) |
-| Structure | **Homogeneous mixing**: everybody meets everybody with the same probability | **Heterogeneous**: age, space, risk groups, networks |
+| Randomness | **Deterministic**: identical inputs yield identical outputs; the model describes average behaviour | **Stochastic**: chance events are represented; each simulation differs. Required when numbers are small (introductions, elimination) |
+| Unit of analysis | **Compartmental** (population-based): individuals are grouped by infection status (S, I, R) | **Individual-based** (agent-based): each individual is simulated separately |
+| Time | **Continuous** (differential equations) | **Discrete** (difference equations with daily or weekly time steps) |
+| Population structure | **Homogeneous mixing**: all individuals are equally likely to have contact with one another | **Heterogeneous mixing**: structure by age, space, risk group or contact network |
 
-A useful rule is: **use the simplest model that can answer the question.** More complex models need more parameters, each with its own uncertainty, and are harder to understand and to check.
-
-> "All models are wrong, but some are useful." — George Box
+A general principle is to **use the simplest model that is adequate for the question**. Each additional parameter introduces additional uncertainty, and complex models are more difficult to interpret and to validate.
 
 ## The modelling cycle
 
-```{mermaid}
-%%| label: fig-cycle
-%%| fig-cap: "The modelling cycle."
-flowchart LR
-  Q[Public health question] --> A[Assumptions and model structure]
-  A --> P[Parameters from literature and data]
-  P --> I[Implement in R]
-  I --> V[Validate against data]
-  V -->|does not fit| A
-  V --> S[Scenarios and interventions]
-  S --> C[Communicate results and uncertainty]
-  C --> Q
-```
+Model development is an iterative process (@fig-cycle).
 
-1. **Question**: who will use the result, for which decision, and when?
-2. **Assumptions and structure**: which compartments, which routes of transmission, which population groups?
-3. **Parameters**: from the literature, from your own data, or estimated by fitting.
+![The modelling cycle. Model development is iterative: if the model does not reproduce the observed data, its assumptions and structure are revised.](images/modelling_cycle.svg){#fig-cycle .diagram width=75%}
+
+1. **Question**: who will use the result, for which decision, and by when?
+2. **Assumptions and structure**: which compartments, transmission routes and population groups are required?
+3. **Parameters**: obtained from the literature or from local data, or estimated by fitting.
 4. **Implementation**: in this course, in R.
-5. **Validation**: does the model reproduce the data it was not fitted to? Does it behave sensibly?
-6. **Scenarios**: compare interventions, always against a counterfactual.
-7. **Communication**: results, assumptions and uncertainty, in a form the decision-maker can use (@sec-policy).
+5. **Calibration and validation**: does the model reproduce data that were not used for fitting? Does it behave plausibly?
+6. **Scenarios**: interventions are compared with a counterfactual.
+7. **Communication**: results, assumptions and uncertainty are presented in a form that is useful to the decision-maker (@sec-policy).
 
 ## Limitations
 
-Models are only as good as their assumptions and data. Common pitfalls are:
+The validity of model results depends on the underlying assumptions and data. Common pitfalls include:
 
-- **Garbage in, garbage out**: biased surveillance data (under-reporting, reporting delays, changes in testing) lead to biased estimates.
-- **Over-complexity**: many parameters that cannot be estimated from the data.
-- **False precision**: presenting a single number without uncertainty.
-- **Structural uncertainty**: two plausible models can give very different answers. Report the assumptions and, where possible, compare models.
+- **Biased input data**: under-reporting, reporting delays and changes in testing practices lead to biased estimates.
+- **Excessive complexity**: models with many parameters that cannot be estimated from the available data.
+- **Spurious precision**: presentation of point estimates without measures of uncertainty.
+- **Structural uncertainty**: alternative plausible model structures may yield different conclusions. Assumptions should be stated explicitly and, where possible, alternative structures should be compared.
 
 ## Summary
 
-- Infectious diseases are special because cases cause cases: this produces non-linear dynamics, indirect effects and thresholds.
-- Transmission models describe the mechanism of spread and can explore *what if* scenarios.
-- $R_0 = c \times p \times D$ links transmission to interventions; $R_t$ tells us whether an outbreak is growing.
-- Choose the simplest model that answers the question, and be explicit about its assumptions.
+- Infectious diseases differ from non-communicable diseases because cases generate further cases, which gives rise to non-linear dynamics, indirect effects and thresholds.
+- Transmission models describe the mechanism of spread and allow the exploration of counterfactual scenarios.
+- The decomposition $R_0 = c \times p \times D$ links transmission to interventions; $R_t$ indicates whether an outbreak is growing or declining.
+- The simplest model adequate for the question should be preferred, and its assumptions should be stated explicitly.
 
 ## Further reading
 
 - Vynnycky and White, *An Introduction to Infectious Disease Modelling*, chapters 1–2 [@vynnycky2010].
-- Bjørnstad et al., *Modeling infectious epidemics*, Nature Methods [@bjornstad2020sir] — a two-page introduction.
-- The online book *Equations of Disease*: <https://equationsofdisease.com>.
+- Bjørnstad et al., *Modeling infectious epidemics* [@bjornstad2020sir].
+- *Equations of Disease*: <https://equationsofdisease.com>.

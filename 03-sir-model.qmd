@@ -2,55 +2,54 @@
 
 *Module 1, Lesson 3 — Introduction to compartmental models (Day 4)*
 
+```{r}
+#| include: false
+source("_common.R")
+```
+
 ::: {.callout-tip icon="false"}
 ## Learning objectives
-After this chapter you can:
+By the end of this chapter, participants should be able to:
 
 1. Draw the flow diagram of the SIR model and write down its equations.
-2. Explain the meaning and units of the transmission rate $\beta$, the recovery rate $\gamma$ and $R_0 = \beta/\gamma$.
-3. Implement and solve the SIR model in R with `deSolve`.
-4. Explain the epidemic threshold, why epidemics stop before everybody is infected, and calculate the final size and the herd immunity threshold.
-5. Compare the SIR model with outbreak data "by eye".
+2. Explain the meaning and units of the transmission rate $\beta$, the recovery rate $\gamma$ and the basic reproduction number $R_0 = \beta/\gamma$.
+3. Implement and solve the SIR model in R using the `deSolve` package.
+4. Explain the epidemic threshold and the reasons why an epidemic terminates before all individuals are infected, and calculate the final size and the herd immunity threshold.
+5. Compare the output of the SIR model with outbreak data.
 :::
 
 ## Compartments
 
-A compartmental model divides the population into groups (**compartments**) according to their infection status, and describes the **flows** of people between them. The SIR model has three compartments:
+A compartmental model divides the population into groups (**compartments**) according to infection status and describes the **flows** of individuals between them. The SIR model comprises three compartments (@fig-sir-diagram):
 
-- **S**usceptible: can be infected;
-- **I**nfectious: infected and able to transmit;
-- **R**ecovered (or **R**emoved): immune, or dead, and no longer involved in transmission.
+- **S**usceptible: individuals who can be infected;
+- **I**nfectious: individuals who are infected and can transmit the infection;
+- **R**ecovered (or **R**emoved): individuals who are immune, or who have died, and no longer participate in transmission.
 
-```{mermaid}
-%%| label: fig-sir-diagram
-%%| fig-cap: "Flow diagram of the SIR model. The force of infection λ = βI/N depends on the number of infectious people."
-flowchart LR
-  S((S)) -->|"λ = β I / N"| I((I))
-  I -->|"γ"| R((R))
-```
+![Flow diagram of the SIR model. Susceptible individuals become infected at the per capita rate $\lambda = \beta I/N$ (the force of infection), and infectious individuals recover at the per capita rate $\gamma$.](images/sir.svg){#fig-sir-diagram .diagram width=80%}
 
-The model makes some strong **assumptions**:
+The model rests on several simplifying **assumptions**:
 
-1. The population is **closed**: no births, deaths or migration (reasonable for a short outbreak).
-2. **Homogeneous mixing**: every person is equally likely to meet every other person.
-3. Infected people are **immediately infectious** (no latent period — we add one in @sec-extending).
-4. Recovery gives **lifelong immunity**.
-5. The time spent infectious is **exponentially distributed** with mean $1/\gamma$.
-6. Numbers are large enough to ignore chance (**deterministic**; see @sec-outbreaks for stochastic models).
+1. The population is **closed**: there are no births, deaths or migration (a reasonable approximation for a short outbreak).
+2. Mixing is **homogeneous**: each individual is equally likely to have contact with every other individual.
+3. Infected individuals become **infectious immediately** (a latent period is added in @sec-extending).
+4. Recovery confers **lifelong immunity**.
+5. The duration of infectiousness follows an **exponential distribution** with mean $1/\gamma$.
+6. Population sizes are sufficiently large for chance effects to be ignored (the model is **deterministic**; stochastic models are treated in @sec-stochastic).
 
 ## The force of infection
 
-How many susceptible people become infected per day? Each susceptible person makes $c$ contacts per day. A fraction $I/N$ of these contacts is with an infectious person, and each such contact transmits with probability $p$. The rate at which one susceptible person becomes infected, the **force of infection**, is therefore
+Each susceptible individual makes on average $c$ contacts per day. A proportion $I/N$ of these contacts is with infectious individuals, and each such contact results in transmission with probability $p$. The per capita rate at which susceptible individuals become infected, the **force of infection**, is therefore
 
 $$
 \lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c \, p.
 $$
 
-$\beta$ is the **transmission rate**: the number of *effective* contacts per infectious person per day. The number of new infections per day in the whole population is $\lambda S = \beta S I / N$.
+The parameter $\beta$ is the **transmission rate**, i.e. the number of *effective* contacts made by one individual per day. The total number of new infections per day in the population is $\lambda S = \beta S I / N$.
 
-## The equations
+## The model equations
 
-Putting the flows together:
+Combining the flows yields a system of ordinary differential equations:
 
 $$
 \begin{aligned}
@@ -60,22 +59,22 @@ $$
 \end{aligned}
 $$
 
-Read $\frac{dS}{dt}$ as *"the change in S per day"*. Each arrow in the flow diagram appears twice: as a loss from one compartment and a gain in the next. The sum $S + I + R = N$ stays constant.
+The derivative $dS/dt$ denotes the rate of change of $S$ per unit of time (here, per day). Each arrow in the flow diagram appears twice: as an outflow from one compartment and as an inflow into the next. The total population $S + I + R = N$ therefore remains constant.
 
-An infectious person recovers at rate $\gamma$ per day, so the average infectious period is $D = 1/\gamma$ days. During this time they infect $\beta$ people per day (in a fully susceptible population), so
+Infectious individuals recover at a per capita rate $\gamma$, so that the mean infectious period is $D = 1/\gamma$ days. During this period an infectious individual generates $\beta$ new infections per day in a fully susceptible population; hence
 
 $$
 R_0 = \beta \times D = \frac{\beta}{\gamma}.
 $$
 
-## Solving the SIR model in R
+## Solving the SIR model in R {#sec-sir-ode}
 
-The equations cannot be solved by hand, but the computer can solve them numerically. We use the function `ode()` from the `deSolve` package. It needs four things:
+The SIR equations have no closed-form solution, but they can be solved numerically. In this book, differential equations are solved with the function `ode()` of the `deSolve` package, which requires four elements:
 
 1. a **function** that returns the derivatives (the right-hand side of the equations);
 2. the **initial state** (`y`);
-3. the **times** at which we want the solution;
-4. the **parameters**.
+3. the **times** at which the solution is required;
+4. the **parameter values** (`parms`).
 
 ```{r}
 library(deSolve)
@@ -92,7 +91,7 @@ sir_model <- function(time, state, parms) {
 }
 
 init  <- c(S = 999, I = 1, R = 0)
-parms <- c(beta = 0.4, gamma = 0.2)     # R0 = 2, infectious period 5 days
+parms <- c(beta = 0.4, gamma = 0.2)     # R0 = 2, mean infectious period 5 days
 times <- seq(0, 100, by = 1)
 
 out <- ode(y = init, times = times, func = sir_model, parms = parms) |>
@@ -100,87 +99,104 @@ out <- ode(y = init, times = times, func = sir_model, parms = parms) |>
 head(out)
 ```
 
+The object `out` contains one row per time point and one column per compartment (@fig-sir-basic). The same structure — a model function, initial conditions, times and parameters passed to `ode()` — is used for all continuous-time models in this book.
+
 ```{r}
 #| label: fig-sir-basic
-#| fig-cap: "Solution of the SIR model with R0 = 2 and an infectious period of 5 days in a population of 1000."
-plot_sir <- function(out) {
-  out |>
-    pivot_longer(-time, names_to = "compartment", values_to = "n") |>
-    mutate(compartment = factor(compartment, levels = c("S", "E", "I", "R", "V"))) |>
-    ggplot(aes(time, n, colour = compartment)) +
-    geom_line(linewidth = 1) +
-    labs(x = "Time (days)", y = "Number of people", colour = NULL) +
-    theme_minimal()
-}
-plot_sir(out)
+#| echo: false
+#| fig-cap: "Solution of the SIR model with $R_0 = 2$ and a mean infectious period of 5 days in a population of 1,000 persons."
+out |>
+  pivot_longer(-time, names_to = "compartment", values_to = "n") |>
+  mutate(compartment = factor(compartment, levels = c("S", "I", "R"),
+                              labels = c("Susceptible", "Infectious", "Recovered"))) |>
+  ggplot(aes(time, n, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("#0072B2", "#D55E00", "#009E73")) +
+  labs(x = "Time (days)", y = "Number of persons", colour = NULL)
 ```
 
 ::: {.callout-note collapse="true"}
-## Going further: what `with(as.list(...))` does
-Inside `with(as.list(c(state, parms)), { ... })` we can write `S`, `I`, `beta` instead of `state["S"]` and `parms["beta"]`. It only makes the code easier to read. `ode()` expects the function to return a *list* whose first element is the vector of derivatives, in the same order as the initial state.
+## Further detail: the function `with(as.list(...))`
+Within `with(as.list(c(state, parms)), { ... })` the compartments and parameters can be referred to by name (`S`, `I`, `beta`) rather than as `state["S"]` or `parms["beta"]`. The construction serves readability only. The function passed to `ode()` must return a *list* whose first element is the vector of derivatives, in the same order as the initial state.
 :::
 
 ## The epidemic threshold
 
-At the start of the outbreak almost everyone is susceptible ($S \approx N$), so
+At the beginning of an outbreak almost the entire population is susceptible ($S \approx N$), and therefore
 
 $$
 \frac{dI}{dt} \approx (\beta - \gamma) I = \gamma (R_0 - 1) I.
 $$
 
-- If $R_0 > 1$, $I$ grows exponentially at rate $r = \gamma(R_0 - 1)$.
-- If $R_0 < 1$, $I$ declines: the infection cannot invade.
+- If $R_0 > 1$, $I$ increases exponentially at the rate $r = \gamma(R_0 - 1)$.
+- If $R_0 < 1$, $I$ declines and the infection cannot invade the population.
 
-More generally, the number of infectious people increases as long as $R_0 \, S/N > 1$. The quantity $R_t = R_0 S/N$ is the **effective reproduction number**. The epidemic **peaks** exactly when $S/N = 1/R_0$, i.e. when $R_t = 1$: from then on each case infects fewer than one new person on average, and incidence declines even though many people are still susceptible.
+More generally, the number of infectious individuals increases as long as $R_0 \, S/N > 1$. The quantity $R_t = R_0 S/N$ is the **effective reproduction number**. The epidemic reaches its **peak** when $S/N = 1/R_0$, i.e. when $R_t = 1$; thereafter each case generates on average fewer than one new case, and incidence declines even though a substantial proportion of the population remains susceptible (@fig-rt).
 
 ```{r}
 #| label: fig-rt
-#| fig-cap: "The epidemic peaks when the effective reproduction number R0·S/N crosses 1."
+#| echo: false
+#| fig-height: 3.5
+#| fig-cap: "Prevalence of infection (scaled to a maximum of 1) and effective reproduction number $R_t = R_0 S/N$ in the SIR model of @fig-sir-basic. The epidemic peaks when $R_t$ falls below 1."
 R0 <- parms[["beta"]] / parms[["gamma"]]
 out |>
-  mutate(Rt = R0 * S / 1000) |>
-  ggplot(aes(time)) +
-  geom_line(aes(y = I / max(I), colour = "I (scaled to peak = 1)"), linewidth = 1) +
-  geom_line(aes(y = Rt, colour = "Effective R"), linewidth = 1) +
+  mutate(`Effective reproduction number` = R0 * S / 1000,
+         `Prevalence (relative to peak)` = I / max(I)) |>
+  pivot_longer(c(`Effective reproduction number`, `Prevalence (relative to peak)`)) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line(linewidth = 1) +
   geom_hline(yintercept = 1, linetype = 2) +
-  labs(x = "Time (days)", y = NULL, colour = NULL) +
-  theme_minimal()
+  scale_colour_manual(values = c("#0072B2", "#D55E00")) +
+  labs(x = "Time (days)", y = NULL, colour = NULL)
 ```
 
-## How R0 shapes the epidemic
+## Influence of R0 on the epidemic
+
+The following code solves the model for three values of $R_0$, keeping the mean infectious period at 5 days.
 
 ```{r}
-#| label: fig-sir-r0
-#| fig-cap: "Prevalence of infection for different values of R0, with the same infectious period of 5 days."
 scenarios <- map_dfr(c(1.5, 2.5, 4), function(R0) {
   ode(y = init, times = times, func = sir_model,
       parms = c(beta = R0 * 0.2, gamma = 0.2)) |>
     as.data.frame() |>
-    mutate(R0 = factor(R0))
+    mutate(R0 = R0)
 })
-ggplot(scenarios, aes(time, I, colour = R0)) +
-  geom_line(linewidth = 1) +
-  labs(x = "Time (days)", y = "Infectious people", colour = expression(R[0])) +
-  theme_minimal()
-
-scenarios |>
-  group_by(R0) |>
-  summarise(peak_day = time[which.max(I)],
-            peak_prevalence = round(max(I)),
-            final_size_pct = round(100 * last(R) / 1000, 1))
 ```
 
-A higher $R_0$ gives an **earlier**, **higher** peak and a **larger** final size. But even for $R_0 = 4$, not everybody gets infected.
+```{r}
+#| label: fig-sir-r0
+#| echo: false
+#| fig-height: 3.5
+#| fig-cap: "Prevalence of infection for three values of $R_0$, with a mean infectious period of 5 days ($N$ = 1,000)."
+ggplot(scenarios, aes(time, I, colour = factor(R0))) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (days)", y = "Number of infectious persons", colour = expression(R[0]))
+```
+
+```{r}
+#| label: tbl-sir-r0
+#| echo: false
+#| tbl-cap: "Timing and size of the epidemic for three values of $R_0$ (SIR model, $N$ = 1,000)."
+scenarios |>
+  group_by(R0) |>
+  summarise(`Day of peak` = time[which.max(I)],
+            `Peak prevalence` = round(max(I)),
+            `Final size (%)` = round(100 * last(R) / 1000, 1)) |>
+  rename(`$R_0$` = R0) |>
+  knitr::kable()
+```
+
+A higher $R_0$ results in an **earlier** and **higher** peak and a **larger** final size (@fig-sir-r0, @tbl-sir-r0). Even for $R_0 = 4$, however, not all individuals are infected.
 
 ## Final size
 
-Kermack and McKendrick showed that the fraction $z$ of the population that is eventually infected satisfies the **final size equation**
+Kermack and McKendrick showed that the proportion $z$ of the population that is eventually infected satisfies the **final size equation** [@kermack1927]
 
 $$
 z = 1 - e^{-R_0 z}.
 $$
 
-We can solve it numerically with `uniroot()`:
+The equation can be solved numerically with `uniroot()`:
 
 ```{r}
 final_size <- function(R0) {
@@ -192,89 +208,100 @@ sapply(c(1.5, 2.5, 4, 15), final_size)
 
 ```{r}
 #| label: fig-final-size
-#| fig-cap: "Final epidemic size as a function of R0 (SIR model, fully susceptible population)."
-#| fig-height: 3.5
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Final epidemic size as a function of $R_0$ (SIR model, fully susceptible population)."
 tibble(R0 = seq(0.5, 6, by = 0.05)) |>
   mutate(z = map_dbl(R0, final_size)) |>
   ggplot(aes(R0, z)) +
-  geom_line(linewidth = 1, colour = "firebrick") +
+  geom_line(linewidth = 1, colour = "#D55E00") +
   geom_vline(xintercept = 1, linetype = 2) +
   scale_y_continuous(labels = scales::percent) +
-  labs(x = expression(R[0]), y = "Proportion eventually infected") +
-  theme_minimal()
+  labs(x = expression(R[0]), y = "Proportion eventually infected")
 ```
 
 ## Herd immunity
 
-If a fraction $p$ of the population is immune (e.g. vaccinated), then $R_t = R_0 (1 - p)$ at the start. The infection cannot invade if $R_0(1 - p) < 1$, i.e. if
+If a proportion $p$ of the population is immune (for instance through vaccination), the initial effective reproduction number is $R_0(1 - p)$. The infection cannot invade if $R_0(1 - p) < 1$, that is, if
 
 $$
 p > p_c = 1 - \frac{1}{R_0}.
 $$
 
-$p_c$ is the **herd immunity threshold**. With a vaccine of effectiveness $VE$ the **critical vaccination coverage** is $V_c = p_c / VE$.
+The quantity $p_c$ is the **herd immunity threshold**. For a vaccine with effectiveness $VE$, the **critical vaccination coverage** is $V_c = p_c / VE$ (@tbl-herd).
 
 ```{r}
-tibble(disease = c("Influenza", "COVID-19", "Rubella", "Measles"),
+#| label: tbl-herd
+#| echo: false
+#| tbl-cap: "Herd immunity threshold and critical vaccination coverage for selected infections (illustrative values of $R_0$ and vaccine effectiveness)."
+tibble(Disease = c("Influenza", "COVID-19", "Rubella", "Measles"),
        R0 = c(1.5, 3, 6, 15), VE = c(0.6, 0.9, 0.95, 0.97)) |>
-  mutate(herd_immunity_threshold = 1 - 1 / R0,
-         critical_coverage = herd_immunity_threshold / VE)
+  mutate(`Herd immunity threshold` = scales::percent(1 - 1 / R0, 1),
+         `Critical coverage` = scales::percent((1 - 1 / R0) / VE, 1),
+         VE = scales::percent(VE)) |>
+  rename(`$R_0$` = R0, `Vaccine effectiveness` = VE) |>
+  knitr::kable()
 ```
 
 ::: {.callout-important}
 ## Key point
-For measles, the critical coverage is about 96%. This is why the WHO target is ≥ 95% coverage with **two** doses, and why measles outbreaks occur quickly when coverage drops.
+For measles, the critical vaccination coverage is approximately 96%. This explains the WHO target of at least 95% coverage with **two** doses, and the rapid occurrence of measles outbreaks when coverage declines.
 :::
 
-## The boarding school outbreak
+## Application: influenza in a boarding school
 
-In January 1978 an influenza outbreak spread through a boarding school in northern England: of 763 boys, 512 were confined to bed. The number of boys in bed each day is a good proxy for $I$.
+In January 1978 an influenza outbreak occurred in a boarding school in northern England: of 763 boys, 512 were confined to bed. The number of boys confined to bed on each day provides an approximation of the prevalence of infection $I(t)$. The following code solves the SIR model for this population, with parameter values chosen by visual comparison with the data (@fig-school).
 
 ```{r}
-#| label: fig-school
-#| fig-cap: "Boys confined to bed during the 1978 influenza outbreak in a boarding school, with an SIR model chosen by eye."
 library(outbreaks)
 school <- influenza_england_1978_school |>
   mutate(time = as.numeric(date - min(date)) + 1)
 
 N_school <- 763
-out_school <- ode(y = c(S = N_school - 1, I = 1, R = 0), times = seq(0, 15, 0.1),
-                  func = sir_model, parms = c(beta = 1.7, gamma = 0.45)) |>
+out_school <- ode(y = c(S = N_school - 1, I = 1, R = 0),
+                  times = seq(0, 15, by = 0.1),
+                  func = sir_model,
+                  parms = c(beta = 1.7, gamma = 0.45)) |>
   as.data.frame()
+```
 
+```{r}
+#| label: fig-school
+#| echo: false
+#| fig-height: 3.5
+#| fig-cap: "Number of boys confined to bed during the 1978 influenza outbreak in a boarding school (points; data from the R package `outbreaks`) and prevalence of infection predicted by the SIR model with $\\beta = 1.7$ and $\\gamma = 0.45$ per day (line)."
 ggplot() +
   geom_point(data = school, aes(time, in_bed), size = 2) +
-  geom_line(data = out_school, aes(time, I), colour = "firebrick", linewidth = 1) +
-  labs(x = "Day", y = "Boys in bed") +
-  theme_minimal()
+  geom_line(data = out_school, aes(time, I), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Day", y = "Boys confined to bed")
 ```
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-1. Change `beta` and `gamma` in the code above until the model matches the data well. What is your estimate of $R_0$ and of the infectious period?
-2. According to the final size equation, what fraction of the boys was infected? Compare with the observed 512/763 = 67% who were confined to bed. How could you explain the difference?
-3. What fraction of the boys would have to be vaccinated (VE = 70%) to prevent the outbreak?
+1. Using the function `sir_model()` and the call to `ode()` above (see @sec-sir-ode), modify the values of `beta` and `gamma` and compare the resulting prevalence `out_school$I` with the data `school$in_bed`. Which values reproduce the data best? What are the corresponding estimates of $R_0$ and of the mean infectious period?
+2. Use the function `final_size()` to calculate the proportion of boys that was infected according to the model. Compare this with the observed proportion confined to bed (512/763 = 67%) and suggest explanations for the difference.
+3. Calculate the proportion of boys that would have had to be vaccinated (vaccine effectiveness 70%) to prevent the outbreak.
 :::
 
 ::: {.callout-note collapse="true"}
 ## Solution
-1. Values around $\beta \approx 1.7$ and $\gamma \approx 0.45$ per day give a good fit: $R_0 \approx 3.8$ and an infectious (in bed) period of about 2.2 days. In @sec-fitting we estimate them formally.
+1. Values of approximately $\beta \approx 1.7$ and $\gamma \approx 0.45$ per day reproduce the data well, corresponding to $R_0 \approx 3.8$ and a mean period of confinement of about 2.2 days. Formal estimation is presented in @sec-fitting.
 2.
 ```{r}
 final_size(1.7 / 0.45)
 ```
-The model predicts that about 97% were infected. Not all infected boys were ill enough to be confined to bed (asymptomatic or mild infections), and some may have been immune at the start.
+The model predicts that approximately 97% of the boys were infected. Not all infected boys were sufficiently ill to be confined to bed (asymptomatic or mild infections), and some may have been immune at the start of the outbreak.
 
 3.
 ```{r}
 (1 - 0.45 / 1.7) / 0.7
 ```
-Over 100%: with this vaccine effectiveness the outbreak could not have been prevented by vaccination alone, though vaccination would still have reduced its size.
+The required coverage exceeds 100%: with a vaccine of this effectiveness the outbreak could not have been prevented by vaccination alone, although its size would have been reduced.
 :::
 
 ::: {.callout-tip icon="false"}
 ## Exercise
-Ebola in West Africa had $R_0 \approx 1.8$ and an infectious period of about 10 days. Simulate an outbreak in a district of 100,000 people starting with 5 cases. When is the peak, and how many people are infected in total if nothing is done? Why is this "no intervention" scenario unrealistic?
+Ebola virus disease in West Africa had an estimated $R_0$ of approximately 1.8 and a mean infectious period of about 10 days. Adapt the code of @sec-sir-ode (`init`, `times` and `parms`) to simulate an outbreak in a district of 100,000 inhabitants initiated by 5 cases, over 500 days. Determine the day of the peak and the total number of infections in the absence of intervention. Why is this scenario unrealistic?
 :::
 
 ::: {.callout-note collapse="true"}
@@ -287,18 +314,18 @@ ebola <- ode(y = c(S = 1e5 - 5, I = 5, R = 0), times = 0:500,
 ebola$time[which.max(ebola$I)]
 round(tail(ebola$R, 1))
 ```
-The peak is after about 4 months, and about 73,000 people (73%) are infected. In reality behaviour changes, contact tracing, isolation, safe burials and treatment centres reduce transmission long before this happens; the model ignores the latent period, deaths, and the heterogeneity of contacts (hospitals, funerals).
+The peak occurs after approximately four months, and about 73,000 persons (73%) are infected. In practice, behavioural change, contact tracing, isolation, safe burials and treatment centres reduce transmission well before this point. The model also ignores the latent period, disease-induced mortality and the heterogeneity of contacts (e.g. in health facilities and at funerals).
 :::
 
 ## Summary
 
-- The SIR model describes flows between susceptible, infectious and recovered people; the force of infection $\beta I / N$ makes it non-linear.
-- $R_0 = \beta / \gamma$; the epidemic grows if $R_0 > 1$, and peaks when $R_0 S/N = 1$.
-- Epidemics stop before everybody is infected; the final size follows from $z = 1 - e^{-R_0 z}$.
-- The herd immunity threshold is $1 - 1/R_0$; the critical vaccination coverage is $(1 - 1/R_0)/VE$.
+- The SIR model describes the flows between susceptible, infectious and recovered individuals; the force of infection $\beta I / N$ makes the model non-linear.
+- $R_0 = \beta / \gamma$; an epidemic occurs if $R_0 > 1$ and reaches its peak when $R_0 S/N = 1$.
+- Epidemics terminate before all individuals are infected; the final size satisfies $z = 1 - e^{-R_0 z}$.
+- The herd immunity threshold is $1 - 1/R_0$, and the critical vaccination coverage is $(1 - 1/R_0)/VE$.
 
 ## Further reading
 
 - @vynnycky2010, chapters 2–4.
 - @keeling2008, chapter 2.
-- @kermack1927, the original paper — still very readable.
+- @kermack1927 — the original formulation of the model.

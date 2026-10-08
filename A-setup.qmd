@@ -1,34 +1,36 @@
-# Setting up R, RStudio and the course files {#sec-setup}
+# Installation of R, RStudio and the course materials {#sec-setup}
 
-## Install R and RStudio
+## R and RStudio
 
-1. Install **R** (version 4.4 or newer) from <https://cran.r-project.org>. Choose your operating system and follow the instructions (on Windows: *Download R for Windows → base*).
-2. Install **RStudio Desktop** (free) from <https://posit.co/download/rstudio-desktop/>.
-3. Open RStudio. R runs inside RStudio; you do not need to open R separately.
+1. Install **R** (version 4.4 or later) from <https://cran.r-project.org>, selecting the appropriate operating system (for Windows: *Download R for Windows → base*).
+2. Install **RStudio Desktop** (free of charge) from <https://posit.co/download/rstudio-desktop/>.
+3. Open RStudio. R runs within RStudio and does not need to be opened separately.
 
-If you cannot install software on your computer, you can use **Posit Cloud** (<https://posit.cloud>) in a web browser.
+Where software cannot be installed locally, **Posit Cloud** (<https://posit.cloud>) can be used in a web browser.
 
-## Install the packages
+## Packages
 
-Copy the following code into the RStudio console and press Enter. Installation takes 5–15 minutes and requires an internet connection.
+The following code installs all packages used in this book. Installation requires an internet connection and takes approximately 5–15 minutes.
 
 ```{r}
 #| eval: false
 packages <- c(
-  "tidyverse",   # data handling and plots
-  "deSolve",     # differential equations (compartmental models)
-  "outbreaks",   # historical outbreak datasets
-  "EpiEstim",    # time-varying reproduction number
-  "epichains",   # branching processes
-  "finalsize",   # final size with age structure
-  "socialmixr",  # social contact matrices
-  "coda",        # MCMC diagnostics
+  "tidyverse",     # data management and visualisation
+  "deSolve",       # differential equations (compartmental models)
+  "outbreaks",     # historical outbreak datasets
+  "fitdistrplus",  # fitting of delay distributions
+  "EpiEstim",      # time-varying reproduction number
+  "epichains",     # branching processes
+  "finalsize",     # final size in age-structured populations
+  "socialmixr",    # social contact matrices
+  "coda",          # MCMC diagnostics
+  "patchwork",     # combination of figures
   "knitr", "rmarkdown"
 )
 install.packages(setdiff(packages, rownames(installed.packages())))
 ```
 
-Check that everything works:
+The installation can be verified with a small SIR model:
 
 ```{r}
 #| eval: false
@@ -41,29 +43,34 @@ out <- ode(y = c(S = 999, I = 1, R = 0), times = 0:50,
 plot(out)
 ```
 
-If you see four plots (S, I, R and time), you are ready.
+The installation is successful if four plots (S, I, R and time) are displayed.
 
-## Course files
+## Course materials
 
-Download the course repository from GitHub: <https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*), unzip it, and open the folder as an RStudio Project (*File → New Project → Existing Directory*). All code in this book assumes that the working directory is the project folder, so that `data/...` paths work.
+The course repository is available at <https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*). After unzipping, the folder should be opened as an RStudio Project (*File → New Project → Existing Directory*). All code in this book assumes that the working directory is the project folder, so that paths of the form `data/...` are valid.
 
 ### Datasets
 
 | File | Content | Source |
 |---|---|---|
-| `data/ebola_bdbv_2026_drc_daily.csv` | daily newly confirmed Ebola (Bundibugyo virus) cases by date of report, DR Congo, May–September 2026 | INRB situation reports, <https://github.com/INRB-UMIE/BDBV2026-Data>, cleaned (harmonised health zones, cumulative counts made non-decreasing) |
-| `data/ebola_bdbv_2026_drc_weekly.csv` | the same, aggregated per week (Monday–Sunday) | as above |
-| `data/contacts_prem2017_ethiopia.csv`, `..._mozambique.csv` | projected daily contacts by 5-year age group (all locations) | @prem2017 |
-| `data/population_wpp2017_2015.csv` | population by 5-year age group, Ethiopia and Mozambique, 2015 | UN World Population Prospects 2017 (via `socialmixr`) |
+| `data/ebola_bdbv_2026_drc_daily.csv` | daily number of newly confirmed cases of Ebola disease (Bundibugyo virus) by date of report, Democratic Republic of the Congo, May–September 2026 | INRB situation reports, <https://github.com/INRB-UMIE/BDBV2026-Data>; cleaned (harmonised health-zone names, non-decreasing cumulative counts) |
+| `data/ebola_bdbv_2026_drc_weekly.csv` | as above, aggregated by week (Monday–Sunday) | as above |
+| `data/ehec_hus_germany_2011.csv` | 630 cases of haemolytic uraemic syndrome with dates of hospitalisation and report, STEC O104:H4 outbreak, Germany 2011 | R package `surveillance`, dataset `husO104Hosp` [@hohle2014] |
+| `data/contacts_prem2017_ethiopia.csv`, `data/contacts_prem2017_mozambique.csv` | projected daily contacts by five-year age group (all settings) | @prem2017 |
+| `data/population_wpp2017_2015.csv` | population by five-year age group, Ethiopia and Mozambique, 2015 | United Nations World Population Prospects 2017 (via the `socialmixr` package) |
 
-Datasets from R packages: `outbreaks::influenza_england_1978_school`, `outbreaks::measles_hagelloch_1861`, `outbreaks::ebola_sierraleone_2014`.
+Datasets from R packages: `outbreaks::influenza_england_1978_school`, `outbreaks::measles_hagelloch_1861`, `outbreaks::ebola_sierraleone_2014` and `outbreaks::ebola_sim_clean` (simulated).
 
-## Building this book
+### Figures
 
-The book is written in [Quarto](https://quarto.org). To build it locally, open the project in RStudio and click *Build → Render Book*, or run in a terminal:
+Flow diagrams were produced for this book with the script `images/make_diagrams.py`. Figures reproduced from published articles are cited in their captions together with their licence.
+
+## Building the book
+
+The book is written in [Quarto](https://quarto.org). It can be built in RStudio (*Build → Render Book*) or from a terminal:
 
 ```bash
 quarto render
 ```
 
-Computations are cached with `freeze: auto`: a chapter is only re-run when its source changes.
+Computations are cached (`freeze: auto`): a chapter is re-executed only when its source file changes.
