@@ -60,17 +60,3 @@ The course repository is available at <https://github.com/Federica-Giardina/TIME
 | `data/population_wpp2017_2015.csv` | population by five-year age group, Ethiopia and Mozambique, 2015 | United Nations World Population Prospects 2017 (via the `socialmixr` package) |
 
 Datasets from R packages: `outbreaks::influenza_england_1978_school`, `outbreaks::measles_hagelloch_1861`, `outbreaks::ebola_sierraleone_2014` and `outbreaks::ebola_sim_clean` (simulated).
-
-### Figures
-
-Flow diagrams were produced for this book with the script `images/make_diagrams.py`. Figures reproduced from published articles are cited in their captions together with their licence.
-
-## Building the book
-
-The book is written in [Quarto](https://quarto.org). It can be built in RStudio (*Build → Render Book*) or from a terminal:
-
-```bash
-quarto render
-```
-
-Computations are cached (`freeze: auto`): a chapter is re-executed only when its source file changes.

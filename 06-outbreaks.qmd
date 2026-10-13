@@ -277,7 +277,7 @@ A shorter assumed delay implies that more of the recent cases should already hav
 :::
 
 ::: {.session-marker}
-Lecture 2 — Nowcasting, $R_t$ and projections
+Lecture 2 — Nowcasting, the reproduction number and projections
 :::
 
 ## Reporting delays and nowcasting {#sec-nowcasting}

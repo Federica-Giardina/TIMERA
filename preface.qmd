@@ -13,7 +13,7 @@ source("_common.R")
 
 ## Organisation of the teaching days {.unnumbered}
 
-Each day consists of a lecture based on one chapter, followed by a practical session in which participants work through the code and the exercises in pairs. Typing the code, rather than copying it, is recommended, as it encourages careful reading of each line.
+Each day consists of a lecture based on one chapter, followed by a practical session in which participants work through the code and the exercises in small groups. Typing the code, rather than copying it, is recommended, as it encourages careful reading of each line.
 
 ## Conventions {.unnumbered}
 

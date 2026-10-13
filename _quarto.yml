@@ -33,18 +33,21 @@ book:
         - 06-outbreaks.qmd
         - 07-project-design.qmd
         - 08-adding-realism.qmd
-    - part: "Module 2 — Applied modelling and policy"
-      chapters:
-        - 09-interventions.qmd
-        - 10-stochastic.qmd
-        - 11-sensitivity.qmd
-        - 12-bayesian.qmd
-        - 13-policy.qmd
-    - part: "Case studies"
-      chapters:
-        - 14-case-malaria.qmd
-        - 15-case-rsv.qmd
-        - 16-case-tb.qmd
+    # Module 2 and the case studies are temporarily hidden (Module 1 review version).
+    # To include them again: uncomment the lines below and remove the filter
+    # `hidden-chapters.lua` further down.
+    # - part: "Module 2 — Applied modelling and policy"
+    #   chapters:
+    #     - 09-interventions.qmd
+    #     - 10-stochastic.qmd
+    #     - 11-sensitivity.qmd
+    #     - 12-bayesian.qmd
+    #     - 13-policy.qmd
+    # - part: "Case studies"
+    #   chapters:
+    #     - 14-case-malaria.qmd
+    #     - 15-case-rsv.qmd
+    #     - 16-case-tb.qmd
   appendices:
     - A-setup.qmd
     - B-project-guide.qmd
@@ -52,6 +55,9 @@ book:
     - references.qmd
 
 bibliography: references.bib
+
+filters:
+  - hidden-chapters.lua
 
 format:
   html:

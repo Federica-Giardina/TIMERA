@@ -18,3 +18,11 @@ figure img.diagram {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* Compact tables (e.g. the Module 1 programme) */
+.small-table table {
+  font-size: 0.82em;
+}
+.small-table td, .small-table th {
+  padding: 0.3em 0.4em;
+}

@@ -1,4 +1,4 @@
-# Mathematical background {#sec-prelim-maths}
+# P3 Mathematical background {#sec-prelim-maths .unnumbered}
 
 *Preliminary learning — mathematics for infectious disease modelling*
 
@@ -25,7 +25,7 @@ No mathematics beyond secondary-school level is assumed. The emphasis is on inte
 library(tidyverse)
 ```
 
-## Notation, exponentials and logarithms
+## P3.1 Notation, exponentials and logarithms {.unnumbered}
 
 | Notation | Meaning |
 |---|---|
@@ -38,7 +38,7 @@ library(tidyverse)
 
 Useful properties of logarithms are $\ln(ab) = \ln a + \ln b$, $\ln(a^b) = b \ln a$ and $\ln 2 \approx 0.693$. In R, `log()` is the natural logarithm and `log10()` the logarithm with base 10.
 
-## Rates, probabilities and durations
+## P3.2 Rates, probabilities and durations {.unnumbered}
 
 A **rate** is the number of events per unit of time per individual at risk (e.g. recoveries per infectious person per day). A **probability** is dimensionless and refers to a specified period. If events occur at a constant rate $r$, then:
 
@@ -65,7 +65,7 @@ rates <- c(selfcure = 0.2, death = 0.2, diagnosis = 0.6)
 rates / sum(rates)        # probability of each outcome
 ```
 
-## Exponential growth and decay
+## P3.3 Exponential growth and decay {.unnumbered}
 
 If each individual generates new individuals at a constant per capita rate $r$, the number grows **exponentially**:
 
@@ -98,7 +98,7 @@ pB <- ggplot(growth, aes(t, N)) + geom_line(linewidth = 1, colour = "#0072B2") +
 patchwork::wrap_plots(pA, pB) & theme(plot.title = element_text(size = 11))
 ```
 
-## Derivatives: rates of change
+## P3.4 Derivatives: rates of change {.unnumbered}
 
 The **derivative** $\frac{dx}{dt}$ is the instantaneous rate of change of a quantity $x$ with respect to time: the slope of the curve $x(t)$ at time $t$. It can be approximated by the change over a short interval $h$:
 
@@ -118,7 +118,7 @@ h <- 1e-4
 0.1 * N_fun(20)                     # exact derivative: r * N(20)
 ```
 
-## Differential equations and their numerical solution
+## P3.5 Differential equations and their numerical solution {.unnumbered}
 
 A **differential equation** specifies the rate of change of a quantity as a function of the quantity itself and of time, for instance $\frac{dI}{dt} = \beta S I / N - \gamma I$. Its **solution** is the function $I(t)$ that satisfies the equation for given initial values. Compartmental models consist of a system of such equations, one for each compartment (@sec-sir).
 
@@ -158,7 +158,7 @@ bind_rows(euler(5), euler(1)) |>
 
 The error of Euler's method decreases as the step size decreases. The function `ode()` of the `deSolve` package, used throughout this book, applies more accurate methods that adapt the step size automatically (@sec-sir-ode). The discrete-time SIR model of @sec-r-epi is equivalent to Euler's method with a step of one day.
 
-## Equilibria and stability
+## P3.6 Equilibria and stability {.unnumbered}
 
 An **equilibrium** is a state in which all derivatives are zero, so that the system no longer changes. Consider the SIS model, in which infected individuals return to the susceptible state on recovery:
 
@@ -189,7 +189,7 @@ tibble(I = seq(0, 1000, 5)) |>
   labs(x = "Number of infected individuals I", y = "dI/dt")
 ```
 
-## Integrals: from rates to totals
+## P3.7 Integrals: from rates to totals {.unnumbered}
 
 The **integral** of a rate over time gives a total. For example, the cumulative number of infections between times 0 and $T$ is the integral of the incidence, i.e. the area under the incidence curve. When a function is available at regular time points, the integral is approximated by the sum of the values multiplied by the time step:
 
@@ -201,7 +201,7 @@ sum(incidence) * dt                        # approximate cumulative cases
 100 / 0.3 * (1 - exp(-0.3 * 10))           # exact integral
 ```
 
-## Vectors and matrices
+## P3.8 Vectors and matrices {.unnumbered}
 
 Models with several population groups (age groups, districts, risk groups) use **vectors** and **matrices**. A matrix–vector product combines each row of the matrix with the vector: if $C$ is a contact matrix and $\mathbf{y}$ a vector of the proportions infectious in each group, then the product $C\mathbf{y}$ gives the number of infectious contacts made by an individual in each group.
 
@@ -229,7 +229,7 @@ for (g in 1:6) {
 }
 ```
 
-## Solving equations and optimisation numerically
+## P3.9 Solving equations and optimisation numerically {.unnumbered}
 
 Two numerical tasks occur repeatedly in this book:
 
@@ -272,7 +272,7 @@ max(eigen(matrix(c(1.5, 0.3, 0.4, 0.6), 2, byrow = TRUE))$values)
 ```
 :::
 
-## Self-assessment
+## P3.10 Self-assessment {.unnumbered}
 
 - [ ] Convert a mean duration into a rate, and a rate into a probability over a given period.
 - [ ] Calculate the probabilities of competing events.
@@ -282,11 +282,12 @@ max(eigen(matrix(c(1.5, 0.3, 0.4, 0.6), 2, byrow = TRUE))$values)
 - [ ] Find the equilibria of a one-dimensional model by setting the derivative to zero.
 - [ ] Compute a matrix–vector product and the eigenvalues of a matrix in R.
 
-## Additional resources
+## P3.11 Additional resources {.unnumbered}
 
 - @vynnycky2010, chapters 2–3 and their online model files — an introduction to the mathematics of infectious disease models, written for epidemiologists.
 - @otto2007: *A Biologist's Guide to Mathematical Modeling in Ecology and Evolution* — a thorough introduction to differential equations, equilibria, stability and matrices for life scientists (chapters 1–5 and the primers on calculus and linear algebra).
 - @bodine2014: *Mathematics for the Life Sciences* — calculus and linear algebra with biological applications.
 - @strogatz2015: *Nonlinear Dynamics and Chaos* — an accessible treatment of equilibria and stability (chapters 1–2) for participants who wish to study further.
-- 3Blue1Brown, *Essence of calculus* and *Essence of linear algebra* — short visual video series (<https://www.3blue1brown.com>).
+- OpenStax, *Precalculus 2e*, chapter 6 (Exponential and logarithmic functions) — a free introductory textbook (<https://openstax.org/details/books/precalculus-2e>).
+- Imperial College London, *Infectious Disease Modelling* specialisation (Coursera; free to audit), in particular the first course, which introduces differential equations through the SIR model (<https://www.coursera.org/specializations/infectious-disease-modelling>).
 - Khan Academy, courses on exponential functions, logarithms, differential calculus and matrices (<https://www.khanacademy.org/math>).

@@ -1,4 +1,4 @@
-# Statistical and epidemiological concepts {#sec-prelim-stats}
+# P2 Statistical and epidemiological concepts {#sec-prelim-stats .unnumbered}
 
 *Preliminary learning — statistics and epidemiology*
 
@@ -23,7 +23,7 @@ By the end of this chapter, participants should be able to:
 library(tidyverse)
 ```
 
-## Measures of disease frequency
+## P2.1 Measures of disease frequency {.unnumbered}
 
 | Measure | Definition | Example |
 |---|---|---|
@@ -56,7 +56,7 @@ attack_rate
 
 The CFR is a property of *detected cases* and depends on the case definition and on the intensity of testing: if mild cases are not detected, the CFR overestimates the risk of death per infection. During an outbreak, the CFR calculated from reported cases is also biased by the delay between onset and death (@sec-cfr).
 
-## Characteristics of surveillance data
+## P2.2 Characteristics of surveillance data {.unnumbered}
 
 Models are frequently fitted to routine surveillance data, which have several characteristics that must be taken into account [@cdc2012]:
 
@@ -68,7 +68,7 @@ Models are frequently fitted to routine surveillance data, which have several ch
 
 The **epidemic curve** — the number of cases by date of onset — is the basic description of an outbreak and the principal input for transmission models. Descriptive epidemiology by time, place and person is treated in detail by @cdc2012, lessons 1 and 4–6.
 
-## Probability distributions
+## P2.3 Probability distributions {.unnumbered}
 
 Probability distributions describe the variability of counts and durations. The following are used repeatedly in this book:
 
@@ -110,7 +110,7 @@ tibble(days = seq(0, 20, 0.05)) |>
 
 The negative binomial distribution includes a **dispersion parameter** $k$; as $k$ increases, it approaches the Poisson distribution. Small values of $k$ correspond to counts that are more variable than expected under a Poisson model (**overdispersion**), which is common in surveillance data and in the number of secondary cases per case (@sec-stochastic).
 
-## Estimation and confidence intervals
+## P2.4 Estimation and confidence intervals {.unnumbered}
 
 A sample statistic, such as a proportion, estimates an unknown population value with sampling error. A **95% confidence interval** is constructed such that, in repeated samples, 95% of such intervals would include the true value.
 
@@ -124,7 +124,7 @@ poisson.test(45, T = 30000)$conf.int * 1e5    # per 100,000 person-years
 
 Confidence intervals reflect random sampling error only; they do not account for systematic errors such as selection bias, misclassification or under-ascertainment.
 
-## Likelihood
+## P2.5 Likelihood {.unnumbered}
 
 The **likelihood** expresses how probable the observed data are for a given value of a parameter. For 34 positives among 120 tested, the likelihood of a seroprevalence $p$ is the binomial probability $L(p) = \binom{120}{34} p^{34} (1-p)^{86}$. The **maximum likelihood estimate (MLE)** is the value of $p$ that maximises $L(p)$; here it equals the observed proportion $34/120$. In practice the logarithm of the likelihood is used, as it is numerically more convenient.
 
@@ -150,7 +150,7 @@ tibble(p = seq(0.15, 0.45, 0.001)) |>
 
 The same principle is used to estimate the parameters of transmission models: the model predicts the expected number of cases, and the parameters that maximise the likelihood of the observed counts are selected (@sec-fitting). Values of the parameter for which the log-likelihood is within 1.92 units of its maximum form an approximate 95% confidence interval (@fig-likelihood). In **Bayesian** inference, the likelihood is combined with a prior distribution (@sec-bayesian).
 
-## Regression models for count data
+## P2.6 Regression models for count data {.unnumbered}
 
 **Poisson regression** models the logarithm of the expected count as a linear function of explanatory variables. An **offset** equal to the logarithm of the population (or person-time) converts counts into rates; exponentiated coefficients are **rate ratios**.
 
@@ -191,7 +191,7 @@ c(shape = shape, rate = rate, p_over_21 = 1 - pgamma(21, shape, rate))
 ```
 :::
 
-## Self-assessment
+## P2.7 Self-assessment {.unnumbered}
 
 - [ ] Distinguish risk, incidence rate and prevalence, and calculate each from data.
 - [ ] Explain why the case fatality ratio depends on case ascertainment.
@@ -201,7 +201,7 @@ c(shape = shape, rate = rate, p_over_21 = 1 - pgamma(21, shape, rate))
 - [ ] Explain what a likelihood and a maximum likelihood estimate are.
 - [ ] Interpret the coefficient of a Poisson regression model as a rate ratio.
 
-## Additional resources
+## P2.8 Additional resources {.unnumbered}
 
 - @cdc2012: *Principles of Epidemiology in Public Health Practice*, a free self-study course of the US Centers for Disease Control and Prevention (lessons 1–3 and 5 are particularly relevant).
 - @giesecke2017: *Modern Infectious Disease Epidemiology* — an introduction to the epidemiology of infectious diseases, including outbreak investigation and basic transmission concepts.

@@ -210,12 +210,12 @@ sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
 }
 
 sim <- sir_discrete(R0 = 2, D = 5)
-tail(sim, 2)
+tail(sim, 2) |> round(2)     # rounded: I is practically zero at the end
 ```
 
 ### Scenario grids
 
-Questions such as *"how does the timing of the peak depend on $R_0$ and on the infectious period?"* are answered by running the model over a **grid** of parameter values. `expand_grid()` creates all combinations; `map2()` and `map_dbl()` (package `purrr`) apply a function to each combination; the results are stored in a single data frame.
+Questions such as *"how does the timing of the peak depend on $R_0$ and on the infectious period?"* can be answered by running the model over a **grid** of parameter values (for simple models, some of these questions can also be answered analytically). `expand_grid()` creates all combinations; `map2()` and `map_dbl()` (package `purrr`) apply a function to each combination; the results are stored in a single data frame.
 
 ```{r}
 scenarios <- expand_grid(R0 = seq(1.2, 3, by = 0.2), D = c(3, 5, 7, 10)) |>
