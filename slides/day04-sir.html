@@ -6,8 +6,8 @@
 <script src="day04-sir_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day04-sir_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day04-sir_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day04-sir_files/libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.25">
+<link href="day04-sir_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
   <title>The SIR model</title>
@@ -17,10 +17,16 @@
   <link rel="stylesheet" href="day04-sir_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day04-sir_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -98,7 +104,6 @@
     div.csl-bib-body { }
     div.csl-entry {
       clear: both;
-      margin-bottom: 0em;
     }
     .hanging-indent div.csl-entry {
       margin-left:2em;
@@ -115,7 +120,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="day04-sir_files/libs/revealjs/dist/theme/quarto-1385d6e13ee213ca60c1d7588a5f0a9c.css">
+  <link rel="stylesheet" href="day04-sir_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day04-sir_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day04-sir_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day04-sir_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -219,7 +224,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa 
+TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -390,17 +395,17 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <section id="the-sir-model-in-r" class="slide level2">
 <h2>The SIR model in R</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a>sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb1-2"><a href=""></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb1-3"><a href=""></a>    N  <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
-<span id="cb1-4"><a href=""></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N</span>
-<span id="cb1-5"><a href=""></a>    dI <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
-<span id="cb1-6"><a href=""></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
-<span id="cb1-7"><a href=""></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
-<span id="cb1-8"><a href=""></a>  })</span>
-<span id="cb1-9"><a href=""></a>}</span>
-<span id="cb1-10"><a href=""></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="at">times =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
-<span id="cb1-11"><a href=""></a>           <span class="at">func =</span> sir_model, <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb1-3"><a href="" aria-label="3"></a>    N  <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb1-4"><a href="" aria-label="4"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N</span>
+<span id="cb1-5"><a href="" aria-label="5"></a>    dI <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb1-6"><a href="" aria-label="6"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
+<span id="cb1-7"><a href="" aria-label="7"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
+<span id="cb1-8"><a href="" aria-label="8"></a>  })</span>
+<span id="cb1-9"><a href="" aria-label="9"></a>}</span>
+<span id="cb1-10"><a href="" aria-label="10"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="at">times =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb1-11"><a href="" aria-label="11"></a>           <span class="at">func =</span> sir_model, <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Four ingredients: <strong>equations</strong>, <strong>initial state</strong>, <strong>times</strong>, <strong>parameters</strong></p>
 </section>
@@ -436,7 +441,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <li>Discrete versus continuous time</li>
 <li>The SIS model</li>
 </ul>
-<p>Course book: Practical “Implementing the SIR model” (Exercises 3.1–3.4)</p>
+<p>Course book: Practical “Implementing the SIR model” (Exercises 4.1–4.4)</p>
 </div>
 </section></section>
 <section>
@@ -604,12 +609,12 @@ p &gt; p_c = 1 - \frac{1}{R_0}
 <li>Measles introduced into a school</li>
 <li>Ebola virus disease without intervention</li>
 </ul>
-<p>Course book: Practical “Final size, herd immunity and the boarding school outbreak” (Exercises 3.5–3.8)</p>
+<p>Course book: Practical “Final size, herd immunity and the boarding school outbreak” (Exercises 4.5–4.8)</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
-<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-kermack1927" class="csl-entry" role="listitem">
 Kermack, W. O., and A. G. McKendrick. 1927. <span>“A Contribution to the Mathematical Theory of Epidemics.”</span> <em>Proceedings of the Royal Society of London A</em> 115: 700–721.
 </div>
@@ -805,7 +810,7 @@ Kermack, W. O., and A. G. McKendrick. 1927. <span>“A Contribution to the Mathe
         margin: 6.0e-2,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],

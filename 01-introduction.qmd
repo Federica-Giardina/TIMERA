@@ -100,6 +100,19 @@ Practical session 1
 
 ## Practical: describing historical outbreaks {#sec-intro-p1}
 
+### Setting up an R project for the course
+
+All practical work of the course is organised in a single **RStudio Project**, so that scripts, data and results are stored together and file paths work on every computer:
+
+1. In RStudio, choose *File → New Project → New Directory → New Project*, name the project (e.g. `TIMERA_module1`) and choose a location on the computer.
+2. Within the project folder, create three sub-folders: `data/` (data files, never modified by hand), `R/` (scripts) and `output/` (figures and tables).
+3. For each day, create a new script in `R/` (*File → New File → R Script*), e.g. `R/day1_historical_outbreaks.R`, and begin it with a short header stating its purpose, the author and the date.
+4. Open the project at the start of each session by double-clicking the `.Rproj` file, or with *File → Open Project*.
+
+Raw data are never modified: all cleaning steps are carried out in scripts, so that the analysis can be repeated by another person — or by the same person months later — with identical results.
+
+### Historical outbreak datasets
+
 The first practical session introduces three historical outbreak datasets that are used throughout Module 1, and relates their description to the concepts of the lecture. The datasets are provided by the `outbreaks` package:
 
 | Dataset | Content |
@@ -308,46 +321,15 @@ Practical session 2
 
 ## Practical: generations of infection and the reproduction number {#sec-intro-p2}
 
-The second practical session uses a simple **generation-based model** to explore how the reproduction number determines epidemic growth, and how susceptible depletion halts an epidemic. In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
+The second practical session uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
 
 ```{r}
 generations <- function(R, n_gen = 10, I0 = 1) {
   tibble(generation = 0:n_gen, cases = I0 * R^(0:n_gen))
 }
-bind_rows(lapply(c(0.8, 1, 1.5, 2.5), \(R) generations(R) |> mutate(R = R))) |>
+bind_rows(lapply(c(0.8, 1, 1.5, 2.5), function(R) generations(R) |> mutate(R = R))) |>
   filter(generation %in% c(0, 5, 10)) |>
   pivot_wider(names_from = generation, values_from = cases, names_prefix = "generation_")
-```
-
-In a population of finite size $N$, the number of susceptible individuals declines as the epidemic progresses. A simple deterministic version of the **Reed–Frost model** assumes that each susceptible individual escapes infection from each infectious individual independently; in generation $g$, the expected number of new cases is
-
-$$
-I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}.
-$$
-
-```{r}
-reed_frost <- function(R0, N = 1000, I0 = 1, n_gen = 60) {
-  S <- numeric(n_gen + 1); I <- numeric(n_gen + 1)
-  S[1] <- N - I0; I[1] <- I0
-  for (g in 1:n_gen) {
-    I[g + 1] <- S[g] * (1 - exp(-R0 * I[g] / N))
-    S[g + 1] <- S[g] - I[g + 1]
-  }
-  tibble(generation = 0:n_gen, S = S, I = I)
-}
-rf <- reed_frost(R0 = 2)
-sum(rf$I) / 1000          # proportion of the population eventually infected
-```
-
-```{r}
-#| label: fig-reed-frost
-#| echo: false
-#| fig-height: 3.2
-#| fig-cap: "Number of new cases per generation in the deterministic Reed–Frost model ($N$ = 1,000, one initial case) for three values of $R_0$."
-bind_rows(lapply(c(1.5, 2, 3), \(R) reed_frost(R) |> mutate(R0 = factor(R)))) |>
-  ggplot(aes(generation, I, colour = R0)) +
-  geom_line(linewidth = 1) + geom_point() +
-  labs(x = "Generation", y = "New cases", colour = expression(R[0]))
 ```
 
 ::: {.callout-tip icon="false"}
@@ -365,13 +347,6 @@ In a given population, each person has on average 10 contacts per day, the proba
 2. Convert the number of generations into days for influenza ($T_g$ = 3 days) and Ebola virus disease ($T_g$ = 15 days) with $R$ = 1.5.
 :::
 
-::: {.callout-tip icon="false"}
-## Exercise 1.6 — Susceptible depletion
-1. Run `reed_frost()` for $R_0$ = 1.2, 1.5, 2, 3 and 5 and calculate, for each, the proportion of the population eventually infected. Does everyone become infected?
-2. For $R_0 = 3$, calculate the effective reproduction number $R_0 S_g/N$ in each generation. In which generation does it fall below 1? Does transmission stop at that point? Compare the final proportion susceptible with $1/R_0$.
-3. Repeat the analysis assuming that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`) with $R_0$ = 2. Interpret the result in terms of the effective reproduction number.
-:::
-
 ::: {.callout-note collapse="true"}
 ## Solutions (selected)
 
@@ -381,16 +356,11 @@ In a given population, each person has on average 10 contacts per day, the proba
 1 / (10 * 0.02)            # maximum duration (days) for R < 1
 
 # Exercise 1.5
-sapply(c(1.5, 2.5), \(R) ceiling(log(1000) / log(R)))
+sapply(c(1.5, 2.5), function(R) ceiling(log(1000) / log(R)))
 ceiling(log(1000) / log(1.5)) * c(influenza = 3, ebola = 15)
 
-# Exercise 1.6
-sapply(c(1.2, 1.5, 2, 3, 5), \(R) round(sum(reed_frost(R)$I) / 1000, 2))
-rf <- reed_frost(3) |> mutate(R_eff = 3 * S / 1000)
-rf |> filter(generation <= 9) |> mutate(across(c(S, I, R_eff), \(x) round(x, 2)))
-c(final_S_over_N = round(last(rf$S) / 1000, 3), one_over_R0 = round(1 / 3, 3))
 ```
-Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 \times 0.6 = 1.2$, and the epidemic is much smaller. These results are derived formally in @sec-sir.
+The number of generations needed to reach 1,000 cases is similar for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
 :::
 
 ## Summary

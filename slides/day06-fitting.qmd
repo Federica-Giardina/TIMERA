@@ -23,8 +23,9 @@ est <- exp(fit_ml$par)
 |---|---|
 | **Lecture 1** | Data, least squares and likelihood |
 | Practical 1 | Fitting the SIR model to the boarding school outbreak |
-| **Lecture 2** | Uncertainty, identifiability and growth rates |
-| Practical 2 | Profile likelihood, growth rates and fitting to incidence data |
+| **Lecture 2** | Uncertainty and identifiability |
+| Practical 2 | Profile likelihood and fitting to incidence data |
+| *Bonus* | *The reproduction number from the growth rate* |
 
 Course book: Chapter "Linking models to data"
 
@@ -64,7 +65,7 @@ Data ≠ model output. The **observation process** adds:
 2. **Random variation** around the expected value
    - Poisson: variance = mean
    - Negative binomial: variance = $\mu + \mu^2/k$ (overdispersion)
-3. **Reporting delays** and weekday effects (Day 7)
+3. **Reporting delays** and weekday effects (Day 2)
 
 ::: {.key}
 Transmission model + observation model → **likelihood** of the data
@@ -102,7 +103,7 @@ $$
 
 - In practice: the **log-likelihood** $\sum_t \log P(y_t \mid \hat I(t))$
 - **Maximum likelihood estimate** (MLE): the parameters that make the data most probable
-- Same principle as in regression models (preliminary learning)
+- Same principle as in regression models (background appendix on statistical concepts)
 
 ## Finding the maximum: optimisation
 
@@ -153,22 +154,20 @@ MLE: $\beta$ = `r round(est[1], 2)`, $\gamma$ = `r round(est[2], 2)` per day →
 
 - Least squares versus maximum likelihood
 - Sensitivity to starting values
-- Negative binomial likelihood
-- Fixing a parameter
+- Fixing a parameter: compare the negative log-likelihoods
+- *Bonus*: negative binomial likelihood
 
-Course book: Practical "Fitting the SIR model" (Exercises 5.1–5.4)
+Course book: Practical "Fitting the SIR model" (Exercises 6.1–6.3; bonus 6.4)
 :::
 
-# Lecture 2 — Uncertainty, identifiability and growth rates
+# Lecture 2 — Uncertainty and identifiability
 
 ## Learning objectives
 
 By the end of this lecture, participants should be able to:
 
 - construct confidence intervals with the profile likelihood;
-- recognise identifiability problems;
-- estimate growth rates and doubling times;
-- convert a growth rate into a reproduction number;
+- recognise identifiability problems, in particular between $R_0$ and the reporting fraction;
 - recognise pitfalls of surveillance data.
 
 ## The profile likelihood
@@ -209,6 +208,36 @@ A parameter is **identifiable** if different values give different predictions.
 - Information on $\rho$ comes from the **peak** (susceptible depletion) or from **serology**
 
 **Signs**: flat profile likelihood, estimates that depend on starting values, strong correlation between estimates
+
+## Pitfalls of surveillance data
+
+- **Ascertainment changes**: more testing → more cases
+- **Reporting delays**: recent counts incomplete (Day 2)
+- **Type of date**: report ≠ onset ≠ infection
+- **Interventions and behaviour change** during the observation period
+- **Identifiability** and **local optima**
+
+## Summary of Lecture 2
+
+- Profile likelihood → confidence intervals (parameter uncertainty only)
+- Early data identify the **growth rate**, not all parameters (e.g. not $R_0$ and $\rho$ separately)
+- Always question the data-generating process
+
+## Practical session 2
+
+::: {.practical}
+**Profile likelihood and fitting to incidence data**
+
+- Profile likelihood for the infectious period
+- Under-reporting (likelihood function provided):
+  - fit the reporting fraction with $R_0$ known
+  - fit $R_0$ and the reporting fraction together
+  - identifiability with only the first 25 days
+
+Course book: Practical "Profile likelihood and fitting to incidence data" (Exercises 6.5–6.6)
+:::
+
+# Bonus — The reproduction number from the growth rate
 
 ## Growth rate and doubling time
 
@@ -258,33 +287,17 @@ tibble(Tg = seq(2, 30, 0.5)) |>
 
 A doubling time of 14 days means $R \approx 1.2$ for influenza-like generation times, but $R > 2$ for long generation times
 
-## Pitfalls of surveillance data
-
-- **Ascertainment changes**: more testing → more cases
-- **Reporting delays**: recent counts incomplete (Day 7)
-- **Type of date**: report ≠ onset ≠ infection
-- **Interventions and behaviour change** during the observation period
-- **Identifiability** and **local optima**
-
-## Summary of Lecture 2
-
-- Profile likelihood → confidence intervals (parameter uncertainty only)
-- Early data identify the **growth rate**, not all parameters
-- $T_d = \ln 2/r$; converting $r$ to $R$ needs the generation interval
-- Always question the data-generating process
-
-## Practical session 2
+## Bonus exercises
 
 ::: {.practical}
-**Profile likelihood, growth rates and fitting to incidence data**
+**Growth rate and reproduction number**
 
-- Profile likelihood for the infectious period
 - Growth rate and $R$ for Ebola in Sierra Leone
 - Ebola disease in the DRC, 2026: early growth
-- Under-reporting and identifiability with simulated data
 
-Course book: Practical "Profile likelihood, growth rates and fitting to incidence data" (Exercises 5.5–5.8)
+Course book: Bonus exercises 6.7–6.8
 :::
+
 
 ## References {.smaller}
 

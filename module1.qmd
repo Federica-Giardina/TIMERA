@@ -1,6 +1,6 @@
 # Module 1 — Foundations {.unnumbered}
 
-Module 1 introduces the principles of infectious disease modelling, the implementation of compartmental models in R, the analysis of outbreak data and the design of a modelling project. With the exception of the R days, each teaching day follows the same structure:
+Module 1 introduces the principles of infectious disease modelling, the implementation of compartmental models in R, the analysis of outbreak data, disease-specific model structures and the design of a modelling project. Most teaching days follow the same structure:
 
 | Time (indicative) | Session |
 |---|---|
@@ -18,15 +18,16 @@ The lectures concentrate on concepts and theory; the practical sessions apply th
 | Day | Chapter | Morning: lecture 1 and practical 1 | Afternoon: lecture 2 and practical 2 | Slides |
 |---|---|---|---|---|
 | 1 | @sec-intro | *L:* Why model infectious diseases?<br>*P:* Describing historical outbreaks | *L:* Key quantities and types of models<br>*P:* Generations of infection and $R_0$ | [Day 1](slides/day01-introduction.html) |
-| 2–3 | @sec-r-epi | *P:* Data cleaning and description of an outbreak | *P:* Programming and simulating models | — |
+| 2 | @sec-outbreaks | *L:* Delays, growth and severity<br>*P:* Cleaning and describing a line list | *P:* Delay distributions and the case fatality ratio | [Day 2](slides/day02-outbreaks.html) |
+| 3 | @sec-r-epi | *P:* Guided analysis of own data | *L:* Functions in R (short)<br>*P:* Programming and simulating models | [Day 3](slides/day03-functions.html) |
 | 4 | @sec-sir | *L:* Compartments, equations, numerical solution<br>*P:* Implementing the SIR model | *L:* Threshold, final size, herd immunity<br>*P:* Final size and the boarding school outbreak | [Day 4](slides/day04-sir.html) |
-| 5 | @sec-extending | *L:* Latency and demography<br>*P:* SEIR, SEIRD and endemic dynamics | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes and age shifts | [Day 5](slides/day05-extending.html) |
-| 6 | @sec-fitting | *L:* Data, least squares, likelihood<br>*P:* Fitting the SIR model | *L:* Uncertainty and growth rates<br>*P:* Profile likelihood and growth rates | [Day 6](slides/day06-fitting.html) |
-| 7 | @sec-outbreaks | *L:* Delays, growth and severity<br>*P:* Delays and the case fatality ratio | *L:* Nowcasting, reproduction number, projections<br>*P:* Nowcasting and projections | [Day 7](slides/day07-outbreaks.html) |
-| 8 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan<br>*P:* Project work: parameters and first model | [Day 8](slides/day08-project.html) |
-| 9 | @sec-adding-realism | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | *L:* Disease-specific model structures<br>*P:* Cholera and Ebola models | [Day 9](slides/day09-realism.html) |
+| 5 | @sec-extending | *L:* Latency and demography<br>*P:* SEIR and SEIRD models | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes | [Day 5](slides/day05-extending.html) |
+| 6 | @sec-fitting | *L:* Data, least squares, likelihood<br>*P:* Fitting the SIR model | *L:* Uncertainty and identifiability<br>*P:* Profile likelihood and incidence data | [Day 6](slides/day06-fitting.html) |
+| 7 | @sec-adding-realism | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | *L:* Disease-specific model structures<br>*P:* Cholera and Ebola models | [Day 7](slides/day07-realism.html) |
+| 8 | KNCV tuberculosis case study | *Case study* | *Case study* | — |
+| 9 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan<br>*P:* Project work: parameters and first model | [Day 9](slides/day09-project.html) |
 | 10 | Project presentations and recapitulation | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | — |
 
-: *L*: lecture (1 hour); *P*: practical session. {tbl-colwidths="[6,20,31,31,12]"}
+: *L*: lecture (1 hour); *P*: practical session. Bonus topics and exercises at the end of each chapter are optional. {tbl-colwidths="[6,20,31,31,12]"}
 
 :::

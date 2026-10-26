@@ -6,11 +6,11 @@ The book follows the structure of the two face-to-face modules of the programme:
 
 | Part | Content | Participant manual |
 |---|---|---|
-| **Preliminary learning** | Introduction to R; statistical and epidemiological concepts; mathematical background | Pre-course self-study |
-| **Module 1 — Foundations** | Rationale for modelling, R for outbreak data and modelling, the SIR and SEIR models, vaccination, fitting models to data, early outbreak analytics, design of a modelling project, disease-specific model structures | Module 1, Lessons 1–9 |
+| **Preliminary learning** | Introduction to R | Pre-course self-study |
+| **Module 1 — Foundations** | Rationale for modelling, early outbreak analytics, R for outbreak data and modelling, the SIR and SEIR models, vaccination, fitting models to data, disease-specific model structures, design of a modelling project | Module 1, Lessons 1–9 |
 | **Module 2 — Applied modelling and policy** *(in preparation)* | Modelling control interventions, stochastic models, sensitivity and uncertainty analysis, Bayesian inference, translation of model results into policy | Module 2, Lessons 2–8 |
 | **Case studies** *(in preparation)* | Malaria, respiratory syncytial virus (RSV), tuberculosis | One day each |
-| **Appendices** | Software installation, project guide and templates, glossary | Project integration labs |
+| **Appendices** | Background statistical, epidemiological and mathematical concepts; software installation; project guide and templates; glossary | Reference material |
 
 ::: {.callout-note}
 ## Review version
@@ -19,7 +19,7 @@ This version contains the preliminary learning material and Module 1. Module 2 a
 
 ## Intended audience {.unnumbered}
 
-The needs assessment conducted before the programme indicated that most participants have extensive experience in surveillance and in the statistical analysis of epidemiological data, but limited experience with mathematical, stochastic and Bayesian models. The material is designed accordingly: modelling concepts and R programming are introduced progressively, and the background in R, statistics, epidemiology and mathematics that is assumed in the modules is summarised in the *Preliminary learning* part. No mathematics beyond rates, proportions and elementary algebra is required; differential equations are explained conceptually and solved numerically.
+The needs assessment conducted before the programme indicated that most participants have extensive experience in surveillance and in the statistical analysis of epidemiological data, but limited experience with mathematical, stochastic and Bayesian models. The material is designed accordingly: modelling concepts and R programming are introduced progressively, and the basic R skills assumed in the modules are covered in the *Preliminary learning* part, and the background in statistics, epidemiology and mathematics is summarised in two appendices. No mathematics beyond rates, proportions and elementary algebra is required; differential equations are explained conceptually and solved numerically.
 
 Examples are drawn from diseases of public health importance in the participants' countries, including malaria, tuberculosis, cholera, measles, Ebola and other viral haemorrhagic fevers, and respiratory infections.
 
@@ -30,6 +30,7 @@ Each chapter contains:
 - a statement of **learning objectives**;
 - the theoretical background, accompanied by **R code** that reproduces the analyses;
 - **exercises** with solutions;
+- where relevant, **bonus topics and bonus exercises** for further study;
 - a **summary** and suggestions for **further reading**.
 
 The code that defines and solves the models is shown in full and can be executed in RStudio. The code that produces figures and tables is not displayed, in order to focus attention on the modelling; it is available in the source files of the book.

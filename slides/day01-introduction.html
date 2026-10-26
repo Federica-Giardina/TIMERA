@@ -6,8 +6,8 @@
 <script src="day01-introduction_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day01-introduction_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day01-introduction_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day01-introduction_files/libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.25">
+<link href="day01-introduction_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
   <title>Introduction to infectious disease modelling</title>
@@ -17,10 +17,16 @@
   <link rel="stylesheet" href="day01-introduction_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day01-introduction_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -32,7 +38,6 @@
     div.csl-bib-body { }
     div.csl-entry {
       clear: both;
-      margin-bottom: 0em;
     }
     .hanging-indent div.csl-entry {
       margin-left:2em;
@@ -49,7 +54,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="day01-introduction_files/libs/revealjs/dist/theme/quarto-1385d6e13ee213ca60c1d7588a5f0a9c.css">
+  <link rel="stylesheet" href="day01-introduction_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day01-introduction_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day01-introduction_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day01-introduction_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -153,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa 
+TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -368,7 +373,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <h2>Examples: cholera and malaria</h2>
 <ul>
 <li><strong>Cholera</strong>: models with an environmental reservoir to study waterborne and person-to-person transmission, and WASH interventions <span class="citation" data-cites="fung2014 codeco2001">(<a href="#/references" role="doc-biblioref" onclick="">Fung 2014</a>; <a href="#/references" role="doc-biblioref" onclick="">Codeço 2001</a>)</span></li>
-<li><strong>Malaria</strong>: detailed transmission models to compare combinations of bed nets, indoor residual spraying and treatment across African settings <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick="">Griffin et al. 2010</a>)</span></li>
+<li><strong>Malaria</strong>: detailed transmission models to compare combinations of bed nets, indoor residual spraying and treatment across African settings <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span></li>
 </ul>
 </section>
 <section id="discussion" class="slide level2">
@@ -382,6 +387,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <div class="practical">
 <p><strong>Describing historical outbreaks in R</strong></p>
 <ul>
+<li>Setting up an RStudio project for the course (folders <code>data/</code>, <code>R/</code>, <code>output/</code>)</li>
 <li>Influenza in a boarding school, 1978</li>
 <li>Measles in Hagelloch, 1861 — who infected whom?</li>
 <li>Ebola virus disease in Sierra Leone, 2014</li>
@@ -655,14 +661,13 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <ul>
 <li>The components of <span class="math inline">\(R_0\)</span> and the effect of interventions</li>
 <li>The speed of epidemics: influenza versus Ebola</li>
-<li>Susceptible depletion: the Reed–Frost model</li>
 </ul>
-<p>Course book: Practical “Generations of infection” (Exercises 1.4–1.6)</p>
+<p>Course book: Practical “Generations of infection” (Exercises 1.4–1.5)</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
-<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-anderson1991" class="csl-entry" role="listitem">
 Anderson, Roy M., and Robert M. May. 1991. <em>Infectious Diseases of Humans: Dynamics and Control</em>. Oxford University Press.
 </div>
@@ -676,7 +681,7 @@ Codeço, Cláudia Torres. 2001. <span>“Endemic and Epidemic Dynamics of Choler
 Fung, Isaac Chun-Hai. 2014. <span>“Cholera Transmission Dynamic Models for Public Health Practitioners.”</span> <em>Emerging Themes in Epidemiology</em> 11: 1.
 </div>
 <div id="ref-griffin2010" class="csl-entry" role="listitem">
-Griffin, Jamie T. et al. 2010. <span>“Reducing <em>Plasmodium Falciparum</em> Malaria Transmission in <span>A</span>frica: A Model-Based Evaluation of Intervention Strategies.”</span> <em>PLoS Medicine</em> 7 (8): e1000324.
+<span class="nocase">Griffin, Jamie T. et al.</span> 2010. <span>“Reducing <em>Plasmodium Falciparum</em> Malaria Transmission in <span>A</span>frica: A Model-Based Evaluation of Intervention Strategies.”</span> <em>PLoS Medicine</em> 7 (8): e1000324.
 </div>
 <div id="ref-karachaliou2015" class="csl-entry" role="listitem">
 Karachaliou, Andromachi, Andrew J. K. Conlan, Marie-Pierre Preziosi, and Caroline L. Trotter. 2015. <span>“Modeling Long-Term Vaccination Strategies with <span>MenAfriVac</span> in the <span>A</span>frican Meningitis Belt.”</span> <em>Clinical Infectious Diseases</em> 61 (Suppl 5): S594–600.
@@ -688,7 +693,7 @@ Kermack, W. O., and A. G. McKendrick. 1927. <span>“A Contribution to the Mathe
 Kucharski, Adam J., Anton Camacho, Stefan Flasche, Rebecca E. Glover, W. John Edmunds, and Sebastian Funk. 2015. <span>“Measuring the Impact of <span>E</span>bola Control Measures in <span>S</span>ierra <span>L</span>eone.”</span> <em>Proceedings of the National Academy of Sciences</em> 112 (46): 14366–71.
 </div>
 <div id="ref-ross1911" class="csl-entry" role="listitem">
-Ross, Ronald. 1911. <em>The Prevention of Malaria</em>. 2nd ed. London: John Murray.
+Ross, Ronald. 1911. <em>The Prevention of Malaria</em>. 2nd ed. John Murray.
 </div>
 <div id="ref-vynnycky2010" class="csl-entry" role="listitem">
 Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
@@ -888,7 +893,7 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
         margin: 6.0e-2,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],

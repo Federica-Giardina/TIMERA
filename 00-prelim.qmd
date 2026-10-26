@@ -1,16 +1,14 @@
 # Preliminary learning {.unnumbered}
 
-The chapters in this part summarise the background knowledge assumed in Modules 1 and 2. They are intended for self-study **before the first face-to-face module**, and as a reference during the programme. Each chapter contains a concise presentation of the material, exercises with solutions, a self-assessment checklist and references to additional sources.
+The preliminary learning consists of an introduction to R and RStudio (@sec-r), intended for self-study **before the first face-to-face module** and as a reference during the programme. It contains a concise presentation of the basic elements of the language, exercises with solutions, a self-assessment checklist and references to additional sources.
 
 | Chapter | Content | Estimated study time |
 |---|---|---|
 | @sec-r | Basic R and RStudio: objects, data types, functions, data frames, data manipulation, graphs, conditional statements and loops | 15–25 hours for participants new to R; 2–4 hours otherwise |
-| @sec-prelim-stats | Measures of disease frequency, surveillance data, probability distributions, estimation, likelihood and regression for counts | 6–10 hours |
-| @sec-prelim-maths | Rates and probabilities, exponential growth, derivatives and differential equations, equilibria, matrices and numerical methods | 6–10 hours |
 
-Participants already familiar with a topic may use the self-assessment checklist at the end of each chapter to decide whether further study is required. Topics that are covered in detail in the modules themselves are introduced only briefly here. In particular, the application of R to outbreak data and to modelling is taught during Module 1 (@sec-r-epi), and R is practised in the practical sessions of every chapter; the preliminary R chapter is limited to the basic skills required to follow these sessions.
+Participants already familiar with R may use the self-assessment checklist at the end of the chapter to decide whether further study is required. The application of R to outbreak data and to modelling is taught during Module 1 (@sec-outbreaks, @sec-r-epi), and R is practised in the practical sessions of every chapter.
 
 ::: {.callout-note}
-## Recommended order
-Participants without previous experience in R should begin with the interactive tutorials referred to in @sec-r, as the exercises in the other two chapters also use R.
+## Background concepts
+The statistical, epidemiological and mathematical concepts used in the modules are summarised in two appendices: @sec-prelim-stats and @sec-prelim-maths. The chapters refer to these appendices where a concept is first needed; they may be studied in advance or consulted when required.
 :::

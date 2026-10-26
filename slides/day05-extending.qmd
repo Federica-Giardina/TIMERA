@@ -36,9 +36,10 @@ sir_vacc <- function(time, state, parms) {
 | Session | Content |
 |---|---|
 | **Lecture 1** | Latency and demography |
-| Practical 1 | SEIR, SEIRD and endemic dynamics |
+| Practical 1 | SEIR and SEIRD models |
 | **Lecture 2** | Waning immunity and vaccination |
-| Practical 2 | Vaccination programmes and age shifts |
+| Practical 2 | Waning immunity and vaccination programmes |
+| *Bonus* | *Mean age at infection and the age shift after vaccination* |
 
 Course book: Chapter "Extending simple models"
 
@@ -50,8 +51,7 @@ By the end of this lecture, participants should be able to:
 
 - construct a compartmental model from a verbal description;
 - explain the effect of a latent period on epidemic dynamics;
-- explain why infections become endemic when births are included;
-- relate the mean age at infection to $R_0$.
+- explain why infections become endemic when births are included.
 
 ## Building a compartmental model in four steps
 
@@ -96,12 +96,19 @@ patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bot
 ## Why the latent period matters
 
 - The observed **growth rate** depends on $R_0$ **and** the generation interval
-  - same growth rate ≠ same $R_0$ (Day 6)
+  - same growth rate ≠ same $R_0$ (Day 6, bonus)
 - The latent period is a **window for contact tracing and quarantine**
   - quarantine of contacts prevents onward transmission before infectiousness starts
 - Example: Ebola virus disease — latent period ≈ 9 days, quarantine of 21 days
 
-## Adding births and deaths
+## Adding births and deaths: flow diagram
+
+![](../images/sir_demog.svg){.diagram fig-align="center" width="80%"}
+
+- Births at rate $\mu N$ enter S; deaths at rate $\mu$ from every compartment
+- Population size constant: births = deaths
+
+## Adding births and deaths: equations
 
 $$
 \begin{aligned}
@@ -137,41 +144,23 @@ $$
 
 - $A$: mean age at infection · $D$: generation time
 - Measles before vaccination: biennial epidemics
-- In reality, **seasonality** (school terms) and **chance** sustain the oscillations (Day 9)
-
-## The mean age at infection
-
-At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$:
-
-$$
-A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
-$$
-
-| Infection | $R_0$ | Mean age at infection ($L$ = 60 years) |
-|---|---|---|
-| Measles | 15 | ≈ 4 years |
-| Rubella | 6 | ≈ 12 years |
-| Mumps | 5 | ≈ 15 years |
-
-- Conversely, from serology: $R_0 \approx 1 + L/A$
+- In reality, **seasonality** (school terms) and **chance** sustain the oscillations (Day 7)
 
 ## Summary of Lecture 1
 
 - Four steps: states → flows → rates → equations
 - Latency slows the epidemic; same $R_0$ and final size
 - Births make infections **endemic**, with recurrent epidemics
-- Mean age at infection ≈ $L/(R_0 - 1)$
 
 ## Practical session 1
 
 ::: {.practical}
-**SEIR, SEIRD and endemic dynamics**
+**SEIR and SEIRD models**
 
 - Latent period and speed of growth
-- An SEIRD model for cholera; effect of case management
-- Endemic measles: inter-epidemic interval, young populations
+- An SEIRD model for cholera (code provided): test different CFRs and interpret
 
-Course book: Practical "SEIR, SEIRD and endemic dynamics" (Exercises 4.1–4.3)
+Course book: Practical "SEIR and SEIRD models" (Exercises 5.1–5.2)
 :::
 
 # Lecture 2 — Waning immunity and vaccination
@@ -182,13 +171,16 @@ By the end of this lecture, participants should be able to:
 
 - describe the consequences of waning immunity;
 - model routine vaccination of newborns;
-- explain the honeymoon period and the immunity gap;
-- explain why vaccination increases the age at infection, and its implications for rubella.
+- explain the honeymoon period and the immunity gap.
 
 ## Waning immunity: the SIRS model
 
+![](../images/sirs.svg){.diagram fig-align="center" width="75%"}
+
 - Immunity lost at rate $\omega$ (mean duration $1/\omega$): flow from R to S
 - Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)
+
+## Effect of waning immunity
 
 ```{r}
 #| fig-height: 3.4
@@ -205,6 +197,10 @@ map_dfr(c(1, 5), \(y) ode(c(S = 99990, I = 10, R = 0), seq(0, 3650, 5), sirs,
 ```
 
 ## Routine vaccination of newborns
+
+![](../images/sir_vacc.svg){.diagram fig-align="center" width="80%"}
+
+## Routine vaccination: equations
 
 A proportion $v$ (coverage × effectiveness) of newborns is immunised:
 
@@ -241,6 +237,50 @@ A period without cases does not mean the disease is under control.
 
 - Models estimate the size of the gap and the timing of the next outbreak → **catch-up campaigns**
 
+## Vaccination campaigns
+
+- **Routine** immunisation: continuous protection of birth cohorts
+- **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
+  - catch-up after the honeymoon period
+  - outbreak response (Module 2)
+- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015]
+
+## Summary of Lecture 2
+
+- Waning immunity allows persistence without births
+- Vaccination below the critical coverage → honeymoon period, then resurgence
+- Models help plan **routine** schedules and **catch-up campaigns**
+
+## Practical session 2
+
+::: {.practical}
+**Waning immunity and vaccination programmes**
+
+- Waning immunity and endemic prevalence
+- The critical vaccination coverage
+- A catch-up campaign
+
+Course book: Practical "Waning immunity and vaccination programmes" (Exercises 5.3–5.5)
+:::
+
+# Bonus — Age at infection
+
+## The mean age at infection
+
+At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$:
+
+$$
+A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
+$$
+
+| Infection | $R_0$ | Mean age at infection ($L$ = 60 years) |
+|---|---|---|
+| Measles | 15 | ≈ 4 years |
+| Rubella | 6 | ≈ 12 years |
+| Mumps | 5 | ≈ 15 years |
+
+- Conversely, from serology: $R_0 \approx 1 + L/A$
+
 ## The shift in the age at infection
 
 With effective coverage $v$, among those still infected:
@@ -264,33 +304,17 @@ $$
   - CRS cases may **increase**
 - WHO: introduce rubella vaccine only when **high coverage** can be achieved and sustained
 
-## Vaccination campaigns
-
-- **Routine** immunisation: continuous protection of birth cohorts
-- **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
-  - catch-up after the honeymoon period
-  - outbreak response (Module 2)
-- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015]
-
-## Summary of Lecture 2
-
-- Waning immunity allows persistence without births
-- Vaccination below the critical coverage → honeymoon period, then resurgence
-- Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)
-- Models help plan **routine** schedules and **catch-up campaigns**
-
-## Practical session 2
+## Bonus exercises
 
 ::: {.practical}
-**Vaccination programmes and age shifts**
+**Age at infection**
 
-- Waning immunity and endemic prevalence
-- The critical vaccination coverage
-- A catch-up campaign
+- Endemic measles: inter-epidemic interval and mean age at infection
 - Rubella and congenital rubella syndrome
 
-Course book: Practical "Vaccination programmes and age shifts" (Exercises 4.4–4.7)
+Course book: Bonus exercises 5.6–5.7
 :::
+
 
 ## References {.smaller}
 

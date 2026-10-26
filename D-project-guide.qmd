@@ -1,0 +1,109 @@
+# Project guide and templates {#sec-project-guide}
+
+This appendix supports the modelling project that participants develop throughout the programme, including the **project integration labs** of Module 2 (Lessons 5, 6, 9 and 10).
+
+## Timeline
+
+| Period | Milestone | Deliverable |
+|---|---|---|
+| Module 1, Day 9 | Project kick-off | Draft question and flow diagram |
+| Module 1, Day 10 | Project idea presentation | 5 slides; feedback from peers and mentors |
+| Between modules | First analyses, remote mentoring | Working model in R; parameter table; first results |
+| Module 2, Day 1 | Progress check | 5-minute progress update |
+| Module 2, Days 5–6 | Project integration labs I and II | Sensitivity analysis and/or fitting added; refined results |
+| Module 2, Day 7 | Policy translation workshop | Draft policy brief |
+| Module 2, Days 9–10 | Plan refinement and submission | Final project plan for the second project period |
+| After Module 2 | Final project period | Final report, policy brief and code |
+
+## Template 1: project protocol (2–3 pages)
+
+1. **Title**
+2. **Team and mentor**
+3. **Background** (½ page): the public health problem, local epidemiology, the decision to be informed.
+4. **Question** (formulated with the elements listed in @sec-project-design): decision, population and setting, interventions, comparator, outcomes, time horizon.
+5. **Model**: flow diagram; list of compartments; key assumptions; deterministic or stochastic; time step and horizon.
+6. **Data**: sources, period, completeness, access (who owns the data, permissions needed).
+7. **Parameters**: parameter table (Template 2).
+8. **Analysis plan**: implementation, calibration/fitting, validation, scenarios, sensitivity and uncertainty analysis.
+9. **Expected outputs** and how they will be communicated (to whom, in what format).
+10. **Timeline and risks** (e.g. delayed access to data, and the corresponding contingency plan).
+
+## Template 2: parameter table
+
+| Parameter | Symbol | Value | Range or distribution | Unit | Source | Notes |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+Requirements:
+
+- Each parameter has a **unit** (per day, per year, proportion, persons).
+- Each value has a **source**: a publication, a dataset, expert opinion, or estimation by fitting.
+- The **range** is used in the sensitivity analysis (@sec-sensitivity).
+
+## Project integration labs: checklists
+
+### Lab I (Module 2, Day 5) — integrating advanced methods
+
+- [ ] The model runs without errors and the code is documented.
+- [ ] Consistency checks have been performed: no negative compartment sizes; constant population size in closed models; $R_0$ calculated from the parameters is consistent with the simulated growth.
+- [ ] The model output has been compared with data, at least graphically.
+- [ ] At least one parameter has been estimated from data, **or** the use of literature values for all parameters has been justified.
+- [ ] A one-at-a-time sensitivity analysis has been performed for the principal outcome.
+
+### Lab II (Module 2, Day 6) — refining and consolidating results
+
+- [ ] Scenarios are compared with a clearly defined counterfactual.
+- [ ] Outcomes are expressed in absolute numbers (cases, deaths, doses averted).
+- [ ] Uncertainty is quantified (e.g. LHS) and presented as intervals.
+- [ ] Each figure has a single message, stated in the caption or title.
+- [ ] Limitations and key assumptions are listed.
+
+### Final project plan (Module 2, Days 9–10)
+
+- [ ] Remaining tasks, responsibilities and deadlines.
+- [ ] Data still to be obtained, and the institutions responsible.
+- [ ] Stakeholders to whom the results will be communicated, and the format.
+- [ ] Mentoring arrangements for the second project period.
+
+## Template 3: policy brief (2 pages)
+
+> **[Title stating the main message]**
+>
+> **Key messages**
+>
+> - [Main finding with one number and its range]
+> - [Main recommendation]
+> - [What happens if nothing is done]
+>
+> **The problem** — [2–3 sentences: burden, why now, what decision is pending]
+>
+> **Approach** — [1 paragraph in non-technical language: the model, the data, the scenarios; no equations]
+>
+> **Findings** — [2–3 paragraphs with one figure; absolute numbers with ranges; comparison with the counterfactual]
+>
+> **Policy options** — [table: option, expected impact, resources needed, feasibility]
+>
+> **Recommendations** — [concrete, prioritised, feasible]
+>
+> **Limitations** — [the 2–3 assumptions that could change the conclusions]
+>
+> **Contact** — [name, institution, email] · **Sources** — [key references, data sources]
+
+## Final report structure
+
+1. Summary (½ page)
+2. Introduction and question
+3. Methods: model, data, parameters (table), fitting, scenarios, sensitivity analysis
+4. Results (figures and tables)
+5. Discussion: interpretation, comparison with other studies, limitations, implications for policy
+6. References
+7. Appendix: code (or link to the repository), full parameter table
+
+## Good coding practice
+
+- One **RStudio Project** per project, with separate folders for `data/`, `R/` and `output/`.
+- Each script begins with a header stating its purpose, author, date, inputs and outputs.
+- Model equations are written as a **function**, and parameter values are defined in **one place**.
+- Raw data are never overwritten; data cleaning is performed in a script.
+- **Git** (e.g. via GitHub Desktop) is used to maintain a version history.
+- Reports are written in **Quarto**, combining text, code and results, so that they can be regenerated when the data change.

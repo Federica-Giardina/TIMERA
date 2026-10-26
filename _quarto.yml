@@ -21,18 +21,16 @@ book:
     - part: 00-prelim.qmd
       chapters:
         - 00a-prelim-r.qmd
-        - 00b-prelim-stats-epi.qmd
-        - 00c-prelim-maths.qmd
     - part: module1.qmd
       chapters:
         - 01-introduction.qmd
-        - 02-r-epi-modelling.qmd
-        - 03-sir-model.qmd
-        - 04-extending-models.qmd
-        - 05-fitting.qmd
-        - 06-outbreaks.qmd
-        - 07-project-design.qmd
-        - 08-adding-realism.qmd
+        - 02-outbreak-data.qmd
+        - 03-r-modelling.qmd
+        - 04-sir-model.qmd
+        - 05-extending-models.qmd
+        - 06-fitting.qmd
+        - 07-adding-realism.qmd
+        - 08-project-design.qmd
     # Module 2 and the case studies are temporarily hidden (Module 1 review version).
     # To include them again: uncomment the lines below and remove the filter
     # `hidden-chapters.lua` further down.
@@ -49,9 +47,11 @@ book:
     #     - 15-case-rsv.qmd
     #     - 16-case-tb.qmd
   appendices:
-    - A-setup.qmd
-    - B-project-guide.qmd
-    - C-glossary.qmd
+    - A-background-stats-epi.qmd
+    - B-background-maths.qmd
+    - C-setup.qmd
+    - D-project-guide.qmd
+    - E-glossary.qmd
     - references.qmd
 
 bibliography: references.bib

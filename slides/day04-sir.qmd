@@ -194,7 +194,7 @@ tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
 - Discrete versus continuous time
 - The SIS model
 
-Course book: Practical "Implementing the SIR model" (Exercises 3.1–3.4)
+Course book: Practical "Implementing the SIR model" (Exercises 4.1–4.4)
 :::
 
 # Lecture 2 — Threshold, final size and herd immunity
@@ -349,7 +349,7 @@ ggplot() +
 - Measles introduced into a school
 - Ebola virus disease without intervention
 
-Course book: Practical "Final size, herd immunity and the boarding school outbreak" (Exercises 3.5–3.8)
+Course book: Practical "Final size, herd immunity and the boarding school outbreak" (Exercises 4.5–4.8)
 :::
 
 ## References {.smaller}

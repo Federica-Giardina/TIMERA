@@ -6,7 +6,7 @@ Course book (Quarto) for the **Training Initiative for Modelling Epidemic Respon
 
 ## Build
 
-Requires R (≥ 4.4) with the packages listed in `A-setup.qmd`, and Quarto (bundled with RStudio).
+Requires R (≥ 4.4) with the packages listed in `C-setup.qmd`, and Quarto (bundled with RStudio).
 
 ```bash
 quarto render
@@ -14,4 +14,4 @@ quarto render
 
 ## Data
 
-See `A-setup.qmd` for sources and licences of the files in `data/`.
+See `C-setup.qmd` for sources and licences of the files in `data/`.

@@ -6,8 +6,8 @@
 <script src="day05-extending_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day05-extending_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day05-extending_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day05-extending_files/libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.25">
+<link href="day05-extending_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
   <title>Extending simple models</title>
@@ -17,10 +17,16 @@
   <link rel="stylesheet" href="day05-extending_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day05-extending_files/libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -32,7 +38,6 @@
     div.csl-bib-body { }
     div.csl-entry {
       clear: both;
-      margin-bottom: 0em;
     }
     .hanging-indent div.csl-entry {
       margin-left:2em;
@@ -49,7 +54,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="day05-extending_files/libs/revealjs/dist/theme/quarto-1385d6e13ee213ca60c1d7588a5f0a9c.css">
+  <link rel="stylesheet" href="day05-extending_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day05-extending_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day05-extending_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day05-extending_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -153,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa 
+TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -162,6 +167,10 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -175,7 +184,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td>Practical 1</td>
-<td>SEIR, SEIRD and endemic dynamics</td>
+<td>SEIR and SEIRD models</td>
 </tr>
 <tr class="odd">
 <td><strong>Lecture 2</strong></td>
@@ -183,7 +192,11 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td>Practical 2</td>
-<td>Vaccination programmes and age shifts</td>
+<td>Waning immunity and vaccination programmes</td>
+</tr>
+<tr class="odd">
+<td><em>Bonus</em></td>
+<td><em>Mean age at infection and the age shift after vaccination</em></td>
 </tr>
 </tbody>
 </table>
@@ -200,8 +213,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>construct a compartmental model from a verbal description;</li>
 <li>explain the effect of a latent period on epidemic dynamics;</li>
-<li>explain why infections become endemic when births are included;</li>
-<li>relate the mean age at infection to <span class="math inline">\(R_0\)</span>.</li>
+<li>explain why infections become endemic when births are included.</li>
 </ul>
 </section>
 <section id="building-a-compartmental-model-in-four-steps" class="slide level2">
@@ -237,7 +249,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>The observed <strong>growth rate</strong> depends on <span class="math inline">\(R_0\)</span> <strong>and</strong> the generation interval
 <ul>
-<li>same growth rate ≠ same <span class="math inline">\(R_0\)</span> (Day 6)</li>
+<li>same growth rate ≠ same <span class="math inline">\(R_0\)</span> (Day 6, bonus)</li>
 </ul></li>
 <li>The latent period is a <strong>window for contact tracing and quarantine</strong>
 <ul>
@@ -246,8 +258,16 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>Example: Ebola virus disease — latent period ≈ 9 days, quarantine of 21 days</li>
 </ul>
 </section>
-<section id="adding-births-and-deaths" class="slide level2">
-<h2>Adding births and deaths</h2>
+<section id="adding-births-and-deaths-flow-diagram" class="slide level2">
+<h2>Adding births and deaths: flow diagram</h2>
+
+<img data-src="../images/sir_demog.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:80.0%"><ul>
+<li>Births at rate <span class="math inline">\(\mu N\)</span> enter S; deaths at rate <span class="math inline">\(\mu\)</span> from every compartment</li>
+<li>Population size constant: births = deaths</li>
+</ul>
+</section>
+<section id="adding-births-and-deaths-equations" class="slide level2">
+<h2>Adding births and deaths: equations</h2>
 <p><span class="math display">\[
 \begin{aligned}
 \frac{dS}{dt} &amp;= \mu N - \beta \frac{S I}{N} - \mu S \\
@@ -273,8 +293,124 @@ T \approx 2\pi\sqrt{A \, D}
 <ul>
 <li><span class="math inline">\(A\)</span>: mean age at infection · <span class="math inline">\(D\)</span>: generation time</li>
 <li>Measles before vaccination: biennial epidemics</li>
-<li>In reality, <strong>seasonality</strong> (school terms) and <strong>chance</strong> sustain the oscillations (Day 9)</li>
+<li>In reality, <strong>seasonality</strong> (school terms) and <strong>chance</strong> sustain the oscillations (Day 7)</li>
 </ul>
+</section>
+<section id="summary-of-lecture-1" class="slide level2">
+<h2>Summary of Lecture 1</h2>
+<ul>
+<li>Four steps: states → flows → rates → equations</li>
+<li>Latency slows the epidemic; same <span class="math inline">\(R_0\)</span> and final size</li>
+<li>Births make infections <strong>endemic</strong>, with recurrent epidemics</li>
+</ul>
+</section>
+<section id="practical-session-1" class="slide level2">
+<h2>Practical session 1</h2>
+<div class="practical">
+<p><strong>SEIR and SEIRD models</strong></p>
+<ul>
+<li>Latent period and speed of growth</li>
+<li>An SEIRD model for cholera (code provided): test different CFRs and interpret</li>
+</ul>
+<p>Course book: Practical “SEIR and SEIRD models” (Exercises 5.1–5.2)</p>
+</div>
+</section></section>
+<section>
+<section id="lecture-2-waning-immunity-and-vaccination" class="title-slide slide level1 center">
+<h1>Lecture 2 — Waning immunity and vaccination</h1>
+
+</section>
+<section id="learning-objectives-1" class="slide level2">
+<h2>Learning objectives</h2>
+<p>By the end of this lecture, participants should be able to:</p>
+<ul>
+<li>describe the consequences of waning immunity;</li>
+<li>model routine vaccination of newborns;</li>
+<li>explain the honeymoon period and the immunity gap.</li>
+</ul>
+</section>
+<section id="waning-immunity-the-sirs-model" class="slide level2">
+<h2>Waning immunity: the SIRS model</h2>
+
+<img data-src="../images/sirs.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:75.0%"><ul>
+<li>Immunity lost at rate <span class="math inline">\(\omega\)</span> (mean duration <span class="math inline">\(1/\omega\)</span>): flow from R to S</li>
+<li>Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)</li>
+</ul>
+</section>
+<section id="effect-of-waning-immunity" class="slide level2">
+<h2>Effect of waning immunity</h2>
+
+<img data-src="day05-extending_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<section id="routine-vaccination-of-newborns" class="slide level2">
+<h2>Routine vaccination of newborns</h2>
+
+<img data-src="../images/sir_vacc.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:80.0%"></section>
+<section id="routine-vaccination-equations" class="slide level2">
+<h2>Routine vaccination: equations</h2>
+<p>A proportion <span class="math inline">\(v\)</span> (coverage × effectiveness) of newborns is immunised:</p>
+<p><span class="math display">\[
+\frac{dS}{dt} = (1 - v)\mu N - \beta \frac{S I}{N} - \mu S, \qquad \frac{dV}{dt} = v \mu N - \mu V
+\]</span></p>
+<ul>
+<li>Effective reproduction number at the new equilibrium: <span class="math inline">\(R_0(1-v)\)</span></li>
+<li>Elimination requires <span class="math inline">\(v &gt; 1 - 1/R_0\)</span></li>
+</ul>
+</section>
+<section id="the-honeymoon-period" class="slide level2">
+<h2>The honeymoon period</h2>
+
+<img data-src="day05-extending_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Measles, <span class="math inline">\(R_0\)</span> = 15 · vaccination starts in year 20</p>
+</section>
+<section id="the-immunity-gap" class="slide level2">
+<h2>The immunity gap</h2>
+<ul>
+<li>After introduction of vaccination: <strong>years with very few cases</strong></li>
+<li>Unvaccinated susceptibles accumulate → <strong>immunity gap</strong></li>
+<li>If coverage &lt; critical level: transmission <strong>resumes</strong>, often with outbreaks in older children</li>
+</ul>
+<div class="key">
+<p>A period without cases does not mean the disease is under control.</p>
+</div>
+<ul>
+<li>Models estimate the size of the gap and the timing of the next outbreak → <strong>catch-up campaigns</strong></li>
+</ul>
+</section>
+<section id="vaccination-campaigns" class="slide level2">
+<h2>Vaccination campaigns</h2>
+<ul>
+<li><strong>Routine</strong> immunisation: continuous protection of birth cohorts</li>
+<li><strong>Campaigns</strong> (supplementary immunisation activities): immunise many susceptibles at once
+<ul>
+<li>catch-up after the honeymoon period</li>
+<li>outbreak response (Module 2)</li>
+</ul></li>
+<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
+</ul>
+</section>
+<section id="summary-of-lecture-2" class="slide level2">
+<h2>Summary of Lecture 2</h2>
+<ul>
+<li>Waning immunity allows persistence without births</li>
+<li>Vaccination below the critical coverage → honeymoon period, then resurgence</li>
+<li>Models help plan <strong>routine</strong> schedules and <strong>catch-up campaigns</strong></li>
+</ul>
+</section>
+<section id="practical-session-2" class="slide level2">
+<h2>Practical session 2</h2>
+<div class="practical">
+<p><strong>Waning immunity and vaccination programmes</strong></p>
+<ul>
+<li>Waning immunity and endemic prevalence</li>
+<li>The critical vaccination coverage</li>
+<li>A catch-up campaign</li>
+</ul>
+<p>Course book: Practical “Waning immunity and vaccination programmes” (Exercises 5.3–5.5)</p>
+</div>
+</section></section>
+<section>
+<section id="bonus-age-at-infection" class="title-slide slide level1 center">
+<h1>Bonus — Age at infection</h1>
+
 </section>
 <section id="the-mean-age-at-infection" class="slide level2">
 <h2>The mean age at infection</h2>
@@ -310,80 +446,6 @@ A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
 </table>
 <ul>
 <li>Conversely, from serology: <span class="math inline">\(R_0 \approx 1 + L/A\)</span></li>
-</ul>
-</section>
-<section id="summary-of-lecture-1" class="slide level2">
-<h2>Summary of Lecture 1</h2>
-<ul>
-<li>Four steps: states → flows → rates → equations</li>
-<li>Latency slows the epidemic; same <span class="math inline">\(R_0\)</span> and final size</li>
-<li>Births make infections <strong>endemic</strong>, with recurrent epidemics</li>
-<li>Mean age at infection ≈ <span class="math inline">\(L/(R_0 - 1)\)</span></li>
-</ul>
-</section>
-<section id="practical-session-1" class="slide level2">
-<h2>Practical session 1</h2>
-<div class="practical">
-<p><strong>SEIR, SEIRD and endemic dynamics</strong></p>
-<ul>
-<li>Latent period and speed of growth</li>
-<li>An SEIRD model for cholera; effect of case management</li>
-<li>Endemic measles: inter-epidemic interval, young populations</li>
-</ul>
-<p>Course book: Practical “SEIR, SEIRD and endemic dynamics” (Exercises 4.1–4.3)</p>
-</div>
-</section></section>
-<section>
-<section id="lecture-2-waning-immunity-and-vaccination" class="title-slide slide level1 center">
-<h1>Lecture 2 — Waning immunity and vaccination</h1>
-
-</section>
-<section id="learning-objectives-1" class="slide level2">
-<h2>Learning objectives</h2>
-<p>By the end of this lecture, participants should be able to:</p>
-<ul>
-<li>describe the consequences of waning immunity;</li>
-<li>model routine vaccination of newborns;</li>
-<li>explain the honeymoon period and the immunity gap;</li>
-<li>explain why vaccination increases the age at infection, and its implications for rubella.</li>
-</ul>
-</section>
-<section id="waning-immunity-the-sirs-model" class="slide level2">
-<h2>Waning immunity: the SIRS model</h2>
-<ul>
-<li>Immunity lost at rate <span class="math inline">\(\omega\)</span> (mean duration <span class="math inline">\(1/\omega\)</span>): flow from R to S</li>
-<li>Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)</li>
-</ul>
-
-<img data-src="day05-extending_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="routine-vaccination-of-newborns" class="slide level2">
-<h2>Routine vaccination of newborns</h2>
-<p>A proportion <span class="math inline">\(v\)</span> (coverage × effectiveness) of newborns is immunised:</p>
-<p><span class="math display">\[
-\frac{dS}{dt} = (1 - v)\mu N - \beta \frac{S I}{N} - \mu S, \qquad \frac{dV}{dt} = v \mu N - \mu V
-\]</span></p>
-<ul>
-<li>Effective reproduction number at the new equilibrium: <span class="math inline">\(R_0(1-v)\)</span></li>
-<li>Elimination requires <span class="math inline">\(v &gt; 1 - 1/R_0\)</span></li>
-</ul>
-</section>
-<section id="the-honeymoon-period" class="slide level2">
-<h2>The honeymoon period</h2>
-
-<img data-src="day05-extending_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Measles, <span class="math inline">\(R_0\)</span> = 15 · vaccination starts in year 20</p>
-</section>
-<section id="the-immunity-gap" class="slide level2">
-<h2>The immunity gap</h2>
-<ul>
-<li>After introduction of vaccination: <strong>years with very few cases</strong></li>
-<li>Unvaccinated susceptibles accumulate → <strong>immunity gap</strong></li>
-<li>If coverage &lt; critical level: transmission <strong>resumes</strong>, often with outbreaks in older children</li>
-</ul>
-<div class="key">
-<p>A period without cases does not mean the disease is under control.</p>
-</div>
-<ul>
-<li>Models estimate the size of the gap and the timing of the next outbreak → <strong>catch-up campaigns</strong></li>
 </ul>
 </section>
 <section id="the-shift-in-the-age-at-infection" class="slide level2">
@@ -432,43 +494,20 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 <li>WHO: introduce rubella vaccine only when <strong>high coverage</strong> can be achieved and sustained</li>
 </ul>
 </section>
-<section id="vaccination-campaigns" class="slide level2">
-<h2>Vaccination campaigns</h2>
-<ul>
-<li><strong>Routine</strong> immunisation: continuous protection of birth cohorts</li>
-<li><strong>Campaigns</strong> (supplementary immunisation activities): immunise many susceptibles at once
-<ul>
-<li>catch-up after the honeymoon period</li>
-<li>outbreak response (Module 2)</li>
-</ul></li>
-<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
-</ul>
-</section>
-<section id="summary-of-lecture-2" class="slide level2">
-<h2>Summary of Lecture 2</h2>
-<ul>
-<li>Waning immunity allows persistence without births</li>
-<li>Vaccination below the critical coverage → honeymoon period, then resurgence</li>
-<li>Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)</li>
-<li>Models help plan <strong>routine</strong> schedules and <strong>catch-up campaigns</strong></li>
-</ul>
-</section>
-<section id="practical-session-2" class="slide level2">
-<h2>Practical session 2</h2>
+<section id="bonus-exercises" class="slide level2">
+<h2>Bonus exercises</h2>
 <div class="practical">
-<p><strong>Vaccination programmes and age shifts</strong></p>
+<p><strong>Age at infection</strong></p>
 <ul>
-<li>Waning immunity and endemic prevalence</li>
-<li>The critical vaccination coverage</li>
-<li>A catch-up campaign</li>
+<li>Endemic measles: inter-epidemic interval and mean age at infection</li>
 <li>Rubella and congenital rubella syndrome</li>
 </ul>
-<p>Course book: Practical “Vaccination programmes and age shifts” (Exercises 4.4–4.7)</p>
+<p>Course book: Bonus exercises 5.6–5.7</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
-<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-karachaliou2015" class="csl-entry" role="listitem">
 Karachaliou, Andromachi, Andrew J. K. Conlan, Marie-Pierre Preziosi, and Caroline L. Trotter. 2015. <span>“Modeling Long-Term Vaccination Strategies with <span>MenAfriVac</span> in the <span>A</span>frican Meningitis Belt.”</span> <em>Clinical Infectious Diseases</em> 61 (Suppl 5): S594–600.
 </div>
@@ -664,7 +703,7 @@ Karachaliou, Andromachi, Andrew J. K. Conlan, Marie-Pierre Preziosi, and Carolin
         margin: 6.0e-2,
 
         math: {
-          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js',
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
           config: 'TeX-AMS_HTML-full',
           tex2jax: {
             inlineMath: [['\\(','\\)']],

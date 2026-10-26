@@ -250,4 +250,118 @@ d.text(cx - 2, cy + 8, "revise if the model", size=13, anchor="end", math=False)
 d.text(cx - 14, cy + 25, "does not fit the data", size=13, anchor="end", math=False)
 d.save("modelling_cycle.svg")
 
+# SIR with births and deaths
+d = Diagram(700, 220)
+d.text(30, 76, "Births", size=14, math=False)
+d.box("S", 180, 70, "S", "Susceptible", "S")
+d.box("I", 400, 70, "I", "Infectious", "I")
+d.box("R", 620, 70, "R", "Recovered", "R")
+d.arrow((60, 70), "S", f"{i('μ')}{i('N')}", loff=(0, -10), lsize=16)
+d.arrow("S", "I", f"{i('λ')} = {i('β')}{i('I')}/{i('N')}", loff=(0, -12))
+d.arrow("I", "R", i("γ"), loff=(0, -12))
+for k in ("S", "I", "R"):
+    cx, cy, w, h = d.boxes[k]
+    d.arrow((cx, cy + h / 2), (cx, cy + h / 2 + 50), i("μ"), loff=(10, 6), anchor="start", lsize=16)
+d.text(400, 205, "deaths at rate μ from every compartment", size=11.5, math=False)
+d.save("sir_demog.svg")
+
+# SIRS (waning immunity)
+d = Diagram(640, 200)
+d.box("S", 90, 70, "S", "Susceptible", "S")
+d.box("I", 320, 70, "I", "Infectious", "I")
+d.box("R", 550, 70, "R", "Recovered", "R")
+d.arrow("S", "I", f"{i('λ')} = {i('β')}{i('I')}/{i('N')}", loff=(0, -12))
+d.arrow("I", "R", i("γ"), loff=(0, -12))
+d.arrow("R", "S", f"{i('ω')}  (waning immunity)", bend=-60, loff=(0, 24), lsize=16)
+d.save("sirs.svg")
+
+# SIR with routine vaccination of newborns
+d = Diagram(720, 360)
+d.text(32, 185, "Births", size=14, math=False)
+d.box("S", 200, 110, "S", "Susceptible", "S")
+d.box("I", 420, 110, "I", "Infectious", "I")
+d.box("R", 640, 110, "R", "Recovered", "R")
+d.box("V", 200, 270, "V", "Vaccinated", "R")
+d.arrow((70, 170), "S", f"(1 − {i('v')}){i('μ')}{i('N')}", loff=(-8, -8), anchor="end", lsize=15)
+d.arrow((70, 195), "V", f"{i('v')}{i('μ')}{i('N')}", loff=(-8, 22), anchor="end", lsize=15)
+d.arrow("S", "I", f"{i('λ')} = {i('β')}{i('I')}/{i('N')}", loff=(0, -12))
+d.arrow("I", "R", i("γ"), loff=(0, -12))
+for k in ("I", "R"):
+    cx, cy, w, h = d.boxes[k]
+    d.arrow((cx, cy + h / 2), (cx, cy + h / 2 + 45), i("μ"), loff=(10, 6), anchor="start", lsize=16)
+cx, cy, w, h = d.boxes["S"]
+d.arrow((cx, cy - h / 2), (cx, cy - h / 2 - 40), i("μ"), loff=(10, 14), anchor="start", lsize=16)
+cx, cy, w, h = d.boxes["V"]
+d.arrow((cx, cy + h / 2), (cx, cy + h / 2 + 40), i("μ"), loff=(10, 6), anchor="start", lsize=16)
+d.text(470, 300, "v: proportion of newborns effectively vaccinated (coverage × effectiveness)",
+       size=11.5, math=False)
+d.save("sir_vacc.svg")
+
+# Ebola: community, hospital and funeral transmission
+d = Diagram(900, 400)
+d.box("S", 70, 110, "S", "Susceptible", "S")
+d.box("E", 250, 110, "E", "Exposed", "E")
+d.box("I", 450, 110, "I", "Infectious (community)", "I", w=150)
+d.box("H", 450, 290, "H", "Hospitalised", "I", w=150)
+d.box("R", 760, 110, "R", "Recovered", "R")
+d.box("F", 760, 290, "F", "Funeral", "N")
+d.arrow("S", "E", i("λ"), loff=(0, -12))
+d.arrow("E", "I", i("σ"), loff=(0, -12))
+d.arrow((450, 142), (450, 258), "hospitalisation", loff=(8, 4), anchor="start", lsize=13)
+d.items[-1] = d.items[-1].replace(MATH_FONT, TEXT_FONT)
+d.arrow((525, 100), (705, 100), "recovery", loff=(0, -10), lsize=13)
+d.items[-1] = d.items[-1].replace(MATH_FONT, TEXT_FONT)
+d.arrow((525, 270), (705, 130), "recovery", loff=(-26, -2), lsize=13, lpos=0.2)
+d.items[-1] = d.items[-1].replace(MATH_FONT, TEXT_FONT)
+d.arrow((525, 130), (705, 270), "death", loff=(26, 4), lsize=13, lpos=0.2)
+d.items[-1] = d.items[-1].replace(MATH_FONT, TEXT_FONT)
+d.arrow((525, 300), (705, 300), "death", loff=(0, 22), lsize=13)
+d.items[-1] = d.items[-1].replace(MATH_FONT, TEXT_FONT)
+d.arrow((815, 290), (875, 290), "", )
+d.text(885, 270, "burial", size=13, anchor="end", math=False)
+d.text(160, 330, f"{i('λ')} = ({i('β')}{sub('I')} {i('I')} + {i('β')}{sub('H')} {i('H')} + {i('β')}{sub('F')} {i('F')}) / {i('N')}",
+       size=17)
+d.text(160, 356, "transmission in the community, in hospital and at funerals", size=12, math=False)
+d.save("ebola.svg")
+
+# Age-structured SIR model with a contact matrix
+ages = ["0–4", "5–17", "18–64", "65+"]
+row_fill = ["#dbe9f6", "#e3f1dc", "#fbf0d2", "#ece3f4"]
+d = Diagram(1180, 430)
+x0, y0, cell = 70, 95, 70
+d.text(x0 + 2 * cell, 32, "Contact matrix", size=18, math=False, weight="bold")
+d.text(x0 + 2 * cell, 56, "age of contact (j)", size=12, math=False)
+for j, a in enumerate(ages):
+    d.items.append(f'<rect x="{x0 + j * cell}" y="{y0 - 30}" width="{cell}" height="30" fill="{row_fill[j]}" stroke="#ffffff"/>')
+    d.text(x0 + j * cell + cell / 2, y0 - 10, a, size=12, math=False)
+for r, a in enumerate(ages):
+    d.items.append(f'<rect x="{x0 - 58}" y="{y0 + r * cell}" width="58" height="{cell}" fill="{row_fill[r]}" stroke="#ffffff"/>')
+    d.text(x0 - 29, y0 + r * cell + cell / 2 + 4, a, size=12, math=False)
+    for j in range(4):
+        shade = "#a9cdee" if r == j else "#e6f0fa"
+        d.items.append(f'<rect x="{x0 + j * cell}" y="{y0 + r * cell}" width="{cell}" height="{cell}" fill="{shade}" stroke="#ffffff" stroke-width="2"/>')
+        d.text(x0 + j * cell + cell / 2, y0 + r * cell + cell / 2 + 6, f"{i('C')}{sub(f'{r + 1}{j + 1}')}", size=18)
+d.text(x0 - 29, y0 + 4 * cell + 22, "age of participant (i)", size=12, math=False, anchor="start")
+xm = 430
+d.text(xm + 220, 32, "Age-structured SIR", size=18, math=False, weight="bold")
+for r, a in enumerate(ages):
+    yc = y0 + r * cell + cell / 2
+    d.items.append(f'<rect x="{xm}" y="{y0 + r * cell + 4}" width="440" height="{cell - 8}" rx="8" fill="{row_fill[r]}" opacity="0.6"/>')
+    d.text(xm + 30, yc + 5, a, size=13, math=False, weight="bold")
+    d.box(f"S{r}", xm + 120, yc, f"S{sub(r + 1)}", "", "S", w=70, h=44)
+    d.box(f"I{r}", xm + 260, yc, f"I{sub(r + 1)}", "", "I", w=70, h=44)
+    d.box(f"R{r}", xm + 400, yc, f"R{sub(r + 1)}", "", "R", w=70, h=44)
+    d.arrow(f"S{r}", f"I{r}", f"{i('λ')}{sub(r + 1)}", loff=(0, -8), lsize=15)
+    d.arrow(f"I{r}", f"R{r}", i("γ"), loff=(0, -8), lsize=15)
+xr = 900
+d.text(xr + 130, 32, "Force of infection", size=18, math=False, weight="bold")
+for r in range(4):
+    yc = y0 + r * cell + cell / 2
+    d.text(xr + 10, yc + 7,
+           f"{i('λ')}{sub(r + 1)} = {i('q')} Σ{sub(i('j'))} {i('C')}{sub(f'{r + 1}{i(chr(106))}')} {i('I')}{sub(i('j'))} / {i('N')}{sub(i('j'))}",
+           size=18, anchor="start")
+d.text(590, 418, "each age group has its own S, I and R compartments; the contact matrix links the groups through the force of infection",
+       size=12, math=False)
+d.save("age_structured.svg")
+
 print("diagrams written to", OUT)

@@ -142,6 +142,7 @@ What question would you ask, and who would use the answer?
 ::: {.practical}
 **Describing historical outbreaks in R**
 
+- Setting up an RStudio project for the course (folders `data/`, `R/`, `output/`)
 - Influenza in a boarding school, 1978
 - Measles in Hagelloch, 1861 — who infected whom?
 - Ebola virus disease in Sierra Leone, 2014
@@ -314,9 +315,8 @@ A model is a tool for structured reasoning — only as reliable as its assumptio
 
 - The components of $R_0$ and the effect of interventions
 - The speed of epidemics: influenza versus Ebola
-- Susceptible depletion: the Reed–Frost model
 
-Course book: Practical "Generations of infection" (Exercises 1.4–1.6)
+Course book: Practical "Generations of infection" (Exercises 1.4–1.5)
 :::
 
 ## References {.smaller}

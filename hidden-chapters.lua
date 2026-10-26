@@ -13,12 +13,10 @@ local hidden = {
   ["sec-case-tb"]       = "tuberculosis case study"
 }
 
--- The preliminary chapters are unnumbered (P1–P3); Quarto cannot cross-reference
--- unnumbered chapters, so references to them are converted into explicit links.
+-- The preliminary chapter is unnumbered; Quarto cannot cross-reference
+-- unnumbered chapters, so references to it are converted into explicit links.
 local prelim = {
-  ["sec-r"]             = { "P1", "00a-prelim-r.html" },
-  ["sec-prelim-stats"]  = { "P2", "00b-prelim-stats-epi.html" },
-  ["sec-prelim-maths"]  = { "P3", "00c-prelim-maths.html" }
+  ["sec-r"] = { "Introduction to R (preliminary learning)", "00a-prelim-r.html" }
 }
 
 function Cite(el)

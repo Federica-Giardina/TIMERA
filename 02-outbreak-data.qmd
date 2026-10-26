@@ -1,0 +1,712 @@
+# Outbreak data: delays, growth and severity {#sec-outbreaks}
+
+*Module 1, Day 2 — Analysis of outbreak data*
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 2 · [Slides](slides/day02-outbreaks.html)
+| Session | Content |
+|---|---|
+| Lecture (1 h, morning) | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
+| Practical 1 (morning) | Cleaning and describing an outbreak line list in R (@sec-ob-p1) |
+| Practical 2 (afternoon) | Delay distributions and the case fatality ratio (@sec-ob-p2) |
+| Bonus | Nowcasting, real-time estimation of $R_t$ and short-term projections (@sec-ob-bonus) |
+:::
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+By the end of this chapter, participants should be able to:
+
+1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
+2. Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.
+3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
+4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
+5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+:::
+
+```{r}
+library(fitdistrplus)   # loaded before the tidyverse to avoid masking dplyr::select()
+library(tidyverse)
+library(janitor)
+library(outbreaks)
+library(EpiEstim)
+```
+
+::: {.session-marker}
+Lecture — Delays, growth and severity
+:::
+
+## Key questions in the early phase of an outbreak {#sec-ob-questions}
+
+In the early phase of an outbreak, decisions must be taken on the basis of limited and incomplete data. The analysis of these data — sometimes referred to as **outbreak analytics** — aims to answer a small number of questions that determine the scale and type of the response [@cori2017]:
+
+| Question | Quantity | Data required | Section |
+|---|---|---|---|
+| How long after exposure do cases become ill? How long should contacts be followed up? | incubation period | exposure and onset dates | @sec-delays |
+| How quickly do generations of cases succeed each other? | serial interval | onset dates of infector–infectee pairs | @sec-delays |
+| How fast is the outbreak growing? | growth rate, doubling time | incidence by date of onset | @sec-early-growth |
+| How severe is the disease? | case fatality ratio (CFR) | onset, outcome and date of outcome | @sec-cfr |
+| How many cases have occurred but are not yet reported? | reporting delay, nowcast | dates of onset (or hospitalisation) and report | @sec-nowcasting (bonus) |
+| Is transmission increasing or decreasing? | time-varying reproduction number $R_t$ | incidence and serial interval | @sec-rt (bonus) |
+| How many cases are expected in the coming weeks? | short-term projection | $R_t$, incidence, serial interval | @sec-projections (bonus) |
+
+The answers depend critically on the quality of the **line list**, i.e. a table with one row per case and the relevant dates (exposure, symptom onset, hospitalisation, report, outcome). The early establishment of a standardised line list — with a data dictionary, agreed case definitions and consistent date formats — is therefore one of the most valuable investments of an outbreak response.
+
+The stochastic aspects of the early phase of an outbreak — the probability that an introduction leads to a major outbreak, superspreading and the size of transmission chains — are treated in @sec-stochastic.
+
+## Epidemiological delay distributions {#sec-delays}
+
+Delays such as the incubation period vary between individuals and are therefore described by a probability **distribution** rather than by a single value. Three parametric distributions are commonly used for delays: the gamma, lognormal and Weibull distributions (@sec-prelim-stats).
+
+### Incubation period
+
+The incubation period determines the duration of follow-up of contacts and of quarantine, and is required to reconstruct the timing of infection. It is estimated from cases with a known (or narrowly bounded) date of exposure. For illustration, a simulated Ebola line list from the `outbreaks` package is used, in which the date of infection is recorded for each case.
+
+::: {.callout-note}
+In real outbreaks the date of infection is rarely known exactly; exposure is usually known only within a window (*interval censoring*), and during the growth phase long delays are under-represented because the corresponding cases have not yet been observed (*right truncation*). Methods that account for these biases are implemented, for example, in the R packages `epidist` and `EpiNow2`.
+:::
+
+```{r}
+linelist <- ebola_sim_clean$linelist     # cleaned line list provided by the package
+contacts <- ebola_sim_clean$contacts
+
+incubation <- as.numeric(linelist$date_of_onset - linelist$date_of_infection)
+incubation <- incubation[!is.na(incubation) & incubation > 0]
+summary(incubation)
+```
+
+The three distributions are fitted by maximum likelihood with `fitdist()` and compared using the Akaike information criterion (AIC; lower values indicate a better fit).
+
+```{r}
+fits <- list(
+  gamma     = fitdist(incubation, "gamma"),
+  lognormal = fitdist(incubation, "lnorm"),
+  weibull   = fitdist(incubation, "weibull")
+)
+sapply(fits, function(f) f$aic)
+
+inc_fit <- fits$gamma
+inc_mean <- inc_fit$estimate[["shape"]] / inc_fit$estimate[["rate"]]
+c(mean = inc_mean,
+  q95 = qgamma(0.95, inc_fit$estimate[["shape"]], inc_fit$estimate[["rate"]]))
+```
+
+```{r}
+#| label: fig-incubation
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Distribution of the incubation period in a simulated Ebola outbreak (histogram; `ebola_sim_clean` data from the R package `outbreaks`), with the fitted gamma distribution (line)."
+ggplot(tibble(x = incubation), aes(x)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(inc_fit$estimate), colour = "#D55E00", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 45)) +
+  labs(x = "Incubation period (days)", y = "Density")
+```
+
+The 95th percentile of the incubation period is the basis for the recommended duration of contact follow-up (21 days for Ebola virus disease).
+
+### Serial interval
+
+The serial interval is estimated from **transmission pairs**, i.e. pairs of cases in which the infector of the second case has been identified through contact tracing. The measles outbreak of 1861 in Hagelloch provides a rare historical example of a complete record of transmission pairs.
+
+```{r}
+hagelloch <- measles_hagelloch_1861
+pairs <- hagelloch |>
+  select(case_ID, infector, onset = date_of_prodrome) |>
+  inner_join(hagelloch |> select(infector = case_ID, onset_infector = date_of_prodrome),
+             by = "infector") |>
+  mutate(serial_interval = as.numeric(onset - onset_infector)) |>
+  filter(serial_interval > 0)
+
+nrow(pairs)
+si_fit <- fitdist(pairs$serial_interval, "gamma")
+si_mean <- si_fit$estimate[["shape"]] / si_fit$estimate[["rate"]]
+si_sd <- sqrt(si_fit$estimate[["shape"]]) / si_fit$estimate[["rate"]]
+c(mean = si_mean, sd = si_sd)
+```
+
+```{r}
+#| label: fig-serial-interval
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Distribution of the serial interval (days between onset of prodromal symptoms in infector and infectee) in the measles outbreak of Hagelloch, 1861 (histogram; data from the R package `outbreaks`), with the fitted gamma distribution (line)."
+ggplot(pairs, aes(serial_interval)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(si_fit$estimate), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Serial interval (days)", y = "Density")
+```
+
+## Early growth {#sec-early-growth}
+
+During the early phase of an outbreak, while most of the population is still susceptible, incidence often grows approximately **exponentially**: $\text{cases}(t) \approx C e^{r t}$, where $r$ is the **growth rate** per unit of time (@sec-prelim-maths). Two simple summaries are:
+
+- the **doubling time** $T_d = \ln 2 / r$, i.e. the time needed for the number of cases to double;
+- the week-on-week **growth factor**, i.e. the number of cases in a week divided by the number in the previous week (above 1: growing; below 1: declining).
+
+On a logarithmic scale, exponential growth appears as a straight line, which makes it easy to recognise (@sec-ob-p1). Early estimates of growth must be interpreted with caution: counts are small and therefore highly variable, an early increase in *confirmed* cases often reflects the scale-up of testing and case finding as much as an increase in transmission, and the most recent counts are incomplete because of reporting delays. The relationship between the growth rate and the reproduction number is discussed in the bonus section of @sec-fitting.
+
+## Severity: the case fatality ratio {#sec-cfr}
+
+The **case fatality ratio (CFR)** is the proportion of cases that die of the disease. During an outbreak, the **naive** estimate — the number of deaths divided by the number of cases reported so far — is biased downwards, because many recent cases have not yet reached their outcome. Two alternatives are commonly used:
+
+- the CFR among **resolved cases**: deaths divided by the sum of deaths and recoveries;
+- the **delay-adjusted** CFR [@nishiura2009]: deaths divided by the number of cases that would be expected to have died *by now* if all were to die, accounting for the distribution of the delay from onset to death:
+
+$$
+\widehat{\text{CFR}}_T = \frac{D_T}{\sum_{t \le T} c_t \, F(T - t)},
+$$
+
+where $D_T$ is the cumulative number of deaths at time $T$, $c_t$ is the number of cases with onset on day $t$, and $F$ is the cumulative distribution function of the onset-to-death delay.
+
+```{r}
+# cases with a known outcome and date of outcome
+known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
+
+onset_to_death <- known |>
+  filter(outcome == "Death") |>
+  mutate(delay = as.numeric(date_of_outcome - date_of_onset)) |>
+  filter(delay > 0) |>
+  pull(delay)
+death_fit <- fitdist(onset_to_death, "gamma")
+
+# CFR estimates as they would have been calculated on date T
+cfr_at <- function(T) {
+  onset <- filter(known, date_of_onset <= T)          # cases with onset by day T
+  n_cases <- nrow(onset)
+  deaths <- sum(onset$outcome == "Death" & onset$date_of_outcome <= T)
+  recoveries <- sum(onset$outcome == "Recover" & onset$date_of_outcome <= T)
+  time_since_onset <- as.numeric(T - onset$date_of_onset)
+  expected <- sum(pgamma(time_since_onset, death_fit$estimate[["shape"]],
+                         death_fit$estimate[["rate"]]))
+  tibble(date = T, cases = n_cases,
+         naive = deaths / n_cases,
+         resolved = deaths / (deaths + recoveries),
+         delay_adjusted = deaths / expected)
+}
+
+analysis_dates <- seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks")
+cfr <- map_dfr(as.list(analysis_dates), cfr_at)
+final_cfr <- mean(known$outcome == "Death")
+final_cfr
+```
+
+```{r}
+#| label: fig-cfr
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Estimates of the case fatality ratio over the course of a simulated Ebola outbreak (`ebola_sim_clean`), using all cases with known outcome. The dashed line indicates the final CFR. The naive estimate is biased downwards during the outbreak."
+cfr |>
+  pivot_longer(c(naive, resolved, delay_adjusted)) |>
+  mutate(name = factor(name, levels = c("naive", "resolved", "delay_adjusted"),
+                       labels = c("Naive", "Resolved cases", "Delay-adjusted"))) |>
+  ggplot(aes(date, value, colour = name)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  geom_hline(yintercept = final_cfr, linetype = 2) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.8)) +
+  labs(x = "Date of analysis", y = "Estimated CFR", colour = NULL)
+```
+
+The CFR estimated from reported cases is a *case* fatality ratio, not an *infection* fatality ratio: if mild cases are not detected, it overestimates the risk of death per infection.
+
+::: {.session-marker}
+Practical session 1
+:::
+
+## Practical: cleaning and describing an outbreak line list {#sec-ob-p1}
+
+The dataset `ebola_sim` of the `outbreaks` package contains a simulated line list of an Ebola outbreak, with data-quality problems typical of real outbreaks. In this practical, the line list is cleaned and described. Because the production of epidemiological tables and graphs is one of the skills addressed here, the code is displayed in full.
+
+```{r}
+raw <- ebola_sim$linelist
+glimpse(raw)
+```
+
+### Harmonisation of categories
+
+Tabulating categorical variables reveals spelling variants of the same hospital:
+
+```{r}
+raw |> count(hospital, sort = TRUE)
+```
+
+```{r}
+linelist_clean <- raw |>
+  clean_names() |>                                              # standardise column names
+  mutate(
+    hospital = as.character(hospital),
+    hospital = str_replace(hospital, "Hopital", "Hospital"),    # correct spelling
+    hospital = str_replace(hospital, "Mitylira", "Military"),
+    hospital = replace_na(hospital, "Unknown"),
+    outcome = replace_na(as.character(outcome), "Unknown")
+  )
+linelist_clean |> count(hospital, sort = TRUE)
+```
+
+### Consistency of dates
+
+Dates must follow a logical order (infection, onset, hospitalisation, outcome). Inconsistent dates indicate data-entry errors.
+
+```{r}
+linelist_clean |>
+  summarise(
+    n = n(),
+    duplicated_ids = sum(duplicated(case_id)),
+    missing_onset = sum(is.na(date_of_onset)),
+    hospitalisation_before_onset = sum(date_of_hospitalisation < date_of_onset, na.rm = TRUE),
+    outcome_before_onset = sum(date_of_outcome < date_of_onset, na.rm = TRUE)
+  )
+```
+
+Inconsistent records should be verified with the data source. For the analysis, implausible dates may be set to missing, and the decision documented:
+
+```{r}
+linelist_clean <- linelist_clean |>
+  mutate(date_of_outcome = if_else(date_of_outcome < date_of_onset,
+                                   as.Date(NA), date_of_outcome))
+```
+
+### Epidemic curve
+
+```{r}
+epicurve <- linelist_clean |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, hospital)
+
+ggplot(epicurve, aes(week, n, fill = hospital)) +
+  geom_col() +
+  labs(x = "Week of symptom onset", y = "Cases", fill = "Hospital") +
+  guides(fill = guide_legend(nrow = 2))
+```
+
+### Outcome by hospital
+
+```{r}
+linelist_clean |>
+  count(hospital, outcome) |>
+  pivot_wider(names_from = outcome, values_from = n, values_fill = 0) |>
+  mutate(cfr_known_outcome = round(Death / (Death + Recover), 2)) |>
+  arrange(desc(Death + Recover + Unknown))
+```
+
+### Delay from onset to hospitalisation
+
+The interval from symptom onset to hospitalisation determines the duration of community transmission, and is an indicator of the performance of case finding.
+
+```{r}
+delays <- linelist_clean |>
+  mutate(onset_to_hosp = as.numeric(date_of_hospitalisation - date_of_onset),
+         month = floor_date(date_of_onset, "month"))
+
+delays |>
+  group_by(month) |>
+  summarise(cases = n(),
+            median = median(onset_to_hosp, na.rm = TRUE),
+            q25 = quantile(onset_to_hosp, 0.25, na.rm = TRUE),
+            q75 = quantile(onset_to_hosp, 0.75, na.rm = TRUE)) |>
+  filter(cases >= 20)
+
+ggplot(delays, aes(onset_to_hosp)) +
+  geom_histogram(binwidth = 1, fill = "steelblue", colour = "white") +
+  coord_cartesian(xlim = c(0, 25)) +
+  labs(x = "Days from onset to hospitalisation", y = "Cases")
+```
+
+### Time series
+
+Most analyses and models use complete time series, in which days without cases are represented by zeros. A 7-day rolling mean smooths day-to-day variation.
+
+```{r}
+daily <- linelist_clean |>
+  count(date = date_of_onset, name = "cases") |>
+  complete(date = seq(min(date), max(date), by = "day"), fill = list(cases = 0)) |>
+  mutate(rolling_7 = as.numeric(stats::filter(cases, rep(1 / 7, 7), sides = 1)))
+
+ggplot(daily, aes(date)) +
+  geom_col(aes(y = cases), fill = "grey75") +
+  geom_line(aes(y = rolling_7), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Date of onset", y = "Daily cases", caption = "Line: 7-day rolling mean")
+```
+
+The weekly growth factor (@sec-early-growth) is calculated from weekly counts:
+
+```{r}
+weekly <- daily |>
+  mutate(week = floor_date(date, "week", week_start = 1)) |>
+  group_by(week) |>
+  summarise(cases = sum(cases)) |>
+  mutate(growth_factor = cases / lag(cases))
+weekly |> slice(6:12)
+```
+
+::: {.callout-tip icon="false"}
+## Exercise 2.1 — Epidemic curve by outcome
+Construct the weekly epidemic curve by date of onset with the bars coloured by `outcome` (Death, Recover, Unknown). How does the proportion of cases with an unknown outcome change over time? What does this imply for the estimation of the CFR?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.2 — Epidemic curves by hospital
+Display the weekly epidemic curves in separate panels for each hospital (hint: `facet_wrap(~ hospital)`). In which hospitals were the first cases admitted? Do all hospitals show the same epidemic pattern?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.3 — Delays by hospital
+Display the distribution of the delay from onset to hospitalisation for each hospital as box plots (hint: `geom_boxplot()`), and calculate the median delay per hospital. Are there differences between hospitals? How could such differences affect transmission?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.4 — Spatial distribution of cases
+The line list contains the coordinates of each case (`lon`, `lat`). Plot the cases as points, coloured by month of onset (hint: `geom_point()` and `coord_quickmap()`). Describe how the outbreak spread geographically.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.5 — Cumulative cases and growth factor
+1. Plot the cumulative number of cases over time (hint: `cumsum()`).
+2. Plot the weekly growth factor over time with a horizontal line at 1 (`geom_hline(yintercept = 1)`). From which week does the epidemic stop growing?
+3. Plot the weekly counts on a logarithmic scale (`scale_y_log10()`). Over which period does growth appear exponential?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 2.1–2.5, selected)
+
+```{r}
+#| fig-height: 3.2
+# Exercise 2.1
+linelist_clean |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, outcome) |>
+  ggplot(aes(week, n, fill = outcome)) +
+  geom_col() +
+  labs(x = "Week of onset", y = "Cases", fill = "Outcome")
+
+# Exercise 2.3
+ggplot(delays, aes(onset_to_hosp, hospital)) +
+  geom_boxplot() +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Days from onset to hospitalisation", y = NULL)
+delays |>
+  group_by(hospital) |>
+  summarise(median_delay = median(onset_to_hosp, na.rm = TRUE))
+
+# Exercise 2.4
+linelist_clean |>
+  mutate(month = floor_date(date_of_onset, "month")) |>
+  ggplot(aes(lon, lat, colour = month)) +
+  geom_point(size = 0.8, alpha = 0.7) +
+  coord_quickmap() +
+  labs(x = "Longitude", y = "Latitude", colour = "Month of onset")
+
+# Exercise 2.5
+ggplot(weekly, aes(week, growth_factor)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  labs(x = "Week of onset", y = "Growth factor")
+```
+:::
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: delay distributions and the case fatality ratio {#sec-ob-p2}
+
+The exercises can be carried out with the line list cleaned in Practical 1 (`linelist_clean`) or with the cleaned version provided by the package and used in the lecture (`linelist`, `contacts`); the results are very similar. The objects `fits`, `known`, `death_fit` and `cfr_at()` were created in @sec-delays and @sec-cfr. Note that in `linelist_clean` missing outcomes are coded as `"Unknown"`, so that cases with a known outcome are selected with `filter(outcome %in% c("Death", "Recover"))`.
+
+::: {.callout-tip icon="false"}
+## Exercise 2.6 — Serial interval of Ebola virus disease
+Using the `contacts` table of `ebola_sim_clean`, which lists infector–infectee pairs, estimate the serial interval distribution of the simulated Ebola outbreak. Compare the mean with the value of 15.3 days reported for the West African epidemic [@who2014ebola].
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 2.6)
+
+```{r}
+ebola_pairs <- contacts |>
+  inner_join(linelist |> select(infector = case_id, onset_infector = date_of_onset),
+             by = "infector") |>
+  inner_join(linelist |> select(case_id, onset = date_of_onset), by = "case_id") |>
+  mutate(si = as.numeric(onset - onset_infector)) |>
+  filter(si > 0)
+fit <- fitdist(ebola_pairs$si, "gamma")
+fit$estimate[["shape"]] / fit$estimate[["rate"]]
+```
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.7 — Incubation period and contact follow-up
+1. Compare the gamma, lognormal and Weibull distributions fitted to the incubation period with `plot(fits$gamma)` and with `gofstat(fits)`.
+2. Calculate the 95th and 99th percentiles of the incubation period under each distribution. Which duration of contact follow-up would you recommend, and how sensitive is the recommendation to the choice of distribution?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.8 — Case fatality ratio by group
+1. Using the cases with a known outcome, calculate the CFR with 95% confidence intervals by hospital and by gender (hint: `binom.test()`).
+2. Calculate the CFR among cases with onset before and after 1 October 2014. Is there evidence of a change in severity, for instance as a result of improved case management?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.9 — Sensitivity of the delay-adjusted CFR
+Repeat the calculation of the delay-adjusted CFR assuming an onset-to-death delay with half the estimated mean (keep the same shape parameter, double the rate). How do the estimates change during the growth phase of the outbreak, and why?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 2.7–2.9, selected)
+
+```{r}
+# Exercise 2.7
+sapply(fits, function(f) unlist(quantile(f, probs = c(0.95, 0.99))$quantiles)) |> round(1)
+
+# Exercise 2.8
+cfr_ci <- function(deaths, cases) binom.test(deaths, cases)$conf.int
+known |>
+  group_by(hospital) |>
+  summarise(deaths = sum(outcome == "Death"), cases = n()) |>
+  mutate(cfr = deaths / cases,
+         lower = map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[1]),
+         upper = map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2])) |>
+  mutate(across(c(cfr, lower, upper), function(x) round(x, 2)))
+
+# Exercise 2.9
+death_fit$estimate[["rate"]] <- 2 * death_fit$estimate[["rate"]]
+cfr_short <- map_dfr(as.list(analysis_dates), cfr_at)
+death_fit <- fitdist(onset_to_death, "gamma")          # restore the original fit
+cbind(date = format(cfr$date), original = round(cfr$delay_adjusted, 2),
+      short_delay = round(cfr_short$delay_adjusted, 2))[1:6, ]
+```
+A shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
+:::
+
+::: {.session-marker}
+Bonus topics
+:::
+
+## Bonus: nowcasting, real-time R(t) and projections {#sec-ob-bonus}
+
+The following topics are not part of the core programme of Module 1. They extend the analysis of outbreak data and may be covered in follow-up (virtual) sessions.
+
+### Reporting delays and nowcasting {#sec-nowcasting}
+
+Cases are reported with a delay after symptom onset or hospitalisation. At any point in time, the counts for the most recent days are therefore incomplete (*right truncation*), and an epidemic curve by date of onset appears to decline even when incidence is still increasing. **Nowcasting** estimates the number of cases that have already occurred but have not yet been reported.
+
+The method is illustrated with data from the outbreak of Shiga toxin-producing *E. coli* O104:H4 in Germany in 2011: 630 cases of haemolytic uraemic syndrome (HUS) with the date of hospitalisation and the date of report to the Robert Koch Institute [@hohle2014]. The analysis is performed as if on 30 May 2011.
+
+```{r}
+ehec <- read_csv("data/ehec_hus_germany_2011.csv", show_col_types = FALSE) |>
+  mutate(delay = as.numeric(date_report - date_hospitalisation))
+now <- as.Date("2011-05-30")
+
+# Reporting delay distribution estimated from the cases reported by `now`
+reported <- filter(ehec, date_report <= now)
+F_delay <- ecdf(reported$delay)       # cumulative probability of being reported within d days
+
+nowcast <- tibble(date = seq(now - 20, now - 1, by = "day")) |>
+  mutate(
+    observed = map_int(date, function(d) sum(reported$date_hospitalisation == d)),
+    p_reported = F_delay(as.numeric(now - date)),
+    nowcast = observed / p_reported,
+    final = map_int(date, function(d) sum(ehec$date_hospitalisation == d))   # known in retrospect
+  )
+```
+
+```{r}
+#| label: fig-nowcast
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; red line: nowcast; black points: final number of cases (known retrospectively). Data: R package `surveillance` [@hohle2014]."
+ggplot(nowcast, aes(date)) +
+  geom_col(aes(y = observed), fill = "grey75") +
+  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
+  geom_point(aes(y = final), size = 1.8) +
+  labs(x = "Date of hospitalisation", y = "HUS cases")
+```
+
+The nowcast corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor $1/F$ is large. This simple approach also assumes that the delay distribution is constant; in this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts [@hohle2014]. Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages `surveillance`, `EpiNow2` and `baselinenowcast`.
+
+### Real-time estimation of R(t) {#sec-rt}
+
+The **time-varying reproduction number** $R_t$ indicates whether transmission is increasing or decreasing, and whether control measures are effective. The method of @cori2013, implemented in `EpiEstim`, is based on the **renewal equation**: the expected number of new cases on day $t$ equals $R_t$ multiplied by the total infectiousness of past cases, weighted by the serial interval distribution $w_s$:
+
+$$
+E[I_t] = R_t \sum_{s \geq 1} w_s I_{t-s}.
+$$
+
+$R_t$ is estimated over sliding time windows (by default of 7 days), within which it is assumed to be constant.
+
+In May 2026 an outbreak of Ebola disease caused by Bundibugyo virus was declared in Ituri province, Democratic Republic of the Congo. The Institut National de Recherche Biomédicale (INRB) published situation reports with the cumulative number of confirmed cases per health zone. The data used here were derived from these reports; the dates are **dates of report**, not dates of symptom onset (@fig-ebola-2026).
+
+```{r}
+ebola <- read_csv("data/ebola_bdbv_2026_drc_daily.csv", show_col_types = FALSE)
+```
+
+```{r}
+#| label: fig-ebola-2026
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Daily number of newly confirmed cases of Ebola disease (Bundibugyo virus) by date of report, Democratic Republic of the Congo, May–September 2026. Source: INRB situation reports (<https://github.com/INRB-UMIE/BDBV2026-Data>)."
+ggplot(ebola, aes(date, cases)) +
+  geom_col(fill = "#0072B2") +
+  labs(x = "Date of report", y = "Newly confirmed cases")
+```
+
+The daily series contains many zeros followed by large counts, because situation reports were not published every day and cases were reported in batches. A wider estimation window (14 days) is therefore used.
+
+```{r}
+T_days <- nrow(ebola)
+window <- 14
+config <- make_config(list(
+  mean_si = 15.3, std_si = 9.3,              # serial interval of Ebola virus disease
+  t_start = seq(2, T_days - window + 1),
+  t_end   = seq(window + 1, T_days)
+))
+res <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                  method = "parametric_si", config = config)
+
+rt <- res$R |>
+  transmute(date = ebola$date[t_end],
+            mean = `Mean(R)`, lower = `Quantile.0.025(R)`, upper = `Quantile.0.975(R)`)
+```
+
+```{r}
+#| label: fig-rt-ebola
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Estimated time-varying reproduction number $R_t$ (posterior mean and 95% credible interval, 14-day windows) for Ebola disease in the Democratic Republic of the Congo, 2026."
+ggplot(rt, aes(date)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#0072B2", alpha = 0.25) +
+  geom_line(aes(y = mean), colour = "#0072B2", linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = 2) +
+  coord_cartesian(ylim = c(0, 4)) +
+  labs(x = "End of 14-day window", y = expression(R[t]))
+```
+
+::: {.callout-warning}
+## Interpretation of R(t)
+- **Type of date.** The use of report dates instead of onset dates shifts and smooths $R_t$; changes in reporting delays may be misinterpreted as changes in transmission.
+- **Ascertainment.** The early increase partly reflects the scale-up of testing.
+- **Serial interval.** The serial interval of Bundibugyo virus disease is poorly characterised, and the estimates of $R_t$ depend on it.
+- **Right truncation.** The most recent counts are incomplete; $R_t$ at the end of the series is underestimated unless the data are nowcast.
+- **Early estimates** are based on few cases and are highly uncertain [@gostic2020].
+:::
+
+### Short-term projections {#sec-projections}
+
+The renewal equation can also be used *forward* in time to project incidence over the following weeks, under the assumption that $R_t$ remains at its most recent value. Many trajectories are simulated in order to represent random variation and uncertainty in $R$.
+
+```{r}
+project_cases <- function(incidence, si_distr, R_samples, horizon = 28) {
+  n_sim <- length(R_samples)
+  sims <- matrix(NA, n_sim, horizon)
+  for (i in 1:n_sim) {
+    inc <- incidence
+    for (h in 1:horizon) {
+      past <- rev(tail(inc, length(si_distr) - 1))           # I[t-1], I[t-2], ...
+      lambda <- sum(si_distr[2:(length(past) + 1)] * past)    # total infectiousness
+      inc <- c(inc, rpois(1, R_samples[i] * lambda))
+    }
+    sims[i, ] <- tail(inc, horizon)
+  }
+  sims
+}
+
+last_R <- tail(res$R, 1)
+shape <- (last_R$`Mean(R)` / last_R$`Std(R)`)^2
+set.seed(4)
+R_samples <- rgamma(500, shape = shape, rate = shape / last_R$`Mean(R)`)
+sims <- project_cases(ebola$cases, res$si_distr, R_samples)
+
+projection <- tibble(date = max(ebola$date) + 1:28,
+                     median = apply(sims, 2, median),
+                     lo50 = apply(sims, 2, quantile, 0.25), hi50 = apply(sims, 2, quantile, 0.75),
+                     lo90 = apply(sims, 2, quantile, 0.05), hi90 = apply(sims, 2, quantile, 0.95))
+```
+
+```{r}
+#| label: fig-projection
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Four-week projection of daily confirmed cases of Ebola disease, assuming that $R_t$ remains at its most recent estimate: median and 50% and 90% prediction intervals of 500 simulations. Bars: observed counts in the preceding 60 days."
+ggplot() +
+  geom_col(data = filter(ebola, date > max(date) - 60), aes(date, cases), fill = "grey65") +
+  geom_ribbon(data = projection, aes(date, ymin = lo90, ymax = hi90), fill = "#D55E00", alpha = 0.2) +
+  geom_ribbon(data = projection, aes(date, ymin = lo50, ymax = hi50), fill = "#D55E00", alpha = 0.3) +
+  geom_line(data = projection, aes(date, median), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Date", y = "Daily confirmed cases")
+```
+
+Projections assume that current conditions persist. They are useful for planning resources (beds, staff, vaccine doses) over a few weeks, but their reliability decreases rapidly with the projection horizon. They should be presented as conditional statements (*"if current trends continue"*), together with their uncertainty.
+
+### Bonus exercises
+
+::: {.callout-tip icon="false"}
+## Exercise 2.10 (bonus) — Nowcasting at different dates
+Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.11 (bonus) — Sensitivity of $R_t$ estimates
+1. Repeat the estimation of $R_t$ with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?
+2. Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.12 (bonus) — $R_t$ of measles in Hagelloch
+Estimate $R_t$ for the Hagelloch measles outbreak from the daily number of cases by date of prodrome, using the serial interval estimated in @sec-delays (`si_mean`, `si_sd`) and 7-day windows. When did $R_t$ fall below 1? Compare the mean $R_t$ in the first two weeks with the mean number of secondary cases per case calculated in @sec-intro-p1.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.13 (bonus) — Projection scenarios
+Using `project_cases()`, project the Ebola cases for four weeks under three scenarios: $R$ fixed at 0.8, at 1.0 and at 1.2 (use `R_samples <- rep(R, 500)`). Calculate the median and 90% interval of the total number of cases over the four weeks in each scenario, and discuss how such scenarios could support planning of treatment-centre capacity.
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (bonus exercises, selected)
+
+```{r}
+# Exercise 2.11
+res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
+                        method = "parametric_si",
+                        config = make_config(list(mean_si = 10, std_si = 6,
+                                                  t_start = config$t_start,
+                                                  t_end = config$t_end)))
+summary(res$R$`Mean(R)`)
+summary(res_short$R$`Mean(R)`)
+
+# Exercise 2.12
+measles_daily <- hagelloch |>
+  count(date = date_of_prodrome, name = "I") |>
+  complete(date = seq(min(date), max(date), by = "day"), fill = list(I = 0))
+rt_measles <- estimate_R(incid = measles_daily |> rename(dates = date), method = "parametric_si",
+                         config = make_config(list(mean_si = si_mean, std_si = si_sd)))
+head(rt_measles$R[, c("t_start", "t_end", "Mean(R)", "Quantile.0.025(R)", "Quantile.0.975(R)")])
+
+# Exercise 2.13
+set.seed(8)
+projections <- sapply(c(0.8, 1, 1.2), function(R) {
+  totals <- rowSums(project_cases(ebola$cases, res$si_distr, rep(R, 500)))
+  round(quantile(totals, c(0.05, 0.5, 0.95)))
+})
+colnames(projections) <- c("R = 0.8", "R = 1.0", "R = 1.2")
+projections
+```
+With a shorter serial interval the estimates of $R_t$ move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case.
+:::
+
+## Summary
+
+- The early phase of an outbreak requires estimates of delay distributions, growth and severity, which depend on a well-maintained line list.
+- Line lists require harmonisation of categories, checks of date consistency and explicit handling of missing values before analysis.
+- Delay distributions are estimated by fitting parametric distributions; interval censoring and right truncation must be considered.
+- Early growth is summarised by the growth rate, the doubling time and the growth factor, and must be interpreted in the light of changes in testing and reporting.
+- Naive estimates of the case fatality ratio are biased downwards during an outbreak; delay-adjusted estimators correct this bias.
+
+## Further reading
+
+- @cori2017: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.
+- @nishiura2009 on the estimation of the case fatality ratio during an outbreak.
+- @cori2013, @gostic2020 and @hohle2014 on $R_t$ and nowcasting (bonus topics).
+- *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — chapters on data cleaning, de-duplication, epidemic curves and time series.
+- Epiverse-TRACE tutorials (`epiparameter`, `cfr`, `EpiNow2`, `EpiEstim` and others): <https://epiverse-trace.github.io/tutorials/>.
