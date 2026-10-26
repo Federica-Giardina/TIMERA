@@ -64,7 +64,7 @@ The **simplest structure adequate for the question** should be selected. The nat
 | Transmission occurs through vectors or the environment | vector or environmental compartments | @sec-adding-realism, @sec-case-malaria |
 | The question concerns introductions, small populations or elimination | a stochastic model or branching process | @sec-stochastic |
 | The intervention varies over time | time-varying parameters | @sec-interventions |
-| Long latency and reactivation are important | fast and slow latent compartments | @sec-case-tb |
+| Long latency and reactivation are important | fast and slow latent compartments | @sec-kncv-tb |
 | The question concerns the current course of an outbreak | statistical outbreak analytics ($R_t$, nowcasting) rather than a mechanistic model | @sec-outbreaks |
 
 The flow diagram should be drawn **before** the model is implemented, and discussed with experts in the disease and the programme. The model should be no more complex than the data and the time available allow: every additional compartment requires parameters, and every parameter requires a source.
@@ -161,7 +161,7 @@ Parameter values may be obtained from three sources, in decreasing order of pref
 
 ## Presentation of project proposals {#sec-pd-presenting}
 
-On Day 10, each group presents its proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion:
+On Day 10 (@sec-presentations), each group presents its proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion:
 
 1. **Problem**: the public health issue and the decision to be informed.
 2. **Question**: formulated in one sentence, using the elements of Step 1.
@@ -176,7 +176,7 @@ Peer feedback addresses four questions: Is the question clear and relevant to a 
 - **Cholera, Mozambique**: impact and timing of reactive oral cholera vaccination campaigns following cyclone-associated outbreaks (SIWR model, @sec-adding-realism).
 - **Malaria, Ethiopia**: effect of combining indoor residual spraying and insecticide-treated nets in a highland district with seasonal transmission (Ross–Macdonald model, @sec-case-malaria).
 - **Measles, Ethiopia or Nigeria**: magnitude of the immunity gap and the need for a catch-up campaign following a period of low coverage (@sec-extending, @sec-adding-realism).
-- **Tuberculosis**: impact of active case finding among household contacts (@sec-case-tb).
+- **Tuberculosis**: impact of active case finding among household contacts (@sec-kncv-tb).
 - **RSV**: expected effect of maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations (@sec-case-rsv).
 - **Ebola or Marburg virus disease**: probability that an imported case results in an outbreak, and the effect of more rapid isolation (@sec-stochastic).
 

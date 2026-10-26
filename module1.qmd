@@ -24,9 +24,9 @@ The lectures concentrate on concepts and theory; the practical sessions apply th
 | 5 | @sec-extending | *L:* Latency and demography<br>*P:* SEIR and SEIRD models | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes | [Day 5](slides/day05-extending.html) |
 | 6 | @sec-fitting | *L:* Data, least squares, likelihood<br>*P:* Fitting the SIR model | *L:* Uncertainty and identifiability<br>*P:* Profile likelihood and incidence data | [Day 6](slides/day06-fitting.html) |
 | 7 | @sec-adding-realism | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | *L:* Disease-specific model structures<br>*P:* Cholera and Ebola models | [Day 7](slides/day07-realism.html) |
-| 8 | KNCV tuberculosis case study | *Case study* | *Case study* | — |
+| 8 | @sec-kncv-tb | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | — |
 | 9 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan<br>*P:* Project work: parameters and first model | [Day 9](slides/day09-project.html) |
-| 10 | Project presentations and recapitulation | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | — |
+| 10 | @sec-presentations | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | — |
 
 : *L*: lecture (1 hour); *P*: practical session. Bonus topics and exercises at the end of each chapter are optional. {tbl-colwidths="[6,20,31,31,12]"}
 

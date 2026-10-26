@@ -1,0 +1,29 @@
+# Project presentations and recapitulation {#sec-presentations}
+
+*Module 1, Day 10 — Presentation of project proposals and recapitulation of Module 1*
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 10
+| Session | Content |
+|---|---|
+| Morning | Presentation of project proposals (@sec-pres-schedule) |
+| Afternoon | Recapitulation of Module 1 and preparation of the inter-module period (@sec-pres-recap) |
+:::
+
+Each group presents its project proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion. The structure of the presentation and the questions used for peer feedback are described in @sec-pd-presenting.
+
+## Schedule of presentations {#sec-pres-schedule}
+
+*The schedule will be added before Day 10.*
+
+| Time | Group | Project title | Discussant |
+|---|---|---|---|
+| | | | |
+
+## Recapitulation of Module 1 {#sec-pres-recap}
+
+*To be added.*
+
+## Preparation of the inter-module period
+
+*To be added.* The milestones and deliverables of the project between the two modules are listed in @sec-project-guide.

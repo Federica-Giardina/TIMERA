@@ -1,0 +1,107 @@
+# Case study: tuberculosis (KNCV) {#sec-kncv-tb}
+
+*Module 1, Day 8 — Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation*
+
+<!--
+NOTES FOR AUTHORS (not shown in the rendered book)
+
+This chapter is a template. Replace the placeholder text marked "To be added" and
+delete sections that are not needed. Conventions used in the other chapters:
+
+- Language: formal and academic; no "you" or "we". Learning objectives are phrased
+  "By the end of this chapter, participants should be able to: ...".
+- Exercises are numbered 8.1, 8.2, ... and use the callout format below; solutions
+  are collapsed callouts. Optional material goes in the "Bonus" section at the end,
+  with exercises labelled "Exercise 8.x (bonus)".
+- Practicals are carried out "in small groups".
+- Code that defines and solves models is shown; code that only produces figures or
+  tables is hidden with `#| echo: false`.
+- Figures reproduced from publications are cited in the caption, with their licence.
+  Flow diagrams are SVG files in images/ (transparent background) and are included
+  with {.diagram}, e.g. ![Caption.](images/tb.svg){#fig-tb-flow .diagram width=80%}
+- References are added to references.bib and cited as [@key].
+- Data files are placed in data/; their source and licence are listed in C-setup.qmd.
+- Slides (if any) can be added as slides/day08-tb.qmd, using the other decks as a model.
+
+A draft introductory chapter on tuberculosis models (16-case-tb.qmd, currently hidden)
+can be reused here if useful.
+-->
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-note}
+## About this chapter
+The tuberculosis case study day is developed and taught by **KNCV Tuberculosis Foundation**. The material for this chapter is in preparation.
+:::
+
+::: {.callout-note icon="false"}
+## Teaching plan — Day 8
+| Session | Content |
+|---|---|
+| Lecture 1 (1 h) | *To be added* |
+| Practical 1 | *To be added* |
+| Lecture 2 (1 h) | *To be added* |
+| Practical 2 | *To be added* |
+:::
+
+::: {.callout-tip icon="false"}
+## Learning objectives
+By the end of this chapter, participants should be able to:
+
+1. *To be added.*
+:::
+
+::: {.session-marker}
+Lecture 1
+:::
+
+## Lecture 1 {#sec-kncv-l1}
+
+*To be added.*
+
+::: {.session-marker}
+Practical session 1
+:::
+
+## Practical 1 {#sec-kncv-p1}
+
+*To be added.*
+
+<!--
+::: {.callout-tip icon="false"}
+## Exercise 8.1 — Title
+Exercise text.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 8.1)
+Solution text and code.
+:::
+-->
+
+::: {.session-marker}
+Lecture 2
+:::
+
+## Lecture 2 {#sec-kncv-l2}
+
+*To be added.*
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical 2 {#sec-kncv-p2}
+
+*To be added.*
+
+## Summary
+
+*To be added.*
+
+## Further reading
+
+*To be added.*

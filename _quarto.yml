@@ -30,7 +30,9 @@ book:
         - 05-extending-models.qmd
         - 06-fitting.qmd
         - 07-adding-realism.qmd
-        - 08-project-design.qmd
+        - 08-kncv-tb-case-study.qmd
+        - 09-project-design.qmd
+        - 10-project-presentations.qmd
     # Module 2 and the case studies are temporarily hidden (Module 1 review version).
     # To include them again: uncomment the lines below and remove the filter
     # `hidden-chapters.lua` further down.

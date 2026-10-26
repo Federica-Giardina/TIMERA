@@ -28,7 +28,7 @@ By the end of this chapter, participants should be able to:
 4. Interpret the results of an environmental transmission model for cholera and of a model of community, hospital and funeral transmission for Ebola virus disease, and identify the parameters on which interventions act.
 :::
 
-Real infections differ from the SIR model in ways that are relevant to their control. This chapter introduces the principal extensions, organised by disease group. The malaria, RSV and tuberculosis case studies (@sec-case-malaria, @sec-case-rsv, @sec-case-tb) treat these diseases in greater depth; tuberculosis is also the subject of the KNCV case study on Day 8.
+Real infections differ from the SIR model in ways that are relevant to their control. This chapter introduces the principal extensions, organised by disease group. The malaria, RSV and tuberculosis case studies (@sec-case-malaria, @sec-case-rsv, @sec-case-tb) treat these diseases in greater depth; tuberculosis is also the subject of the KNCV case study on Day 8 (@sec-kncv-tb).
 
 ```{r}
 library(deSolve)
