@@ -19,8 +19,7 @@ dimnames(C) <- list(ages, ages)
 | **Lecture 1** | Age structure and seasonality |
 | Practical 1 | Age-structured and seasonal models |
 | **Lecture 2** | Disease-specific model structures |
-| Practical 2 | Cholera and Ebola models: interpretation and structure |
-| *Bonus* | *Next-generation matrix; implementing interventions* |
+| Practical 2 | Cholera and Ebola models: interventions |
 
 Course book: Chapter "Adding realism to models"
 
@@ -33,6 +32,7 @@ By the end of this lecture, participants should be able to:
 - explain when age structure is needed;
 - interpret a social contact matrix;
 - explain how the contact matrix links the age groups in an age-structured model;
+- calculate $R_0$ with the next-generation matrix;
 - represent seasonal transmission.
 
 ## Why age structure?
@@ -82,7 +82,17 @@ $$
 
 - The age groups are linked **only through the force of infection**
 - Row $i$ of the contact matrix determines who infects age group $i$
-- $q$ is chosen so that the model has the desired $R_0$ (calculation: bonus)
+- $q$ is chosen so that the model has the desired $R_0$ (next-generation matrix)
+
+## The next-generation matrix
+
+$$
+K_{ij} = q \, D \, C_{ij} \frac{N_i}{N_j}
+$$
+
+- $K_{ij}$: infections in group $i$ caused by one infectious person in group $j$
+- $R_0$ = **dominant eigenvalue** of $K$ [@diekmann2010]
+- Used to calibrate $q$ to a known $R_0$
 
 ## Example: measles with an immunity gap in children
 
@@ -126,6 +136,7 @@ Without seasonality: damped oscillations · with seasonality: **annual epidemics
 
 - Age structure: contact matrices and age-specific force of infection
 - One set of compartments per age group, linked by the contact matrix
+- $R_0$ = dominant eigenvalue of the next-generation matrix
 - Seasonal forcing produces recurrent annual epidemics
 
 ## Practical session 1
@@ -133,7 +144,7 @@ Without seasonality: damped oscillations · with seasonality: **annual epidemics
 ::: {.practical}
 **Age-structured and seasonal models**
 
-- Measles in Ethiopia and Mozambique with an immunity gap
+- Measles in Ethiopia and Mozambique with an immunity gap; final size with `finalsize`
 - Effect of a school closure on $R_0$ and on cases
 - Seasonal forcing: amplitude and timing
 
@@ -235,36 +246,13 @@ Decomposing $R_0$ by setting shows **which combination** of interventions can br
 ## Practical session 2
 
 ::: {.practical}
-**Cholera and Ebola models: interpretation and structure**
+**Cholera and Ebola models: interventions**
 
-- Cholera: why the decline is slow; timing of WASH; where interventions act
-- Ebola: contributions of settings to $R$; which parameters interventions change
-- Dengue: flow diagram and interventions
+- Cholera: timing of WASH; reactive oral cholera vaccination
+- Ebola: contributions of settings to $R$; faster isolation
+- Dengue: flow diagram, equations and interventions
 
 Course book: Practical "Cholera and Ebola models" (Exercises 7.4–7.6)
-:::
-
-# Bonus
-
-## The next-generation matrix
-
-$$
-K_{ij} = q \, D \, C_{ij} \frac{N_i}{N_j}
-$$
-
-- $K_{ij}$: infections in group $i$ caused by one infectious person in group $j$
-- $R_0$ = **dominant eigenvalue** of $K$ [@diekmann2010]
-- Used to calibrate $q$ to a known $R_0$
-
-## Bonus exercises
-
-::: {.practical}
-- Final size of age-structured epidemics (`finalsize`)
-- Reactive oral cholera vaccination in the SIWR model
-- Faster isolation of Ebola cases
-- Equations and implementation of the dengue model
-
-Course book: Bonus exercises 7.7–7.10
 :::
 
 ## References {.smaller}

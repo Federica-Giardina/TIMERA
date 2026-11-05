@@ -13,10 +13,16 @@ local hidden = {
   ["sec-case-tb"]       = "tuberculosis case study"
 }
 
--- The preliminary chapter is unnumbered; Quarto cannot cross-reference
--- unnumbered chapters, so references to it are converted into explicit links.
+-- The preliminary chapters are unnumbered (P1–P3); Quarto cannot cross-reference
+-- unnumbered chapters, so references to them are converted into explicit links
+-- (to the chapter page in HTML, to the chapter heading in the Word version).
+local function prelim_link(label, id, file)
+  return { label, FORMAT:match("html") and file or ("#" .. id) }
+end
 local prelim = {
-  ["sec-r"] = { "Introduction to R (preliminary learning)", "00a-prelim-r.html" }
+  ["sec-r"]            = prelim_link("P1", "sec-r", "00a-prelim-r.html"),
+  ["sec-prelim-stats"] = prelim_link("P2", "sec-prelim-stats", "00b-prelim-stats-epi.html"),
+  ["sec-prelim-maths"] = prelim_link("P3", "sec-prelim-maths", "00c-prelim-maths.html")
 }
 
 function Cite(el)

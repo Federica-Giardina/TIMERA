@@ -344,38 +344,61 @@ weekly |> slice(6:12)
 ```
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.1 — Epidemic curve by outcome
+## Exercise 2.1 — Missing data
+1. Calculate the number and proportion of missing values for each variable of the raw line list `raw` (hint: `summarise(across(everything(), function(x) mean(is.na(x))))`). Which variables are most often missing?
+2. Calculate the proportion of cases with a missing hospital by month of onset, and plot it. Is missingness constant over time?
+3. Are the missing values likely to be missing completely at random? Discuss how the exclusion of cases with missing values (e.g. an unknown outcome) could bias the analyses that follow, such as the estimation of the case fatality ratio.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.2 — Epidemic curve by outcome
 Construct the weekly epidemic curve by date of onset with the bars coloured by `outcome` (Death, Recover, Unknown). How does the proportion of cases with an unknown outcome change over time? What does this imply for the estimation of the CFR?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.2 — Epidemic curves by hospital
+## Exercise 2.3 — Epidemic curves by hospital
 Display the weekly epidemic curves in separate panels for each hospital (hint: `facet_wrap(~ hospital)`). In which hospitals were the first cases admitted? Do all hospitals show the same epidemic pattern?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.3 — Delays by hospital
+## Exercise 2.4 — Delays by hospital
 Display the distribution of the delay from onset to hospitalisation for each hospital as box plots (hint: `geom_boxplot()`), and calculate the median delay per hospital. Are there differences between hospitals? How could such differences affect transmission?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.4 — Spatial distribution of cases
+## Exercise 2.5 — Spatial distribution of cases
 The line list contains the coordinates of each case (`lon`, `lat`). Plot the cases as points, coloured by month of onset (hint: `geom_point()` and `coord_quickmap()`). Describe how the outbreak spread geographically.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.5 — Cumulative cases and growth factor
+## Exercise 2.6 — Cumulative cases and growth factor
 1. Plot the cumulative number of cases over time (hint: `cumsum()`).
 2. Plot the weekly growth factor over time with a horizontal line at 1 (`geom_hline(yintercept = 1)`). From which week does the epidemic stop growing?
 3. Plot the weekly counts on a logarithmic scale (`scale_y_log10()`). Over which period does growth appear exponential?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.1–2.5, selected)
+## Solutions (Exercises 2.1–2.6, selected)
 
 ```{r}
 #| fig-height: 3.2
 # Exercise 2.1
+raw |>
+  summarise(across(everything(), function(x) mean(is.na(x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "prop_missing") |>
+  arrange(desc(prop_missing))
+
+missing_hospital <- raw |>
+  mutate(month = floor_date(date_of_onset, "month")) |>
+  group_by(month) |>
+  summarise(cases = n(), prop_missing_hospital = mean(is.na(hospital)))
+missing_hospital
+ggplot(missing_hospital, aes(month, prop_missing_hospital)) +
+  geom_line() + geom_point(aes(size = cases)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
+  labs(x = "Month of onset", y = "Missing hospital", size = "Cases")
+
+# Exercise 2.2
 linelist_clean |>
   mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
   count(week, outcome) |>
@@ -383,7 +406,7 @@ linelist_clean |>
   geom_col() +
   labs(x = "Week of onset", y = "Cases", fill = "Outcome")
 
-# Exercise 2.3
+# Exercise 2.4
 ggplot(delays, aes(onset_to_hosp, hospital)) +
   geom_boxplot() +
   coord_cartesian(xlim = c(0, 20)) +
@@ -392,7 +415,7 @@ delays |>
   group_by(hospital) |>
   summarise(median_delay = median(onset_to_hosp, na.rm = TRUE))
 
-# Exercise 2.4
+# Exercise 2.5
 linelist_clean |>
   mutate(month = floor_date(date_of_onset, "month")) |>
   ggplot(aes(lon, lat, colour = month)) +
@@ -400,12 +423,13 @@ linelist_clean |>
   coord_quickmap() +
   labs(x = "Longitude", y = "Latitude", colour = "Month of onset")
 
-# Exercise 2.5
+# Exercise 2.6
 ggplot(weekly, aes(week, growth_factor)) +
   geom_line() +
   geom_hline(yintercept = 1, linetype = 2) +
   labs(x = "Week of onset", y = "Growth factor")
 ```
+Exercise 2.1: about a quarter of the cases have no hospital recorded in every month; the fluctuations between months are compatible with chance (the early months contain few cases). In this simulated line list, missingness therefore does not appear to depend on time. In real outbreaks it often does (for instance at the peak, when data entry falls behind), and analyses restricted to complete records (e.g. cases with a known outcome) are biased if the probability of a missing value depends on the date, the place or the outcome itself.
 :::
 
 ::: {.session-marker}
@@ -417,12 +441,12 @@ Practical session 2
 The exercises can be carried out with the line list cleaned in Practical 1 (`linelist_clean`) or with the cleaned version provided by the package and used in the lecture (`linelist`, `contacts`); the results are very similar. The objects `fits`, `known`, `death_fit` and `cfr_at()` were created in @sec-delays and @sec-cfr. Note that in `linelist_clean` missing outcomes are coded as `"Unknown"`, so that cases with a known outcome are selected with `filter(outcome %in% c("Death", "Recover"))`.
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.6 — Serial interval of Ebola virus disease
+## Exercise 2.7 — Serial interval of Ebola virus disease
 Using the `contacts` table of `ebola_sim_clean`, which lists infector–infectee pairs, estimate the serial interval distribution of the simulated Ebola outbreak. Compare the mean with the value of 15.3 days reported for the West African epidemic [@who2014ebola].
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution (Exercise 2.6)
+## Solution (Exercise 2.7)
 
 ```{r}
 ebola_pairs <- contacts |>
@@ -437,30 +461,31 @@ fit$estimate[["shape"]] / fit$estimate[["rate"]]
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.7 — Incubation period and contact follow-up
+## Exercise 2.8 — Incubation period and contact follow-up
 1. Compare the gamma, lognormal and Weibull distributions fitted to the incubation period with `plot(fits$gamma)` and with `gofstat(fits)`.
 2. Calculate the 95th and 99th percentiles of the incubation period under each distribution. Which duration of contact follow-up would you recommend, and how sensitive is the recommendation to the choice of distribution?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.8 — Case fatality ratio by group
-1. Using the cases with a known outcome, calculate the CFR with 95% confidence intervals by hospital and by gender (hint: `binom.test()`).
-2. Calculate the CFR among cases with onset before and after 1 October 2014. Is there evidence of a change in severity, for instance as a result of improved case management?
+## Exercise 2.9 — Case fatality ratio by group
+1. Using the cases with a known outcome, calculate the CFR with 95% confidence intervals by hospital (hint: `binom.test()`).
+2. Calculate the CFR with 95% confidence intervals by `gender`. Is there evidence of a difference between women and men (hint: `chisq.test()` on the table of gender by outcome)? Which factors other than biological sex could explain a difference?
+3. Calculate the CFR among cases with onset before and after 1 October 2014. Is there evidence of a change in severity, for instance as a result of improved case management?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.9 — Sensitivity of the delay-adjusted CFR
+## Exercise 2.10 — Sensitivity of the delay-adjusted CFR
 Repeat the calculation of the delay-adjusted CFR assuming an onset-to-death delay with half the estimated mean (keep the same shape parameter, double the rate). How do the estimates change during the growth phase of the outbreak, and why?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.7–2.9, selected)
+## Solutions (Exercises 2.8–2.10, selected)
 
 ```{r}
-# Exercise 2.7
+# Exercise 2.8
 sapply(fits, function(f) unlist(quantile(f, probs = c(0.95, 0.99))$quantiles)) |> round(1)
 
-# Exercise 2.8
+# Exercise 2.9
 cfr_ci <- function(deaths, cases) binom.test(deaths, cases)$conf.int
 known |>
   group_by(hospital) |>
@@ -470,14 +495,24 @@ known |>
          upper = map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2])) |>
   mutate(across(c(cfr, lower, upper), function(x) round(x, 2)))
 
-# Exercise 2.9
+known |>
+  group_by(gender) |>
+  summarise(deaths = sum(outcome == "Death"), cases = n()) |>
+  mutate(cfr = round(deaths / cases, 2),
+         lower = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[1]), 2),
+         upper = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2]), 2))
+chisq.test(table(known$gender, known$outcome))
+
+# Exercise 2.10
 death_fit$estimate[["rate"]] <- 2 * death_fit$estimate[["rate"]]
 cfr_short <- map_dfr(as.list(analysis_dates), cfr_at)
 death_fit <- fitdist(onset_to_death, "gamma")          # restore the original fit
 cbind(date = format(cfr$date), original = round(cfr$delay_adjusted, 2),
       short_delay = round(cfr_short$delay_adjusted, 2))[1:6, ]
 ```
-A shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
+Exercise 2.9: in this simulated outbreak the CFR does not differ materially by gender. In real outbreaks, differences by gender may reflect exposure (e.g. caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility.
+
+Exercise 2.10: a shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
 :::
 
 ::: {.session-marker}
@@ -642,23 +677,23 @@ Projections assume that current conditions persist. They are useful for planning
 ### Bonus exercises
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.10 (bonus) — Nowcasting at different dates
+## Exercise 2.11 (bonus) — Nowcasting at different dates
 Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.11 (bonus) — Sensitivity of $R_t$ estimates
+## Exercise 2.12 (bonus) — Sensitivity of $R_t$ estimates
 1. Repeat the estimation of $R_t$ with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?
 2. Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.12 (bonus) — $R_t$ of measles in Hagelloch
+## Exercise 2.13 (bonus) — $R_t$ of measles in Hagelloch
 Estimate $R_t$ for the Hagelloch measles outbreak from the daily number of cases by date of prodrome, using the serial interval estimated in @sec-delays (`si_mean`, `si_sd`) and 7-day windows. When did $R_t$ fall below 1? Compare the mean $R_t$ in the first two weeks with the mean number of secondary cases per case calculated in @sec-intro-p1.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.13 (bonus) — Projection scenarios
+## Exercise 2.14 (bonus) — Projection scenarios
 Using `project_cases()`, project the Ebola cases for four weeks under three scenarios: $R$ fixed at 0.8, at 1.0 and at 1.2 (use `R_samples <- rep(R, 500)`). Calculate the median and 90% interval of the total number of cases over the four weeks in each scenario, and discuss how such scenarios could support planning of treatment-centre capacity.
 :::
 
@@ -666,7 +701,7 @@ Using `project_cases()`, project the Ebola cases for four weeks under three scen
 ## Solutions (bonus exercises, selected)
 
 ```{r}
-# Exercise 2.11
+# Exercise 2.12
 res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
                         method = "parametric_si",
                         config = make_config(list(mean_si = 10, std_si = 6,
@@ -675,7 +710,7 @@ res_short <- estimate_R(incid = data.frame(dates = ebola$date, I = ebola$cases),
 summary(res$R$`Mean(R)`)
 summary(res_short$R$`Mean(R)`)
 
-# Exercise 2.12
+# Exercise 2.13
 measles_daily <- hagelloch |>
   count(date = date_of_prodrome, name = "I") |>
   complete(date = seq(min(date), max(date), by = "day"), fill = list(I = 0))
@@ -683,7 +718,7 @@ rt_measles <- estimate_R(incid = measles_daily |> rename(dates = date), method =
                          config = make_config(list(mean_si = si_mean, std_si = si_sd)))
 head(rt_measles$R[, c("t_start", "t_end", "Mean(R)", "Quantile.0.025(R)", "Quantile.0.975(R)")])
 
-# Exercise 2.13
+# Exercise 2.14
 set.seed(8)
 projections <- sapply(c(0.8, 1, 1.2), function(R) {
   totals <- rowSums(project_cases(ebola$cases, res$si_distr, rep(R, 500)))
@@ -710,3 +745,4 @@ With a shorter serial interval the estimates of $R_t$ move closer to 1: the same
 - @cori2013, @gostic2020 and @hohle2014 on $R_t$ and nowcasting (bonus topics).
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — chapters on data cleaning, de-duplication, epidemic curves and time series.
 - Epiverse-TRACE tutorials (`epiparameter`, `cfr`, `EpiNow2`, `EpiEstim` and others): <https://epiverse-trace.github.io/tutorials/>.
+- PATH/MACEPA *Secondary Topics for Data Analysis in R* — exploratory analysis of routine malaria data: highlighting missing case data (<https://path-global-health.github.io/df_secondary-r/dv_missing-data-highlight.html>), visualising data completeness (<https://path-global-health.github.io/df_secondary-r/dv_data-completeness-viz.html>), time series plots (<https://path-global-health.github.io/df_secondary-r/dv_time-series.html>) and faceted and geofacet plots (<https://path-global-health.github.io/df_secondary-r/dv_geofacet.html>).

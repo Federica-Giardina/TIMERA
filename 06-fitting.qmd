@@ -13,9 +13,8 @@ source("_common.R")
 |---|---|
 | Lecture 1 (1 h) | Correspondence between models and data, observation models, least squares, likelihood and maximum likelihood estimation (@sec-fit-correspondence – @sec-fit-ml) |
 | Practical 1 | Fitting the SIR model to the boarding school outbreak (@sec-fit-p1) |
-| Lecture 2 (1 h) | Uncertainty and the profile likelihood, identifiability, pitfalls of surveillance data (@sec-fit-profile – @sec-fit-pitfalls) |
-| Practical 2 | Profile likelihood and fitting to incidence data (@sec-fit-p2) |
-| Bonus | The reproduction number from the growth rate (@sec-fit-bonus) |
+| Lecture 2 (1 h) | Uncertainty and the profile likelihood, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-profile – @sec-fit-pitfalls) |
+| Practical 2 | Profile likelihood, growth rates and fitting to incidence data (@sec-fit-p2) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -26,7 +25,8 @@ By the end of this chapter, participants should be able to:
 2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
 3. Construct a confidence interval for $R_0$ using the profile likelihood.
 4. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
-5. Recognise the principal sources of bias in fitting models to surveillance data.
+5. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
+6. Recognise the principal sources of bias in fitting models to surveillance data.
 :::
 
 ```{r}
@@ -139,7 +139,7 @@ c(R0 = est_ml[["beta"]] / est_ml[["gamma"]],
   infectious_period_days = 1 / est_ml[["gamma"]])
 ```
 
-Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution, with an additional dispersion parameter $k$, is then more appropriate: `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter (Exercise 6.4, bonus).
+Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution, with an additional dispersion parameter $k$, is then more appropriate: `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter (Exercise 6.4).
 
 ::: {.session-marker}
 Practical session 1
@@ -164,7 +164,7 @@ Fit the model with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.4 (bonus) — Negative binomial likelihood
+## Exercise 6.4 — Negative binomial likelihood
 Fit the model with a negative binomial likelihood, estimating $\log \beta$, $\log \gamma$ and $\log k$. Compare the estimates of $R_0$ with those of the Poisson model. What does the estimate of $k$ indicate?
 :::
 
@@ -187,7 +187,7 @@ fit_beta <- optimize(nll_beta, interval = log(c(0.5, 5)))
 c(beta = exp(fit_beta$minimum), R0 = exp(fit_beta$minimum) * 2.5)
 c(free_gamma = fit_ml$value, fixed_gamma = fit_beta$objective)  # negative log-likelihoods
 
-# Exercise 6.4 (bonus)
+# Exercise 6.4
 nll_nb <- function(log_par) {
   pred <- predict_I(exp(log_par[1]), exp(log_par[2]))
   -sum(dnbinom(school$in_bed, mu = pred, size = exp(log_par[3]), log = TRUE))
@@ -195,7 +195,7 @@ nll_nb <- function(log_par) {
 fit_nb <- optim(c(log(1.5), log(0.5), log(10)), nll_nb)
 c(R0 = exp(fit_nb$par[1] - fit_nb$par[2]), k = exp(fit_nb$par[3]))
 ```
-Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days. In the bonus exercise, a large value of $k$ indicates little overdispersion: the Poisson model is then adequate.
+Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days. In Exercise 6.4, a large value of $k$ indicates little overdispersion: the Poisson model is then adequate.
 :::
 
 ::: {.session-marker}
@@ -245,90 +245,7 @@ A parameter is **identifiable** if different values produce different prediction
 
 Identifiability problems are revealed by flat profile likelihoods, by strong correlations between estimates, and by estimates that depend on the starting values.
 
-## Pitfalls in fitting models to surveillance data {#sec-fit-pitfalls}
-
-- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
-- **Reporting delays**: the most recent observations are incomplete (see the bonus section of @sec-outbreaks).
-- **Type of date**: the date of report, the date of symptom onset and the date of infection differ.
-- **Interventions and behaviour change** alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.
-- **Identifiability**: see above.
-- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
-
-::: {.session-marker}
-Practical session 2
-:::
-
-## Practical: profile likelihood and fitting to incidence data {#sec-fit-p2}
-
-::: {.callout-tip icon="false"}
-## Exercise 6.5 — Profile likelihood for the infectious period
-Construct the profile likelihood for the mean infectious period $D = 1/\gamma$ of the boarding school outbreak (maximise over $\beta$ for each fixed value of $D$), and derive a 95% confidence interval. Adapt the function `profile_R0()` above.
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 6.6 — Fitting to incidence data with under-reporting
-The code below simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported. The function `nll_incidence()` returns the negative log-likelihood of the reported cases on the days `days`, for given values of $R_0$, the infectious period `D` and the reporting fraction `rho`: the expected number of reported cases is `rho` multiplied by the model incidence.
-
-```{r}
-set.seed(10)
-N_sim <- 50000
-true <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:150, sir_model, c(beta = 0.4, gamma = 0.2))
-incidence <- -diff(true[, "S"])
-reported <- tibble(day = 1:150, cases = rpois(150, 0.3 * incidence))
-
-nll_incidence <- function(R0, D, rho, days = 1:150) {
-  out <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:max(days), sir_model,
-             c(beta = R0 / D, gamma = 1 / D))
-  expected <- pmax(rho * -diff(out[, "S"]), 1e-9)       # expected reported cases per day
-  -sum(dpois(reported$cases[days], expected[days], log = TRUE))
-}
-nll_incidence(R0 = 2, D = 5, rho = 0.3)
-```
-
-1. **Reporting fraction with known $R_0$.** Assume that $R_0 = 2$ and $D = 5$ days are known. Estimate the reporting fraction $\rho$ with `optimize()`, using all 150 days (hint: `optimize(function(rho) nll_incidence(2, 5, rho), interval = c(0.01, 1))`).
-2. **$R_0$ and reporting fraction.** Keeping $D = 5$ days fixed, estimate $R_0$ and $\rho$ together with `optim()`, using all 150 days. Use the wrapper function `f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])` and starting values `c(1.5, 0.5)`.
-3. **Identifiability.** Construct a profile likelihood for $\rho$: fix $\rho$ at 0.1, 0.2, ..., 1 and, for each value, estimate $R_0$ with `optimize()` (interval 1.01 to 4), keeping the minimum of the negative log-likelihood. Do this first using only the first 25 days (the early growth phase; the peak occurs around day 42), then using all 150 days. Which values of $\rho$ lie within 1.92 of the minimum in each case? Explain the difference.
-:::
-
-::: {.callout-note collapse="true"}
-## Solutions (selected)
-
-```{r}
-# Exercise 6.6, question 1
-optimize(function(rho) nll_incidence(R0 = 2, D = 5, rho = rho), interval = c(0.01, 1))$minimum
-
-# Exercise 6.6, question 2
-f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])
-fit2 <- optim(c(1.5, 0.5), f2)
-round(fit2$par, 3)            # estimates of R0 and rho
-
-# Exercise 6.6, question 3
-profile_rho <- function(days) {
-  nll <- numeric(0)
-  for (rho in seq(0.1, 1, by = 0.1)) {
-    # for this value of rho, find the value of R0 that fits best
-    best <- optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = days),
-                     interval = c(1.01, 4))
-    nll <- c(nll, best$objective)
-  }
-  round(nll - min(nll), 1)    # difference from the minimum
-}
-rbind(rho = seq(0.1, 1, by = 0.1),
-      first_25_days = profile_rho(1:25),
-      all_150_days  = profile_rho(1:150))
-```
-With all 150 days, the profile is very steep: only $\rho$ close to 0.3 is compatible with the data, because the size and timing of the peak depend on susceptible depletion. With the first 25 days only, the profile is much flatter, and a wide range of reporting fractions is compatible with the data: a lower $\rho$ combined with a higher $R_0$ reproduces the early growth almost equally well. In this exercise, the initial number of infections (5) is assumed to be known; in practice it is not, and the early data then contain practically no information on $\rho$ at all.
-:::
-
-::: {.session-marker}
-Bonus topics
-:::
-
-## Bonus: the reproduction number from the growth rate {#sec-fit-bonus}
-
-The following topic is not part of the core programme of Module 1 and may be covered in follow-up sessions.
-
-### Estimation of the reproduction number from the growth rate {#sec-growth-rate}
+## Estimation of the reproduction number from the growth rate {#sec-growth-rate}
 
 During the early phase of an epidemic, before a substantial proportion of the population is immune, incidence increases approximately exponentially: $\text{cases}(t) \approx C e^{r t}$. On a logarithmic scale this corresponds to a straight line with slope $r$, the **growth rate**. Two summary measures follow:
 
@@ -343,7 +260,7 @@ During the early phase of an epidemic, before a substantial proportion of the po
 
 Identical growth rates may therefore correspond to very different reproduction numbers: an infection with a long generation interval (e.g. tuberculosis, HIV) requires a large $R$ to grow rapidly, whereas an infection with a short generation interval (e.g. influenza) does not.
 
-#### Example: Ebola virus disease in Sierra Leone, 2014
+### Example: Ebola virus disease in Sierra Leone, 2014
 
 The growth rate is estimated by Poisson regression of weekly case counts (by date of onset) on time, over the period of approximately exponential growth (June–September 2014).
 
@@ -379,24 +296,90 @@ Tg <- 15.3; s <- 9.3
 (1 + r_day * s^2 / Tg)^(Tg^2 / s^2)
 ```
 
-### Bonus exercises
+## Pitfalls in fitting models to surveillance data {#sec-fit-pitfalls}
+
+- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
+- **Reporting delays**: the most recent observations are incomplete (@sec-nowcasting).
+- **Type of date**: the date of report, the date of symptom onset and the date of infection differ.
+- **Interventions and behaviour change** alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.
+- **Identifiability**: see above.
+- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
+
+::: {.session-marker}
+Practical session 2
+:::
+
+## Practical: profile likelihood, growth rates and fitting to incidence data {#sec-fit-p2}
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.7 (bonus) — Growth rate and reproduction number
+## Exercise 6.5 — Profile likelihood for the infectious period
+Construct the profile likelihood for the mean infectious period $D = 1/\gamma$ of the boarding school outbreak (maximise over $\beta$ for each fixed value of $D$), and derive a 95% confidence interval. Adapt the function `profile_R0()` above.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.6 — Fitting to incidence data with under-reporting
+The code below simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported. The function `nll_incidence()` returns the negative log-likelihood of the reported cases on the days `days`, for given values of $R_0$, the infectious period `D` and the reporting fraction `rho`: the expected number of reported cases is `rho` multiplied by the model incidence.
+
+```{r}
+set.seed(10)
+N_sim <- 50000
+true <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:150, sir_model, c(beta = 0.4, gamma = 0.2))
+incidence <- -diff(true[, "S"])
+reported <- tibble(day = 1:150, cases = rpois(150, 0.3 * incidence))
+
+nll_incidence <- function(R0, D, rho, days = 1:150) {
+  out <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:max(days), sir_model,
+             c(beta = R0 / D, gamma = 1 / D))
+  expected <- pmax(rho * -diff(out[, "S"]), 1e-9)       # expected reported cases per day
+  -sum(dpois(reported$cases[days], expected[days], log = TRUE))
+}
+nll_incidence(R0 = 2, D = 5, rho = 0.3)
+```
+
+1. **Reporting fraction with known $R_0$.** Assume that $R_0 = 2$ and $D = 5$ days are known. Estimate the reporting fraction $\rho$ with `optimize()`, using all 150 days (hint: `optimize(function(rho) nll_incidence(2, 5, rho), interval = c(0.01, 1))`).
+2. **$R_0$ and reporting fraction.** Keeping $D = 5$ days fixed, estimate $R_0$ and $\rho$ together with `optim()`, using all 150 days. Use the wrapper function `f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])` and starting values `c(1.5, 0.5)`.
+3. **Identifiability.** Construct a profile likelihood for $\rho$: fix $\rho$ at 0.1, 0.2, ..., 1 and, for each value, estimate $R_0$ with `optimize()` (interval 1.01 to 4), keeping the minimum of the negative log-likelihood. Do this first using only the first 25 days (the early growth phase; the peak occurs around day 42), then using all 150 days. Which values of $\rho$ lie within 1.92 of the minimum in each case? Explain the difference.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.7 — Growth rate and reproduction number
 1. Calculate $R$ for the Sierra Leone data assuming an SIR model with a mean infectious period of 15.3 days. Explain the difference with the estimate based on the gamma-distributed serial interval.
 2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$. Repeat with `family = quasipoisson` and compare.
 3. Repeat the estimation of the growth rate for the periods June–July and August–September separately. Did the growth rate change?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.8 (bonus) — Ebola disease, Democratic Republic of the Congo, 2026
+## Exercise 6.8 — Ebola disease, Democratic Republic of the Congo, 2026
 Using the weekly data `data/ebola_bdbv_2026_drc_weekly.csv` (confirmed cases by week of report), estimate the growth rate and doubling time over the first five weeks. Discuss why this estimate may not reflect the growth of transmission.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (bonus exercises, selected)
+## Solutions (selected)
 
 ```{r}
+# Exercise 6.6, question 1
+optimize(function(rho) nll_incidence(R0 = 2, D = 5, rho = rho), interval = c(0.01, 1))$minimum
+
+# Exercise 6.6, question 2
+f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])
+fit2 <- optim(c(1.5, 0.5), f2)
+round(fit2$par, 3)            # estimates of R0 and rho
+
+# Exercise 6.6, question 3
+profile_rho <- function(days) {
+  nll <- numeric(0)
+  for (rho in seq(0.1, 1, by = 0.1)) {
+    # for this value of rho, find the value of R0 that fits best
+    best <- optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = days),
+                     interval = c(1.01, 4))
+    nll <- c(nll, best$objective)
+  }
+  round(nll - min(nll), 1)    # difference from the minimum
+}
+rbind(rho = seq(0.1, 1, by = 0.1),
+      first_25_days = profile_rho(1:25),
+      all_150_days  = profile_rho(1:150))
+
 # Exercise 6.7
 1 + r_day * 15.3
 ci_r <- confint(fit_growth)["t", ] / 7
@@ -408,7 +391,9 @@ drc <- read_csv("data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |
 g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
 c(r_per_week = coef(g)[["t"]], doubling_time_days = 7 * log(2) / coef(g)[["t"]])
 ```
-The SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different $R$ for the same growth rate.
+With all 150 days, the profile is very steep: only $\rho$ close to 0.3 is compatible with the data, because the size and timing of the peak depend on susceptible depletion. With the first 25 days only, the profile is much flatter, and a wide range of reporting fractions is compatible with the data: a lower $\rho$ combined with a higher $R_0$ reproduces the early growth almost equally well. In this exercise, the initial number of infections (5) is assumed to be known; in practice it is not, and the early data then contain practically no information on $\rho$ at all.
+
+Exercise 6.7: The SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different $R$ for the same growth rate.
 :::
 
 ## Summary
@@ -417,10 +402,11 @@ The SIR formula assumes an exponentially distributed generation interval, which 
 - Parameters can be estimated by minimising a distance (least squares) or, preferably, by maximising a likelihood (Poisson or negative binomial).
 - The profile likelihood provides confidence intervals, which do not include structural uncertainty.
 - Some parameters are not identifiable from early epidemic data, in particular the reporting fraction; external information is then required.
+- The growth rate determines the doubling time; its conversion into a reproduction number requires the generation interval distribution.
 
 ## Further reading
 
 - @bjornstad2023, chapters 2–3 — likelihood-based fitting of epidemic models in R.
-- @wallinga2007 on the relationship between growth rates and reproduction numbers (bonus topic).
+- @wallinga2007 on the relationship between growth rates and reproduction numbers.
 - @keeling2008, chapter 2.
 - @pawitan2001 on likelihood-based inference.

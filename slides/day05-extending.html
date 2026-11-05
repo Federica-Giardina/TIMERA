@@ -167,10 +167,6 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -184,7 +180,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td>Practical 1</td>
-<td>SEIR and SEIRD models</td>
+<td>SEIR, SEIRD and endemic dynamics</td>
 </tr>
 <tr class="odd">
 <td><strong>Lecture 2</strong></td>
@@ -192,11 +188,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td>Practical 2</td>
-<td>Waning immunity and vaccination programmes</td>
-</tr>
-<tr class="odd">
-<td><em>Bonus</em></td>
-<td><em>Mean age at infection and the age shift after vaccination</em></td>
+<td>Vaccination programmes and age shifts</td>
 </tr>
 </tbody>
 </table>
@@ -213,7 +205,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>construct a compartmental model from a verbal description;</li>
 <li>explain the effect of a latent period on epidemic dynamics;</li>
-<li>explain why infections become endemic when births are included.</li>
+<li>explain why infections become endemic when births are included;</li>
+<li>relate the mean age at infection to <span class="math inline">\(R_0\)</span>.</li>
 </ul>
 </section>
 <section id="building-a-compartmental-model-in-four-steps" class="slide level2">
@@ -249,7 +242,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>The observed <strong>growth rate</strong> depends on <span class="math inline">\(R_0\)</span> <strong>and</strong> the generation interval
 <ul>
-<li>same growth rate ≠ same <span class="math inline">\(R_0\)</span> (Day 6, bonus)</li>
+<li>same growth rate ≠ same <span class="math inline">\(R_0\)</span> (Day 6)</li>
 </ul></li>
 <li>The latent period is a <strong>window for contact tracing and quarantine</strong>
 <ul>
@@ -296,23 +289,61 @@ T \approx 2\pi\sqrt{A \, D}
 <li>In reality, <strong>seasonality</strong> (school terms) and <strong>chance</strong> sustain the oscillations (Day 7)</li>
 </ul>
 </section>
+<section id="the-mean-age-at-infection" class="slide level2">
+<h2>The mean age at infection</h2>
+<p>At equilibrium, force of infection <span class="math inline">\(\lambda^* = \mu(R_0 - 1)\)</span>:</p>
+<p><span class="math display">\[
+A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Infection</th>
+<th><span class="math inline">\(R_0\)</span></th>
+<th>Mean age at infection (<span class="math inline">\(L\)</span> = 60 years)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Measles</td>
+<td>15</td>
+<td>≈ 4 years</td>
+</tr>
+<tr class="even">
+<td>Rubella</td>
+<td>6</td>
+<td>≈ 12 years</td>
+</tr>
+<tr class="odd">
+<td>Mumps</td>
+<td>5</td>
+<td>≈ 15 years</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Conversely, from serology: <span class="math inline">\(R_0 \approx 1 + L/A\)</span></li>
+</ul>
+</section>
 <section id="summary-of-lecture-1" class="slide level2">
 <h2>Summary of Lecture 1</h2>
 <ul>
 <li>Four steps: states → flows → rates → equations</li>
 <li>Latency slows the epidemic; same <span class="math inline">\(R_0\)</span> and final size</li>
 <li>Births make infections <strong>endemic</strong>, with recurrent epidemics</li>
+<li>Mean age at infection ≈ <span class="math inline">\(L/(R_0 - 1)\)</span></li>
 </ul>
 </section>
 <section id="practical-session-1" class="slide level2">
 <h2>Practical session 1</h2>
 <div class="practical">
-<p><strong>SEIR and SEIRD models</strong></p>
+<p><strong>SEIR, SEIRD and endemic dynamics</strong></p>
 <ul>
 <li>Latent period and speed of growth</li>
 <li>An SEIRD model for cholera (code provided): test different CFRs and interpret</li>
+<li>Endemic measles: inter-epidemic interval, young populations</li>
 </ul>
-<p>Course book: Practical “SEIR and SEIRD models” (Exercises 5.1–5.2)</p>
+<p>Course book: Practical “SEIR, SEIRD and endemic dynamics” (Exercises 5.1–5.3)</p>
 </div>
 </section></section>
 <section>
@@ -326,7 +357,8 @@ T \approx 2\pi\sqrt{A \, D}
 <ul>
 <li>describe the consequences of waning immunity;</li>
 <li>model routine vaccination of newborns;</li>
-<li>explain the honeymoon period and the immunity gap.</li>
+<li>explain the honeymoon period and the immunity gap;</li>
+<li>explain why vaccination increases the age at infection, and its implications for rubella.</li>
 </ul>
 </section>
 <section id="waning-immunity-the-sirs-model" class="slide level2">
@@ -375,79 +407,6 @@ T \approx 2\pi\sqrt{A \, D}
 <li>Models estimate the size of the gap and the timing of the next outbreak → <strong>catch-up campaigns</strong></li>
 </ul>
 </section>
-<section id="vaccination-campaigns" class="slide level2">
-<h2>Vaccination campaigns</h2>
-<ul>
-<li><strong>Routine</strong> immunisation: continuous protection of birth cohorts</li>
-<li><strong>Campaigns</strong> (supplementary immunisation activities): immunise many susceptibles at once
-<ul>
-<li>catch-up after the honeymoon period</li>
-<li>outbreak response (Module 2)</li>
-</ul></li>
-<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
-</ul>
-</section>
-<section id="summary-of-lecture-2" class="slide level2">
-<h2>Summary of Lecture 2</h2>
-<ul>
-<li>Waning immunity allows persistence without births</li>
-<li>Vaccination below the critical coverage → honeymoon period, then resurgence</li>
-<li>Models help plan <strong>routine</strong> schedules and <strong>catch-up campaigns</strong></li>
-</ul>
-</section>
-<section id="practical-session-2" class="slide level2">
-<h2>Practical session 2</h2>
-<div class="practical">
-<p><strong>Waning immunity and vaccination programmes</strong></p>
-<ul>
-<li>Waning immunity and endemic prevalence</li>
-<li>The critical vaccination coverage</li>
-<li>A catch-up campaign</li>
-</ul>
-<p>Course book: Practical “Waning immunity and vaccination programmes” (Exercises 5.3–5.5)</p>
-</div>
-</section></section>
-<section>
-<section id="bonus-age-at-infection" class="title-slide slide level1 center">
-<h1>Bonus — Age at infection</h1>
-
-</section>
-<section id="the-mean-age-at-infection" class="slide level2">
-<h2>The mean age at infection</h2>
-<p>At equilibrium, force of infection <span class="math inline">\(\lambda^* = \mu(R_0 - 1)\)</span>:</p>
-<p><span class="math display">\[
-A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
-\]</span></p>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Infection</th>
-<th><span class="math inline">\(R_0\)</span></th>
-<th>Mean age at infection (<span class="math inline">\(L\)</span> = 60 years)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Measles</td>
-<td>15</td>
-<td>≈ 4 years</td>
-</tr>
-<tr class="even">
-<td>Rubella</td>
-<td>6</td>
-<td>≈ 12 years</td>
-</tr>
-<tr class="odd">
-<td>Mumps</td>
-<td>5</td>
-<td>≈ 15 years</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>Conversely, from serology: <span class="math inline">\(R_0 \approx 1 + L/A\)</span></li>
-</ul>
-</section>
 <section id="the-shift-in-the-age-at-infection" class="slide level2">
 <h2>The shift in the age at infection</h2>
 <p>With effective coverage <span class="math inline">\(v\)</span>, among those still infected:</p>
@@ -494,15 +453,38 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 <li>WHO: introduce rubella vaccine only when <strong>high coverage</strong> can be achieved and sustained</li>
 </ul>
 </section>
-<section id="bonus-exercises" class="slide level2">
-<h2>Bonus exercises</h2>
-<div class="practical">
-<p><strong>Age at infection</strong></p>
+<section id="vaccination-campaigns" class="slide level2">
+<h2>Vaccination campaigns</h2>
 <ul>
-<li>Endemic measles: inter-epidemic interval and mean age at infection</li>
+<li><strong>Routine</strong> immunisation: continuous protection of birth cohorts</li>
+<li><strong>Campaigns</strong> (supplementary immunisation activities): immunise many susceptibles at once
+<ul>
+<li>catch-up after the honeymoon period</li>
+<li>outbreak response (Module 2)</li>
+</ul></li>
+<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
+</ul>
+</section>
+<section id="summary-of-lecture-2" class="slide level2">
+<h2>Summary of Lecture 2</h2>
+<ul>
+<li>Waning immunity allows persistence without births</li>
+<li>Vaccination below the critical coverage → honeymoon period, then resurgence</li>
+<li>Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)</li>
+<li>Models help plan <strong>routine</strong> schedules and <strong>catch-up campaigns</strong></li>
+</ul>
+</section>
+<section id="practical-session-2" class="slide level2">
+<h2>Practical session 2</h2>
+<div class="practical">
+<p><strong>Vaccination programmes and age shifts</strong></p>
+<ul>
+<li>Waning immunity and endemic prevalence</li>
+<li>The critical vaccination coverage</li>
+<li>A catch-up campaign</li>
 <li>Rubella and congenital rubella syndrome</li>
 </ul>
-<p>Course book: Bonus exercises 5.6–5.7</p>
+<p>Course book: Practical “Vaccination programmes and age shifts” (Exercises 5.4–5.7)</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">

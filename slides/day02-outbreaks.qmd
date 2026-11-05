@@ -176,12 +176,12 @@ map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks"
 ::: {.practical}
 **Cleaning and describing an outbreak line list** (`ebola_sim`)
 
-- Harmonising categories and checking the consistency of dates
+- Harmonising categories, checking the consistency of dates, missing data
 - Epidemic curve, outcome by hospital, delay from onset to hospitalisation
 - Weekly time series and growth factor
 - Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases
 
-Course book: Practical "Cleaning and describing an outbreak line list" (Exercises 2.1–2.5)
+Course book: Practical "Cleaning and describing an outbreak line list" (Exercises 2.1–2.6)
 :::
 
 ## Practical session 2
@@ -191,10 +191,10 @@ Course book: Practical "Cleaning and describing an outbreak line list" (Exercise
 
 - Serial interval of Ebola virus disease
 - Incubation period and duration of contact follow-up
-- CFR by hospital and period
+- CFR by hospital, gender and period
 - Sensitivity of the delay-adjusted CFR
 
-Course book: Practical "Delay distributions and the case fatality ratio" (Exercises 2.6–2.9)
+Course book: Practical "Delay distributions and the case fatality ratio" (Exercises 2.7–2.10)
 :::
 
 # Bonus — Nowcasting, R(t) and projections
@@ -344,7 +344,7 @@ tibble(date = max(ebola$date) + 1:28, med = apply(sims, 1, median),
 - $R_t$ of measles in Hagelloch
 - Projection scenarios for Ebola disease
 
-Course book: Bonus exercises 2.10–2.13
+Course book: Bonus exercises 2.11–2.14
 :::
 
 ## References {.smaller}

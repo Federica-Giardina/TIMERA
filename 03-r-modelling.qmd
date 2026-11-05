@@ -13,7 +13,7 @@ source("_common.R")
 |---|---|
 | Practical 1 (morning) | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
 | Lecture (afternoon, short) | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
-| Practical 2 (afternoon) | Programming and simulating models (@sec-r-p2) |
+| Practical 2 (afternoon) | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
 | Bonus | Reproducible reports with Quarto (@sec-r-bonus) |
 :::
 
@@ -281,6 +281,49 @@ total_detected <- replicate(1000, sum(rbinom(nrow(true_infections),
 quantile(total_detected, c(0.025, 0.5, 0.975))
 ```
 
+### A generation-based model with susceptible depletion: the Reed–Frost model {#sec-reed-frost}
+
+On Day 1, epidemic growth was described by generations of infection, $I_{g+1} = R \, I_g$, which assumes that the whole population remains susceptible. In a population of finite size $N$, the number of susceptible individuals declines as the epidemic progresses. The deterministic version of the **Reed–Frost model** assumes that each susceptible individual escapes infection from each infectious individual independently; in generation $g$, the expected number of new cases is
+
+$$
+I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}.
+$$
+
+The model is implemented with a `for` loop over generations, in the same way as `sir_discrete()`:
+
+```{r}
+reed_frost <- function(R0, N = 1000, I0 = 1, n_gen = 60) {
+  S <- numeric(n_gen + 1)             # susceptible persons in each generation
+  I <- numeric(n_gen + 1)             # new cases in each generation
+  S[1] <- N - I0
+  I[1] <- I0
+  for (g in 1:n_gen) {
+    p_infection <- 1 - exp(-R0 * I[g] / N)    # probability that a susceptible person is infected
+    I[g + 1] <- S[g] * p_infection
+    S[g + 1] <- S[g] - I[g + 1]
+  }
+  tibble(generation = 0:n_gen, S = S, I = I)
+}
+rf <- reed_frost(R0 = 2)
+sum(rf$I) / 1000                      # proportion of the population eventually infected
+```
+
+```{r}
+#| label: fig-reed-frost
+#| fig-height: 3.2
+#| fig-cap: "Number of new cases per generation in the deterministic Reed–Frost model ($N$ = 1,000, one initial case) for three values of $R_0$."
+rf_runs <- tibble()
+for (r0 in c(1.5, 2, 3)) {
+  rf_runs <- bind_rows(rf_runs, reed_frost(R0 = r0) |> mutate(R0 = factor(r0)))
+}
+ggplot(filter(rf_runs, generation <= 25), aes(generation, I, colour = R0)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  labs(x = "Generation", y = "New cases", colour = expression(R[0]))
+```
+
+The epidemic peaks and declines although no intervention takes place: as susceptible individuals are depleted, each case generates fewer new cases. This mechanism is studied in detail with the SIR model on Day 4 (@sec-sir).
+
 ### Locating and correcting errors
 
 - Read the error message carefully: it usually names the function in which the error occurred.
@@ -326,6 +369,13 @@ sir_immune(R0 = 2, p_immune = 0)
 Repeat the simulation of the observation process with `p_report = 0.1` and `p_report = 0.8`. How does the reporting proportion affect the shape and the variability of the observed epidemic curve?
 :::
 
+::: {.callout-tip icon="false"}
+## Exercise 3.4 — Susceptible depletion in the Reed–Frost model
+1. Run `reed_frost()` for $R_0$ = 1.2, 1.5, 2, 3 and 5 and calculate, for each, the proportion of the population eventually infected. Does everyone become infected?
+2. For $R_0 = 3$, calculate the effective reproduction number $R_0 S_g/N$ in each generation. In which generation does it fall below 1? Does transmission stop at that point? Compare the final proportion susceptible with $1/R_0$.
+3. Modify `reed_frost()` so that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`), and run it with $R_0 = 2$. Interpret the result in terms of the effective reproduction number, and compare it with the result of `sir_immune()` in Exercise 3.2.
+:::
+
 ::: {.callout-note collapse="true"}
 ## Solution (Exercise 3.2)
 
@@ -342,6 +392,23 @@ ggplot(tibble(p_immune = p_values, infected = infected), aes(p_immune, infected)
   labs(x = "Proportion immune at the start", y = "Proportion infected")
 ```
 The proportion infected falls to (almost) zero at the herd immunity threshold $1 - 1/R_0$ (dashed line): 50% for $R_0 = 2$ and 67% for $R_0 = 3$.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 3.4)
+
+```{r}
+# Question 1: proportion eventually infected
+final <- numeric(0)
+for (r0 in c(1.2, 1.5, 2, 3, 5)) final <- c(final, sum(reed_frost(r0)$I) / 1000)
+round(setNames(final, c(1.2, 1.5, 2, 3, 5)), 2)
+
+# Question 2: effective reproduction number by generation
+rf3 <- reed_frost(3) |> mutate(R_eff = 3 * S / 1000)
+rf3 |> filter(generation <= 9) |> mutate(across(c(S, I, R_eff), function(x) round(x, 2)))
+c(final_S_over_N = round(last(rf3$S) / 1000, 3), one_over_R0 = round(1 / 3, 3))
+```
+Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 	imes 0.6 = 1.2$, and the epidemic is much smaller, in agreement with Exercise 3.2. These results are derived formally in @sec-sir.
 :::
 
 ::: {.session-marker}
@@ -384,3 +451,5 @@ This book is itself written in Quarto. Further information is available at <http
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — chapters on data cleaning, epidemic curves and writing functions.
 - *R for Data Science*, 2nd edition: <https://r4ds.hadley.nz> — chapters on functions and iteration.
 - Epiverse-TRACE tutorials on outbreak analytics in R: <https://epiverse-trace.github.io/tutorials/>.
+- PATH/MACEPA *Secondary Topics for Data Analysis in R* (<https://path-global-health.github.io/df_secondary-r/>): writing functions, loops, `purrr` and the interpretation of error messages; reading messy data (<https://path-global-health.github.io/df_foundational_r/Reading-messy-data.html>).
+- AMMnet Hackathon sessions on reproducible workflows with GitHub, R and Quarto (<https://ammnet.github.io/ammnet-hackathon/posts/github/>; in Portuguese: <https://ammnet.github.io/ammnet-hackathon/posts/reproducible-analysis-r-quarto/>) and on cleaning geographic names with `prep_geonames()` (<https://ammnet.github.io/ammnet-hackathon/posts/geoname/>), useful for the analysis of participants' own data.

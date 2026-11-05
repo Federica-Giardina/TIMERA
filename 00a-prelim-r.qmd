@@ -1,4 +1,4 @@
-# Introduction to R {#sec-r .unnumbered}
+# P1 Introduction to R {#sec-r .unnumbered}
 
 *Preliminary learning — R and RStudio basics*
 
@@ -21,7 +21,7 @@ By the end of this chapter, participants should be able to:
 
 This chapter introduces the basic elements of the R language. It does not assume previous programming experience. The application of R to the analysis of outbreak data and to modelling is the subject of @sec-r-epi in Module 1, and R is used in the practical sessions of every chapter of the book. Installation instructions are given in @sec-setup.
 
-## P.1 Interactive tutorials {.unnumbered}
+## P1.1 Interactive tutorials {.unnumbered}
 
 Participants without previous experience in R are expected to complete the **Applied Epi interactive R tutorials** (sessions 1–6), which are available free of charge in English, French, Portuguese and Spanish at <https://www.appliedepi.org/resources/tutorials.html>. Each session requires approximately 2–4 hours:
 
@@ -37,13 +37,13 @@ Participants without previous experience in R are expected to complete the **App
 
 The remainder of this chapter summarises the same material in a compact form, for reference.
 
-## P.2 RStudio and projects {.unnumbered}
+## P1.2 RStudio and projects {.unnumbered}
 
 RStudio has four panels: the **script editor** (top left), in which code is written and saved; the **console** (bottom left), in which code is executed; the **environment** (top right), which lists the objects in memory; and the **files, plots and help** panel (bottom right). A line of code in a script is executed with *Ctrl + Enter* (*Cmd + Enter* on macOS); text after `#` is a comment and is not executed.
 
 Work should be organised in an **RStudio Project** (*File → New Project*). All file paths are then relative to the project folder, so that the analysis can be moved to another computer without modification.
 
-## P.3 R as a calculator {.unnumbered}
+## P1.3 R as a calculator {.unnumbered}
 
 ```{r}
 3 + 4 * 2          # multiplication before addition
@@ -57,7 +57,7 @@ log10(100)         # logarithm with base 10
 round(3.14159, 2)
 ```
 
-## P.4 Objects and assignment {.unnumbered}
+## P1.4 Objects and assignment {.unnumbered}
 
 Values are stored in **objects** with the assignment operator `<-`. Object names are case-sensitive, cannot start with a number, and should be informative.
 
@@ -68,7 +68,7 @@ incidence <- cases / population * 100000
 incidence
 ```
 
-## P.5 Data types and vectors {.unnumbered}
+## P1.5 Data types and vectors {.unnumbered}
 
 A **vector** is an ordered collection of values of the same type, created with `c()`. The principal types are numeric, character (text), logical (`TRUE`/`FALSE`), factor (categorical variable with defined levels) and date.
 
@@ -94,7 +94,7 @@ mean(vaccinated)           # proportion vaccinated
 table(age_group)
 ```
 
-### P.5.1 Selecting elements {.unnumbered}
+### P1.5.1 Selecting elements {.unnumbered}
 
 ```{r}
 age[2]                     # second element
@@ -104,7 +104,7 @@ age[age >= 15]             # elements meeting a condition
 sex[vaccinated]            # sex of vaccinated persons
 ```
 
-### P.5.2 Missing values {.unnumbered}
+### P1.5.2 Missing values {.unnumbered}
 
 Missing values are represented by `NA`. Most summary functions return `NA` if any value is missing, unless `na.rm = TRUE` is specified.
 
@@ -116,7 +116,7 @@ is.na(weight)
 sum(is.na(weight))
 ```
 
-### P.5.3 Operators {.unnumbered}
+### P1.5.3 Operators {.unnumbered}
 
 | Operator | Meaning |
 |---|---|
@@ -128,7 +128,7 @@ sum(is.na(weight))
 | `$` | extraction of a column from a data frame |
 | <code>&#124;&gt;</code> | pipe: passes the result on the left to the function on the right |
 
-## P.6 Functions and packages {.unnumbered}
+## P1.6 Functions and packages {.unnumbered}
 
 A **function** takes inputs (*arguments*) and returns an output. Arguments can be given by position or by name; arguments with default values can be omitted.
 
@@ -141,7 +141,7 @@ paste("District", 1:3)
 
 Additional functions are provided by **packages**. A package is installed once with `install.packages("name")` and loaded in each session with `library(name)`. The help page of a function is displayed with `?function_name`, e.g. `?seq`.
 
-### P.6.1 Writing functions {.unnumbered}
+### P1.6.1 Writing functions {.unnumbered}
 
 User-defined functions avoid repeating code:
 
@@ -153,7 +153,7 @@ incidence_per_100k(cases = 375, population = 250000)
 incidence_per_100k(cases = c(10, 50, 120), population = c(20000, 80000, 150000))
 ```
 
-## P.7 Conditional statements and loops {.unnumbered}
+## P1.7 Conditional statements and loops {.unnumbered}
 
 `if` executes code only when a condition is true; `ifelse()` applies a condition to every element of a vector.
 
@@ -179,7 +179,7 @@ for (year in 2:5) {
 savings
 ```
 
-## P.8 Lists {.unnumbered}
+## P1.8 Lists {.unnumbered}
 
 A **list** can contain objects of different types and lengths, and is often used to store parameters or the results of an analysis.
 
@@ -189,7 +189,7 @@ parameters$country
 parameters[["rates"]]
 ```
 
-## P.9 Data frames {.unnumbered}
+## P1.9 Data frames {.unnumbered}
 
 A **data frame** is a table in which each column is a vector and each row an observation. A `tibble` is the `tidyverse` version of a data frame.
 
@@ -209,7 +209,7 @@ nrow(patients); ncol(patients)
 summary(patients$age)
 ```
 
-### P.9.1 Data manipulation with dplyr {.unnumbered}
+### P1.9.1 Data manipulation with dplyr {.unnumbered}
 
 The principal functions of the `dplyr` package each perform one operation and are combined with the pipe `|>`:
 
@@ -235,7 +235,7 @@ patients |>
   summarise(n = n(), mean_age = mean(age), prop_vaccinated = mean(vaccinated))
 ```
 
-### P.9.2 Long and wide formats {.unnumbered}
+### P1.9.2 Long and wide formats {.unnumbered}
 
 Data in **wide** format have one column per variable or time point; data in **long** format have one row per observation and a column identifying the variable. Long format is required by `ggplot2`.
 
@@ -246,7 +246,7 @@ long
 long |> pivot_wider(names_from = year, values_from = cases)
 ```
 
-## P.10 Importing and exporting data {.unnumbered}
+## P1.10 Importing and exporting data {.unnumbered}
 
 The code below illustrates the import and export of files. The names `my_data.csv`, `my_data.xlsx` and `my_data_clean.csv` are hypothetical examples, to be replaced by the names of actual data files stored in the `data/` folder of the project.
 
@@ -262,7 +262,7 @@ write_csv(data, "output/my_data_clean.csv")   # export
 
 After importing a dataset, it should be inspected with `head()`, `glimpse()`, `summary()` and `View()`.
 
-## P.11 Graphs with ggplot2 {.unnumbered}
+## P1.11 Graphs with ggplot2 {.unnumbered}
 
 A `ggplot2` graph is constructed from three components: a data frame, an **aesthetic mapping** of variables to visual properties with `aes()`, and one or more **geometries** (`geom_point()`, `geom_line()`, `geom_col()`, `geom_histogram()`, etc.). Labels are added with `labs()` and panels with `facet_wrap()`.
 
@@ -281,7 +281,7 @@ ggplot(growth, aes(day, cases, colour = group)) +
   labs(x = "Day", y = "Cases", colour = "Age group")
 ```
 
-## P.12 Random numbers {.unnumbered}
+## P1.12 Random numbers {.unnumbered}
 
 R generates random numbers from many probability distributions, for example `runif()` (uniform), `rnorm()` (normal), `rbinom()` (binomial) and `rpois()` (Poisson). `set.seed()` makes the results reproducible.
 
@@ -292,7 +292,7 @@ rbinom(5, size = 10, prob = 0.3)
 sample(1:6, size = 4, replace = TRUE)   # four throws of a die
 ```
 
-## P.13 Errors and help {.unnumbered}
+## P1.13 Errors and help {.unnumbered}
 
 Error messages indicate where execution failed. Common causes include misspelled object names (`object 'x' not found`), packages that have not been loaded (`could not find function`), unmatched brackets or quotes, and code executed in the wrong order. Further help is available from the help pages (`?function`), the package documentation (reference manuals and vignettes on CRAN, <https://cran.r-project.org/web/packages/>), the [Epidemiologist R Handbook](https://www.epirhandbook.com) and online forums such as [Stack Overflow](https://stackoverflow.com/questions/tagged/r) and [Posit Community](https://forum.posit.co). AI assistants can explain error messages and suggest code, but their suggestions must be checked and understood before use.
 
@@ -326,7 +326,7 @@ tibble(week = 1:6, cases = x) |>
 ```
 :::
 
-## P.14 Self-assessment {.unnumbered}
+## P1.14 Self-assessment {.unnumbered}
 
 Participants should be able to perform the following tasks without assistance before the first module:
 
@@ -340,9 +340,14 @@ Participants should be able to perform the following tasks without assistance be
 - [ ] Produce a bar chart and a line graph with `ggplot2`.
 - [ ] Write an `if` statement and a `for` loop.
 
-## P.15 Additional resources {.unnumbered}
+## P1.15 Additional resources {.unnumbered}
 
 - **Applied Epi interactive R tutorials** (English, French, Portuguese, Spanish): <https://www.appliedepi.org/resources/tutorials.html>.
 - **The Epidemiologist R Handbook** (available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping and `ggplot2`.
 - **R for Data Science**, 2nd edition (Wickham H., Çetinkaya-Rundel M., Grolemund G.): <https://r4ds.hadley.nz>.
 - **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> — objects, functions and loops.
+- **PATH/MACEPA Data Fellowship materials**, developed for public health staff in Africa and based on routine (DHIS2-type) malaria data; overview at <https://path-global-health.github.io/macepa-tech-training/>:
+  - *Foundational R Skills* (<https://path-global-health.github.io/df_foundational_r/>): R and RStudio, `dplyr`/`tidyr`, `ggplot2`, messy data and joins;
+  - *Secondary Topics for Data Analysis in R* (<https://path-global-health.github.io/df_secondary-r/>): functions, loops, error messages, maps, data completeness and time series plots;
+  - *Foundational Data Skills* (<https://path-global-health.github.io/df_data-skills/>): organisation of project folders, version control with Git and GitHub.
+- **AMMnet Hackathon live sessions** (Applied Malaria Modeling Network), with recordings, code and data: <https://ammnet.github.io/ammnet-hackathon/> — data visualisation, data wrangling and mapping in R, some sessions in French and Portuguese.

@@ -235,3 +235,4 @@ The Ross–Macdonald model omits important features of malaria epidemiology: **a
 - @smith2012: Ross, Macdonald, and a theory for the dynamics and control of mosquito-transmitted pathogens.
 - @griffin2010: model-based evaluation of intervention strategies in Africa.
 - @keeling2008, chapter 4.
+- PATH/MACEPA *Foundational Malaria Knowledge* (<https://path-global-health.github.io/df-foundational-malaria/>) — biology, transmission, interventions and surveillance of malaria — and *Secondary Malaria Data Sources* (<https://path-global-health.github.io/secondary_data_modules/>) — data on insecticide-treated nets and Demographic and Health Surveys.

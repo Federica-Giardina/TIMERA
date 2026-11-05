@@ -321,7 +321,7 @@ Practical session 2
 
 ## Practical: generations of infection and the reproduction number {#sec-intro-p2}
 
-The second practical session uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
+The second practical session uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which eventually halts every epidemic, is added to this model on Day 3 (@sec-reed-frost). In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
 
 ```{r}
 generations <- function(R, n_gen = 10, I0 = 1) {

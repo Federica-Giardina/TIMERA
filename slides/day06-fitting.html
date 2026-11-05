@@ -167,6 +167,10 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -184,15 +188,11 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="odd">
 <td><strong>Lecture 2</strong></td>
-<td>Uncertainty and identifiability</td>
+<td>Uncertainty, identifiability and growth rates</td>
 </tr>
 <tr class="even">
 <td>Practical 2</td>
-<td>Profile likelihood and fitting to incidence data</td>
-</tr>
-<tr class="odd">
-<td><em>Bonus</em></td>
-<td><em>The reproduction number from the growth rate</em></td>
+<td>Profile likelihood, growth rates and fitting to incidence data</td>
 </tr>
 </tbody>
 </table>
@@ -303,7 +303,7 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <ul>
 <li>In practice: the <strong>log-likelihood</strong> <span class="math inline">\(\sum_t \log P(y_t \mid \hat I(t))\)</span></li>
 <li><strong>Maximum likelihood estimate</strong> (MLE): the parameters that make the data most probable</li>
-<li>Same principle as in regression models (background appendix on statistical concepts)</li>
+<li>Same principle as in regression models (preliminary learning P2)</li>
 </ul>
 </section>
 <section id="finding-the-maximum-optimisation" class="slide level2">
@@ -345,14 +345,14 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <li>Least squares versus maximum likelihood</li>
 <li>Sensitivity to starting values</li>
 <li>Fixing a parameter: compare the negative log-likelihoods</li>
-<li><em>Bonus</em>: negative binomial likelihood</li>
+<li>Negative binomial likelihood</li>
 </ul>
-<p>Course book: Practical “Fitting the SIR model” (Exercises 6.1–6.3; bonus 6.4)</p>
+<p>Course book: Practical “Fitting the SIR model” (Exercises 6.1–6.4)</p>
 </div>
 </section></section>
 <section>
-<section id="lecture-2-uncertainty-and-identifiability" class="title-slide slide level1 center">
-<h1>Lecture 2 — Uncertainty and identifiability</h1>
+<section id="lecture-2-uncertainty-identifiability-and-growth-rates" class="title-slide slide level1 center">
+<h1>Lecture 2 — Uncertainty, identifiability and growth rates</h1>
 
 </section>
 <section id="learning-objectives-1" class="slide level2">
@@ -361,6 +361,8 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <ul>
 <li>construct confidence intervals with the profile likelihood;</li>
 <li>recognise identifiability problems, in particular between <span class="math inline">\(R_0\)</span> and the reporting fraction;</li>
+<li>estimate growth rates and doubling times;</li>
+<li>convert a growth rate into a reproduction number;</li>
 <li>recognise pitfalls of surveillance data.</li>
 </ul>
 </section>
@@ -396,45 +398,6 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <li>Information on <span class="math inline">\(\rho\)</span> comes from the <strong>peak</strong> (susceptible depletion) or from <strong>serology</strong></li>
 </ul>
 <p><strong>Signs</strong>: flat profile likelihood, estimates that depend on starting values, strong correlation between estimates</p>
-</section>
-<section id="pitfalls-of-surveillance-data" class="slide level2">
-<h2>Pitfalls of surveillance data</h2>
-<ul>
-<li><strong>Ascertainment changes</strong>: more testing → more cases</li>
-<li><strong>Reporting delays</strong>: recent counts incomplete (Day 2)</li>
-<li><strong>Type of date</strong>: report ≠ onset ≠ infection</li>
-<li><strong>Interventions and behaviour change</strong> during the observation period</li>
-<li><strong>Identifiability</strong> and <strong>local optima</strong></li>
-</ul>
-</section>
-<section id="summary-of-lecture-2" class="slide level2">
-<h2>Summary of Lecture 2</h2>
-<ul>
-<li>Profile likelihood → confidence intervals (parameter uncertainty only)</li>
-<li>Early data identify the <strong>growth rate</strong>, not all parameters (e.g.&nbsp;not <span class="math inline">\(R_0\)</span> and <span class="math inline">\(\rho\)</span> separately)</li>
-<li>Always question the data-generating process</li>
-</ul>
-</section>
-<section id="practical-session-2" class="slide level2">
-<h2>Practical session 2</h2>
-<div class="practical">
-<p><strong>Profile likelihood and fitting to incidence data</strong></p>
-<ul>
-<li>Profile likelihood for the infectious period</li>
-<li>Under-reporting (likelihood function provided):
-<ul>
-<li>fit the reporting fraction with <span class="math inline">\(R_0\)</span> known</li>
-<li>fit <span class="math inline">\(R_0\)</span> and the reporting fraction together</li>
-<li>identifiability with only the first 25 days</li>
-</ul></li>
-</ul>
-<p>Course book: Practical “Profile likelihood and fitting to incidence data” (Exercises 6.5–6.6)</p>
-</div>
-</section></section>
-<section>
-<section id="bonus-the-reproduction-number-from-the-growth-rate" class="title-slide slide level1 center">
-<h1>Bonus — The reproduction number from the growth rate</h1>
-
 </section>
 <section id="growth-rate-and-doubling-time" class="slide level2">
 <h2>Growth rate and doubling time</h2>
@@ -486,15 +449,41 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 
 <img data-src="day06-fitting_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>A doubling time of 14 days means <span class="math inline">\(R \approx 1.2\)</span> for influenza-like generation times, but <span class="math inline">\(R &gt; 2\)</span> for long generation times</p>
 </section>
-<section id="bonus-exercises" class="slide level2">
-<h2>Bonus exercises</h2>
-<div class="practical">
-<p><strong>Growth rate and reproduction number</strong></p>
+<section id="pitfalls-of-surveillance-data" class="slide level2">
+<h2>Pitfalls of surveillance data</h2>
 <ul>
+<li><strong>Ascertainment changes</strong>: more testing → more cases</li>
+<li><strong>Reporting delays</strong>: recent counts incomplete (Day 2)</li>
+<li><strong>Type of date</strong>: report ≠ onset ≠ infection</li>
+<li><strong>Interventions and behaviour change</strong> during the observation period</li>
+<li><strong>Identifiability</strong> and <strong>local optima</strong></li>
+</ul>
+</section>
+<section id="summary-of-lecture-2" class="slide level2">
+<h2>Summary of Lecture 2</h2>
+<ul>
+<li>Profile likelihood → confidence intervals (parameter uncertainty only)</li>
+<li>Early data identify the <strong>growth rate</strong>, not all parameters (e.g.&nbsp;not <span class="math inline">\(R_0\)</span> and <span class="math inline">\(\rho\)</span> separately)</li>
+<li><span class="math inline">\(T_d = \ln 2/r\)</span>; converting <span class="math inline">\(r\)</span> to <span class="math inline">\(R\)</span> needs the generation interval</li>
+<li>Always question the data-generating process</li>
+</ul>
+</section>
+<section id="practical-session-2" class="slide level2">
+<h2>Practical session 2</h2>
+<div class="practical">
+<p><strong>Profile likelihood, growth rates and fitting to incidence data</strong></p>
+<ul>
+<li>Profile likelihood for the infectious period</li>
+<li>Under-reporting (likelihood function provided):
+<ul>
+<li>fit the reporting fraction with <span class="math inline">\(R_0\)</span> known</li>
+<li>fit <span class="math inline">\(R_0\)</span> and the reporting fraction together</li>
+<li>identifiability with only the first 25 days</li>
+</ul></li>
 <li>Growth rate and <span class="math inline">\(R\)</span> for Ebola in Sierra Leone</li>
 <li>Ebola disease in the DRC, 2026: early growth</li>
 </ul>
-<p>Course book: Bonus exercises 6.7–6.8</p>
+<p>Course book: Practical “Profile likelihood, growth rates and fitting to incidence data” (Exercises 6.5–6.8)</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">

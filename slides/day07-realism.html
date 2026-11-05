@@ -188,11 +188,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td>Practical 2</td>
-<td>Cholera and Ebola models: interpretation and structure</td>
-</tr>
-<tr class="odd">
-<td><em>Bonus</em></td>
-<td><em>Next-generation matrix; implementing interventions</em></td>
+<td>Cholera and Ebola models: interventions</td>
 </tr>
 </tbody>
 </table>
@@ -210,6 +206,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>explain when age structure is needed;</li>
 <li>interpret a social contact matrix;</li>
 <li>explain how the contact matrix links the age groups in an age-structured model;</li>
+<li>calculate <span class="math inline">\(R_0\)</span> with the next-generation matrix;</li>
 <li>represent seasonal transmission.</li>
 </ul>
 </section>
@@ -253,7 +250,18 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <img data-src="../images/age_structured.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li>The age groups are linked <strong>only through the force of infection</strong></li>
 <li>Row <span class="math inline">\(i\)</span> of the contact matrix determines who infects age group <span class="math inline">\(i\)</span></li>
-<li><span class="math inline">\(q\)</span> is chosen so that the model has the desired <span class="math inline">\(R_0\)</span> (calculation: bonus)</li>
+<li><span class="math inline">\(q\)</span> is chosen so that the model has the desired <span class="math inline">\(R_0\)</span> (next-generation matrix)</li>
+</ul>
+</section>
+<section id="the-next-generation-matrix" class="slide level2">
+<h2>The next-generation matrix</h2>
+<p><span class="math display">\[
+K_{ij} = q \, D \, C_{ij} \frac{N_i}{N_j}
+\]</span></p>
+<ul>
+<li><span class="math inline">\(K_{ij}\)</span>: infections in group <span class="math inline">\(i\)</span> caused by one infectious person in group <span class="math inline">\(j\)</span></li>
+<li><span class="math inline">\(R_0\)</span> = <strong>dominant eigenvalue</strong> of <span class="math inline">\(K\)</span> <span class="citation" data-cites="diekmann2010">(<a href="#/references" role="doc-biblioref" onclick="">Diekmann et al. 2010</a>)</span></li>
+<li>Used to calibrate <span class="math inline">\(q\)</span> to a known <span class="math inline">\(R_0\)</span></li>
 </ul>
 </section>
 <section id="example-measles-with-an-immunity-gap-in-children" class="slide level2">
@@ -289,6 +297,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>Age structure: contact matrices and age-specific force of infection</li>
 <li>One set of compartments per age group, linked by the contact matrix</li>
+<li><span class="math inline">\(R_0\)</span> = dominant eigenvalue of the next-generation matrix</li>
 <li>Seasonal forcing produces recurrent annual epidemics</li>
 </ul>
 </section>
@@ -297,7 +306,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <div class="practical">
 <p><strong>Age-structured and seasonal models</strong></p>
 <ul>
-<li>Measles in Ethiopia and Mozambique with an immunity gap</li>
+<li>Measles in Ethiopia and Mozambique with an immunity gap; final size with <code>finalsize</code></li>
 <li>Effect of a school closure on <span class="math inline">\(R_0\)</span> and on cases</li>
 <li>Seasonal forcing: amplitude and timing</li>
 </ul>
@@ -458,41 +467,13 @@ R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
 <section id="practical-session-2" class="slide level2">
 <h2>Practical session 2</h2>
 <div class="practical">
-<p><strong>Cholera and Ebola models: interpretation and structure</strong></p>
+<p><strong>Cholera and Ebola models: interventions</strong></p>
 <ul>
-<li>Cholera: why the decline is slow; timing of WASH; where interventions act</li>
-<li>Ebola: contributions of settings to <span class="math inline">\(R\)</span>; which parameters interventions change</li>
-<li>Dengue: flow diagram and interventions</li>
+<li>Cholera: timing of WASH; reactive oral cholera vaccination</li>
+<li>Ebola: contributions of settings to <span class="math inline">\(R\)</span>; faster isolation</li>
+<li>Dengue: flow diagram, equations and interventions</li>
 </ul>
 <p>Course book: Practical “Cholera and Ebola models” (Exercises 7.4–7.6)</p>
-</div>
-</section></section>
-<section>
-<section id="bonus" class="title-slide slide level1 center">
-<h1>Bonus</h1>
-
-</section>
-<section id="the-next-generation-matrix" class="slide level2">
-<h2>The next-generation matrix</h2>
-<p><span class="math display">\[
-K_{ij} = q \, D \, C_{ij} \frac{N_i}{N_j}
-\]</span></p>
-<ul>
-<li><span class="math inline">\(K_{ij}\)</span>: infections in group <span class="math inline">\(i\)</span> caused by one infectious person in group <span class="math inline">\(j\)</span></li>
-<li><span class="math inline">\(R_0\)</span> = <strong>dominant eigenvalue</strong> of <span class="math inline">\(K\)</span> <span class="citation" data-cites="diekmann2010">(<a href="#/references" role="doc-biblioref" onclick="">Diekmann et al. 2010</a>)</span></li>
-<li>Used to calibrate <span class="math inline">\(q\)</span> to a known <span class="math inline">\(R_0\)</span></li>
-</ul>
-</section>
-<section id="bonus-exercises" class="slide level2">
-<h2>Bonus exercises</h2>
-<div class="practical">
-<ul>
-<li>Final size of age-structured epidemics (<code>finalsize</code>)</li>
-<li>Reactive oral cholera vaccination in the SIWR model</li>
-<li>Faster isolation of Ebola cases</li>
-<li>Equations and implementation of the dengue model</li>
-</ul>
-<p>Course book: Bonus exercises 7.7–7.10</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">

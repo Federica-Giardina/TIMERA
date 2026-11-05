@@ -15,12 +15,15 @@ book:
   repo-branch: main
   repo-actions: [edit, issue]
   search: true
+  downloads: [docx]
   chapters:
     - index.qmd
     - preface.qmd
     - part: 00-prelim.qmd
       chapters:
         - 00a-prelim-r.qmd
+        - 00b-prelim-stats-epi.qmd
+        - 00c-prelim-maths.qmd
     - part: module1.qmd
       chapters:
         - 01-introduction.qmd
@@ -49,17 +52,16 @@ book:
     #     - 15-case-rsv.qmd
     #     - 16-case-tb.qmd
   appendices:
-    - A-background-stats-epi.qmd
-    - B-background-maths.qmd
-    - C-setup.qmd
-    - D-project-guide.qmd
-    - E-glossary.qmd
+    - A-setup.qmd
+    - B-project-guide.qmd
+    - C-glossary.qmd
     - references.qmd
 
 bibliography: references.bib
 
 filters:
   - hidden-chapters.lua
+  - docx-compat.lua
 
 format:
   html:
@@ -70,6 +72,12 @@ format:
     code-copy: true
     code-link: true
     number-depth: 2
+  # Word version of the whole book, for sharing (a download button appears in the HTML version)
+  docx:
+    toc: true
+    toc-depth: 2
+    number-depth: 2
+    highlight-style: github
 
 execute:
   freeze: auto

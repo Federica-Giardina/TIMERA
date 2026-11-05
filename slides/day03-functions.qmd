@@ -147,6 +147,7 @@ Write the model once as a function; run it as often as needed with different inp
 - Simulating the observation process: under-reporting and reporting delays
 - Locating and correcting errors
 - Final size with pre-existing immunity (`sir_immune()` provided)
+- Susceptible depletion: the Reed–Frost model
 
-Course book: Practical "Programming and simulating models" (Exercises 3.2–3.3)
+Course book: Practical "Programming and simulating models" (Exercises 3.2–3.4)
 :::

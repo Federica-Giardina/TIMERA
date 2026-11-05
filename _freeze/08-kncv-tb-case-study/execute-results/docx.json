@@ -1,0 +1,21 @@
+{
+  "hash": "6a806a2b2daff71375e17ccb18af665c",
+  "result": {
+    "engine": "knitr",
+    "markdown": "# Case study: tuberculosis (KNCV) {#sec-kncv-tb}\n\n*Module 1, Day 8 — Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation*\n\n<!--\nNOTES FOR AUTHORS (not shown in the rendered book)\n\nThis chapter is a template. Replace the placeholder text marked \"To be added\" and\ndelete sections that are not needed. Conventions used in the other chapters:\n\n- Language: formal and academic; no \"you\" or \"we\". Learning objectives are phrased\n  \"By the end of this chapter, participants should be able to: ...\".\n- Exercises are numbered 8.1, 8.2, ... and use the callout format below; solutions\n  are collapsed callouts. Optional material goes in the \"Bonus\" section at the end,\n  with exercises labelled \"Exercise 8.x (bonus)\".\n- Practicals are carried out \"in small groups\".\n- Code that defines and solves models is shown; code that only produces figures or\n  tables is hidden with `#| echo: false`.\n- Figures reproduced from publications are cited in the caption, with their licence.\n  Flow diagrams are SVG files in images/ (transparent background) and are included\n  with {.diagram}, e.g. ![Caption.](images/tb.svg){#fig-tb-flow .diagram width=80%}\n- References are added to references.bib and cited as [@key].\n- Data files are placed in data/; their source and licence are listed in C-setup.qmd.\n- Slides (if any) can be added as slides/day08-tb.qmd, using the other decks as a model.\n\nA draft introductory chapter on tuberculosis models (16-case-tb.qmd, currently hidden)\ncan be reused here if useful.\n-->\n\n\n\n::: {.callout-note}\n## About this chapter\nThe tuberculosis case study day is developed and taught by **KNCV Tuberculosis Foundation**. The material for this chapter is in preparation.\n:::\n\n::: {.callout-note icon=\"false\"}\n## Teaching plan — Day 8\n| Session | Content |\n|---|---|\n| Lecture 1 (1 h) | *To be added* |\n| Practical 1 | *To be added* |\n| Lecture 2 (1 h) | *To be added* |\n| Practical 2 | *To be added* |\n:::\n\n::: {.callout-tip icon=\"false\"}\n## Learning objectives\nBy the end of this chapter, participants should be able to:\n\n1. *To be added.*\n:::\n\n::: {.session-marker}\nLecture 1\n:::\n\n## Lecture 1 {#sec-kncv-l1}\n\n*To be added.*\n\n::: {.session-marker}\nPractical session 1\n:::\n\n## Practical 1 {#sec-kncv-p1}\n\n*To be added.*\n\n<!--\n::: {.callout-tip icon=\"false\"}\n## Exercise 8.1 — Title\nExercise text.\n:::\n\n::: {.callout-note collapse=\"true\"}\n## Solution (Exercise 8.1)\nSolution text and code.\n:::\n-->\n\n::: {.session-marker}\nLecture 2\n:::\n\n## Lecture 2 {#sec-kncv-l2}\n\n*To be added.*\n\n::: {.session-marker}\nPractical session 2\n:::\n\n## Practical 2 {#sec-kncv-p2}\n\n*To be added.*\n\n## Summary\n\n*To be added.*\n\n## Further reading\n\n*To be added.*\n",
+    "supporting": [
+      "08-kncv-tb-case-study_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {
+      "knitr": [
+        "{\"type\":\"list\",\"attributes\":{},\"value\":[]}"
+      ]
+    },
+    "preserve": null,
+    "postProcess": false
+  }
+}
