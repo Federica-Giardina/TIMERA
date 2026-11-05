@@ -35,7 +35,7 @@ Participants without previous experience in R are expected to complete the **App
 | 6 | Data visualisation with `ggplot2` |
 | 7 (optional) | Obtaining help and using AI tools |
 
-The remainder of this chapter summarises the same material in a compact form, for reference.
+[The remainder of this chapter summarises the same material in a compact form, for reference.]{.content-hidden when-meta="short-version"}
 
 ## P1.2 RStudio and projects {.unnumbered}
 

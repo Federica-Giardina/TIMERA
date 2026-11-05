@@ -28,11 +28,15 @@ This copies the chapters in the three languages, the installation instructions, 
 py render.py
 ```
 
-renders, for each language, the HTML book and the Word version into `_book/en`, `_book/fr` and `_book/pt`, with a language page `_book/index.html`. Commit and push to publish. For internal use (sharing drafts and requesting feedback), it also produces a short Word version of each language (text, equations and figures only) in `_internal/`, which is not published.
+renders, for each language, the HTML book and the Word version into `docs/en`, `docs/fr` and `docs/pt`, copies the datasets archive to `docs/datasets` and writes a language page `docs/index.html`. Commit and push to publish: the folder `docs/` is served by GitHub Pages at <https://federica-giardina.github.io/TIMERA-preparatory1/> (enabled once in the repository settings: *Settings → Pages → Deploy from a branch → `main`, `/docs`*). For internal use (sharing drafts and requesting feedback), it also produces a short Word version of each language (text, equations and figures only) in `_internal/`, which is not published.
+
+## Datasets
+
+`datasets/` (in the root of this repository) contains all datasets of Module 1 as CSV files, with descriptions in `datasets/README.md` and an archive `TIMERA-datasets.zip`. It is generated with `Rscript datasets/make_datasets.R`; the export copies the archive and its description to the stand-alone book, from which participants can download it.
 
 ## Translations
 
-Each translated file starts as a copy of the English text with a "translation in progress" box. Translators translate the text only; code, labels (`{#sec-...}`, `#| label:`) and file names stay unchanged. For each translation, the English text it was based on is kept in `preparatory/translations/source/<language>/`.
+Each translated file starts as a copy of the English text with a "translation in progress" box (`.translation-pending`). Draft translations carry a "draft translation, under review" box (`.translation-review`), which the reviewers remove when the review is complete. Translators translate the text only; code, labels (`{#sec-...}`, `#| label:`) and file names stay unchanged. For each translation, the English text it was based on is kept in `preparatory/translations/source/<language>/`.
 
 ```
 py preparatory/translations.py status          # translated / not yet translated / English changed since

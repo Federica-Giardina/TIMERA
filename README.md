@@ -22,4 +22,8 @@ The preliminary learning chapters are also exported as a stand-alone book in Eng
 
 ## Data
 
-See `A-setup.qmd` for sources and licences of the files in `data/`.
+See `A-setup.qmd` for sources and licences of the files in `data/`. All datasets used in Module 1, including those of the R package `outbreaks`, are also available as CSV files in `datasets/`, with a description of each dataset (`datasets/README.md`) and a single archive for download (`datasets/TIMERA-datasets.zip`). The folder is generated with:
+
+```bash
+Rscript datasets/make_datasets.R
+```

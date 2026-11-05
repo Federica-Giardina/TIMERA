@@ -8,9 +8,10 @@ Usage (from the root of the main repository):
     py preparatory/translations.py init                  create missing translation files
                                                          (English text with a "translation in
                                                          progress" box)
-    py preparatory/translations.py status [--diff]       which files are not translated yet,
-                                                         and which are out of date; --diff shows
-                                                         the changes in the English text
+    py preparatory/translations.py status [--diff]       which files are not translated yet, under
+                                                         review (box .translation-review) or out
+                                                         of date; --diff shows the changes in the
+                                                         English text
     py preparatory/translations.py accept fr FILE|all    record that the French translation of
                                                          FILE is up to date with the English text
 """
@@ -24,7 +25,8 @@ from export import TRANSLATED, TRANSLATIONS, english_sources, read, write  # noq
 
 LANGS = ["fr", "pt"]
 SOURCE = os.path.join(TRANSLATIONS, "source")
-PENDING = "translation-pending"
+PENDING = "translation-pending"   # box in files that are not translated yet
+REVIEW = "translation-review"     # box in draft translations awaiting review
 
 TITLES = {
     "00a-prelim-r.qmd": {
@@ -88,10 +90,13 @@ def status(show_diff):
             if not os.path.exists(path):
                 state = "missing (run init)"
             else:
-                pending = re.search(r"^:::+ *\{[^}]*\." + PENDING, read(path), flags=re.M) is not None
+                text = read(path)
+                pending = re.search(r"^:::+ *\{[^}]*\." + PENDING, text, flags=re.M) is not None
+                review = re.search(r"^:::+ *\{[^}]*\." + REVIEW, text, flags=re.M) is not None
                 old = read(snap) if os.path.exists(snap) else ""
                 changed = old != english[name]
-                state = ("not yet translated" if pending else "translated") + \
+                state = ("not yet translated" if pending else
+                         "translated, under review" if review else "translated and reviewed") + \
                         ("; English text changed since" if changed and not pending else "")
             print("%-3s %-26s %s" % (lang, name, state))
             if show_diff and os.path.exists(snap) and read(snap) != english[name]:
