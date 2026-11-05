@@ -1,5 +1,7 @@
 # Welcome {.unnumbered}
 
+*Also available in: [Français](../fr/index.html) · [Português](../pt/index.html)*
+
 This book contains the **preliminary learning** material of **TIMERA**, the *Training Initiative for Modelling Epidemic Response in Africa*. It summarises the background knowledge assumed in the course and is intended for self-study **before the first face-to-face module**, and as a reference during the programme.
 
 | Chapter | Content | Estimated study time |
@@ -17,9 +19,11 @@ Each chapter contains a concise presentation of the material, exercises with sol
 3. Use the self-assessment checklist at the end of each chapter to decide whether further study is required.
 4. Identify a public health question from your own professional context that could be addressed with a model. This question forms the basis of the course project.
 
+::: {.content-hidden when-meta="short-version"}
 ## Conventions {.unnumbered}
 
 Code is displayed in grey boxes; the output appears underneath, preceded by `##`. Typing the code, rather than copying it, is recommended, as it encourages careful reading of each line. Exercises are presented in green boxes; solutions are collapsed and can be expanded.
+:::
 
 References in *italics* to chapters of the **TIMERA course book** indicate where a topic is developed further during the course. The course book is available at <https://github.com/Federica-Giardina/TIMERA>.
 

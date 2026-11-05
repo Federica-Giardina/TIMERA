@@ -5,3 +5,5 @@
 /_book/
 
 **/*.quarto_ipynb
+/_book-short-tmp/
+/_internal/

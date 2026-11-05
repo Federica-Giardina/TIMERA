@@ -21,7 +21,7 @@ By the end of this chapter, participants should be able to:
 
 This chapter introduces the basic elements of the R language. It does not assume previous programming experience. The application of R to the analysis of outbreak data and to modelling is the subject of @sec-r-epi in Module 1, and R is used in the practical sessions of every chapter of the book. Installation instructions are given in @sec-setup.
 
-## P1.1 Interactive tutorials {.unnumbered}
+## P1.1 Interactive tutorials {.unnumbered .keep-short}
 
 Participants without previous experience in R are expected to complete the **Applied Epi interactive R tutorials** (sessions 1–6), which are available free of charge in English, French, Portuguese and Spanish at <https://www.appliedepi.org/resources/tutorials.html>. Each session requires approximately 2–4 hours:
 
@@ -35,7 +35,7 @@ Participants without previous experience in R are expected to complete the **App
 | 6 | Data visualisation with `ggplot2` |
 | 7 (optional) | Obtaining help and using AI tools |
 
-The remainder of this chapter summarises the same material in a compact form, for reference.
+[The remainder of this chapter summarises the same material in a compact form, for reference.]{.content-hidden when-meta="short-version"}
 
 ## P1.2 RStudio and projects {.unnumbered}
 
@@ -326,7 +326,7 @@ tibble(week = 1:6, cases = x) |>
 ```
 :::
 
-## P1.14 Self-assessment {.unnumbered}
+## P1.14 Self-assessment {.unnumbered .keep-short}
 
 Participants should be able to perform the following tasks without assistance before the first module:
 
@@ -340,7 +340,7 @@ Participants should be able to perform the following tasks without assistance be
 - [ ] Produce a bar chart and a line graph with `ggplot2`.
 - [ ] Write an `if` statement and a `for` loop.
 
-## P1.15 Additional resources {.unnumbered}
+## P1.15 Additional resources {.unnumbered .keep-short}
 
 - **Applied Epi interactive R tutorials** (English, French, Portuguese, Spanish): <https://www.appliedepi.org/resources/tutorials.html>.
 - **The Epidemiologist R Handbook** (available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping and `ggplot2`.

@@ -1,9 +1,11 @@
-"""Export the preliminary learning chapters as a stand-alone Quarto book.
+"""Export the preliminary learning chapters as a stand-alone Quarto book in English,
+French and Portuguese.
 
-The chapters P1-P3 are maintained in the main course repository; this script copies
-them, with the files they need, into a separate folder (by default ../TIMERA-preparatory,
-a clone of the repository shared with participants) and adds the files that turn
-them into a book of their own.
+The English chapters P1-P3 are maintained in the main course repository; their
+translations are in preparatory/translations/<language>/. This script copies them,
+with the files they need, into a separate folder (by default ../TIMERA-preparatory,
+a clone of the repository shared with participants) and adds the configuration that
+turns them into a book with one Quarto profile per language.
 
 Usage (from the root of the main repository):
     py preparatory/export.py [target folder]
@@ -18,15 +20,19 @@ import sys
 
 MAIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(MAIN, "preparatory")
-TARGET = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(MAIN, "..", "TIMERA-preparatory"))
+TRANSLATIONS = os.path.join(HERE, "translations")
 
+LANGUAGES = ["en", "fr", "pt"]
 CHAPTERS = ["00a-prelim-r.qmd", "00b-prelim-stats-epi.qmd", "00c-prelim-maths.qmd"]
-COPY = CHAPTERS + ["_common.R", "references.bib", "references.qmd", "styles.css", "docx-compat.lua"]
-TEMPLATES = {"_quarto-prep.yml": "_quarto.yml", "_index.qmd": "index.qmd",
-             "_README.md": "README.md", "_gitignore": ".gitignore"}
-PRELIM_LINKS = {"sec-r": ("P1", "00a-prelim-r.html"),
-                "sec-prelim-stats": ("P2", "00b-prelim-stats-epi.html"),
-                "sec-prelim-maths": ("P3", "00c-prelim-maths.html")}
+# files of the book that are translated: chapters, welcome page and installation
+TRANSLATED = ["index.qmd"] + CHAPTERS + ["setup.qmd"]
+COPY = ["_common.R", "references.bib", "styles.css", "docx-compat.lua", "short-docx.lua",
+        "render-short-docx.py"]
+TEMPLATES = {"_quarto-base.yml": "_quarto.yml", "_quarto-en.yml": "_quarto-en.yml",
+             "_quarto-fr.yml": "_quarto-fr.yml", "_quarto-pt.yml": "_quarto-pt.yml",
+             "_render.py": "render.py", "_README.md": "README.md", "_gitignore": ".gitignore"}
+REFERENCES_TITLE = {"en": "References", "fr": "Références", "pt": "Referências"}
+COURSE_BOOK = {"en": "course book: ", "fr": "livre du cours : ", "pt": "livro do curso: "}
 
 
 def read(path):
@@ -35,8 +41,36 @@ def read(path):
 
 
 def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf8", newline="\n") as f:
         f.write(text)
+
+
+def localised(name, lang):
+    """File name in the stand-alone book: 00a-prelim-r.qmd -> 00a-prelim-r.fr.qmd."""
+    return name if lang == "en" else name[:-4] + "." + lang + ".qmd"
+
+
+def setup_text():
+    """Installation instructions: the R/RStudio and package sections of the setup appendix."""
+    setup = read(os.path.join(MAIN, "A-setup.qmd"))
+    setup = setup[:setup.index("## Course materials")].rstrip() + "\n\n"
+    setup = setup.replace("# Installation of R, RStudio and the course materials {#sec-setup}",
+                          "# Installation of R and RStudio {#sec-setup}")
+    setup = setup.replace("used in this book", "used in the course")
+    setup += ("## Course materials\n\n"
+              "The materials of the course itself are available at "
+              "<https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*). After unzipping, "
+              "the folder should be opened as an RStudio Project (*File → New Project → Existing Directory*).\n")
+    return setup
+
+
+def english_sources():
+    """Current English text of each translated file, as used in the stand-alone book."""
+    src = {name: read(os.path.join(MAIN, name)) for name in CHAPTERS}
+    src["index.qmd"] = read(os.path.join(HERE, "_index.qmd"))
+    src["setup.qmd"] = setup_text()
+    return src
 
 
 def section_titles(text):
@@ -47,67 +81,84 @@ def section_titles(text):
     return titles
 
 
-os.makedirs(TARGET, exist_ok=True)
-
-# 1. chapters and shared files
-for name in COPY:
-    shutil.copy2(os.path.join(MAIN, name), os.path.join(TARGET, name))
-
-# 2. installation instructions: the R/RStudio and package sections of the setup appendix
-setup = read(os.path.join(MAIN, "A-setup.qmd"))
-setup = setup[:setup.index("## Course materials")].rstrip() + "\n\n"
-setup = setup.replace("# Installation of R, RStudio and the course materials {#sec-setup}",
-                      "# Installation of R and RStudio {#sec-setup}")
-setup = setup.replace("used in this book", "used in the course")
-setup += ("## Course materials\n\n"
-          "The materials of the course itself are available at "
-          "<https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*). After unzipping, "
-          "the folder should be opened as an RStudio Project (*File → New Project → Existing Directory*).\n")
-write(os.path.join(TARGET, "setup.qmd"), setup)
-
-# 3. templates
-for src, dst in TEMPLATES.items():
-    shutil.copy2(os.path.join(HERE, src), os.path.join(TARGET, dst))
-
-# 4. filter for cross-references: links between P1-P3, titles for chapters of the course book
-own = set()
-for name in CHAPTERS + ["setup.qmd", "index.qmd"]:
-    own |= set(section_titles(read(os.path.join(TARGET, name))))
-course = {}
-for name in sorted(os.listdir(MAIN)):
-    if name.endswith(".qmd") and name not in CHAPTERS:
-        for k, v in section_titles(read(os.path.join(MAIN, name))).items():
-            if k not in own:
-                course.setdefault(k, v)
-
-
 def lua_str(s):
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-lines = ["-- Generated by preparatory/export.py in the main TIMERA repository: do not edit.",
-         "",
-         "-- The chapters P1-P3 are unnumbered; references to them become links (HTML) or",
-         "-- internal links (Word).",
-         "local prelim = {"]
-for k, (label, html) in PRELIM_LINKS.items():
-    lines.append("  [%s] = { %s, FORMAT:match('html') and %s or %s }," % (
-        lua_str(k), lua_str(label), lua_str(html), lua_str("#" + k)))
-lines += ["}", "", "-- Chapters and sections of the TIMERA course book (not part of this book).",
-          "local course = {"]
-for k in sorted(course):
-    lines.append("  [%s] = %s," % (lua_str(k), lua_str(course[k])))
-lines += ["}", "",
-          "function Cite(el)",
-          "  if #el.citations ~= 1 then return nil end",
-          "  local id = el.citations[1].id",
-          "  local p = prelim[id]",
-          "  if p then return pandoc.Link({ pandoc.Str(p[1]) }, p[2]) end",
-          "  local title = course[id]",
-          "  if title then",
-          "    return pandoc.Emph(pandoc.Inlines('course book: ' .. title))",
-          "  end",
-          "end", ""]
-write(os.path.join(TARGET, "prep-refs.lua"), "\n".join(lines))
+def refs_filter(own):
+    """Lua filter: links between P1-P3 (per language), titles for chapters of the course book."""
+    course = {}
+    for name in sorted(os.listdir(MAIN)):
+        if name.endswith(".qmd") and name not in CHAPTERS:
+            for k, v in section_titles(read(os.path.join(MAIN, name))).items():
+                if k not in own:
+                    course.setdefault(k, v)
+    prelim = {"sec-r": ("P1", "00a-prelim-r"), "sec-prelim-stats": ("P2", "00b-prelim-stats-epi"),
+              "sec-prelim-maths": ("P3", "00c-prelim-maths")}
+    lines = ["-- Generated by preparatory/export.py in the main TIMERA repository: do not edit.",
+             "",
+             "local lang = 'en'",
+             "local course_label = {"]
+    lines += ["  %s = %s," % (k, lua_str(v)) for k, v in COURSE_BOOK.items()]
+    lines += ["}", "",
+              "-- The chapters P1-P3 are unnumbered; references to them become links to the",
+              "-- chapter in the same language (HTML) or internal links (Word).",
+              "local prelim = {"]
+    lines += ["  [%s] = { %s, %s }," % (lua_str(k), lua_str(lbl), lua_str(f)) for k, (lbl, f) in prelim.items()]
+    lines += ["}", "", "-- Chapters and sections of the TIMERA course book (not part of this book).",
+              "local course = {"]
+    lines += ["  [%s] = %s," % (lua_str(k), lua_str(course[k])) for k in sorted(course)]
+    lines += ["}", "",
+              "local function cite(el)",
+              "  if #el.citations ~= 1 then return nil end",
+              "  local id = el.citations[1].id",
+              "  local p = prelim[id]",
+              "  if p then",
+              "    local suffix = (lang == 'en') and '' or ('.' .. lang)",
+              "    local target = FORMAT:match('html') and (p[2] .. suffix .. '.html') or ('#' .. id)",
+              "    return pandoc.Link({ pandoc.Str(p[1]) }, target)",
+              "  end",
+              "  local title = course[id]",
+              "  if title then",
+              "    return pandoc.Emph(pandoc.Inlines((course_label[lang] or course_label.en) .. title))",
+              "  end",
+              "end",
+              "",
+              "return {",
+              "  { Meta = function(meta) if meta.lang then lang = pandoc.utils.stringify(meta.lang):sub(1, 2) end end },",
+              "  { Cite = cite }",
+              "}", ""]
+    return "\n".join(lines)
 
-print("Exported the preliminary learning book to", TARGET)
+
+def main():
+    target = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(MAIN, "..", "TIMERA-preparatory"))
+    os.makedirs(target, exist_ok=True)
+
+    for name in COPY:
+        shutil.copy2(os.path.join(MAIN, name), os.path.join(target, name))
+    for src, dst in TEMPLATES.items():
+        shutil.copy2(os.path.join(HERE, src), os.path.join(target, dst))
+
+    english = english_sources()
+    own = set()
+    for lang in LANGUAGES:
+        for name in TRANSLATED:
+            if lang == "en":
+                text = english[name]
+            else:
+                path = os.path.join(TRANSLATIONS, lang, name)
+                if not os.path.exists(path):
+                    sys.exit("Missing translation %s; run: py preparatory/translations.py init" % path)
+                text = read(path)
+            write(os.path.join(target, localised(name, lang)), text)
+            own |= set(section_titles(text))
+        write(os.path.join(target, localised("references.qmd", lang)),
+              "# %s {.unnumbered}\n\n::: {#refs}\n:::\n" % REFERENCES_TITLE[lang])
+
+    write(os.path.join(target, "prep-refs.lua"), refs_filter(own))
+    print("Exported the preliminary learning book (en, fr, pt) to", target)
+
+
+if __name__ == "__main__":
+    main()

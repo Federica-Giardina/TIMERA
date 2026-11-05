@@ -15,6 +15,7 @@ source("_common.R")
 
 Each day consists of lectures based on one chapter, each followed by a practical session in which participants work through the code and the exercises in small groups. Material marked as **bonus** at the end of a chapter (bonus topics and bonus exercises) is not part of the core programme; it is intended for participants who finish early and may be covered in follow-up sessions. Typing the code, rather than copying it, is recommended, as it encourages careful reading of each line.
 
+::: {.content-hidden when-meta="short-version"}
 ## Conventions {.unnumbered}
 
 Code is displayed in grey boxes; the output appears underneath, preceded by `##`:
@@ -69,3 +70,4 @@ Optional material is collapsed by default.
 | `finalsize` | final epidemic size in age-structured populations |
 | `socialmixr` | social contact matrices |
 | `coda` | convergence diagnostics for Markov chain Monte Carlo |
+:::

@@ -7,8 +7,9 @@ end
 
 -- Links to the lecture slides (HTML files next to the book) do not work in a Word
 -- document: keep the link text only.
+-- The same applies to links to the other language versions (../fr/, ../pt/, ...).
 function Link(el)
-  if el.target:match("^slides/.*%.html") then
+  if el.target:match("^slides/.*%.html") or el.target:match("^%.%./") then
     return el.content
   end
 end
