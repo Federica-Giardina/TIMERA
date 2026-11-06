@@ -1,18 +1,18 @@
 """Manage the French and Portuguese translations of the preliminary learning book.
 
-Translations are in preparatory/translations/<language>/<file>. For each of them, the
-English text it was translated from is kept in preparatory/translations/source/<language>/,
+Translations are in precourse/translations/<language>/<file>. For each of them, the
+English text it was translated from is kept in precourse/translations/source/<language>/,
 so that changes made to the English text afterwards can be listed and shown.
 
 Usage (from the root of the main repository):
-    py preparatory/translations.py init                  create missing translation files
+    py precourse/translations.py init                  create missing translation files
                                                          (English text with a "translation in
                                                          progress" box)
-    py preparatory/translations.py status [--diff]       which files are not translated yet, under
+    py precourse/translations.py status [--diff]       which files are not translated yet, under
                                                          review (box .translation-review) or out
                                                          of date; --diff shows the changes in the
                                                          English text
-    py preparatory/translations.py accept fr FILE|all    record that the French translation of
+    py precourse/translations.py accept fr FILE|all    record that the French translation of
                                                          FILE is up to date with the English text
 """
 import difflib
@@ -53,7 +53,7 @@ NOTE = {
 HELP = ("<!-- Translation of %s (%s). Translate the text only: keep the code, the labels\n"
         "     ({#sec-...}, {#fig-...}, #| label: ...) and file names unchanged. When the translation\n"
         "     is complete, remove the box marked .%s and run\n"
-        "     py preparatory/translations.py accept %s %s -->\n\n")
+        "     py precourse/translations.py accept %s %s -->\n\n")
 
 
 def skeleton(name, lang, english):

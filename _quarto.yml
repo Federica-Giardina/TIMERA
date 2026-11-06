@@ -16,7 +16,6 @@ book:
   repo-branch: main
   repo-actions: [edit, issue]
   search: true
-  downloads: [docx]
   favicon: images/timera-icon.png
   sidebar:
     logo: images/timera-logo.png

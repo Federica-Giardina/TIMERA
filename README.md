@@ -12,13 +12,13 @@ Requires R (≥ 4.4) with the packages listed in `A-setup.qmd`, and Quarto (bund
 quarto render
 ```
 
-This produces the HTML book and the Word version in `_book/`. For internal use only (sharing drafts and requesting feedback), a short Word version (text, equations and figures of the lectures, without code, practicals, exercises and solutions) is produced afterwards in `_internal/`, which is not published:
+This produces the HTML book and the Word version in `_book/`. The Word version is for internal use only (sharing drafts and requesting feedback) and is not linked from the website. A short Word version (text, equations and figures of the lectures, without code, practicals, exercises and solutions) is produced afterwards in `_internal/`, which is not published:
 
 ```bash
 py render-short-docx.py
 ```
 
-The preliminary learning chapters are also exported as a stand-alone book in English, French and Portuguese; see `preparatory/README.md`.
+The preliminary learning chapters are also exported as a stand-alone book in English, French and Portuguese; see `precourse/README.md`.
 
 ## Data
 

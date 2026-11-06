@@ -10,7 +10,7 @@ The chapters in this part summarise the background knowledge assumed in Modules 
 
 Participants already familiar with a topic may use the self-assessment checklist at the end of each chapter to decide whether further study is required. Topics that are covered in detail in the modules themselves are introduced only briefly here. In particular, the application of R to outbreak data and to modelling is taught during Module 1 (@sec-outbreaks, @sec-r-epi), and R is practised in the practical sessions of every chapter; the preliminary R chapter is limited to the basic skills required to follow these sessions.
 
-The preliminary learning material is also available as a separate, self-contained book for participants, in English, French and Portuguese, which can be read online at <https://federica-giardina.github.io/TIMERA-preparatory1/>. The datasets used in Module 1 can be downloaded from the same site.
+The preliminary learning material is also available as a separate, self-contained book for participants, in English, French and Portuguese, which can be read online at <https://federica-giardina.github.io/TIMERA-precourse/>. The datasets used in Module 1 can be downloaded from the same site.
 
 ::: {.callout-note}
 ## Recommended order
