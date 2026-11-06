@@ -6,6 +6,7 @@ format:
     margin: 0.06
     slide-number: c/t
     footer: "TIMERA · Module 1"
+    logo: ../images/timera-logo.png
     transition: none
     center: false
     preview-links: auto

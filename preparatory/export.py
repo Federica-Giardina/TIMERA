@@ -27,7 +27,7 @@ CHAPTERS = ["00a-prelim-r.qmd", "00b-prelim-stats-epi.qmd", "00c-prelim-maths.qm
 # files of the book that are translated: chapters, welcome page and installation
 TRANSLATED = ["index.qmd"] + CHAPTERS + ["setup.qmd"]
 COPY = ["_common.R", "references.bib", "styles.css", "docx-compat.lua", "short-docx.lua",
-        "render-short-docx.py"]
+        "render-short-docx.py", "images/timera-logo.png", "images/timera-icon.png"]
 TEMPLATES = {"_quarto-base.yml": "_quarto.yml", "_quarto-en.yml": "_quarto-en.yml",
              "_quarto-fr.yml": "_quarto-fr.yml", "_quarto-pt.yml": "_quarto-pt.yml",
              "_render.py": "render.py", "_README.md": "README.md", "_gitignore": ".gitignore"}
@@ -142,6 +142,7 @@ def main():
     os.makedirs(target, exist_ok=True)
 
     for name in COPY:
+        os.makedirs(os.path.dirname(os.path.join(target, name)), exist_ok=True)
         shutil.copy2(os.path.join(MAIN, name), os.path.join(target, name))
     for src, dst in TEMPLATES.items():
         shutil.copy2(os.path.join(HERE, src), os.path.join(target, dst))

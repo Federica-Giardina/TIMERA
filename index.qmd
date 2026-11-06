@@ -1,5 +1,6 @@
 # Welcome {.unnumbered}
 
+
 This book contains the lecture notes and practical exercises of **TIMERA**, the *Training Initiative for Modelling Epidemic Response in Africa*. The programme provides training in infectious disease modelling for public health professionals, epidemiologists and data analysts working in national public health institutes, universities and disease control programmes in Africa.
 
 The book follows the structure of the two face-to-face modules of the programme:

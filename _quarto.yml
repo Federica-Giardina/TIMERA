@@ -5,6 +5,7 @@ project:
     - "slides/*.html"
     - "slides/*_files/**"
     - "images/*.svg"
+    - "images/timera-logo.png"
 
 book:
   title: "Infectious Disease Modelling for Epidemic Response"
@@ -16,6 +17,9 @@ book:
   repo-actions: [edit, issue]
   search: true
   downloads: [docx]
+  favicon: images/timera-icon.png
+  sidebar:
+    logo: images/timera-logo.png
   chapters:
     - index.qmd
     - preface.qmd
