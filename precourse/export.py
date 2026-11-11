@@ -24,8 +24,8 @@ TRANSLATIONS = os.path.join(HERE, "translations")
 
 LANGUAGES = ["en", "fr", "pt"]
 CHAPTERS = ["00a-prelim-r.qmd", "00b-prelim-stats-epi.qmd", "00c-prelim-maths.qmd"]
-# files of the book that are translated: chapters, welcome page and installation
-TRANSLATED = ["index.qmd"] + CHAPTERS + ["setup.qmd"]
+# files of the book that are translated: chapters, welcome page, installation and glossary
+TRANSLATED = ["index.qmd"] + CHAPTERS + ["setup.qmd", "glossary.qmd"]
 COPY = ["_common.R", "references.bib", "styles.css", "docx-compat.lua", "short-docx.lua",
         "render-short-docx.py", "images/timera-logo.png", "images/timera-icon.png",
         "images/funder-logos.png"]
@@ -78,6 +78,7 @@ def english_sources():
     src = {name: read(os.path.join(MAIN, name)) for name in CHAPTERS}
     src["index.qmd"] = read(os.path.join(HERE, "_index.qmd"))
     src["setup.qmd"] = setup_text()
+    src["glossary.qmd"] = read(os.path.join(MAIN, "C-glossary.qmd"))
     return src
 
 

@@ -42,6 +42,9 @@ TITLES = {
                "*Apprentissage préliminaire — mathématiques pour la modélisation des maladies infectieuses*"),
         "pt": ("# P3 Fundamentos matemáticos {#sec-prelim-maths .unnumbered}",
                "*Aprendizagem preliminar — matemática para a modelação de doenças infecciosas*")},
+    "glossary.qmd": {
+        "fr": ("# Glossaire {#sec-glossary}", None),
+        "pt": ("# Glossário {#sec-glossary}", None)},
     "setup.qmd": {
         "fr": ("# Installation de R et RStudio {#sec-setup}", None),
         "pt": ("# Instalação do R e do RStudio {#sec-setup}", None)},

@@ -30,9 +30,10 @@ DOWNLOAD_ICON = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16
                  'l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>')
 ACKNOWLEDGEMENT = (
     "TIMERA is supported by the Global Health EDCTP3 Joint Undertaking and its members under grant "
-    "agreement No&nbsp;101249114. Co-funded by the European Union. Views and opinions expressed are however "
-    "those of the author(s) only and do not necessarily reflect those of the European Union or the Global "
-    "Health EDCTP3 Joint Undertaking. Neither the European Union nor the granting authority can be held "
+    "agreement No&nbsp;101249114, and co-funded by the European Union and the Coalition for Epidemic "
+    "Preparedness Innovations (CEPI). Views and opinions expressed are however those of the author(s) only "
+    "and do not necessarily reflect those of the European Union, the Global Health EDCTP3 Joint Undertaking "
+    "or CEPI. Neither the European Union nor the granting authority can be held "
     "responsible for them.")
 
 PAGE = """<!doctype html>
@@ -48,7 +49,7 @@ a{color:#2780e3}
 .download{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;text-decoration:none}
 .note{font-size:.85rem;color:#6c757d}
 footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #dee2e6;font-size:.85rem;color:#495057}
-footer img{max-width:100%%;width:16rem}
+footer img{max-width:100%%;width:25rem}
 </style>
 </head><body>
 <p><img src="timera-logo.png" alt="TIMERA — Training Initiative for Modelling Epidemic Response in Africa" style="max-width:100%%;width:26rem"></p>
@@ -58,7 +59,7 @@ footer img{max-width:100%%;width:16rem}
 </ul>
 <p><a class="download" href="datasets/TIMERA-datasets.zip" download>%s %s</a><br><span class="note">%s</span></p>
 <footer>
-<p><img src="funder-logos.png" alt="Global Health EDCTP3 and Co-funded by the European Union"></p>
+<p><img src="funder-logos.png" alt="Global Health EDCTP3, Co-funded by the European Union and CEPI"></p>
 <p>%s</p>
 </footer>
 </body></html>
