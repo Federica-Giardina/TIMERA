@@ -28,11 +28,9 @@ This copies the chapters in the three languages, the installation instructions, 
 py render.py
 ```
 
-renders, for each language, the HTML book into `docs/en`, `docs/fr` and `docs/pt`, copies the datasets archive to `docs/datasets` and writes a start page `docs/index.html`. Commit and push to publish: the folder `docs/` is served by GitHub Pages at <https://federica-giardina.github.io/TIMERA-precourse/> (enabled once in the repository settings: *Settings → Pages → Deploy from a branch → `main`, `/docs`*). For internal use (sharing drafts and requesting feedback), it also produces the Word versions of each language, complete and short (text, equations and figures only), in `_internal/`, which is not published.
+renders, for each language, the HTML book into `docs/en`, `docs/fr` and `docs/pt` and writes a start page `docs/index.html`. Commit and push to publish: the folder `docs/` is served by GitHub Pages at <https://federica-giardina.github.io/TIMERA-precourse/> (enabled once in the repository settings: *Settings → Pages → Deploy from a branch → `main`, `/docs`*). For internal use (sharing drafts and requesting feedback), it also produces the Word versions of each language, complete and short (text, equations and figures only), in `_internal/`, which is not published.
 
-## Datasets
-
-`datasets/` (in the root of this repository) contains all datasets of Module 1 as CSV files, with descriptions in `datasets/README.md` and an archive `TIMERA-datasets.zip`. It is generated with `Rscript datasets/make_datasets.R`; the export copies the archive and its description to the stand-alone book, from which participants can download it.
+The datasets of Module 1 (`datasets/` in the root of this repository, generated with `Rscript datasets/make_datasets.R`) are **not** part of this export: the pre-course chapters do not use them, and publishing them here would suggest otherwise, especially as the collection grows with the rest of the course. Participants get the datasets with the course materials instead (see `A-setup.qmd`).
 
 ## Translations
 

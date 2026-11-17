@@ -9,8 +9,7 @@ local hidden = {
   ["sec-bayesian"]      = "Module 2: Bayesian model fitting",
   ["sec-policy"]        = "Module 2: from models to policy",
   ["sec-case-malaria"]  = "malaria case study",
-  ["sec-case-rsv"]      = "RSV case study",
-  ["sec-case-tb"]       = "tuberculosis case study"
+  ["sec-case-rsv"]      = "RSV case study"
 }
 
 -- The preliminary chapters are unnumbered (P1–P3); Quarto cannot cross-reference

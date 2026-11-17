@@ -38,6 +38,20 @@ Throughout the programme, participants develop a modelling project, individually
 
 ## Step 1: formulation of the question
 
+### Where good questions come from {#sec-pd-question-sources}
+
+A good starting point for a project is usually a specific gap, not a general topic. Good modelling questions tend to arise in one of a few recurring ways:
+
+| Motivation | Illustrative question |
+|---|---|
+| **Explain an unusual pattern** | Why did the case fatality ratio of an outbreak differ markedly between two districts using the same case definition? |
+| **Quantify a process more precisely** | What proportion of infections are missed by symptom-based surveillance, and how does this change over the course of an outbreak? |
+| **Test a widely made but untested assumption** | Does a newly detected variant really transmit faster, or did it simply reach the region at a more favourable time? |
+| **Evaluate a past policy** | How many cases did a vaccination campaign actually avert, compared with what would have happened without it? |
+| **Compare prospective policies** | Would ring vaccination around confirmed cases contain a future outbreak better than mass vaccination of the whole district? |
+
+The first three motivations produce questions that are scientifically valuable on their own; the last two are inherently about a **decision**, which is why they are the most natural fit for the TIMERA project (the evaluation of past Ebola control measures in @sec-intro-examples is an example of the fourth). A question from the first three categories can often be turned into a project question by asking what decision the answer would change — for instance, "why did reported measles vaccination coverage among confirmed cases rise over several years?" becomes decision-relevant once reframed as "should the vaccination schedule, or the case definition used in surveillance, be revised?"
+
 A suitable modelling question is **specific**, **answerable** with the data and time available, and **relevant** to a decision. The following elements help to define it:
 
 | Element | Guiding question | Example |

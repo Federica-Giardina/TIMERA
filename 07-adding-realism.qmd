@@ -27,7 +27,7 @@ By the end of this chapter, participants should be able to:
 4. Implement and compare interventions in an environmental transmission model for cholera and in a model of community, hospital and funeral transmission for Ebola virus disease.
 :::
 
-Real infections differ from the SIR model in ways that are relevant to their control. This chapter introduces the principal extensions, organised by disease group. The malaria, RSV and tuberculosis case studies (@sec-case-malaria, @sec-case-rsv, @sec-case-tb) treat these diseases in greater depth; tuberculosis is also the subject of the KNCV case study on Day 8 (@sec-kncv-tb).
+Real infections differ from the SIR model in ways that are relevant to their control. This chapter introduces the principal extensions, organised by disease group. The malaria and RSV case studies (@sec-case-malaria, @sec-case-rsv) treat these diseases in greater depth; tuberculosis is covered in depth in the KNCV case study on Day 8 (@sec-kncv-tb).
 
 ```{r}
 library(deSolve)
@@ -272,7 +272,7 @@ Dengue, chikungunya and Zika virus disease, transmitted by *Aedes* mosquitoes, a
 
 ## Tuberculosis
 
-Tuberculosis has a long and variable natural history: most infected individuals never develop disease, a minority progress within one to two years (*fast* progression), and others reactivate decades later (*slow* progression). Untreated disease lasts on average two to three years, and treatment shortens the infectious period. Tuberculosis models therefore include **fast and slow latent compartments**, **treatment** and, in many African settings, **HIV** status. Changes in incidence occur over decades rather than weeks (@sec-case-tb).
+Tuberculosis has a long and variable natural history: most infected individuals never develop disease, a minority progress within one to two years (*fast* progression), and others reactivate decades later (*slow* progression). Untreated disease lasts on average two to three years, and treatment shortens the infectious period. Tuberculosis models therefore include **fast and slow latent compartments**, **treatment** and, in many African settings, **HIV** status. Changes in incidence occur over decades rather than weeks (@sec-kncv-tb).
 
 ## Cholera and diarrhoeal diseases: environmental transmission
 
@@ -488,8 +488,35 @@ Dengue is transmitted by *Aedes* mosquitoes; infected humans have a latent perio
 | Cholera | environmental reservoir | WASH and vaccination act on different transmission routes |
 | Ebola, viral haemorrhagic fevers | transmission in community, health facilities and funerals | setting-specific interventions |
 
+## Case study: the 2026 Bundibugyo virus disease outbreak {#sec-ar-case-bvd}
+
+The Ebola disease (Bundibugyo virus, BDBV) outbreak that began in Ituri province, Democratic Republic of the Congo, in May 2026 — the source of the `ebola_bdbv_2026_drc_daily.csv` and `ebola_bdbv_2026_drc_weekly.csv` datasets used in @sec-outbreaks and in Exercise 6.8 — was analysed by @ebengo2026, who paired case and testing records with mobile-phone-derived human mobility data. The paper illustrates, with a real and recent outbreak, two techniques covered in this course: growth-rate estimation and an extension of the compartmental models of this chapter to spatial structure.
+
+**Growth rate and doubling time.** Using case counts by date of symptom onset, and correcting for the right-truncation caused by reporting delay (@sec-nowcasting), @ebengo2026 estimated an early growth rate of 0.071 per day, a doubling time of 9.8 days (95% CI 7.9–12.6); sensitivity analyses under different assumptions gave doubling times of 8 to 15 days. Exercise 6.8 applies the same quasi-Poisson method (@sec-growth-rate) to the weekly counts by date of *report* instead of onset:
+
+```{r}
+drc <- read_csv("data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
+  mutate(t = row_number() - 1)
+g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
+c(r_per_day = coef(g)[["t"]] / 7, doubling_time_days = 7 * log(2) / coef(g)[["t"]])
+```
+
+This gives a doubling time of about 19 days, more than twice the published estimate — a real illustration of the point raised in that exercise: counts by date of report mix the growth of transmission with changes in reporting speed and testing capacity, which @ebengo2026 corrected for by modelling the reporting-delay distribution and imputing onset dates for samples without one.
+
+**A spatial extension of the compartmental model.** @ebengo2026 also fitted a **stochastic compartmental metapopulation model**: instead of the age groups of @sec-ar-age linked by a contact matrix, the population is divided into health zones linked by a **mobility matrix** derived from mobile-phone location data, following the same next-generation-matrix logic as @sec-ar-ngm. Models using recent mobility data discriminated almost perfectly between health zones that would go on to report cases and those that would not (area under the ROC curve of 0.96), and the calibrated model reconstructed the observed spread from the three health zones (Mongbwalu, Rwampara, Bunia) where the outbreak was first detected.
+
+::: {.callout-note}
+## Discussion (small groups)
+1. Why might an estimate based on report dates differ so much from one based on onset dates with a delay correction? What would this mean for decisions made early in an outbreak?
+2. The mobility-based model predicted which health zones would report cases better than distance or population size alone. How does this compare to the role of the contact matrix in the age-structured model (@sec-ar-ngm)?
+3. A ten-day doubling time means case numbers increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?
+:::
+
+@ebengo2026 is freely available at <https://www.science.org/doi/10.1126/science.aej4586>.
+
 ## Further reading
 
+- @ebengo2026 on the 2026 Bundibugyo virus outbreak (case study above).
 - @prem2017 on projected contact matrices.
 - @codeco2001 on cholera and the aquatic reservoir.
 - @legrand2007 on the settings of Ebola transmission.

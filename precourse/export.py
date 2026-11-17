@@ -35,7 +35,6 @@ TEMPLATES = {"_quarto-base.yml": "_quarto.yml", "_quarto-en.yml": "_quarto-en.ym
 REFERENCES_TITLE = {"en": "References", "fr": "Références", "pt": "Referências"}
 COURSE_BOOK = {"en": "course book: ", "fr": "livre du cours : ", "pt": "livro do curso: "}
 SITE_URL = "https://federica-giardina.github.io/TIMERA-precourse/"
-DATASETS_URL = SITE_URL + "datasets/TIMERA-datasets.zip"
 
 
 def read(path):
@@ -65,12 +64,8 @@ def setup_text():
               "The materials of the course itself will be shared in the repository "
               "<https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*), as well as in "
               "<https://timera-aau.org/>. After unzipping, the folder should be opened as an RStudio Project "
-              "(*File → New Project → Existing Directory*).\n\n"
-              "## Datasets\n\n"
-              "All datasets used in Module 1 are available as CSV files, together with a description "
-              "of each dataset and its source. The CSV files can be opened in R, Excel or any "
-              "statistical software.\n\n"
-              "[<i class=\"bi bi-download\"></i> Download the datasets](%s){download=\"\"}\n" % DATASETS_URL)
+              "(*File → New Project → Existing Directory*). This includes the datasets used throughout "
+              "Module 1; the chapters of this book do not require downloading any dataset.\n")
     return setup
 
 
@@ -169,10 +164,6 @@ def main():
 
     write(os.path.join(target, "prep-refs.lua"), refs_filter(own))
 
-    # datasets of Module 1 (archive and description), published with the book
-    os.makedirs(os.path.join(target, "datasets"), exist_ok=True)
-    for name in ["TIMERA-datasets.zip", "README.md"]:
-        shutil.copy2(os.path.join(MAIN, "datasets", name), os.path.join(target, "datasets", name))
     print("Exported the preliminary learning book (en, fr, pt) to", target)
 
 

@@ -53,7 +53,7 @@ book:
     #   chapters:
     #     - 14-case-malaria.qmd
     #     - 15-case-rsv.qmd
-    #     - 16-case-tb.qmd
+    # (16-case-tb.qmd was merged into 08-kncv-tb-case-study.qmd)
   appendices:
     - A-setup.qmd
     - B-project-guide.qmd
