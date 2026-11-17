@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Linking models to data – Infectious Disease Modelling for Epidemic Response</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-adding-realism.html" rel="next">
+<link href="./05-extending-models.html" rel="prev">
+<link href="./images/timera-icon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 — Foundations</a></li><li class="breadcrumb-item"><a href="./06-fitting.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linking models to data</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Infectious Disease Modelling for Epidemic Response</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Federica-Giardina/TIMERA" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use this book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./00-prelim.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminary learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00a-prelim-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P1 Introduction to R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00b-prelim-stats-epi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P2 Statistical and epidemiological concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00c-prelim-maths.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P3 Mathematical background</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./module1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 1 — Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-outbreak-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Outbreak data: delays, growth and severity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-modelling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Own data and programming models in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-sir-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The SIR model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-extending-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-fitting.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linking models to data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-adding-realism.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Adding realism to models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-kncv-tb-case-study.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-project-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Designing a modelling project</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-project-presentations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Project presentations and recapitulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation of R, RStudio and the course materials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-project-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Project guide and templates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-fit-correspondence" id="toc-sec-fit-correspondence" class="nav-link active" data-scroll-target="#sec-fit-correspondence"><span class="header-section-number">6.1</span> Correspondence between model output and data</a></li>
+  <li><a href="#observation-models" id="toc-observation-models" class="nav-link" data-scroll-target="#observation-models"><span class="header-section-number">6.2</span> Observation models</a></li>
+  <li><a href="#data-and-model" id="toc-data-and-model" class="nav-link" data-scroll-target="#data-and-model"><span class="header-section-number">6.3</span> Data and model</a></li>
+  <li><a href="#least-squares" id="toc-least-squares" class="nav-link" data-scroll-target="#least-squares"><span class="header-section-number">6.4</span> Least squares</a></li>
+  <li><a href="#sec-fit-ml" id="toc-sec-fit-ml" class="nav-link" data-scroll-target="#sec-fit-ml"><span class="header-section-number">6.5</span> Maximum likelihood</a></li>
+  <li><a href="#sec-fit-p1" id="toc-sec-fit-p1" class="nav-link" data-scroll-target="#sec-fit-p1"><span class="header-section-number">6.6</span> Practical: fitting the SIR model to the boarding school outbreak</a></li>
+  <li><a href="#sec-fit-profile" id="toc-sec-fit-profile" class="nav-link" data-scroll-target="#sec-fit-profile"><span class="header-section-number">6.7</span> Uncertainty: the profile likelihood</a></li>
+  <li><a href="#identifiability" id="toc-identifiability" class="nav-link" data-scroll-target="#identifiability"><span class="header-section-number">6.8</span> Identifiability</a></li>
+  <li><a href="#sec-growth-rate" id="toc-sec-growth-rate" class="nav-link" data-scroll-target="#sec-growth-rate"><span class="header-section-number">6.9</span> Estimation of the reproduction number from the growth rate</a>
+  <ul class="collapse">
+  <li><a href="#example-ebola-virus-disease-in-sierra-leone-2014" id="toc-example-ebola-virus-disease-in-sierra-leone-2014" class="nav-link" data-scroll-target="#example-ebola-virus-disease-in-sierra-leone-2014">Example: Ebola virus disease in Sierra Leone, 2014</a></li>
+  </ul></li>
+  <li><a href="#sec-fit-pitfalls" id="toc-sec-fit-pitfalls" class="nav-link" data-scroll-target="#sec-fit-pitfalls"><span class="header-section-number">6.10</span> Pitfalls in fitting models to surveillance data</a></li>
+  <li><a href="#sec-fit-p2" id="toc-sec-fit-p2" class="nav-link" data-scroll-target="#sec-fit-p2"><span class="header-section-number">6.11</span> Practical: profile likelihood, growth rates and fitting to incidence data</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.12</span> Summary</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">6.13</span> Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/06-fitting.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 — Foundations</a></li><li class="breadcrumb-item"><a href="./06-fitting.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linking models to data</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-fitting" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linking models to data</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Module 1, Day 6 — Linking models to data and basic parameter fitting</em></p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Teaching plan — Day 6 · <a href="slides/day06-fitting.html">Slides</a>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Session</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lecture 1 (1 h)</td>
+<td>Correspondence between models and data, observation models, least squares, likelihood and maximum likelihood estimation (<a href="#sec-fit-correspondence" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-correspondence</span></a> – <a href="#sec-fit-ml" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-ml</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Practical 1</td>
+<td>Fitting the SIR model to the boarding school outbreak (<a href="#sec-fit-p1" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-p1</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Lecture 2 (1 h)</td>
+<td>Uncertainty and the profile likelihood, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (<a href="#sec-fit-profile" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-profile</span></a> – <a href="#sec-fit-pitfalls" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-pitfalls</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Practical 2</td>
+<td>Profile likelihood, growth rates and fitting to incidence data (<a href="#sec-fit-p2" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fit-p2</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, participants should be able to:</p>
+<ol type="1">
+<li>Identify which model output corresponds to a given type of surveillance data, and specify an observation model.</li>
+<li>Fit a compartmental model to data by least squares and by maximum likelihood using <code>optim()</code>.</li>
+<li>Construct a confidence interval for <span class="math inline">\(R_0\)</span> using the profile likelihood.</li>
+<li>Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.</li>
+<li>Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.</li>
+<li>Recognise the principal sources of bias in fitting models to surveillance data.</li>
+</ol>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(outbreaks)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="session-marker">
+<p>Lecture 1 — Data, least squares and likelihood</p>
+</div>
+<section id="sec-fit-correspondence" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-fit-correspondence"><span class="header-section-number">6.1</span> Correspondence between model output and data</h2>
+<p>Before fitting, the model quantity that corresponds to the observed data must be identified:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Model quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prevalence (persons currently ill, confined to bed, hospitalised)</td>
+<td><span class="math inline">\(I(t)\)</span>, or a dedicated compartment such as <span class="math inline">\(H(t)\)</span></td>
+</tr>
+<tr class="even">
+<td>Incidence (new cases per day or week)</td>
+<td>the flow into I, <span class="math inline">\(\beta S I / N\)</span>, summed over the reporting interval</td>
+</tr>
+<tr class="odd">
+<td>Cumulative cases</td>
+<td>cumulative incidence</td>
+</tr>
+<tr class="even">
+<td>Seroprevalence</td>
+<td><span class="math inline">\(R(t)/N\)</span></td>
+</tr>
+<tr class="odd">
+<td>Deaths</td>
+<td>the flow into a compartment D</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="observation-models" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="observation-models"><span class="header-section-number">6.2</span> Observation models</h2>
+<p>A transmission model describes the <em>expected</em> course of the epidemic; the observed data deviate from it because of the <strong>observation process</strong>. An observation model specifies:</p>
+<ol type="1">
+<li><strong>Under-ascertainment</strong>: only a proportion <span class="math inline">\(\rho\)</span> of infections is reported, so that the expected number of reported cases is <span class="math inline">\(\rho\)</span> multiplied by the model incidence.</li>
+<li><strong>Random variation</strong>: observed counts vary around their expected value. Common choices are the Poisson distribution, in which the variance equals the mean, and the negative binomial distribution, which allows for overdispersion (<a href="00b-prelim-stats-epi.html">P2</a>).</li>
+<li>Where relevant, <strong>reporting delays</strong> and the day-of-the-week pattern of reporting (<a href="#sec-nowcasting" class="quarto-xref"><span class="quarto-unresolved-ref">sec-nowcasting</span></a>).</li>
+</ol>
+<p>The combination of a transmission model and an observation model determines the <strong>likelihood</strong> of the data.</p>
+</section>
+<section id="data-and-model" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="data-and-model"><span class="header-section-number">6.3</span> Data and model</h2>
+<p>The boarding school influenza outbreak of <a href="#sec-sir" class="quarto-xref"><span class="quarto-unresolved-ref">sec-sir</span></a> is used again. The function <code>predict_I()</code> returns the model prediction of <span class="math inline">\(I(t)\)</span> at the observation times for given values of <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>school <span class="ot">&lt;-</span> influenza_england_1978_school <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time =</span> <span class="fu">as.numeric</span>(date <span class="sc">-</span> <span class="fu">min</span>(date)) <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(<span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N, beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> gamma <span class="sc">*</span> I, gamma <span class="sc">*</span> I))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>predict_I <span class="ot">&lt;-</span> <span class="cf">function</span>(beta, gamma, <span class="at">times =</span> school<span class="sc">$</span>time) {</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">762</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, times), sir_model,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>             <span class="fu">c</span>(<span class="at">beta =</span> beta, <span class="at">gamma =</span> gamma))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  out[<span class="sc">-</span><span class="dv">1</span>, <span class="st">"I"</span>]       <span class="co"># omit time 0</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="least-squares" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="least-squares"><span class="header-section-number">6.4</span> Least squares</h2>
+<p>The simplest measure of agreement is the <strong>sum of squared differences</strong> between the observations and the model predictions. The function <code>optim()</code> searches for the parameter values that minimise this quantity. The optimisation is performed on the logarithm of the parameters, which ensures that <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> remain positive.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sum_squares <span class="ot">&lt;-</span> <span class="cf">function</span>(log_par) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">predict_I</span>(<span class="at">beta =</span> <span class="fu">exp</span>(log_par[<span class="dv">1</span>]), <span class="at">gamma =</span> <span class="fu">exp</span>(log_par[<span class="dv">2</span>]))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>((school<span class="sc">$</span>in_bed <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>fit_ls <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="at">par =</span> <span class="fu">log</span>(<span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">0.5</span>)), <span class="at">fn =</span> sum_squares)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>est_ls <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">exp</span>(fit_ls<span class="sc">$</span>par), <span class="fu">c</span>(<span class="st">"beta"</span>, <span class="st">"gamma"</span>))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>est_ls</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##      beta     gamma 
+## 1.6692312 0.4434545</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>est_ls[[<span class="st">"beta"</span>]] <span class="sc">/</span> est_ls[[<span class="st">"gamma"</span>]]   <span class="co"># R0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 3.764154</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-fit-ls" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fit-ls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-fitting_files/figure-html/fig-fit-ls-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fit-ls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: Least-squares fit of the SIR model to the boarding school data (points: observed number of boys confined to bed; line: fitted prevalence).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>optim()</code> uses an iterative algorithm (by default the Nelder–Mead simplex method): starting from the initial values <code>par</code>, it evaluates the objective function at neighbouring points and moves towards lower values until no further improvement is possible. The result may depend on the starting values if the objective function has several local minima.</p>
+</section>
+<section id="sec-fit-ml" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-fit-ml"><span class="header-section-number">6.5</span> Maximum likelihood</h2>
+<p>Least squares gives equal weight to all deviations, whereas the variability of counts increases with their magnitude. A <strong>likelihood</strong> expresses the probability of the observed data as a function of the parameter values, based on the observation model. For count data with Poisson variation:</p>
+<p><span class="math display">\[
+y_t \sim \text{Poisson}\big(\hat{I}(t; \beta, \gamma)\big), \qquad
+\log L(\beta, \gamma) = \sum_t \log P\big(y_t \mid \hat{I}(t)\big).
+\]</span></p>
+<p>The <strong>maximum likelihood estimate (MLE)</strong> is the parameter value that maximises the probability of the observed data. Since <code>optim()</code> performs minimisation, the <em>negative</em> log-likelihood is minimised.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>neg_log_lik <span class="ot">&lt;-</span> <span class="cf">function</span>(log_par) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">predict_I</span>(<span class="at">beta =</span> <span class="fu">exp</span>(log_par[<span class="dv">1</span>]), <span class="at">gamma =</span> <span class="fu">exp</span>(log_par[<span class="dv">2</span>]))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dpois</span>(school<span class="sc">$</span>in_bed, <span class="at">lambda =</span> pred, <span class="at">log =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>fit_ml <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="at">par =</span> <span class="fu">log</span>(<span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">0.5</span>)), <span class="at">fn =</span> neg_log_lik)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>est_ml <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">exp</span>(fit_ml<span class="sc">$</span>par), <span class="fu">c</span>(<span class="st">"beta"</span>, <span class="st">"gamma"</span>))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>est_ml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##      beta     gamma 
+## 1.6894563 0.4761129</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">R0 =</span> est_ml[[<span class="st">"beta"</span>]] <span class="sc">/</span> est_ml[[<span class="st">"gamma"</span>]],</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">infectious_period_days =</span> <span class="dv">1</span> <span class="sc">/</span> est_ml[[<span class="st">"gamma"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##                     R0 infectious_period_days 
+##               3.548436               2.100342</code></pre>
+</div>
+</div>
+<p>Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The <strong>negative binomial</strong> distribution, with an additional dispersion parameter <span class="math inline">\(k\)</span>, is then more appropriate: <code>dpois(y, pred, log = TRUE)</code> is replaced by <code>dnbinom(y, mu = pred, size = k, log = TRUE)</code>, and <span class="math inline">\(\log k\)</span> is estimated as an additional parameter (Exercise 6.4).</p>
+<div class="session-marker">
+<p>Practical session 1</p>
+</div>
+</section>
+<section id="sec-fit-p1" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="sec-fit-p1"><span class="header-section-number">6.6</span> Practical: fitting the SIR model to the boarding school outbreak</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.1 — Least squares and maximum likelihood
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Compare the estimates of <span class="math inline">\(R_0\)</span> and of the infectious period obtained by least squares and by maximum likelihood. Plot both fitted curves together with the data.</li>
+<li>Calculate the residuals (observed minus fitted) of the maximum likelihood fit. Are they larger at the peak than at the beginning and end of the outbreak? Why is this expected?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.2 — Starting values
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Run <code>optim()</code> from five different starting values (e.g.&nbsp;<span class="math inline">\(\beta\)</span> between 0.5 and 5, <span class="math inline">\(\gamma\)</span> between 0.1 and 2). Do all runs converge to the same estimate? Inspect <code>fit_ml$convergence</code> (0 indicates successful convergence) and <code>fit_ml$value</code> (the minimum of the negative log-likelihood).</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.3 — Fixing a parameter
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Fit the model with <span class="math inline">\(\gamma\)</span> <strong>fixed</strong> at <span class="math inline">\(1/2.5\)</span> per day, estimating only <span class="math inline">\(\beta\)</span> (hint: use <code>optimize()</code>, which minimises a function of a single parameter). Compare the quality of the fit with that of the model in which both parameters are estimated, using the <strong>negative log-likelihood</strong> at the optimum (<code>fit_ml$value</code> and the <code>objective</code> returned by <code>optimize()</code>): the lower the value, the better the fit.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.4 — Negative binomial likelihood
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Fit the model with a negative binomial likelihood, estimating <span class="math inline">\(\log \beta\)</span>, <span class="math inline">\(\log \gamma\)</span> and <span class="math inline">\(\log k\)</span>. Compare the estimates of <span class="math inline">\(R_0\)</span> with those of the Poisson model. What does the estimate of <span class="math inline">\(k\)</span> indicate?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (selected)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.2</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>starts <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.1</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.3</span>), <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="fl">0.5</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">t</span>(<span class="fu">sapply</span>(starts, <span class="cf">function</span>(s) {</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">log</span>(s), neg_log_lik)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">beta =</span> <span class="fu">exp</span>(f<span class="sc">$</span>par[<span class="dv">1</span>]), <span class="at">gamma =</span> <span class="fu">exp</span>(f<span class="sc">$</span>par[<span class="dv">2</span>]), <span class="at">nll =</span> f<span class="sc">$</span>value, <span class="at">convergence =</span> f<span class="sc">$</span>convergence)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>}))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##          beta     gamma      nll convergence
+## [1,] 1.689477 0.4761344 76.28919           0
+## [2,] 1.689386 0.4761049 76.28919           0
+## [3,] 1.689420 0.4761582 76.28919           0
+## [4,] 1.689640 0.4762978 76.28937           0
+## [5,] 1.689409 0.4760845 76.28919           0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.3</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>nll_beta <span class="ot">&lt;-</span> <span class="cf">function</span>(log_beta) {</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dpois</span>(school<span class="sc">$</span>in_bed, <span class="fu">predict_I</span>(<span class="fu">exp</span>(log_beta), <span class="dv">1</span> <span class="sc">/</span> <span class="fl">2.5</span>), <span class="at">log =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>fit_beta <span class="ot">&lt;-</span> <span class="fu">optimize</span>(nll_beta, <span class="at">interval =</span> <span class="fu">log</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">5</span>)))</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">beta =</span> <span class="fu">exp</span>(fit_beta<span class="sc">$</span>minimum), <span class="at">R0 =</span> <span class="fu">exp</span>(fit_beta<span class="sc">$</span>minimum) <span class="sc">*</span> <span class="fl">2.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##     beta       R0 
+## 1.663327 4.158317</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">free_gamma =</span> fit_ml<span class="sc">$</span>value, <span class="at">fixed_gamma =</span> fit_beta<span class="sc">$</span>objective)  <span class="co"># negative log-likelihoods</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##  free_gamma fixed_gamma 
+##    76.28919   104.77401</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.4</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>nll_nb <span class="ot">&lt;-</span> <span class="cf">function</span>(log_par) {</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">predict_I</span>(<span class="fu">exp</span>(log_par[<span class="dv">1</span>]), <span class="fu">exp</span>(log_par[<span class="dv">2</span>]))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dnbinom</span>(school<span class="sc">$</span>in_bed, <span class="at">mu =</span> pred, <span class="at">size =</span> <span class="fu">exp</span>(log_par[<span class="dv">3</span>]), <span class="at">log =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>fit_nb <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">c</span>(<span class="fu">log</span>(<span class="fl">1.5</span>), <span class="fu">log</span>(<span class="fl">0.5</span>), <span class="fu">log</span>(<span class="dv">10</span>)), nll_nb)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">R0 =</span> <span class="fu">exp</span>(fit_nb<span class="sc">$</span>par[<span class="dv">1</span>] <span class="sc">-</span> fit_nb<span class="sc">$</span>par[<span class="dv">2</span>]), <span class="at">k =</span> <span class="fu">exp</span>(fit_nb<span class="sc">$</span>par[<span class="dv">3</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##        R0         k 
+##  3.191272 11.973062</code></pre>
+</div>
+</div>
+<p>Fixing <span class="math inline">\(\gamma\)</span> at <span class="math inline">\(1/2.5\)</span> results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days. In Exercise 6.4, a large value of <span class="math inline">\(k\)</span> indicates little overdispersion: the Poisson model is then adequate.</p>
+</div>
+</div>
+</div>
+<div class="session-marker">
+<p>Lecture 2 — Uncertainty and identifiability</p>
+</div>
+</section>
+<section id="sec-fit-profile" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="sec-fit-profile"><span class="header-section-number">6.7</span> Uncertainty: the profile likelihood</h2>
+<p>The precision of the estimate of <span class="math inline">\(R_0\)</span> can be assessed with the <strong>profile likelihood</strong>. <span class="math inline">\(R_0\)</span> is fixed at a series of values; for each value, the likelihood is maximised over the remaining parameter(s). The 95% confidence interval comprises all values of <span class="math inline">\(R_0\)</span> for which the log-likelihood lies within <span class="math inline">\(1.92\)</span> (<span class="math inline">\(= \chi^2_{1, 0.95}/2\)</span>) of its maximum.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>profile_R0 <span class="ot">&lt;-</span> <span class="cf">function</span>(R0) {</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  nll_gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(log_gamma) {</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    gamma <span class="ot">&lt;-</span> <span class="fu">exp</span>(log_gamma)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    pred <span class="ot">&lt;-</span> <span class="fu">predict_I</span>(<span class="at">beta =</span> R0 <span class="sc">*</span> gamma, <span class="at">gamma =</span> gamma)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dpois</span>(school<span class="sc">$</span>in_bed, pred, <span class="at">log =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">optimize</span>(nll_gamma, <span class="at">interval =</span> <span class="fu">log</span>(<span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">2</span>)))<span class="sc">$</span>objective</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>profile <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">R0 =</span> <span class="fu">seq</span>(<span class="fl">3.3</span>, <span class="fl">3.8</span>, <span class="at">by =</span> <span class="fl">0.01</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">nll =</span> <span class="fu">map_dbl</span>(R0, profile_R0),</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">delta =</span> nll <span class="sc">-</span> <span class="fu">min</span>(nll))</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(profile<span class="sc">$</span>R0[profile<span class="sc">$</span>delta <span class="sc">&lt;</span> <span class="fu">qchisq</span>(<span class="fl">0.95</span>, <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>])    <span class="co"># 95% confidence interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 3.4 3.7</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-profile" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-profile-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-fitting_files/figure-html/fig-profile-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-profile-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: Profile log-likelihood for <span class="math inline">\(R_0\)</span>, relative to its maximum. The dashed line indicates the threshold defining the 95% confidence interval.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The interval is narrow because the Poisson model assumes limited variability. In practice, uncertainty is usually greater, since the interval does not account for overdispersion or for uncertainty in the model <em>structure</em>.</p>
+</section>
+<section id="identifiability" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="identifiability"><span class="header-section-number">6.8</span> Identifiability</h2>
+<p>A parameter is <strong>identifiable</strong> if different values produce different predictions of the data. When two parameters have the same effect on the predictions, their individual values cannot be estimated, even with perfect data. Two situations are common:</p>
+<ul>
+<li><strong>Transmission rate and reporting fraction.</strong> During the early, exponential phase of an epidemic, the reported incidence is approximately <span class="math inline">\(\rho \, I_0 e^{r t}\)</span>. The data determine the growth rate <span class="math inline">\(r\)</span> and the product <span class="math inline">\(\rho I_0\)</span>, but not <span class="math inline">\(\rho\)</span> itself. Information about <span class="math inline">\(\rho\)</span> comes from the <em>peak</em> and the <em>decline</em> of the epidemic (which depend on susceptible depletion), or from external data such as serological surveys (Exercise 6.6).</li>
+<li><strong>Transmission rate and duration of infectiousness.</strong> Early data determine the growth rate <span class="math inline">\(r = \gamma(R_0 - 1)\)</span>, which can be reproduced by many combinations of <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span>. The duration of infectiousness is often better taken from clinical studies.</li>
+</ul>
+<p>Identifiability problems are revealed by flat profile likelihoods, by strong correlations between estimates, and by estimates that depend on the starting values.</p>
+</section>
+<section id="sec-growth-rate" class="level2" data-number="6.9">
+<h2 data-number="6.9" class="anchored" data-anchor-id="sec-growth-rate"><span class="header-section-number">6.9</span> Estimation of the reproduction number from the growth rate</h2>
+<p>During the early phase of an epidemic, before a substantial proportion of the population is immune, incidence increases approximately exponentially: <span class="math inline">\(\text{cases}(t) \approx C e^{r t}\)</span>. On a logarithmic scale this corresponds to a straight line with slope <span class="math inline">\(r\)</span>, the <strong>growth rate</strong>. Two summary measures follow:</p>
+<ul>
+<li>the <strong>doubling time</strong> <span class="math inline">\(T_d = \ln 2 / r\)</span>;</li>
+<li>the <strong>reproduction number</strong>, which depends on <span class="math inline">\(r\)</span> <em>and</em> on the generation interval distribution <span class="citation" data-cites="wallinga2007">(<a href="#ref-wallinga2007" role="doc-biblioref">Wallinga and Lipsitch 2007</a>)</span>:</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model / generation interval distribution</th>
+<th><span class="math inline">\(R\)</span> as a function of <span class="math inline">\(r\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SIR (exponentially distributed infectious period, mean <span class="math inline">\(D\)</span>)</td>
+<td><span class="math inline">\(R = 1 + r D\)</span></td>
+</tr>
+<tr class="even">
+<td>SEIR (mean latent period <span class="math inline">\(1/\sigma\)</span>, mean infectious period <span class="math inline">\(1/\gamma\)</span>)</td>
+<td><span class="math inline">\(R = (1 + r/\sigma)(1 + r/\gamma)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Gamma-distributed generation interval with mean <span class="math inline">\(T_g\)</span> and standard deviation <span class="math inline">\(s\)</span></td>
+<td><span class="math inline">\(R = (1 + r s^2/T_g)^{T_g^2/s^2}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Identical growth rates may therefore correspond to very different reproduction numbers: an infection with a long generation interval (e.g.&nbsp;tuberculosis, HIV) requires a large <span class="math inline">\(R\)</span> to grow rapidly, whereas an infection with a short generation interval (e.g.&nbsp;influenza) does not.</p>
+<section id="example-ebola-virus-disease-in-sierra-leone-2014" class="level3">
+<h3 class="anchored" data-anchor-id="example-ebola-virus-disease-in-sierra-leone-2014">Example: Ebola virus disease in Sierra Leone, 2014</h3>
+<p>The growth rate is estimated by Poisson regression of weekly case counts (by date of onset) on time, over the period of approximately exponential growth (June–September 2014).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ebola_sl <span class="ot">&lt;-</span> ebola_sierraleone_2014 <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">week =</span> <span class="fu">floor_date</span>(date_of_onset, <span class="st">"week"</span>, <span class="at">week_start =</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(week, <span class="at">name =</span> <span class="st">"cases"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">t =</span> <span class="fu">as.numeric</span>(week <span class="sc">-</span> <span class="fu">min</span>(week)) <span class="sc">/</span> <span class="dv">7</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>early <span class="ot">&lt;-</span> <span class="fu">filter</span>(ebola_sl, week <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2014-06-01"</span>), week <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"2014-10-01"</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>fit_growth <span class="ot">&lt;-</span> <span class="fu">glm</span>(cases <span class="sc">~</span> t, <span class="at">family =</span> poisson, <span class="at">data =</span> early)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>r_day <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit_growth)[[<span class="st">"t"</span>]] <span class="sc">/</span> <span class="dv">7</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">r_per_day =</span> r_day, <span class="at">doubling_time_days =</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> r_day)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##          r_per_day doubling_time_days 
+##         0.02321806        29.85379001</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ebola-growth" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ebola-growth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-fitting_files/figure-html/fig-ebola-growth-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ebola-growth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: Weekly number of Ebola virus disease cases by week of onset, Sierra Leone 2014 (data from the R package <code>outbreaks</code>), on a logarithmic scale. The line shows the exponential growth fitted to June–September.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Assuming a gamma-distributed serial interval with mean 15.3 days and standard deviation 9.3 days <span class="citation" data-cites="who2014ebola">(<a href="#ref-who2014ebola" role="doc-biblioref">WHO Ebola Response Team 2014</a>)</span>:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>Tg <span class="ot">&lt;-</span> <span class="fl">15.3</span>; s <span class="ot">&lt;-</span> <span class="fl">9.3</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span> <span class="sc">+</span> r_day <span class="sc">*</span> s<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> Tg)<span class="sc">^</span>(Tg<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 1.396239</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-fit-pitfalls" class="level2" data-number="6.10">
+<h2 data-number="6.10" class="anchored" data-anchor-id="sec-fit-pitfalls"><span class="header-section-number">6.10</span> Pitfalls in fitting models to surveillance data</h2>
+<ul>
+<li><strong>Changes in ascertainment</strong>: an increase in confirmed cases may reflect increased testing rather than increased transmission.</li>
+<li><strong>Reporting delays</strong>: the most recent observations are incomplete (<a href="#sec-nowcasting" class="quarto-xref"><span class="quarto-unresolved-ref">sec-nowcasting</span></a>).</li>
+<li><strong>Type of date</strong>: the date of report, the date of symptom onset and the date of infection differ.</li>
+<li><strong>Interventions and behaviour change</strong> alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.</li>
+<li><strong>Identifiability</strong>: see above.</li>
+<li><strong>Local optima</strong>: <code>optim()</code> may converge to a local minimum; several starting values should be tried.</li>
+</ul>
+<div class="session-marker">
+<p>Practical session 2</p>
+</div>
+</section>
+<section id="sec-fit-p2" class="level2" data-number="6.11">
+<h2 data-number="6.11" class="anchored" data-anchor-id="sec-fit-p2"><span class="header-section-number">6.11</span> Practical: profile likelihood, growth rates and fitting to incidence data</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.5 — Profile likelihood for the infectious period
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Construct the profile likelihood for the mean infectious period <span class="math inline">\(D = 1/\gamma\)</span> of the boarding school outbreak (maximise over <span class="math inline">\(\beta\)</span> for each fixed value of <span class="math inline">\(D\)</span>), and derive a 95% confidence interval. Adapt the function <code>profile_R0()</code> above.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.6 — Fitting to incidence data with under-reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The code below simulates daily reported cases of an epidemic (<span class="math inline">\(N\)</span> = 50,000, <span class="math inline">\(R_0\)</span> = 2, infectious period 5 days) in which only 30% of infections are reported. The function <code>nll_incidence()</code> returns the negative log-likelihood of the reported cases on the days <code>days</code>, for given values of <span class="math inline">\(R_0\)</span>, the infectious period <code>D</code> and the reporting fraction <code>rho</code>: the expected number of reported cases is <code>rho</code> multiplied by the model incidence.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">10</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>N_sim <span class="ot">&lt;-</span> <span class="dv">50000</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>true <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> N_sim <span class="sc">-</span> <span class="dv">5</span>, <span class="at">I =</span> <span class="dv">5</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span><span class="dv">150</span>, sir_model, <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>))</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>incidence <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">diff</span>(true[, <span class="st">"S"</span>])</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>reported <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">day =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">150</span>, <span class="at">cases =</span> <span class="fu">rpois</span>(<span class="dv">150</span>, <span class="fl">0.3</span> <span class="sc">*</span> incidence))</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>nll_incidence <span class="ot">&lt;-</span> <span class="cf">function</span>(R0, D, rho, <span class="at">days =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">150</span>) {</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> N_sim <span class="sc">-</span> <span class="dv">5</span>, <span class="at">I =</span> <span class="dv">5</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span><span class="fu">max</span>(days), sir_model,</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>             <span class="fu">c</span>(<span class="at">beta =</span> R0 <span class="sc">/</span> D, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> D))</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  expected <span class="ot">&lt;-</span> <span class="fu">pmax</span>(rho <span class="sc">*</span> <span class="sc">-</span><span class="fu">diff</span>(out[, <span class="st">"S"</span>]), <span class="fl">1e-9</span>)       <span class="co"># expected reported cases per day</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dpois</span>(reported<span class="sc">$</span>cases[days], expected[days], <span class="at">log =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="fu">nll_incidence</span>(<span class="at">R0 =</span> <span class="dv">2</span>, <span class="at">D =</span> <span class="dv">5</span>, <span class="at">rho =</span> <span class="fl">0.3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 308.4823</code></pre>
+</div>
+</div>
+<ol type="1">
+<li><strong>Reporting fraction with known <span class="math inline">\(R_0\)</span>.</strong> Assume that <span class="math inline">\(R_0 = 2\)</span> and <span class="math inline">\(D = 5\)</span> days are known. Estimate the reporting fraction <span class="math inline">\(\rho\)</span> with <code>optimize()</code>, using all 150 days (hint: <code>optimize(function(rho) nll_incidence(2, 5, rho), interval = c(0.01, 1))</code>).</li>
+<li><strong><span class="math inline">\(R_0\)</span> and reporting fraction.</strong> Keeping <span class="math inline">\(D = 5\)</span> days fixed, estimate <span class="math inline">\(R_0\)</span> and <span class="math inline">\(\rho\)</span> together with <code>optim()</code>, using all 150 days. Use the wrapper function <code>f2 &lt;- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])</code> and starting values <code>c(1.5, 0.5)</code>.</li>
+<li><strong>Identifiability.</strong> Construct a profile likelihood for <span class="math inline">\(\rho\)</span>: fix <span class="math inline">\(\rho\)</span> at 0.1, 0.2, …, 1 and, for each value, estimate <span class="math inline">\(R_0\)</span> with <code>optimize()</code> (interval 1.01 to 4), keeping the minimum of the negative log-likelihood. Do this first using only the first 25 days (the early growth phase; the peak occurs around day 42), then using all 150 days. Which values of <span class="math inline">\(\rho\)</span> lie within 1.92 of the minimum in each case? Explain the difference.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.7 — Growth rate and reproduction number
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Calculate <span class="math inline">\(R\)</span> for the Sierra Leone data assuming an SIR model with a mean infectious period of 15.3 days. Explain the difference with the estimate based on the gamma-distributed serial interval.</li>
+<li>Use <code>confint(fit_growth)</code> to obtain a 95% confidence interval for the growth rate, and convert it into an interval for <span class="math inline">\(R\)</span>. Repeat with <code>family = quasipoisson</code> and compare.</li>
+<li>Repeat the estimation of the growth rate for the periods June–July and August–September separately. Did the growth rate change?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 6.8 — Ebola disease, Democratic Republic of the Congo, 2026
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using the weekly data <code>data/ebola_bdbv_2026_drc_weekly.csv</code> (confirmed cases by week of report), estimate the growth rate and doubling time over the first five weeks. Discuss why this estimate may not reflect the growth of transmission.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (selected)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.6, question 1</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">optimize</span>(<span class="cf">function</span>(rho) <span class="fu">nll_incidence</span>(<span class="at">R0 =</span> <span class="dv">2</span>, <span class="at">D =</span> <span class="dv">5</span>, <span class="at">rho =</span> rho), <span class="at">interval =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="dv">1</span>))<span class="sc">$</span>minimum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.3002534</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.6, question 2</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> <span class="cf">function</span>(par) <span class="fu">nll_incidence</span>(<span class="at">R0 =</span> par[<span class="dv">1</span>], <span class="at">D =</span> <span class="dv">5</span>, <span class="at">rho =</span> par[<span class="dv">2</span>])</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">c</span>(<span class="fl">1.5</span>, <span class="fl">0.5</span>), f2)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fit2<span class="sc">$</span>par, <span class="dv">3</span>)            <span class="co"># estimates of R0 and rho</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 1.997 0.301</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.6, question 3</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>profile_rho <span class="ot">&lt;-</span> <span class="cf">function</span>(days) {</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  nll <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="dv">0</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (rho <span class="cf">in</span> <span class="fu">seq</span>(<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.1</span>)) {</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># for this value of rho, find the value of R0 that fits best</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    best <span class="ot">&lt;-</span> <span class="fu">optimize</span>(<span class="cf">function</span>(R0) <span class="fu">nll_incidence</span>(R0, <span class="at">D =</span> <span class="dv">5</span>, <span class="at">rho =</span> rho, <span class="at">days =</span> days),</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">interval =</span> <span class="fu">c</span>(<span class="fl">1.01</span>, <span class="dv">4</span>))</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    nll <span class="ot">&lt;-</span> <span class="fu">c</span>(nll, best<span class="sc">$</span>objective)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(nll <span class="sc">-</span> <span class="fu">min</span>(nll), <span class="dv">1</span>)    <span class="co"># difference from the minimum</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">rho =</span> <span class="fu">seq</span>(<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.1</span>),</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">first_25_days =</span> <span class="fu">profile_rho</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">25</span>),</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">all_150_days  =</span> <span class="fu">profile_rho</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">150</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##                 [,1]  [,2] [,3]  [,4]   [,5]   [,6]   [,7]   [,8]    [,9]
+## rho              0.1   0.2  0.3   0.4    0.5    0.6    0.7    0.8     0.9
+## first_25_days    1.5   0.0  1.6   4.3    7.4   10.7   14.0   17.2    20.5
+## all_150_days  5158.6 864.2  0.0 533.6 1828.0 3599.2 5695.6 8026.7 10533.8
+##                 [,10]
+## rho               1.0
+## first_25_days    23.7
+## all_150_days  13176.9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.7</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">+</span> r_day <span class="sc">*</span> <span class="fl">15.3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 1.355236</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>ci_r <span class="ot">&lt;-</span> <span class="fu">confint</span>(fit_growth)[<span class="st">"t"</span>, ] <span class="sc">/</span> <span class="dv">7</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span> <span class="sc">+</span> ci_r <span class="sc">*</span> s<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> Tg)<span class="sc">^</span>(Tg<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> s<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##    2.5 %   97.5 % 
+## 1.373677 1.419305</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 6.8</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>drc <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ebola_bdbv_2026_drc_weekly.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">t =</span> <span class="fu">row_number</span>() <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">glm</span>(cases <span class="sc">~</span> t, <span class="at">family =</span> quasipoisson, <span class="at">data =</span> <span class="fu">filter</span>(drc, t <span class="sc">&lt;</span> <span class="dv">5</span>))</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">r_per_week =</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]], <span class="at">doubling_time_days =</span> <span class="dv">7</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##         r_per_week doubling_time_days 
+##          0.2617247         18.5386793</code></pre>
+</div>
+</div>
+<p>With all 150 days, the profile is very steep: only <span class="math inline">\(\rho\)</span> close to 0.3 is compatible with the data, because the size and timing of the peak depend on susceptible depletion. With the first 25 days only, the profile is much flatter, and a wide range of reporting fractions is compatible with the data: a lower <span class="math inline">\(\rho\)</span> combined with a higher <span class="math inline">\(R_0\)</span> reproduces the early growth almost equally well. In this exercise, the initial number of infections (5) is assumed to be known; in practice it is not, and the early data then contain practically no information on <span class="math inline">\(\rho\)</span> at all.</p>
+<p>Exercise 6.7: The SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different <span class="math inline">\(R\)</span> for the same growth rate.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="summary" class="level2" data-number="6.12">
+<h2 data-number="6.12" class="anchored" data-anchor-id="summary"><span class="header-section-number">6.12</span> Summary</h2>
+<ul>
+<li>The model output must correspond to the data (prevalence or incidence), and an observation model must describe under-ascertainment and random variation.</li>
+<li>Parameters can be estimated by minimising a distance (least squares) or, preferably, by maximising a likelihood (Poisson or negative binomial).</li>
+<li>The profile likelihood provides confidence intervals, which do not include structural uncertainty.</li>
+<li>Some parameters are not identifiable from early epidemic data, in particular the reporting fraction; external information is then required.</li>
+<li>The growth rate determines the doubling time; its conversion into a reproduction number requires the generation interval distribution.</li>
+</ul>
+</section>
+<section id="further-reading" class="level2" data-number="6.13">
+<h2 data-number="6.13" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">6.13</span> Further reading</h2>
+<ul>
+<li><span class="citation" data-cites="bjornstad2023">Bjørnstad (<a href="#ref-bjornstad2023" role="doc-biblioref">2023</a>)</span>, chapters 2–3 — likelihood-based fitting of epidemic models in R.</li>
+<li><span class="citation" data-cites="wallinga2007">Wallinga and Lipsitch (<a href="#ref-wallinga2007" role="doc-biblioref">2007</a>)</span> on the relationship between growth rates and reproduction numbers.</li>
+<li><span class="citation" data-cites="keeling2008">Keeling and Rohani (<a href="#ref-keeling2008" role="doc-biblioref">2008</a>)</span>, chapter 2.</li>
+<li><span class="citation" data-cites="pawitan2001">Pawitan (<a href="#ref-pawitan2001" role="doc-biblioref">2001</a>)</span> on likelihood-based inference.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bjornstad2023" class="csl-entry" role="listitem">
+Bjørnstad, Ottar N. 2023. <em>Epidemics: Models and Data Using r</em>. 2nd ed. Springer.
+</div>
+<div id="ref-keeling2008" class="csl-entry" role="listitem">
+Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
+</div>
+<div id="ref-pawitan2001" class="csl-entry" role="listitem">
+Pawitan, Yudi. 2001. <em>In All Likelihood: Statistical Modelling and Inference Using Likelihood</em>. Oxford University Press.
+</div>
+<div id="ref-wallinga2007" class="csl-entry" role="listitem">
+Wallinga, J., and M. Lipsitch. 2007. <span>“How Generation Intervals Shape the Relationship Between Growth Rates and Reproductive Numbers.”</span> <em>Proceedings of the Royal Society B</em> 274: 599–604.
+</div>
+<div id="ref-who2014ebola" class="csl-entry" role="listitem">
+WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est <span>A</span>frica — the First 9 Months of the Epidemic and Forward Projections.”</span> <em>New England Journal of Medicine</em> 371: 1481–95.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-extending-models.html" class="pagination-link" aria-label="Extending simple models: latency, demography and vaccination">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-adding-realism.html" class="pagination-link" aria-label="Adding realism to models">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Adding realism to models</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/06-fitting.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

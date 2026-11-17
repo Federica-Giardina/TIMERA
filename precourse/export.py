@@ -62,10 +62,10 @@ def setup_text():
                           "# Installation of R and RStudio {#sec-setup}")
     setup = setup.replace("used in this book", "used in the course")
     setup += ("## Course materials\n\n"
-              "The materials of the course itself are available at "
-              "<https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*). After unzipping, "
-              "the folder should be opened as an RStudio Project (*File → New Project → Existing Directory*). "
-              "This repository is private; it is shared individually with enrolled participants.\n\n"
+              "The materials of the course itself will be shared in the repository "
+              "<https://github.com/Federica-Giardina/TIMERA> (*Code → Download ZIP*), as well as in "
+              "<https://timera-aau.org/>. After unzipping, the folder should be opened as an RStudio Project "
+              "(*File → New Project → Existing Directory*).\n\n"
               "## Datasets\n\n"
               "All datasets used in Module 1 are available as CSV files, together with a description "
               "of each dataset and its source. The CSV files can be opened in R, Excel or any "
