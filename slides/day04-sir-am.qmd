@@ -1,0 +1,225 @@
+---
+title: "The SIR model"
+subtitle: "Module 1 · Day 4 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+library(outbreaks)
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Compartments, equations and numerical solution |
+| **Practical 1** | Implementing the SIR model in R |
+| Lecture 2 (afternoon) | Threshold, final size and herd immunity |
+| Practical 2 (afternoon) | Final size, herd immunity and the boarding school outbreak |
+
+Course book: Chapter "The SIR model"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Draw the flow diagram of the SIR model and write down its equations.
+2. Explain the meaning and units of the transmission rate $\beta$, the recovery rate $\gamma$ and the basic reproduction number $R_0 = \beta/\gamma$.
+3. Implement and solve the SIR model in R using the `deSolve` package.
+4. Explain the epidemic threshold and the reasons why an epidemic terminates before all individuals are infected.
+5. Calculate the final size of an epidemic, with and without pre-existing immunity, and the herd immunity threshold.
+6. Compare the output of the SIR model with outbreak data.
+
+[This morning covers objectives 1–3; objectives 4–6 are this afternoon.]{.small}
+
+# Lecture 1 — Compartments, equations and numerical solution
+
+## From Day 3's functions to a real model
+
+- Day 3: write a model as a **function**, run it for different parameter values
+- Today: the model everyone has heard of — **SIR** — built the same way, now solved with a proper numerical method
+- Every assumption is explicit, and every assumption can later be relaxed (Day 5 onwards)
+
+## Compartmental models
+
+- Divide the population into **compartments** by infection status
+- Describe the **flows** between compartments with **rates**
+
+![](../images/sir.svg){.diagram fig-align="center" width="80%"}
+
+- **S** susceptible · **I** infectious · **R** recovered (immune or removed)
+
+## Assumptions of the SIR model
+
+1. **Closed** population: no births, deaths or migration
+2. **Homogeneous mixing**: everyone can meet everyone
+3. Infected individuals are **immediately infectious**
+4. Recovery gives **lifelong immunity**
+5. Time infectious is **exponentially distributed**, mean $1/\gamma$
+6. Large numbers: chance is ignored (**deterministic**)
+
+::: {.key}
+Each assumption can be relaxed — at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.
+:::
+
+## The force of infection
+
+A susceptible person:
+
+- makes $c$ contacts per day
+- a proportion $I/N$ of them are with infectious people
+- each such contact transmits with probability $p$
+
+$$
+\lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c\,p
+$$
+
+- $\lambda$: **per capita rate** at which susceptibles are infected
+- New infections per day (incidence): $\lambda S = \beta S I / N$
+- Recall Day 1: $R_0 = c\,p\,D$ — the **same** $\beta = c\,p$ reappears here
+
+## From flows to equations
+
+Each arrow appears twice: **out** of one compartment, **into** the next
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= -\beta \frac{S I}{N} \\
+\frac{dI}{dt} &= \beta \frac{S I}{N} - \gamma I \\
+\frac{dR}{dt} &= \gamma I
+\end{aligned}
+$$
+
+- $\frac{dS}{dt}$: change in $S$ per day
+- $S + I + R = N$ remains constant
+- The $SI$ product makes the system **non-linear** — this is what produces a peak and a decline
+
+## Interpretation of the parameters
+
+| Parameter | Meaning | Unit |
+|---|---|---|
+| $\beta$ | effective contacts per infectious person per day | per day |
+| $\gamma$ | recovery rate | per day |
+| $1/\gamma$ | mean infectious period $D$ | days |
+| $R_0 = \beta/\gamma = \beta D$ | secondary infections per case | — |
+
+**Example**: influenza in a boarding school, $\beta \approx 1.7$/day, $D \approx 2.2$ days → $R_0 \approx 3.8$
+
+## Exponentially distributed durations
+
+```{r}
+#| fig-height: 3.6
+tibble(day = seq(0, 25, 0.1)) |>
+  mutate(`Proportion still infectious` = exp(-day / 5)) |>
+  ggplot(aes(day, `Proportion still infectious`)) +
+  geom_line(linewidth = 1.3, colour = "#D55E00") +
+  geom_vline(xintercept = 5, linetype = 2) +
+  annotate("text", x = 5.3, y = 0.9, label = "mean = 5 days", hjust = 0, size = 6) +
+  labs(x = "Days since becoming infectious", y = "Still infectious")
+```
+
+- Leaving at constant rate $\gamma$ → 63% leave **before** the mean duration
+- A memoryless assumption: real infectious periods are less variable (Day 5, Module 2)
+
+## How are the equations solved?
+
+- No formula for $S(t)$, $I(t)$, $R(t)$ — unlike the discrete-time version on Day 3
+- **Numerical solution**: start from the initial state, advance in small time steps using the derivatives
+
+$$
+I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
+$$
+
+- Smaller steps → more accurate, but slower
+- R package `deSolve`: function `ode()` chooses the step size **adaptively**
+
+## The SIR model in R
+
+```{r}
+#| echo: true
+#| eval: false
+sir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N  <- S + I + R
+    dS <- -beta * S * I / N
+    dI <-  beta * S * I / N - gamma * I
+    dR <-  gamma * I
+    list(c(dS, dI, dR))
+  })
+}
+out <- ode(y = c(S = 999, I = 1, R = 0), times = 0:100,
+           func = sir_model, parms = c(beta = 0.4, gamma = 0.2))
+```
+
+Four ingredients: **equations** (a function, exactly as on Day 3), **initial state**, **times**, **parameters**
+
+## The solution
+
+```{r}
+sir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N  <- S + I + R
+    dS <- -beta * S * I / N
+    dI <-  beta * S * I / N - gamma * I
+    dR <-  gamma * I
+    list(c(dS, dI, dR))
+  })
+}
+out <- ode(c(S = 999, I = 1, R = 0), 0:100, sir_model, c(beta = 0.4, gamma = 0.2)) |>
+  as.data.frame()
+out |>
+  pivot_longer(-time) |>
+  mutate(name = factor(name, c("S", "I", "R"), c("Susceptible", "Infectious", "Recovered"))) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line(linewidth = 1.3) +
+  scale_colour_manual(values = c("#0072B2", "#D55E00", "#009E73")) +
+  labs(x = "Day", y = "Persons", colour = NULL)
+```
+
+$R_0 = 2$, mean infectious period 5 days, $N$ = 1,000
+
+## Incidence and prevalence
+
+```{r}
+#| fig-height: 4
+tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line(linewidth = 1.3) +
+  labs(x = "Day", y = "Persons", colour = NULL)
+```
+
+- **Prevalence** $I(t)$: persons currently infectious
+- **Incidence** $\beta S I/N$: new infections per day — usually what surveillance reports (recall Day 2)
+
+## Summary
+
+- Compartments + flows + rates → system of differential equations
+- Force of infection $\lambda = \beta I/N$ makes the model **non-linear**
+- $R_0 = \beta/\gamma$, exactly the quantity introduced on Day 1
+- Equations are solved **numerically** with `ode()`, which needs a function, an initial state, times and parameters
+
+## Practical: implementing the SIR model in R {.practical-slide}
+
+::: {.practical}
+**Implementing the SIR model in R**
+
+- Exploring the effect of $\beta$ and $\gamma$ on the epidemic curve
+- Incidence versus prevalence
+- Discrete-time (Day 3) versus continuous-time solutions — do they agree?
+- The SIS model: an infection with no lasting immunity
+
+Course book: Practical "Implementing the SIR model" (Exercises 4.1–4.4)
+:::
+
+## This afternoon
+
+- **Lecture 2**: why epidemics stop on their own, the final size equation and the herd immunity threshold
+- **Practical 2**: fitting the boarding school outbreak, and what the model does (and does not) explain
+
+## References {.smaller}
+
+::: {#refs}
+:::

@@ -1,0 +1,191 @@
+---
+title: "Extending simple models"
+subtitle: "Module 1 · Day 5 · Afternoon — latency, demography and vaccination"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+sir_demog <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    lambda <- beta * (I + iota) / N
+    list(c(mu * N - lambda * S - mu * S, lambda * S - (gamma + mu) * I, gamma * I - mu * R))
+  })
+}
+sir_vacc <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R + V
+    v_t <- ifelse(time >= t_vacc, v, 0)
+    lambda <- beta * (I + iota) / N
+    list(c((1 - v_t) * mu * N - lambda * S - mu * S, lambda * S - (gamma + mu) * I,
+           gamma * I - mu * R, v_t * mu * N - mu * V))
+  })
+}
+gamma <- 1 / 7; mu <- 1 / (50 * 365); R0 <- 15
+parms <- c(beta = R0 * (gamma + mu), gamma = gamma, mu = mu, iota = 0.1)
+endemic <- ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, parms) |>
+  as.data.frame()
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| Lecture 1 (morning) | Latency, an external reservoir, demography and seasonality |
+| Practical 1 (morning) | SEIR, SEIRD and endemic dynamics |
+| **Lecture 2** | Waning immunity and vaccination |
+| **Practical 2** | Vaccination programmes and age shifts |
+
+Course book: Chapter "Extending simple models"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Translate a verbal description of a disease into a flow diagram and a system of equations.
+2. Add a latent (exposed) compartment to a model and explain its effect on epidemic dynamics.
+3. Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).
+4. Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.
+5. Add waning immunity (SIRS model) and describe its consequences.
+6. Model routine vaccination of newborns and explain the "honeymoon period" that follows the introduction of vaccination.
+7. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
+
+[This afternoon covers objectives 5–7; objectives 1–4 were this morning.]{.small}
+
+# Lecture 2 — Waning immunity and vaccination
+
+## From endemic infection to control
+
+This morning: why infections **persist** (demography, reservoirs, seasonality). This afternoon: how models help **control** them — vaccination's single most direct lever, formalised here for the endemic (not just the epidemic) setting introduced on Day 1 and Day 4.
+
+## Waning immunity: the SIRS model
+
+![](../images/sirs.svg){.diagram fig-align="center" width="75%"}
+
+- Immunity lost at rate $\omega$ (mean duration $1/\omega$): flow from R back to S
+- Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)
+- Unlike the SIR model's assumption of **lifelong** immunity (Day 4) — another assumption relaxed
+
+## Effect of waning immunity
+
+```{r}
+#| fig-height: 3.4
+sirs <- function(time, state, parms) with(as.list(c(state, parms)), {
+  N <- S + I + R
+  list(c(-beta * S * I / N + omega * R, beta * S * I / N - gamma * I, gamma * I - omega * R))
+})
+map_dfr(c(1, 5), \(y) ode(c(S = 99990, I = 10, R = 0), seq(0, 3650, 5), sirs,
+                          c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (y * 365))) |>
+          as.data.frame() |> mutate(immunity = paste(y, "year(s)"))) |>
+  ggplot(aes(time / 365, I / 1e5, colour = immunity)) +
+  geom_line(linewidth = 1.1) + scale_y_continuous(labels = scales::percent) +
+  labs(x = "Years", y = "Prevalence", colour = "Mean duration of immunity")
+```
+
+Shorter immunity → **higher**, more **persistent** endemic prevalence — no births needed for persistence
+
+## Routine vaccination of newborns
+
+![](../images/sir_vacc.svg){.diagram fig-align="center" width="80%"}
+
+## Routine vaccination: equations
+
+A proportion $v$ (coverage × effectiveness) of newborns is immunised:
+
+$$
+\frac{dS}{dt} = (1 - v)\mu N - \beta \frac{S I}{N} - \mu S, \qquad \frac{dV}{dt} = v \mu N - \mu V
+$$
+
+- Effective reproduction number at the new equilibrium: $R_0(1-v)$
+- Elimination requires $v > 1 - 1/R_0$ — the same herd-immunity condition derived on Day 4, now for routine vaccination of newborns rather than a one-off campaign
+
+## The honeymoon period
+
+```{r}
+start <- tail(endemic, 1)
+init <- c(S = start$S, I = start$I, R = start$R, V = 0)
+map_dfr(c(0.8, 0.95), \(v) ode(init, seq(0, 60 * 365, 7), sir_vacc, c(parms, v = v, t_vacc = 20 * 365)) |>
+          as.data.frame() |> mutate(coverage = scales::percent(v))) |>
+  ggplot(aes(time / 365, pmax(I, 0.1), colour = coverage)) +
+  geom_line(linewidth = 0.9) + scale_y_log10() + geom_vline(xintercept = 20, linetype = 2) +
+  labs(x = "Years", y = "Infectious (log scale)", colour = "Effective coverage")
+```
+
+Measles, $R_0$ = 15 · vaccination starts in year 20
+
+## The immunity gap
+
+- After introduction of vaccination: **years with very few cases**
+- Unvaccinated susceptibles accumulate → **immunity gap**
+- If coverage < critical level: transmission **resumes**, often with outbreaks in older children
+
+::: {.key}
+A period without cases does not mean the disease is under control.
+:::
+
+- Models estimate the size of the gap and the timing of the next outbreak → **catch-up campaigns**
+
+## The shift in the age at infection
+
+With effective coverage $v$, among those still infected:
+
+$$
+A_v \approx \frac{L}{R_0(1 - v) - 1}
+$$
+
+| Coverage | Rubella ($R_0$ = 6) | Measles ($R_0$ = 15) |
+|---|---|---|
+| 0% | 12 years | 4 years |
+| 50% | 30 years | 9 years |
+| 70% | 75 years | 17 years |
+
+Recall this morning: mean age at infection ≈ $L/(R_0-1)$ at baseline — vaccination acts exactly like reducing the **effective** $R_0$
+
+## Rubella and congenital rubella syndrome
+
+- Rubella in **pregnancy** → congenital rubella syndrome (CRS)
+- Moderate childhood coverage:
+  - fewer infections overall
+  - but infections shift to **women of reproductive age**
+  - CRS cases may **increase**
+- WHO: introduce rubella vaccine only when **high coverage** can be achieved and sustained
+
+::: key
+A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections — always check the age shift, not only the total.
+:::
+
+## Vaccination campaigns
+
+- **Routine** immunisation: continuous protection of birth cohorts (modelled above)
+- **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
+  - catch-up after the honeymoon period
+  - outbreak response (Module 2)
+- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015] — recall the MenAfriVac example from Day 1
+
+## Summary
+
+- Waning immunity allows persistence without births
+- Vaccination below the critical coverage → honeymoon period, then resurgence
+- Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)
+- Models help plan **routine** schedules and **catch-up campaigns**
+- Together with this morning's reservoir and seasonality extensions, these are the building blocks reused throughout Days 6–7
+
+## Practical: vaccination programmes and age shifts {.practical-slide}
+
+::: {.practical}
+**Vaccination programmes and age shifts**
+
+- Waning immunity and endemic prevalence
+- The critical vaccination coverage
+- A catch-up campaign
+- Rubella and congenital rubella syndrome
+
+Course book: Practical "Vaccination programmes and age shifts" (Exercises 5.4–5.7)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::

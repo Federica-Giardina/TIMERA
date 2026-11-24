@@ -8,9 +8,10 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 3 · [Slides](slides/day03-functions.html)
+## Teaching plan — Day 3 · [Slides: morning](slides/day03-functions-am.html) · [afternoon](slides/day03-functions-pm.html)
 | Session | Content |
 |---|---|
+| Lecture (morning, short) | From description to a modelling question (@sec-r-l1) |
 | Practical 1 (morning) | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
 | Lecture (afternoon, short) | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
 | Practical 2 (afternoon) | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
@@ -30,11 +31,23 @@ By the end of this chapter, participants should be able to:
 
 This chapter builds on the basic R skills of @sec-r and on the analysis of outbreak data in @sec-outbreaks. Because R programming is the subject of this chapter, the code used to produce graphs is displayed.
 
-```{r}
-library(tidyverse)
-library(janitor)
-library(outbreaks)
-```
+::: {.session-marker}
+Lecture — From description to a modelling question
+:::
+
+## From description to a modelling question {#sec-r-l1}
+
+This short lecture frames the morning's practical: applying the descriptive methods of Day 2 (@sec-outbreaks) to data from the participants' own work, as a first, informal step towards the project question formulated on Day 9 (@sec-project-design).
+
+A systematic description of a dataset answers broadly the same questions, whatever the disease or the data source:
+
+- **What** does one row represent, and which variables are available, over which period and area?
+- **Quality**: are there missing values, duplicates or implausible entries, and how should each be handled?
+- **Time, place and person**: how do cases distribute by date, location and demographic group?
+- **Delays and severity**, where the data allow it (@sec-delays, @sec-cfr).
+- Finally, **which public health question** could a model help to answer on the basis of this description, and what additional data would this require?
+
+Exercise 3.1, below, works through these questions for each participant's own data (or, failing that, one of the line lists of the `outbreaks` package).
 
 ::: {.session-marker}
 Practical session 1
@@ -158,6 +171,8 @@ Functions can be passed as arguments to other functions. This is how differentia
 The simplest epidemic model divides the population into susceptible (S), infectious (I) and recovered (R) individuals (the SIR model, @sec-sir). In discrete time, the number of individuals in each group is updated step by step: in each step, a number of susceptible individuals become infected and a number of infectious individuals recover. The function below implements this model; it is explained line by line underneath.
 
 ```{r}
+library(tidyverse)
+
 sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
   beta  <- R0 / D                 # transmission rate per day
   gamma <- 1 / D                  # recovery rate per day

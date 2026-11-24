@@ -216,7 +216,7 @@ prop_infectious <- c(children = 0.02, adults = 0.005)
 C %*% prop_infectious        # infectious contacts per day, by group
 ```
 
-For a square matrix $K$, an **eigenvalue** $\rho$ and **eigenvector** $\mathbf{v}$ satisfy $K\mathbf{v} = \rho\mathbf{v}$: multiplication by $K$ only rescales $\mathbf{v}$. If $K$ is the **next-generation matrix**, whose element $K_{ij}$ is the number of infections in group $i$ caused by one infectious individual in group $j$, then repeated multiplication describes successive generations of infection. After a few generations, the number of cases is multiplied in each generation by the **dominant eigenvalue** of $K$, which is therefore the basic reproduction number $R_0$ (@sec-adding-realism).
+For a square matrix $K$, an **eigenvalue** $\rho$ and **eigenvector** $\mathbf{v}$ satisfy $K\mathbf{v} = \rho\mathbf{v}$: multiplication by $K$ only rescales $\mathbf{v}$. If $K$ is the **next-generation matrix**, whose element $K_{ij}$ is the number of infections in group $i$ caused by one infectious individual in group $j$, then repeated multiplication describes successive generations of infection. After a few generations, the number of cases is multiplied in each generation by the **dominant eigenvalue** of $K$, which is therefore the basic reproduction number $R_0$ (@sec-ar-ngm).
 
 ```{r}
 K <- matrix(c(2.0, 0.5,

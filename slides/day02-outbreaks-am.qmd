@@ -1,0 +1,202 @@
+---
+title: "Outbreak data: delays, growth and severity"
+subtitle: "Module 1 · Day 2 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+library(fitdistrplus)
+source("_setup.R")
+library(outbreaks)
+library(janitor)
+linelist <- ebola_sim_clean$linelist
+known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Delays, growth and severity |
+| **Practical 1** | Cleaning and describing an outbreak line list |
+| Lecture 2 (afternoon) | Reporting delays and nowcasting |
+| Practical 2 (afternoon) | Delay distributions, CFR and nowcasting |
+| *Bonus* (afternoon) | *Real-time $R_t$ and projections* |
+
+Course book: Chapter "Outbreak data: delays, growth and severity"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
+2. Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.
+3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
+4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
+5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+6. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
+
+[This morning covers objectives 1–5; objective 6 (nowcasting) is this afternoon.]{.small}
+
+# Lecture 1 — Delays, growth and severity
+
+## Decisions under uncertainty
+
+At the start of an outbreak, decision-makers ask:
+
+- How **fast** is it growing? How **large** could it become?
+- How **severe** is it?
+- How long should **contacts** be followed up?
+- Are **control measures** working?
+
+::: {.key}
+These questions are answered with a small set of quantities estimated from a **line list** [@cori2017].
+:::
+
+## Key quantities and data
+
+| Quantity | Data needed |
+|---|---|
+| Incubation period | exposure and onset dates |
+| Serial interval | onset dates of infector–infectee pairs |
+| Growth rate, doubling time | incidence by onset date |
+| Case fatality ratio | onset, outcome, date of outcome |
+| Reporting delay | onset (or hospitalisation) and report dates |
+| $R_t$ | incidence + serial interval |
+
+## The line list
+
+- One row per case: identifiers, demographics, **dates** (exposure, onset, hospitalisation, report, outcome), outcome, location, contacts
+- Standardise early: data dictionary, date formats, case definitions
+- Data quality checks: duplicates, impossible date sequences, missing values (this morning's practical)
+
+::: key
+A well-maintained line list is one of the most valuable investments of an outbreak response — before any model is built.
+:::
+
+## Delay distributions
+
+- Delays are **variable** between individuals → described by a **distribution**, not a single number
+- Common choices: **gamma**, **lognormal**, **Weibull** (recall the P2 preliminary chapter)
+- Estimated by maximum likelihood (Day 6); distributions compared with the AIC (lower is better)
+
+## Example: incubation period (simulated Ebola outbreak)
+
+```{r}
+inc <- as.numeric(linelist$date_of_onset - linelist$date_of_infection)
+inc <- inc[!is.na(inc) & inc > 0]
+fit_inc <- fitdist(inc, "gamma")
+ggplot(tibble(x = inc), aes(x)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(fit_inc$estimate), colour = "#D55E00", linewidth = 1.3) +
+  coord_cartesian(xlim = c(0, 45)) +
+  labs(x = "Incubation period (days)", y = "Density")
+```
+
+Mean ≈ `r round(fit_inc$estimate[1] / fit_inc$estimate[2], 1)` days · 95th percentile ≈ `r round(qgamma(0.95, fit_inc$estimate[1], fit_inc$estimate[2]))` days → basis for 21-day contact follow-up
+
+## Biases in delay estimation
+
+- **Interval censoring**: exposure known only within a window
+- **Right truncation**: during growth, long delays not yet observed → delays look **shorter** than they really are
+- **Selection**: cases with a known exposure date may differ from other cases
+
+::: {.key}
+Early estimates of delays are typically **too short**; methods exist to correct this (e.g. `epidist`, `EpiNow2`).
+:::
+
+## The serial interval
+
+- From **transmission pairs** identified by contact tracing
+- Example: measles in Hagelloch, 1861 — mean ≈ 10.4 days, SD ≈ 1.7 days
+- Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days [@who2014ebola]
+- Can be **negative** if infectiousness precedes symptoms (the infectee's symptoms appear before the infector's)
+
+## Early growth
+
+- Early phase: approximately **exponential** growth, $\text{cases}(t) \approx C e^{rt}$
+- **Doubling time** $T_d = \ln 2 / r$
+- Week-on-week **growth factor**: cases this week ÷ cases last week (> 1 growing, < 1 declining)
+- On a **log scale**, exponential growth is a straight line — easy to spot in the practical
+
+## Early growth: read with caution
+
+- Small counts early on → **large statistical uncertainty**
+- An early rise in *confirmed* cases often reflects the **scale-up of testing**, not necessarily faster transmission
+- **Date of report** vs **date of onset**: report-based curves are shifted and smoothed by reporting delay
+- The relationship between the growth rate and $R$ is developed on Day 6 (@sec-growth-rate)
+
+## Severity: the case fatality ratio
+
+$$
+\text{CFR} = \frac{\text{deaths among cases}}{\text{cases}}
+$$
+
+- **Naive** estimate during an outbreak: deaths so far ÷ cases so far
+- Recent cases have not yet died or recovered → naive CFR is **biased downwards**
+
+## Correcting the CFR
+
+- **Resolved cases**: deaths ÷ (deaths + recoveries)
+- **Delay-adjusted** [@nishiura2009]:
+
+$$
+\widehat{\text{CFR}}_T = \frac{D_T}{\sum_{t \le T} c_t \, F(T - t)}
+$$
+
+$F$: distribution of the onset-to-death delay — the denominator counts cases that **would have died by now** if all were destined to die
+
+## CFR during an outbreak
+
+```{r}
+o2d <- known |> filter(outcome == "Death") |>
+  mutate(d = as.numeric(date_of_outcome - date_of_onset)) |> filter(d > 0) |> pull(d)
+df <- fitdist(o2d, "gamma")
+cfr_at <- function(T) {
+  on <- filter(known, date_of_onset <= T)
+  D <- sum(on$outcome == "Death" & on$date_of_outcome <= T)
+  Rc <- sum(on$outcome == "Recover" & on$date_of_outcome <= T)
+  exp_d <- sum(pgamma(as.numeric(T - on$date_of_onset), df$estimate[1], df$estimate[2]))
+  tibble(date = T, Naive = D / nrow(on), `Resolved cases` = D / (D + Rc), `Delay-adjusted` = D / exp_d)
+}
+map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks")), cfr_at) |>
+  pivot_longer(-date) |>
+  ggplot(aes(date, value, colour = name)) +
+  geom_line(linewidth = 1.2) + geom_point(size = 2) +
+  geom_hline(yintercept = mean(known$outcome == "Death"), linetype = 2) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.8)) +
+  labs(x = "Date of analysis", y = "Estimated CFR", colour = NULL)
+```
+
+## CFR versus IFR
+
+- **CFR**: deaths among **detected cases**
+- **IFR**: deaths among **all infections**, detected or not
+- Undetected mild infections → CFR overestimates the risk of death per infection
+- CFR depends on the **case definition** and the **intensity of testing**, which can differ by hospital, region or period (practical, Exercise 2.9)
+
+## Summary
+
+- The line list is the foundation of outbreak analytics; invest in it early
+- Delay distributions are estimated by fitting parametric distributions; beware of censoring and truncation
+- Naive CFR is biased downwards during an outbreak; resolved-case and delay-adjusted estimators correct this
+- Interpret early growth with caution: small counts, changing ascertainment, date type
+
+## Practical: cleaning and describing an outbreak line list {.practical-slide}
+
+::: {.practical}
+**`ebola_sim` — a simulated line list with realistic data problems**
+
+- Harmonising categories, checking the consistency of dates, missing data (Exercise 2.1)
+- Epidemic curve, outcome by hospital, delay from onset to hospitalisation
+- Weekly time series and growth factor
+- Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases (Exercises 2.2–2.6)
+
+Course book: Practical "Cleaning and describing an outbreak line list" (Exercises 2.1–2.6)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::

@@ -1,0 +1,222 @@
+---
+title: "Age-structured and seasonal models"
+subtitle: "Module 1 · Day 6 · Afternoon"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+contacts <- read_csv("../data/contacts_prem2017_ethiopia.csv", show_col_types = FALSE)
+C <- as.matrix(contacts[, -1])
+age_groups <- contacts$age_participant
+dimnames(C) <- list(age_groups, age_groups)
+pop <- read_csv("../data/population_wpp2017_2015.csv", show_col_types = FALSE) |>
+  filter(country == "Ethiopia")
+N_age <- pop$population / sum(pop$population) * 1e6
+n <- length(N_age)
+R0_from_q <- function(q, D) {
+  K <- q * D * C * outer(N_age, N_age, "/")
+  max(Re(eigen(K)$values))
+}
+D <- 8
+q <- 15 / R0_from_q(1, D)
+sir_age <- function(time, state, parms) {
+  S <- state[1:n]; I <- state[(n + 1):(2 * n)]; R <- state[(2 * n + 1):(3 * n)]
+  prevalence <- I / parms$N
+  lambda <- parms$q * as.vector(parms$C %*% prevalence)
+  dS <- -lambda * S; dI <- lambda * S - I / parms$D; dR <- I / parms$D
+  list(c(dS, dI, dR))
+}
+run_measles <- function(immune_children, immune_adults = 0.95) {
+  immune <- ifelse(seq_len(n) <= 3, immune_children, immune_adults)
+  S0 <- N_age * (1 - immune)
+  I0 <- c(0, 10, rep(0, n - 2))
+  init <- c(S0 - I0, I0, N_age - S0)
+  out <- ode(init, 0:365, sir_age, list(q = q, C = C, N = N_age, D = D))
+  S_end <- out[nrow(out), 2:(n + 1)]
+  tibble(age = factor(age_groups, levels = age_groups), attack_rate = (S0 - S_end) / N_age, cases = S0 - S_end)
+}
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| Lecture 1 (morning) | Data, likelihood, identifiability and growth rates |
+| Practical 1 (morning) | Fitting the SIR model and incidence data |
+| **Lecture 2** | Age structure, contact matrices and seasonality |
+| **Practical 2** | Age-structured and seasonal models |
+
+Course book: Chapter "Linking models to data; age-structured and seasonal models"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
+2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
+3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
+4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
+5. Recognise the principal sources of bias in fitting models to surveillance data.
+6. Explain how a social contact matrix determines the force of infection in an age-structured model, implement such a model for an African country, and calculate $R_0$ with the next-generation matrix.
+7. Incorporate seasonal variation in transmission.
+
+[This afternoon covers objectives 6–7; objectives 1–5 were this morning.]{.small}
+
+# Lecture 2 — Age structure, contact matrices and seasonality
+
+## Why age structure?
+
+- Every model so far (Days 4–5, this morning) mixes the population **homogeneously** — one more assumption from Day 4 to relax
+- Children have **more contacts** than adults, mostly with other children
+- Age-targeted interventions — school closure, vaccination under five years, maternal vaccination — need a model that distinguishes **who mixes with whom**
+
+## Contact matrices
+
+A contact matrix $C$ gives, for each age group $i$, the average daily contacts $C_{ij}$ with age group $j$. @prem2017 projected contact matrices for 152 countries, including Ethiopia and Mozambique, by combining survey data from eight countries with demographic data.
+
+![Population age structure, household contacts and all contacts in Germany, Bolivia and South Africa. Reproduced from @prem2017, Figure 3 (CC BY 4.0).](../images/prem2017_fig3.png){.diagram fig-align="center" width="62%"}
+
+## Contact patterns in Ethiopia
+
+```{r}
+#| fig-height: 4.6
+as_tibble(C, rownames = "participant") |>
+  pivot_longer(-participant, names_to = "contact", values_to = "contacts") |>
+  mutate(participant = factor(participant, levels = age_groups),
+         contact = factor(contact, levels = age_groups)) |>
+  ggplot(aes(contact, participant, fill = contacts)) +
+  geom_tile() + scale_fill_viridis_c() + coord_fixed() +
+  labs(x = "Age of contact (years)", y = "Age of participant (years)", fill = "Contacts\nper day") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5), legend.position = "right",
+        panel.grid = element_blank())
+```
+
+The strong diagonal band: children mix mostly with children of similar age (school)
+
+## An age-structured SIR model
+
+With $n$ age groups, the force of infection in group $i$ combines prevalence in **every** group $j$, weighted by contacts:
+
+$$
+\lambda_i = q \sum_j C_{ij} \frac{I_j}{N_j}
+$$
+
+![Each age group $k$ has its own $S_k$, $I_k$, $R_k$; $\lambda_k$ combines prevalence across all groups via row $k$ of $C$.](../images/age_structured.svg){.diagram fig-align="center" width="85%"}
+
+## The model as a function (same recipe as Day 3–5)
+
+```{r}
+#| echo: true
+#| eval: false
+sir_age <- function(time, state, parms) {
+  S <- state[1:n]; I <- state[(n + 1):(2 * n)]; R <- state[(2 * n + 1):(3 * n)]
+  prevalence <- I / parms$N                               # proportion infectious, each age group
+  lambda <- parms$q * as.vector(parms$C %*% prevalence)    # q * sum_j C[i,j] * I_j/N_j
+  dS <- -lambda * S
+  dI <-  lambda * S - I / parms$D
+  dR <-  I / parms$D
+  list(c(dS, dI, dR))
+}
+```
+
+16 five-year age groups; $q$ (transmission probability per contact) calibrated so that $R_0$ = 15 (measles)
+
+## Measles introduced by age group
+
+```{r}
+#| fig-height: 3.8
+scen <- bind_rows(`60% immune` = run_measles(0.6), `90% immune` = run_measles(0.9), .id = "children")
+ggplot(scen, aes(age, attack_rate, fill = children)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Age group (years)", y = "Proportion infected", fill = "Children <15y immune") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+Children under 15 years: 95% of adults assumed immune; 10 initial cases aged 5–9 years
+
+## The next-generation matrix
+
+In an age-structured model, $R_0$ is **not** a single product $\beta D$ — it is the dominant eigenvalue of the **next-generation matrix** $K$:
+
+$$
+K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
+$$
+
+- $K_{ij}$: expected infections in group $i$ caused by one infectious individual in group $j$, fully susceptible population
+- The dominant **eigenvalue** of $K$ is $R_0$ [@diekmann2010]; the eigenvector gives the **age distribution** of early infections
+
+```{r}
+#| echo: true
+K <- q * D * C * outer(N_age, N_age, "/")
+max(Re(eigen(K)$values))
+```
+
+## From age groups to places
+
+The same logic extends to **geography**: replace age groups by districts or health zones, and the contact matrix by a **mobility matrix** (travel surveys, mobile-phone data).
+
+::: key
+The dominant eigenvalue of this spatial next-generation matrix is again $R_0$; its eigenvector gives the expected distribution of early cases across **locations** instead of age groups.
+:::
+
+This metapopulation extension, with a real example, is taken up in the Day 7 case study.
+
+## Seasonality: a worked model
+
+Day 5 introduced seasonality conceptually (@sec-ext-seasonal) — a mechanism that sustains recurrent epidemics. A simple representation: a **seasonally forced** transmission rate
+
+$$
+\beta(t) = \beta_0 \left(1 + a \cos\left(\frac{2\pi (t - \phi)}{365}\right)\right)
+$$
+
+- $a$: amplitude (0 = no seasonality) · $\phi$: day of peak transmission
+
+## Seasonal forcing sustains annual epidemics
+
+```{r}
+#| fig-height: 3.4
+sirs_seasonal <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    beta <- beta0 * (1 + a * cos(2 * pi * (time - phi) / 365))
+    list(c(-beta * S * I / N + omega * R, beta * S * I / N - gamma * I, gamma * I - omega * R))
+  })
+}
+seas <- map_dfr(c(0, 0.3), function(a) {
+  ode(c(S = 99990, I = 10, R = 0), seq(0, 8 * 365, 2), sirs_seasonal,
+      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 0)) |>
+    as.data.frame() |> mutate(seasonality = paste("a =", a))
+})
+ggplot(seas, aes(time / 365, I, colour = seasonality)) +
+  geom_line() +
+  labs(x = "Years", y = "Infectious persons", colour = NULL)
+```
+
+Without forcing ($a=0$): damped oscillations to equilibrium (Day 5). With forcing ($a=0.3$): **persistent** annual epidemics
+
+## Summary
+
+- Age-structured models need a contact matrix — who mixes with whom — not just overall contact rates
+- The next-generation matrix gives $R_0$ (its dominant eigenvalue) and the age (or spatial) distribution of early cases (its eigenvector)
+- The same eigenvalue logic extends from age groups to geographic patches via a mobility matrix
+- Seasonal forcing of $\beta(t)$ turns damped oscillations into persistent annual epidemics
+
+## Practical: age-structured and seasonal models {.practical-slide}
+
+::: {.practical}
+**Age-structured and seasonal models**
+
+- Which age groups contribute most measles cases, and why? Compare Ethiopia and Mozambique contact matrices (Exercise 6.8)
+- A school closure: effect on $R_0$ and on cases, by age group (Exercise 6.9)
+- Seasonal forcing: amplitude, regularity and timing of annual epidemics (Exercise 6.10)
+
+Course book: Practical "Age-structured and seasonal models" (Exercises 6.8–6.10)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::

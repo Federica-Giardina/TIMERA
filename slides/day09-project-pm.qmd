@@ -1,0 +1,170 @@
+---
+title: "Designing a modelling project"
+subtitle: "Module 1 · Day 9 · Afternoon"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| Lecture 1 (morning) | The question and the model structure |
+| Practical 1 (morning) | Project work: question, flow diagram and data |
+| **Lecture 2** | Data, parameters, analysis plan and the mentoring scheme |
+| **Practical 2** | Project work: parameter table and first implementation |
+
+Course book: Chapter "Designing a modelling project"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Formulate a policy-relevant question that can be addressed with a model.
+2. Select a model structure appropriate to the question, the disease and the available data.
+3. Identify data sources and parameter values, and document them in a parameter table.
+4. Implement and verify a first version of the model in R.
+5. Present a project proposal concisely and provide structured feedback on the proposals of others.
+6. Describe the roles of the primary modelling mentor and the secondary programme/policy mentor during the project.
+
+[This afternoon covers objectives 3–6; objectives 1–2 were this morning.]{.small}
+
+# Lecture 2 — Data, parameters, analysis plan and mentoring
+
+## From question and structure to a working model
+
+This morning: **what** to ask and **which structure** to use. This afternoon: the practical steps that turn a flow diagram into a running, documented analysis — plus the support available throughout.
+
+## Data sources
+
+| Source | Content | Use |
+|---|---|---|
+| National surveillance (IDSR, DHIS2) | weekly cases/deaths by district | fitting, $R_t$, validation |
+| Outbreak line lists | onset, report, outcome dates | epidemic curves, delays, serial interval |
+| DHS, MICS surveys | vaccination coverage, bed-net use | intervention coverage |
+| Serological surveys | immunity by age | initial conditions, force of infection |
+| Census, WorldPop, UN WPP | population by age, area | population size, births |
+| Contact matrices [@prem2017] | contacts by age | age-structured models (Day 6) |
+| Literature, `epiparameter` | natural history parameters | parameter values |
+| WUENIC | national coverage | vaccination scenarios |
+
+## The parameter table
+
+All parameters are documented **before** implementation — this is what makes assumptions transparent and feeds the sensitivity analysis (Module 2):
+
+| Parameter | Symbol | Value | Range | Unit | Source |
+|---|---|---|---|---|---|
+| Latent period | $1/\sigma$ | 10 | 8–12 | days | literature |
+| Infectious period | $1/\gamma$ | 8 | 6–10 | days | literature |
+| $R_0$ | $R_0$ | 15 | 12–18 | — | literature |
+| Vaccine effectiveness | $VE$ | 0.85 | 0.80–0.93 | — | literature |
+| Routine coverage (MCV1) | $v$ | 0.70 | 0.60–0.80 | — | DHS |
+| Population size | $N$ | 250,000 | — | persons | census |
+
+[Illustrative values for a measles model; must be verified for your own setting.]{.small}
+
+## Where do parameter values come from?
+
+In decreasing order of preference for the local context:
+
+1. **Local data** (surveys, line lists, surveillance)
+2. **Estimation by fitting** the model to local data (Day 6)
+3. **Published literature**, preferably from comparable settings
+
+The **range** feeds the sensitivity analysis (Module 2)
+
+## The analysis plan
+
+1. **Implement** and **check** the model
+2. **Calibrate** to data, or justify literature values (Day 6)
+3. **Validate** against data not used for calibration
+4. **Scenarios** versus a counterfactual
+5. **Sensitivity and uncertainty** analysis
+6. **Communicate** to decision-makers
+
+## Checks of a first implementation
+
+- No negative compartments
+- Population size constant (closed models)
+- $R_0$ from the parameters consistent with the simulated growth
+- $R_0 < 1$ → no epidemic
+- Results plausible compared with data
+
+::: key
+These are the same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards — now make them explicit for your own model.
+:::
+
+## Presenting the project proposal (Day 10)
+
+**5 minutes, 5 slides**
+
+1. Problem and decision
+2. Question (one sentence, using this morning's elements)
+3. Model: flow diagram and assumptions
+4. Data available and still needed
+5. Expected outputs and timeline
+
+## Giving feedback
+
+- Is the question clear and relevant to a decision?
+- Is the model structure appropriate — neither too simple nor unnecessarily complex?
+- Are the data sufficient and available in time?
+- Is the plan feasible?
+
+::: {.key}
+At least one strength and one suggestion for improvement.
+:::
+
+## Examples of project topics
+
+- **Cholera, Mozambique**: timing of reactive OCV campaigns after cyclone-associated outbreaks (SIWR model, Day 7)
+- **Malaria, Ethiopia**: combining IRS and ITNs in a highland district with seasonal transmission (Ross–Macdonald, Day 7)
+- **Measles, Ethiopia/Nigeria**: immunity gap and the case for a catch-up campaign (Day 5, Day 6)
+- **Tuberculosis**: active case finding among household contacts (Day 8)
+- **RSV**: maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations
+- **Ebola/Marburg**: probability that an imported case causes an outbreak, and faster isolation (Module 2, stochastic models)
+
+## The mentoring scheme
+
+From today, each fellow (or group) has **two mentors** with complementary roles, for the duration of the project:
+
+- **Primary modelling mentor**: guides the modelling question, method, assumptions, code, model fitting or calibration, diagnostics, uncertainty, scenarios, interpretation and reproducibility
+- **Secondary programme/policy mentor**: strengthens disease, surveillance and health-system relevance; supports feasible intervention interpretation, stakeholder engagement and policy communication
+
+## Using both mentors well
+
+- The two roles are **deliberately distinct**: one ensures the model is built, fitted and interpreted correctly; the other ensures the question, interventions and communication stay grounded in the real disease programme and health system
+- Involve **both** from Step 1 (question formulation) onward — not only at the end
+- **Raise disagreements explicitly**: a gap between the modelling view and the programme view often reveals an assumption worth revisiting
+
+::: key
+A disagreement between your two mentors is not a problem to smooth over — it is useful information about your model.
+:::
+
+## Summary
+
+- Data sources range from local surveillance to global parameter databases; prefer local data, then fitting, then literature
+- Document every parameter, with a range, before implementing
+- The analysis plan runs from implementation checks to communication
+- Two mentors, two distinct roles — involve both from the start, and surface disagreements between them
+
+## Practical: parameter table and first implementation {.practical-slide}
+
+::: {.practical}
+**Project work: parameter table and first implementation**
+
+- Complete the parameter table (Exercise 8.5)
+- Implement the model with the template script and perform the checks (Exercise 8.6)
+- Prepare the five slides for Day 10 (Exercise 8.7)
+
+Course book: Practical "Parameter table and first implementation" (Exercises 8.5–8.7)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::

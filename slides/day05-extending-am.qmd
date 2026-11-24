@@ -1,0 +1,225 @@
+---
+title: "Extending simple models"
+subtitle: "Module 1 · Day 5 · Morning — latency, demography and vaccination"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+seir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + R
+    list(c(-beta * S * I / N, beta * S * I / N - sigma * E, sigma * E - gamma * I, gamma * I))
+  })
+}
+sir_demog <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    lambda <- beta * (I + iota) / N
+    list(c(mu * N - lambda * S - mu * S, lambda * S - (gamma + mu) * I, gamma * I - mu * R))
+  })
+}
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Latency, an external reservoir, demography and seasonality |
+| **Practical 1** | SEIR, SEIRD and endemic dynamics |
+| Lecture 2 (afternoon) | Waning immunity and vaccination |
+| Practical 2 (afternoon) | Vaccination programmes and age shifts |
+
+Course book: Chapter "Extending simple models"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Translate a verbal description of a disease into a flow diagram and a system of equations.
+2. Add a latent (exposed) compartment to a model and explain its effect on epidemic dynamics.
+3. Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).
+4. Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.
+5. Add waning immunity (SIRS model) and describe its consequences.
+6. Model routine vaccination of newborns and explain the "honeymoon period" that follows the introduction of vaccination.
+7. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
+
+[This morning covers objectives 1–4; objectives 5–7 are this afternoon.]{.small}
+
+# Lecture 1 — Latency, an external reservoir, demography and seasonality
+
+## From SIR to a whole family of models
+
+- Day 4: the SIR model, with six explicit assumptions
+- Today and tomorrow: relax those assumptions **one at a time**
+  - infectiousness not immediate → **latency** (today)
+  - no external reservoir → an **external force of infection** (today)
+  - no births/deaths → **demography** (today)
+  - constant transmission → **seasonality** (today, a first look; Day 6 in full)
+  - lifelong immunity → **waning immunity** (this afternoon)
+
+## Building a compartmental model in four steps
+
+1. **States** relevant to transmission (susceptible, latent, infectious, immune, vaccinated…)
+2. **Flows** between states (arrows)
+3. **Rates**: per capita rate × number in the compartment of origin
+4. **Equations**: inflows − outflows, one per compartment
+
+::: {.key}
+Draw the diagram **before** writing equations or code. This is the same four-step recipe behind every model built so far.
+:::
+
+## The SEIR model
+
+![](../images/seir.svg){.diagram fig-align="center" width="90%"}
+
+$$
+\frac{dE}{dt} = \beta \frac{S I}{N} - \sigma E \qquad \frac{dI}{dt} = \sigma E - \gamma I
+$$
+
+- Mean latent period $1/\sigma$
+- $R_0 = \beta/\gamma$ is **unchanged** (if no one dies during latency)
+
+## Effect of the latent period
+
+```{r}
+times <- 0:200
+both <- bind_rows(
+  SIR = ode(c(S = 9999, I = 1, R = 0), times, sir_model, c(beta = 0.6, gamma = 0.2)) |> as.data.frame(),
+  SEIR = ode(c(S = 9999, E = 0, I = 1, R = 0), times, seir_model,
+             c(beta = 0.6, sigma = 0.2, gamma = 0.2)) |> as.data.frame(),
+  .id = "model")
+pA <- ggplot(both, aes(time, I, colour = model)) + geom_line(linewidth = 1.2) +
+  labs(x = "Day", y = "Infectious", colour = NULL)
+pB <- ggplot(both, aes(time, R / 1e4, colour = model)) + geom_line(linewidth = 1.2) +
+  scale_y_continuous(labels = scales::percent) + labs(x = "Day", y = "Cumulative infected", colour = NULL)
+patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bottom")
+```
+
+**Slower**, **lower** peak — **same** final size
+
+## Why the latent period matters
+
+- The observed **growth rate** depends on $R_0$ **and** the generation interval
+  - same growth rate ≠ same $R_0$ (Day 6)
+- The latent period is a **window for contact tracing and quarantine**
+  - quarantine of contacts prevents onward transmission before infectiousness starts
+- Example: Ebola virus disease — latent period ≈ 9 days, quarantine of 21 days
+
+## Not every infection is sustained by people alone
+
+- SEIR (and SIR) assume transmission is **entirely** human-to-human
+- Some infections are maintained, wholly or partly, by an **external reservoir**: an animal host, a vector, or the environment (Day 7)
+- Example: **Lassa fever** — endemic in West Africa, reservoir in rodents of the genus *Mastomys* [@loiacono2015]
+
+## An external force of infection: Lassa fever
+
+Transmission to humans occurs mainly through contact with rodent excreta or secretions; limited secondary human-to-human transmission then occurs in households and health facilities, and accounts for only a minority of cases [@loiacono2015]. A constant (or seasonal) **external force of infection** $\lambda_{res}$ is added to the human-to-human term:
+
+$$
+\frac{dS}{dt} = -\left(\beta \frac{I}{N} + \lambda_{res}\right) S, \qquad
+\frac{dE}{dt} = \left(\beta \frac{I}{N} + \lambda_{res}\right) S - \sigma E
+$$
+
+## Implications of a reservoir term
+
+- Cases can continue through repeated spillover **even where** human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$)
+- A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (@sec-outbreaks)
+
+::: key
+Interventions that act only on human contacts — isolation, contact tracing — cannot eliminate a reservoir-sustained infection. Rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
+:::
+
+## Adding births and deaths: flow diagram
+
+![](../images/sir_demog.svg){.diagram fig-align="center" width="80%"}
+
+- Births at rate $\mu N$ enter S; deaths at rate $\mu$ from every compartment
+- Population size constant: births = deaths
+
+## Adding births and deaths: equations
+
+$$
+\begin{aligned}
+\frac{dS}{dt} &= \mu N - \beta \frac{S I}{N} - \mu S \\
+\frac{dI}{dt} &= \beta \frac{S I}{N} - (\gamma + \mu) I \\
+\frac{dR}{dt} &= \gamma I - \mu R
+\end{aligned}
+$$
+
+- Life expectancy $L = 1/\mu$; $R_0 = \beta/(\gamma + \mu)$
+- Births **replenish** the susceptible population
+
+## Endemic dynamics: measles
+
+```{r}
+gamma <- 1 / 7; mu <- 1 / (50 * 365); R0 <- 15
+parms <- c(beta = R0 * (gamma + mu), gamma = gamma, mu = mu, iota = 0.1)
+endemic <- ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, parms) |>
+  as.data.frame()
+ggplot(endemic, aes(time / 365, I)) +
+  geom_line(colour = "#D55E00", linewidth = 0.9) +
+  scale_y_log10(labels = scales::comma) +
+  labs(x = "Years", y = "Infectious (log scale)")
+```
+
+Recurrent epidemics every ≈ 1.5–2 years; endemic equilibrium $S^*/N = 1/R_0$ — but the oscillations **damp out** over time in this model
+
+## Why don't real epidemics damp out?
+
+Two mechanisms sustain recurrent epidemics in **real** populations, rather than the single damped epidemic above:
+
+- **Seasonality**: the transmission rate itself varies over the year — school terms (measles, influenza), rainfall (malaria, cholera), the dry season (meningitis belt), cold/rainy seasons (RSV). A periodically forced transmission rate keeps perturbing the system, preventing it from settling at equilibrium.
+- **Stochastic effects**: chance variation in who infects whom, especially important when few people are infectious (Module 2)
+
+::: key
+Seasonality is developed further, with a worked seasonally-forced model, on Day 6 (@sec-ar-seasonality).
+:::
+
+## The mean age at infection
+
+At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$:
+
+$$
+A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
+$$
+
+| Infection | $R_0$ | Mean age at infection ($L$ = 60 years) |
+|---|---|---|
+| Measles | 15 | ≈ 4 years |
+| Rubella | 6 | ≈ 12 years |
+| Mumps | 5 | ≈ 15 years |
+
+- Conversely, from serology: $R_0 \approx 1 + L/A$
+
+## Summary
+
+- Four steps: states → flows → rates → equations
+- Latency slows the epidemic; same $R_0$ and final size
+- A reservoir-sustained infection (Lassa fever) needs interventions beyond isolating human cases
+- Births make infections **endemic**, with recurrent — but, in this simple model, damped — epidemics
+- Seasonality and chance are what sustain real recurrent epidemics
+- Mean age at infection ≈ $L/(R_0 - 1)$
+
+## Practical: SEIR, SEIRD and endemic dynamics {.practical-slide}
+
+::: {.practical}
+**SEIR, SEIRD and endemic dynamics**
+
+- Latent period and speed of growth
+- An SEIRD model for cholera (code provided): test different CFRs and interpret
+- Endemic measles: inter-epidemic interval, young populations
+
+Course book: Practical "SEIR, SEIRD and endemic dynamics" (Exercises 5.1–5.3)
+:::
+
+## This afternoon
+
+- **Lecture 2**: waning immunity, routine vaccination, the honeymoon period
+- **Practical 2**: vaccination programmes, catch-up campaigns and the shift in the age at infection
+
+## References {.smaller}
+
+::: {#refs}
+:::

@@ -5,16 +5,17 @@
 ```{r}
 #| include: false
 source("_common.R")
+library(tidyverse)   # loaded here for the hidden figures of this chapter; shown again below
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 1 · [Slides](slides/day01-introduction.html)
+## Teaching plan — Day 1 · [Slides: morning](slides/day01-introduction-am.html) · [afternoon](slides/day01-introduction-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h) | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
-| Practical 1 | Describing historical outbreaks in R (@sec-intro-p1) |
+| Introductions | Round of introductions: each participant presents themselves and a preliminary modelling question (@sec-intro-intros) |
 | Lecture 2 (1 h) | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
-| Practical 2 | Generations of infection and the reproduction number (@sec-intro-p2) |
+| Practical (afternoon) | Historical outbreaks and the reproduction number (@sec-intro-p1) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -24,15 +25,11 @@ By the end of this chapter, participants should be able to:
 1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
 2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
 3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
-4. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
-5. Describe the modelling cycle and the principal limitations of models.
-6. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
+4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
+5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
+6. Describe the modelling cycle and the principal limitations of models.
+7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
 :::
-
-```{r}
-library(tidyverse)
-library(outbreaks)
-```
 
 ::: {.session-marker}
 Lecture 1 — Why model infectious diseases?
@@ -95,109 +92,19 @@ The following studies illustrate the four purposes of modelling in African setti
 - **Malaria (evaluation of interventions).** @griffin2010 used a detailed transmission model to evaluate combinations of insecticide-treated nets, indoor residual spraying, mass treatment and other interventions across African transmission settings (@sec-case-malaria).
 
 ::: {.session-marker}
-Practical session 1
+Introductions
 :::
 
-## Practical: describing historical outbreaks {#sec-intro-p1}
+## Round of introductions {#sec-intro-intros}
 
-### Setting up an R project for the course
+Before the first lecture on quantities and models, each participant presents themselves briefly to the group.
 
-All practical work of the course is organised in a single **RStudio Project**, so that scripts, data and results are stored together and file paths work on every computer:
-
-1. In RStudio, choose *File → New Project → New Directory → New Project*, name the project (e.g. `TIMERA_module1`) and choose a location on the computer.
-2. Within the project folder, create three sub-folders: `data/` (data files, never modified by hand), `R/` (scripts) and `output/` (figures and tables).
-3. For each day, create a new script in `R/` (*File → New File → R Script*), e.g. `R/day1_historical_outbreaks.R`, and begin it with a short header stating its purpose, the author and the date.
-4. Open the project at the start of each session by double-clicking the `.Rproj` file, or with *File → Open Project*.
-
-Raw data are never modified: all cleaning steps are carried out in scripts, so that the analysis can be repeated by another person — or by the same person months later — with identical results.
-
-### Historical outbreak datasets
-
-The first practical session introduces three historical outbreak datasets that are used throughout Module 1, and relates their description to the concepts of the lecture. The datasets are provided by the `outbreaks` package:
-
-| Dataset | Content |
-|---|---|
-| `influenza_england_1978_school` | daily number of boys confined to bed during an influenza outbreak in a boarding school of 763 pupils, 1978 |
-| `measles_hagelloch_1861` | line list of 188 measles cases in the village of Hagelloch, Germany, 1861, including the presumed infector of each case |
-| `ebola_sierraleone_2014` | line list of Ebola virus disease cases in Sierra Leone, 2014 |
-
-The Hagelloch dataset records, for each case, the case from whom the infection was most probably acquired (`infector`). The number of secondary cases generated by each case — its **offspring** — can therefore be counted directly:
-
-```{r}
-hagelloch <- measles_hagelloch_1861
-offspring <- hagelloch |>
-  select(case_ID) |>
-  left_join(count(hagelloch, infector, name = "secondary_cases"),
-            by = c("case_ID" = "infector")) |>
-  mutate(secondary_cases = replace_na(secondary_cases, 0))
-
-mean(offspring$secondary_cases)                 # mean number of secondary cases per case
-mean(offspring$secondary_cases == 0)            # proportion of cases that infected no one
-```
-
-```{r}
-#| label: fig-offspring-hagelloch
-#| echo: false
-#| fig-height: 3
-#| fig-cap: "Number of secondary cases attributed to each case in the measles outbreak of Hagelloch, 1861 (data from the R package `outbreaks`)."
-ggplot(offspring, aes(secondary_cases)) +
-  geom_bar(fill = "#0072B2") +
-  labs(x = "Number of secondary cases", y = "Number of cases")
-```
-
-The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines; the reproduction number was higher at the start, when most children were susceptible, and lower at the end. The distribution is highly variable: most cases infected no one, whereas a few infected many — a phenomenon known as superspreading (@sec-stochastic).
-
-::: {.callout-tip icon="false"}
-## Exercise 1.1 — Influenza in a boarding school
-1. Load `influenza_england_1978_school` and calculate the attack rate (the maximum cumulative number of boys confined to bed is not directly available; use the 512 boys reported in the original publication).
-2. Plot the number of boys confined to bed by day. On which day was the peak? How long did the outbreak last?
-3. The number of boys confined to bed is a *prevalence*. Explain why it differs from the daily *incidence*, and what additional information would be needed to calculate incidence.
+::: {.callout-note icon="false"}
+## Instructions
+Please plan to provide a short introduction (maximum of 5 minutes, or 3 slides). Tell the group your name, where you are from, where you work, and what type of modelling question you are interested in exploring after the workshop. A preliminary idea is fine, and it may change as the workshop progresses.
 :::
 
-::: {.callout-tip icon="false"}
-## Exercise 1.2 — Measles in Hagelloch
-1. Construct the daily epidemic curve by date of prodrome, and an epidemic curve stratified by school class (`class`).
-2. Calculate the median age of cases and the number of cases by age group (0–4, 5–9, 10–14 years).
-3. Calculate the interval between the onset of prodrome and the onset of rash (`date_of_rash`). What does this interval represent in terms of natural history?
-4. Calculate the mean number of secondary cases per case separately for cases with prodrome before and after 30 November 1861. Interpret the difference.
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 1.3 — Ebola virus disease in Sierra Leone
-1. Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of onset, and the curve for the three districts with the largest number of cases.
-2. Display the weekly number of cases on a logarithmic scale (`scale_y_log10()`). Over which period does the epidemic appear to grow exponentially?
-:::
-
-::: {.callout-note collapse="true"}
-## Solutions (selected)
-
-```{r}
-school <- influenza_england_1978_school
-512 / 763                                           # attack rate
-school$date[which.max(school$in_bed)]               # day of the peak
-
-hagelloch |>
-  mutate(age_group = cut(age, c(0, 5, 10, 15), right = FALSE,
-                         labels = c("0-4", "5-9", "10-14"))) |>
-  count(age_group)
-
-summary(as.numeric(hagelloch$date_of_rash - hagelloch$date_of_prodrome))
-
-offspring |>
-  left_join(select(hagelloch, case_ID, date_of_prodrome), by = "case_ID") |>
-  group_by(early = date_of_prodrome < as.Date("1861-11-30")) |>
-  summarise(cases = n(), mean_secondary = mean(secondary_cases))
-
-ebola_sierraleone_2014 |>
-  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
-  count(week) |>
-  ggplot(aes(week, n)) +
-  geom_col() +
-  scale_y_log10() +
-  labs(x = "Week of onset", y = "Cases (log scale)")
-```
-The interval from prodrome to rash (median 4 days) is part of the symptomatic period; measles cases are infectious from about four days before to four days after the onset of rash. Cases with an early onset infected on average more children than later cases, because the number of susceptible children declined during the outbreak.
-:::
+This preliminary idea is a first, informal step towards the project question formulated on Day 9 (@sec-project-design); it is not a commitment.
 
 ::: {.session-marker}
 Lecture 2 — Key quantities and types of models
@@ -254,12 +161,6 @@ $$
 R_0 = \underbrace{c}_{\text{contacts per day}} \times \underbrace{p}_{\text{probability of transmission per contact}} \times \underbrace{D}_{\text{duration of infectiousness (days)}}
 $$
 
-This decomposition is useful because each factor corresponds to a class of interventions:
-
-- **reduction of contacts** $c$: isolation, quarantine, school closure, safe burials;
-- **reduction of the probability of transmission per contact** $p$: condoms, face masks, insecticide-treated nets, hand hygiene, water treatment;
-- **reduction of the duration of infectiousness** $D$: early diagnosis and treatment (e.g. tuberculosis, malaria), active case finding.
-
 The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average number of secondary cases per case at time $t$, when part of the population is immune and control measures may be in place. The epidemic grows if $R_t > 1$ and declines if $R_t < 1$. If a proportion $s$ of the population is susceptible and mixing is random, $R_t = R_0 \, s$.
 
 : Approximate basic reproduction numbers and generation times. Values vary between settings and studies [@anderson1991; @vynnycky2010]. {#tbl-R0}
@@ -276,6 +177,25 @@ The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average 
 | Ebola virus disease | 1.5–2.5 | 15 |
 | Pandemic influenza | 1.4–2 | 3 |
 | Seasonal influenza | 1.2–1.5 | 3 |
+
+### Interventions and control {#sec-intro-interventions}
+
+A public health **intervention** acts on transmission by modifying one or more of the quantities that determine $R_0$ or $R_t$, or by moving individuals directly between compartments. Classifying an intervention by the parameter or compartment it acts on clarifies which model structure is needed to evaluate it, and is used throughout this course to organise disease-specific interventions:
+
+| Mechanism | Model effect | Examples |
+|---|---|---|
+| Reduce **contacts** $c$ | lowers the transmission rate $\beta = cp$ (@sec-sir) | isolation, quarantine, school closure, safe burials |
+| Reduce the **probability of transmission per contact** $p$ | lowers $\beta$ | condoms, face masks, insecticide-treated nets, hand hygiene, water treatment |
+| Reduce the **duration of infectiousness** $D$ | shortens time spent in I | early diagnosis and treatment, active case finding |
+| Move individuals from **S directly to R**, or reduce susceptibility | shrinks the pool available to infect | vaccination (@sec-ext-vacc) |
+| Reduce exposure to an **external reservoir** | lowers a reservoir-driven force of infection | vector control (@sec-case-malaria), water, sanitation and hygiene (@sec-adding-realism), rodent control (@sec-ext-lassa) |
+
+Two further distinctions are used throughout the course when interventions are evaluated with a model:
+
+- **Direct versus indirect effects.** An intervention protects not only the individuals who receive it but, by reducing transmission, others as well (**herd protection**, @sec-intro-distinctive). The population-level impact is therefore generally larger than the sum of the individual effects, and depends on **coverage**: the critical coverage needed to interrupt transmission is developed in @sec-ext-vacc.
+- **Control, elimination and eradication.** *Control* reduces incidence or mortality to an acceptable level without necessarily stopping transmission; *elimination* reduces incidence to zero in a defined area, though transmission may resume if the intervention is relaxed; *eradication* is the permanent, worldwide interruption of transmission (achieved only for smallpox in humans, and for rinderpest in livestock). Which of these is achievable depends on whether $R_t$ can be brought, and held, below 1.
+
+Interventions are evaluated throughout the course by comparing a scenario with the intervention to a **counterfactual** without it, as in the Ebola treatment-bed example above (@sec-intro-examples) and in the TIMERA project (@sec-project-design).
 
 ### Generations of infection
 
@@ -316,12 +236,93 @@ The validity of model results depends on the underlying assumptions and data. Co
 - **Structural uncertainty**: alternative plausible model structures may yield different conclusions. Assumptions should be stated explicitly and, where possible, alternative structures should be compared.
 
 ::: {.session-marker}
-Practical session 2
+Practical (afternoon)
 :::
 
-## Practical: generations of infection and the reproduction number {#sec-intro-p2}
+## Practical: historical outbreaks and the reproduction number {#sec-intro-p1}
 
-The second practical session uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which eventually halts every epidemic, is added to this model on Day 3 (@sec-reed-frost). In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
+This practical session, shortened to fit a single afternoon, combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.
+
+### Setting up an R project for the course
+
+All practical work of the course is organised in a single **RStudio Project**, so that scripts, data and results are stored together and file paths work on every computer:
+
+1. In RStudio, choose *File → New Project → New Directory → New Project*, name the project (e.g. `TIMERA_module1`) and choose a location on the computer.
+2. Within the project folder, create three sub-folders: `data/` (data files, never modified by hand), `R/` (scripts) and `output/` (figures and tables).
+3. For each day, create a new script in `R/` (*File → New File → R Script*), e.g. `R/day1_historical_outbreaks.R`, and begin it with a short header stating its purpose, the author and the date.
+4. Open the project at the start of each session by double-clicking the `.Rproj` file, or with *File → Open Project*.
+
+Raw data are never modified: all cleaning steps are carried out in scripts, so that the analysis can be repeated by another person — or by the same person months later — with identical results.
+
+### Historical outbreak datasets
+
+This practical uses three historical outbreak datasets that are used throughout Module 1, and relates their description to the concepts of the lecture. The datasets are provided by the `outbreaks` package:
+
+| Dataset | Content |
+|---|---|
+| `influenza_england_1978_school` | daily number of boys confined to bed during an influenza outbreak in a boarding school of 763 pupils, 1978 |
+| `measles_hagelloch_1861` | line list of 188 measles cases in the village of Hagelloch, Germany, 1861, including the presumed infector of each case |
+| `ebola_sierraleone_2014` | line list of Ebola virus disease cases in Sierra Leone, 2014 |
+
+These three datasets are provided by the `outbreaks` package, alongside the `tidyverse` used to manipulate them throughout this book. The Hagelloch dataset records, for each case, the case from whom the infection was most probably acquired (`infector`). The number of secondary cases generated by each case — its **offspring** — can therefore be counted directly:
+
+```{r}
+library(tidyverse)
+library(outbreaks)
+
+hagelloch <- measles_hagelloch_1861
+offspring <- hagelloch |>
+  select(case_ID) |>
+  left_join(count(hagelloch, infector, name = "secondary_cases"),
+            by = c("case_ID" = "infector")) |>
+  mutate(secondary_cases = replace_na(secondary_cases, 0))
+
+mean(offspring$secondary_cases)                 # mean number of secondary cases per case
+mean(offspring$secondary_cases == 0)            # proportion of cases that infected no one
+```
+
+```{r}
+#| label: fig-offspring-hagelloch
+#| echo: false
+#| fig-height: 3
+#| fig-cap: "Number of secondary cases attributed to each case in the measles outbreak of Hagelloch, 1861 (data from the R package `outbreaks`)."
+ggplot(offspring, aes(secondary_cases)) +
+  geom_bar(fill = "#0072B2") +
+  labs(x = "Number of secondary cases", y = "Number of cases")
+```
+
+The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines; the reproduction number was higher at the start, when most children were susceptible, and lower at the end. The distribution is highly variable: most cases infected no one, whereas a few infected many — a phenomenon known as superspreading (@sec-stochastic).
+
+::: {.callout-tip icon="false"}
+## Exercise 1.1 — Influenza in a boarding school
+1. Load `influenza_england_1978_school` and calculate the attack rate (the maximum cumulative number of boys confined to bed is not directly available; use the 512 boys reported in the original publication).
+2. Plot the number of boys confined to bed by day. On which day was the peak?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 1.2 — Ebola virus disease in Sierra Leone
+Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of onset, displayed on a logarithmic scale (`scale_y_log10()`). Over which period does the epidemic appear to grow exponentially?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (selected)
+
+```{r}
+school <- influenza_england_1978_school
+512 / 763                                           # attack rate
+school$date[which.max(school$in_bed)]               # day of the peak
+
+ebola_sierraleone_2014 |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week) |>
+  ggplot(aes(week, n)) +
+  geom_col() +
+  scale_y_log10() +
+  labs(x = "Week of onset", y = "Cases (log scale)")
+```
+:::
+
+The second half of the practical uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which eventually halts every epidemic, is added to this model on Day 3 (@sec-reed-frost). In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
 
 ```{r}
 generations <- function(R, n_gen = 10, I0 = 1) {
@@ -333,34 +334,52 @@ bind_rows(lapply(c(0.8, 1, 1.5, 2.5), function(R) generations(R) |> mutate(R = R
 ```
 
 ::: {.callout-tip icon="false"}
-## Exercise 1.4 — The components of R0
+## Exercise 1.3 — The components of R0 and the speed of epidemics
 In a given population, each person has on average 10 contacts per day, the probability of transmission per contact is 2%, and infected persons remain infectious for 7 days.
 
 1. Calculate $R_0$.
 2. An intervention halves the number of contacts. Calculate the reproduction number under the intervention. Will the epidemic grow?
-3. Which reduction in the duration of infectiousness (e.g. through earlier isolation) would be required to bring $R$ below 1 without reducing contacts?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 1.5 — Speed of epidemics
-1. Using `generations()`, determine how many generations are needed to exceed 1,000 cases from a single case for $R$ = 1.5 and $R$ = 2.5.
-2. Convert the number of generations into days for influenza ($T_g$ = 3 days) and Ebola virus disease ($T_g$ = 15 days) with $R$ = 1.5.
+3. With $R$ = 1.5, convert the number of generations needed to exceed 1,000 cases from a single case into days for influenza ($T_g$ = 3 days) and Ebola virus disease ($T_g$ = 15 days), using `generations()`.
 :::
 
 ::: {.callout-note collapse="true"}
 ## Solutions (selected)
 
 ```{r}
-# Exercise 1.4
+# Exercise 1.3
 10 * 0.02 * 7; 5 * 0.02 * 7
-1 / (10 * 0.02)            # maximum duration (days) for R < 1
 
-# Exercise 1.5
-sapply(c(1.5, 2.5), function(R) ceiling(log(1000) / log(R)))
-ceiling(log(1000) / log(1.5)) * c(influenza = 3, ebola = 15)
-
+n_gen <- ceiling(log(1000) / log(1.5))
+n_gen * c(influenza = 3, ebola = 15)
 ```
-The number of generations needed to reach 1,000 cases is similar for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
+The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 1.4 (bonus) — Measles in Hagelloch
+1. Construct the daily epidemic curve by date of prodrome, and an epidemic curve stratified by school class (`class`).
+2. Calculate the median age of cases and the number of cases by age group (0–4, 5–9, 10–14 years).
+3. Calculate the interval between the onset of prodrome and the onset of rash (`date_of_rash`). What does this interval represent in terms of natural history?
+4. Calculate the mean number of secondary cases per case separately for cases with prodrome before and after 30 November 1861. Interpret the difference.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 1.4, bonus)
+
+```{r}
+hagelloch |>
+  mutate(age_group = cut(age, c(0, 5, 10, 15), right = FALSE,
+                         labels = c("0-4", "5-9", "10-14"))) |>
+  count(age_group)
+
+summary(as.numeric(hagelloch$date_of_rash - hagelloch$date_of_prodrome))
+
+offspring |>
+  left_join(select(hagelloch, case_ID, date_of_prodrome), by = "case_ID") |>
+  group_by(early = date_of_prodrome < as.Date("1861-11-30")) |>
+  summarise(cases = n(), mean_secondary = mean(secondary_cases))
+```
+The interval from prodrome to rash (median 4 days) is part of the symptomatic period; measles cases are infectious from about four days before to four days after the onset of rash. Cases with an early onset infected on average more children than later cases, because the number of susceptible children declined during the outbreak.
 :::
 
 ## Summary
@@ -368,6 +387,7 @@ The number of generations needed to reach 1,000 cases is similar for both infect
 - Infectious diseases differ from non-communicable diseases because cases generate further cases, which gives rise to non-linear dynamics, indirect effects and thresholds.
 - Transmission models describe the mechanism of spread and allow the exploration of counterfactual scenarios; they have informed the control of Ebola virus disease, meningitis, cholera and malaria in Africa.
 - The decomposition $R_0 = c \times p \times D$ links transmission to interventions; $R_t$ indicates whether an outbreak is growing or declining.
+- Interventions are classified by the parameter or compartment they act on (contacts, transmission probability, duration of infectiousness, susceptibility, an external reservoir); control, elimination and eradication are distinguished by whether $R_t$ is, and remains, below 1.
 - The speed of an epidemic depends on both the reproduction number and the generation time.
 - The simplest model adequate for the question should be preferred, and its assumptions should be stated explicitly.
 

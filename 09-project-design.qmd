@@ -8,12 +8,12 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 9 · [Slides](slides/day09-project.html)
+## Teaching plan — Day 9 · [Slides: morning](slides/day09-project-am.html) · [afternoon](slides/day09-project-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h) | The TIMERA project; formulation of the question; choice of the model structure (@sec-pd-project – @sec-pd-structure) |
 | Practical 1 | Project work: question, flow diagram and exploration of the data (@sec-pd-p1) |
-| Lecture 2 (1 h) | Data sources, parameters, analysis plan, presentation of project proposals (@sec-pd-data – @sec-pd-presenting) |
+| Lecture 2 (1 h) | Data sources, parameters, analysis plan, presentation of project proposals, the mentoring scheme (@sec-pd-data – @sec-pd-mentoring) |
 | Practical 2 | Project work: parameter table, first implementation and preparation of the presentation (@sec-pd-p2) |
 :::
 
@@ -26,6 +26,7 @@ By the end of this chapter, participants should be able to:
 3. Identify data sources and parameter values, and document them in a parameter table.
 4. Implement and verify a first version of the model in R.
 5. Present a project proposal concisely and provide structured feedback on the proposals of others.
+6. Describe the roles of the primary modelling mentor and the secondary programme/policy mentor during the project.
 :::
 
 ::: {.session-marker}
@@ -74,7 +75,7 @@ The **simplest structure adequate for the question** should be selected. The nat
 | The latent period is relevant (e.g. quarantine, timing) | an exposed (E) compartment | @sec-extending |
 | Immunity wanes | a flow from R to S | @sec-extending |
 | The time horizon extends over years | births and deaths | @sec-extending |
-| The intervention targets specific age groups, or contact patterns differ by age | age structure and a contact matrix | @sec-adding-realism |
+| The intervention targets specific age groups, or contact patterns differ by age | age structure and a contact matrix | @sec-ar-age |
 | Transmission occurs through vectors or the environment | vector or environmental compartments | @sec-adding-realism, @sec-case-malaria |
 | The question concerns introductions, small populations or elimination | a stochastic model or branching process | @sec-stochastic |
 | The intervention varies over time | time-varying parameters | @sec-interventions |
@@ -189,10 +190,19 @@ Peer feedback addresses four questions: Is the question clear and relevant to a 
 
 - **Cholera, Mozambique**: impact and timing of reactive oral cholera vaccination campaigns following cyclone-associated outbreaks (SIWR model, @sec-adding-realism).
 - **Malaria, Ethiopia**: effect of combining indoor residual spraying and insecticide-treated nets in a highland district with seasonal transmission (Ross–Macdonald model, @sec-case-malaria).
-- **Measles, Ethiopia or Nigeria**: magnitude of the immunity gap and the need for a catch-up campaign following a period of low coverage (@sec-extending, @sec-adding-realism).
+- **Measles, Ethiopia or Nigeria**: magnitude of the immunity gap and the need for a catch-up campaign following a period of low coverage (@sec-extending, @sec-ar-age).
 - **Tuberculosis**: impact of active case finding among household contacts (@sec-kncv-tb).
 - **RSV**: expected effect of maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations (@sec-case-rsv).
 - **Ebola or Marburg virus disease**: probability that an imported case results in an outbreak, and the effect of more rapid isolation (@sec-stochastic).
+
+## The mentoring scheme {#sec-pd-mentoring}
+
+From Day 9 onward, each fellow (or project group) is supported by two mentors with complementary roles, for the duration of the project:
+
+- **Primary modelling mentor.** Guides the modelling question, method, assumptions, code, model fitting or calibration, diagnostics, uncertainty, scenarios, interpretation and reproducibility.
+- **Secondary programme/policy mentor.** Strengthens disease, surveillance and health-system relevance; supports feasible intervention interpretation, stakeholder engagement and policy communication.
+
+The two roles are deliberately distinct: the primary mentor ensures that the model is built, fitted and interpreted correctly; the secondary mentor ensures that the question, the interventions considered and the final communication remain grounded in the realities of the disease programme and the health system in which the results will be used. Fellows should involve both mentors from the formulation of the question (Step 1) onward, rather than only at the end of the project, and should raise disagreements between the modelling and the programme perspective explicitly, as these often reveal where a model's assumptions need to be revisited.
 
 ::: {.session-marker}
 Practical session 2
@@ -264,3 +274,4 @@ Prepare the five slides of the project proposal for Day 10, and exchange them wi
 - All parameters, their uncertainty and their sources are documented in a parameter table.
 - A first implementation is verified with simple checks before it is used for analysis.
 - The analysis plan covers implementation, calibration, validation, scenarios, sensitivity analysis and communication.
+- A primary modelling mentor and a secondary programme/policy mentor support the project from Day 9 through its completion.

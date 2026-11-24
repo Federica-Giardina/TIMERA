@@ -25,11 +25,6 @@ By the end of this chapter, participants should be able to:
 7. Configure a country file in the Integrated Health Tool and compare the projected impact of programmatic scenarios (@sec-kncv-s5–@sec-kncv-s6).
 :::
 
-```{r}
-library(deSolve)
-library(tidyverse)
-```
-
 ## Natural history and model structure
 
 - After infection with *Mycobacterium tuberculosis*, most individuals control the infection (**latent tuberculosis infection**). A small proportion (approximately 5%) develops active disease within the first one to two years (**fast progression**); thereafter the risk is much lower but persists throughout life (**slow progression** or reactivation) [@menzies2018; @houben2016].
@@ -43,6 +38,9 @@ library(tidyverse)
 Time is measured in **years**.
 
 ```{r}
+library(deSolve)
+library(tidyverse)
+
 tb_model <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
     N <- S + Lf + Ls + I + R

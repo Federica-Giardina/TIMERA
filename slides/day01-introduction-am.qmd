@@ -1,0 +1,185 @@
+---
+title: "Introduction to infectious disease modelling"
+subtitle: "Module 1 · Day 1 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+library(outbreaks)
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Why model infectious diseases? |
+| **Introductions** | Each participant presents themselves (morning) |
+| **Lecture 2** | Key quantities and types of models (afternoon) |
+| Practical | Historical outbreaks and the reproduction number (afternoon) |
+
+Course book: Chapter "Introduction to infectious disease modelling"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
+2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
+3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
+4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
+5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
+6. Describe the modelling cycle and the principal limitations of models.
+7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
+
+[This morning covers objectives 1–2; the rest are covered this afternoon.]{.small}
+
+# Lecture 1 — Why model infectious diseases?
+
+## Welcome to TIMERA
+
+- Ten days, one goal: build the skills to **formulate, implement and interpret** infectious disease transmission models for public health decisions
+- Module 1 (this course): foundations, R, core model structures, a modelling project
+- Module 2 (later): advanced methods, policy translation
+- Throughout: **small groups**, **your own data where possible**, a **project** that runs through the whole programme
+
+## Cases generate cases
+
+- In most of epidemiology, outcomes of individuals are assumed to be **independent**
+- For infectious diseases, the risk of infection depends on **how many others are infectious**
+- … which depends on **how many were infected before**, and on **how many are immune**
+
+::: key
+The population is a dynamic system: today's incidence determines tomorrow's risk.
+:::
+
+## Three consequences
+
+::::: columns
+::: {.column width="45%"}
+1.  **Non-linear dynamics** — epidemics grow, peak and decline without intervention
+2.  **Indirect effects** — vaccinating one person also protects others
+3.  **Thresholds** — below a critical level, transmission cannot be sustained
+:::
+
+::: {.column width="55%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 4.5
+out <- ode(c(S = 9999, I = 1, R = 0), 0:120, sir_model, c(beta = 0.3, gamma = 0.1)) |>
+  as.data.frame()
+ggplot(out, aes(time, c(0, -diff(S)))) +
+  geom_area(fill = "#D55E00", alpha = 0.6) +
+  labs(x = "Day", y = "New infections per day")
+```
+
+[The epidemic stops before everyone is infected — no intervention needed for it to decline.]{.small}
+:::
+:::::
+
+## Why does an epidemic turn around on its own?
+
+- Early on, almost everyone a case meets is **susceptible** → each case infects several others
+- As the epidemic progresses, more contacts are already infected or immune → fewer **new** infections per case
+- The epidemic peaks when, on average, each case infects **exactly one** other person, and declines once that number falls below one
+- This single idea — the changing number of susceptible contacts — underlies every model built in this course
+
+## Statistical and transmission models
+
+|   | Statistical model | Transmission model |
+|------------------------|------------------------|------------------------|
+| Starting point | observed data | biological process |
+| Typical question | Is X associated with Y? | What happens if X changes? |
+| Independence of cases | usually assumed | not assumed |
+| Strength | associations, trends | scenarios, counterfactuals, indirect effects |
+| Limitation | extrapolation | structural assumptions |
+
+The two are **complementary**: statistics are used to estimate model parameters (Day 6).
+
+## A short history (1)
+
+- **1760 — Daniel Bernoulli**: variolation against smallpox would increase life expectancy by about three years [@bernoulli1766]
+  - the first model-based evaluation of a public health intervention
+- **1911 — Ronald Ross**: malaria transmission can be interrupted without killing all mosquitoes — only below a **threshold** density [@ross1911]
+  - the origin of the Ross–Macdonald model (Day 7)
+
+## A short history (2)
+
+- **1927 — Kermack & McKendrick**: the SIR model; epidemics end **before** all susceptibles are infected [@kermack1927] (Day 4)
+- **1970s–1990s — Anderson & May**: models enter public health routinely — vaccination, HIV, helminths [@anderson1991]
+- **2000s–today**: SARS, pandemic influenza, Ebola, cholera, COVID-19, mpox; routine planning of vaccination, malaria and TB programmes across Africa
+
+## What are models used for?
+
+| Purpose | Example question | Where in this course |
+|---|---|---|
+| **Understanding** | Why do measles epidemics recur every 2–3 years? | Days 4–5 |
+| **Estimation** | What is $R_0$ of a new pathogen? Is the outbreak still growing? | Days 2, 6 |
+| **Projection** | How many hospital beds will be needed in four weeks? | Day 2 |
+| **Evaluation of interventions** | Which vaccination strategy averts the most deaths? | Days 5, 7, 9 |
+
+::: key
+Start from the **public health question**, not from the model.
+:::
+
+## Example: Ebola, Sierra Leone 2014–2015
+
+- Transmission model fitted to case data from 12 districts [@kucharski2015]
+- Additional treatment beds introduced during the response averted an estimated **56,600 cases** (95% CrI 48,300–84,500)
+- **12,500 further cases** could have been averted had the beds arrived one month earlier
+
+::: key
+Key ingredients: a **counterfactual** (what would have happened without the beds) and the **timing** of interventions.
+:::
+
+## Example: Ebola, West Africa 2014
+
+- WHO Ebola Response Team: estimation of $R_0$, the serial interval and the case fatality ratio in the first nine months [@who2014ebola]
+- Projections of expected cases in the absence of improved control
+- Contributed to the scale-up of the international response
+
+## Example: meningitis A and MenAfriVac
+
+- Age-structured, seasonal model of group A meningococcus in the African meningitis belt [@karachaliou2015]
+- After mass vaccination campaigns with MenAfriVac: predicted **resurgence after ≈15 years** without further vaccination
+- Best long-term strategy identified: routine immunisation at 9 months **plus** a catch-up campaign
+- Results informed WHO recommendations
+
+## Examples: cholera and malaria
+
+- **Cholera**: models with an environmental reservoir examine waterborne versus person-to-person transmission, and compare WASH interventions [@fung2014; @codeco2001] (Day 7)
+- **Malaria**: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings [@griffin2010] (Day 7, malaria case study)
+
+## Discussion (plenary, 5 minutes)
+
+::: key
+Which decisions in your own work could be informed by a model? What question would you ask, and who would use the answer?
+:::
+
+Keep your answer in mind — it is a first, informal step towards the project question formulated on Day 9.
+
+## Round of introductions {.practical-slide}
+
+::: practical
+**Your turn: 5 minutes, maximum 3 slides**
+
+Tell the group:
+
+- your **name**, where you are **from** and where you **work**;
+- the type of **modelling question** you are interested in exploring after the workshop.
+
+A preliminary idea is fine, and you are welcome to change it as the workshop progresses — this is not a commitment.
+
+Course book: "Round of introductions"
+:::
+
+## This afternoon
+
+- **Lecture 2**: the quantities that describe how an epidemic grows and how it is controlled — $R_0$, $R_t$, generation time, interventions — and the main types of model used in this course
+- **Practical**: describing three historical outbreaks in R, and the generation-based model of epidemic growth
+
+## References {.smaller}
+
+::: {#refs}
+:::

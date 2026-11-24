@@ -8,13 +8,14 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 2 · [Slides](slides/day02-outbreaks.html)
+## Teaching plan — Day 2 · [Slides: morning](slides/day02-outbreaks-am.html) · [afternoon](slides/day02-outbreaks-pm.html)
 | Session | Content |
 |---|---|
-| Lecture (1 h, morning) | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
-| Practical 1 (morning) | Cleaning and describing an outbreak line list in R (@sec-ob-p1) |
-| Practical 2 (afternoon) | Delay distributions and the case fatality ratio (@sec-ob-p2) |
-| Bonus | Nowcasting, real-time estimation of $R_t$ and short-term projections (@sec-ob-bonus) |
+| Lecture 1 (1 h) | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
+| Practical 1 | Cleaning and describing an outbreak line list in R (@sec-ob-p1) |
+| Lecture 2 (1 h) | Reporting delays and nowcasting (@sec-nowcasting) |
+| Practical 2 | Delay distributions, the case fatality ratio and nowcasting (@sec-ob-p2) |
+| Bonus | Real-time estimation of $R_t$ and short-term projections (@sec-ob-bonus) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -26,18 +27,11 @@ By the end of this chapter, participants should be able to:
 3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
 4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
 5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+6. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
 :::
 
-```{r}
-library(fitdistrplus)   # loaded before the tidyverse to avoid masking dplyr::select()
-library(tidyverse)
-library(janitor)
-library(outbreaks)
-library(EpiEstim)
-```
-
 ::: {.session-marker}
-Lecture — Delays, growth and severity
+Lecture 1 — Delays, growth and severity
 :::
 
 ## Key questions in the early phase of an outbreak {#sec-ob-questions}
@@ -50,7 +44,7 @@ In the early phase of an outbreak, decisions must be taken on the basis of limit
 | How quickly do generations of cases succeed each other? | serial interval | onset dates of infector–infectee pairs | @sec-delays |
 | How fast is the outbreak growing? | growth rate, doubling time | incidence by date of onset | @sec-early-growth |
 | How severe is the disease? | case fatality ratio (CFR) | onset, outcome and date of outcome | @sec-cfr |
-| How many cases have occurred but are not yet reported? | reporting delay, nowcast | dates of onset (or hospitalisation) and report | @sec-nowcasting (bonus) |
+| How many cases have occurred but are not yet reported? | reporting delay, nowcast | dates of onset (or hospitalisation) and report | @sec-nowcasting |
 | Is transmission increasing or decreasing? | time-varying reproduction number $R_t$ | incidence and serial interval | @sec-rt (bonus) |
 | How many cases are expected in the coming weeks? | short-term projection | $R_t$, incidence, serial interval | @sec-projections (bonus) |
 
@@ -71,6 +65,12 @@ In real outbreaks the date of infection is rarely known exactly; exposure is usu
 :::
 
 ```{r}
+library(fitdistrplus)   # loaded before the tidyverse to avoid masking dplyr::select()
+library(tidyverse)
+library(janitor)
+library(outbreaks)
+library(EpiEstim)
+
 linelist <- ebola_sim_clean$linelist     # cleaned line list provided by the package
 contacts <- ebola_sim_clean$contacts
 
@@ -433,6 +433,48 @@ Exercise 2.1: about a quarter of the cases have no hospital recorded in every mo
 :::
 
 ::: {.session-marker}
+Lecture 2 — Nowcasting
+:::
+
+## Reporting delays and nowcasting {#sec-nowcasting}
+
+Cases are reported with a delay after symptom onset or hospitalisation. At any point in time, the counts for the most recent days are therefore incomplete (*right truncation*), and an epidemic curve by date of onset appears to decline even when incidence is still increasing. **Nowcasting** estimates the number of cases that have already occurred but have not yet been reported.
+
+The method is illustrated with data from the outbreak of Shiga toxin-producing *E. coli* O104:H4 in Germany in 2011: 630 cases of haemolytic uraemic syndrome (HUS) with the date of hospitalisation and the date of report to the Robert Koch Institute [@hohle2014]. The analysis is performed as if on 30 May 2011.
+
+```{r}
+ehec <- read_csv("data/ehec_hus_germany_2011.csv", show_col_types = FALSE) |>
+  mutate(delay = as.numeric(date_report - date_hospitalisation))
+now <- as.Date("2011-05-30")
+
+# Reporting delay distribution estimated from the cases reported by `now`
+reported <- filter(ehec, date_report <= now)
+F_delay <- ecdf(reported$delay)       # cumulative probability of being reported within d days
+
+nowcast <- tibble(date = seq(now - 20, now - 1, by = "day")) |>
+  mutate(
+    observed = map_int(date, function(d) sum(reported$date_hospitalisation == d)),
+    p_reported = F_delay(as.numeric(now - date)),
+    nowcast = observed / p_reported,
+    final = map_int(date, function(d) sum(ehec$date_hospitalisation == d))   # known in retrospect
+  )
+```
+
+```{r}
+#| label: fig-nowcast
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; red line: nowcast; black points: final number of cases (known retrospectively). Data: R package `surveillance` [@hohle2014]."
+ggplot(nowcast, aes(date)) +
+  geom_col(aes(y = observed), fill = "grey75") +
+  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
+  geom_point(aes(y = final), size = 1.8) +
+  labs(x = "Date of hospitalisation", y = "HUS cases")
+```
+
+The nowcast corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor $1/F$ is large. This simple approach also assumes that the delay distribution is constant; in this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts [@hohle2014]. Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages `surveillance`, `EpiNow2` and `baselinenowcast`.
+
+::: {.session-marker}
 Practical session 2
 :::
 
@@ -478,6 +520,11 @@ fit$estimate[["shape"]] / fit$estimate[["rate"]]
 Repeat the calculation of the delay-adjusted CFR assuming an onset-to-death delay with half the estimated mean (keep the same shape parameter, double the rate). How do the estimates change during the growth phase of the outbreak, and why?
 :::
 
+::: {.callout-tip icon="false"}
+## Exercise 2.11 — Nowcasting at different dates
+Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
+:::
+
 ::: {.callout-note collapse="true"}
 ## Solutions (Exercises 2.8–2.10, selected)
 
@@ -519,47 +566,9 @@ Exercise 2.10: a shorter assumed delay implies that more of the recent cases sho
 Bonus topics
 :::
 
-## Bonus: nowcasting, real-time R(t) and projections {#sec-ob-bonus}
+## Bonus: real-time R(t) and projections {#sec-ob-bonus}
 
 The following topics are not part of the core programme of Module 1. They extend the analysis of outbreak data and may be covered in follow-up (virtual) sessions.
-
-### Reporting delays and nowcasting {#sec-nowcasting}
-
-Cases are reported with a delay after symptom onset or hospitalisation. At any point in time, the counts for the most recent days are therefore incomplete (*right truncation*), and an epidemic curve by date of onset appears to decline even when incidence is still increasing. **Nowcasting** estimates the number of cases that have already occurred but have not yet been reported.
-
-The method is illustrated with data from the outbreak of Shiga toxin-producing *E. coli* O104:H4 in Germany in 2011: 630 cases of haemolytic uraemic syndrome (HUS) with the date of hospitalisation and the date of report to the Robert Koch Institute [@hohle2014]. The analysis is performed as if on 30 May 2011.
-
-```{r}
-ehec <- read_csv("data/ehec_hus_germany_2011.csv", show_col_types = FALSE) |>
-  mutate(delay = as.numeric(date_report - date_hospitalisation))
-now <- as.Date("2011-05-30")
-
-# Reporting delay distribution estimated from the cases reported by `now`
-reported <- filter(ehec, date_report <= now)
-F_delay <- ecdf(reported$delay)       # cumulative probability of being reported within d days
-
-nowcast <- tibble(date = seq(now - 20, now - 1, by = "day")) |>
-  mutate(
-    observed = map_int(date, function(d) sum(reported$date_hospitalisation == d)),
-    p_reported = F_delay(as.numeric(now - date)),
-    nowcast = observed / p_reported,
-    final = map_int(date, function(d) sum(ehec$date_hospitalisation == d))   # known in retrospect
-  )
-```
-
-```{r}
-#| label: fig-nowcast
-#| echo: false
-#| fig-height: 3.4
-#| fig-cap: "Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; red line: nowcast; black points: final number of cases (known retrospectively). Data: R package `surveillance` [@hohle2014]."
-ggplot(nowcast, aes(date)) +
-  geom_col(aes(y = observed), fill = "grey75") +
-  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
-  geom_point(aes(y = final), size = 1.8) +
-  labs(x = "Date of hospitalisation", y = "HUS cases")
-```
-
-The nowcast corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor $1/F$ is large. This simple approach also assumes that the delay distribution is constant; in this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts [@hohle2014]. Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages `surveillance`, `EpiNow2` and `baselinenowcast`.
 
 ### Real-time estimation of R(t) {#sec-rt}
 
@@ -677,11 +686,6 @@ Projections assume that current conditions persist. They are useful for planning
 ### Bonus exercises
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.11 (bonus) — Nowcasting at different dates
-Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
-:::
-
-::: {.callout-tip icon="false"}
 ## Exercise 2.12 (bonus) — Sensitivity of $R_t$ estimates
 1. Repeat the estimation of $R_t$ with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?
 2. Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?
@@ -737,12 +741,14 @@ With a shorter serial interval the estimates of $R_t$ move closer to 1: the same
 - Delay distributions are estimated by fitting parametric distributions; interval censoring and right truncation must be considered.
 - Early growth is summarised by the growth rate, the doubling time and the growth factor, and must be interpreted in the light of changes in testing and reporting.
 - Naive estimates of the case fatality ratio are biased downwards during an outbreak; delay-adjusted estimators correct this bias.
+- Recent counts by date of onset are incomplete because of reporting delay; nowcasting corrects for this right truncation, but is itself uncertain when the delay distribution is changing.
 
 ## Further reading
 
 - @cori2017: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.
 - @nishiura2009 on the estimation of the case fatality ratio during an outbreak.
-- @cori2013, @gostic2020 and @hohle2014 on $R_t$ and nowcasting (bonus topics).
+- @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak.
+- @cori2013 and @gostic2020 on $R_t$ (bonus topic).
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — chapters on data cleaning, de-duplication, epidemic curves and time series.
 - Epiverse-TRACE tutorials (`epiparameter`, `cfr`, `EpiNow2`, `EpiEstim` and others): <https://epiverse-trace.github.io/tutorials/>.
 - PATH/MACEPA *Secondary Topics for Data Analysis in R* — exploratory analysis of routine malaria data: highlighting missing case data (<https://path-global-health.github.io/df_secondary-r/dv_missing-data-highlight.html>), visualising data completeness (<https://path-global-health.github.io/df_secondary-r/dv_data-completeness-viz.html>), time series plots (<https://path-global-health.github.io/df_secondary-r/dv_time-series.html>) and faceted and geofacet plots (<https://path-global-health.github.io/df_secondary-r/dv_geofacet.html>).

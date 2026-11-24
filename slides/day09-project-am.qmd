@@ -1,0 +1,162 @@
+---
+title: "Designing a modelling project"
+subtitle: "Module 1 · Day 9 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | The question and the model structure |
+| **Practical 1** | Project work: question, flow diagram and data |
+| Lecture 2 (afternoon) | Data, parameters, analysis plan and the mentoring scheme |
+| Practical 2 (afternoon) | Project work: parameter table and first implementation |
+
+Course book: Chapter "Designing a modelling project"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Formulate a policy-relevant question that can be addressed with a model.
+2. Select a model structure appropriate to the question, the disease and the available data.
+3. Identify data sources and parameter values, and document them in a parameter table.
+4. Implement and verify a first version of the model in R.
+5. Present a project proposal concisely and provide structured feedback on the proposals of others.
+6. Describe the roles of the primary modelling mentor and the secondary programme/policy mentor during the project.
+
+[This morning covers objectives 1–2; objectives 3–6 are this afternoon.]{.small}
+
+# Lecture 1 — The question and the model structure
+
+## From eight days of methods to your own project
+
+- Days 1–8: a toolbox — SIR/SEIR, fitting, age structure, vector-borne and environmental transmission
+- From today: **your own question**, using **your own data** where possible
+- The project runs from today through Module 2 and beyond
+
+## The TIMERA project
+
+| Period | Milestone |
+|---|---|
+| Module 1, Day 9 | Question, flow diagram, data exploration |
+| Module 1, Day 10 | Presentation of the project proposal |
+| Between modules | First analyses, remote mentoring |
+| Module 2 | Advanced methods, policy brief |
+| After Module 2 | Final report, policy brief, code |
+
+Individually or in small groups · own data or provided datasets
+
+## Start from the decision
+
+::: {.key}
+Who will use the result, for which decision, and by when?
+:::
+
+- A model that answers a question **no one is asking** will not be used
+- Engage the decision-maker **early** (Module 2: policy translation)
+
+## Where good questions come from
+
+A good project usually starts from a **specific gap**, not a general topic:
+
+| Motivation | Illustrative question |
+|---|---|
+| Explain an unusual pattern | Why did the CFR differ between two districts using the same case definition? |
+| Quantify a process more precisely | What proportion of infections are missed by symptom-based surveillance? |
+| Test a widely made but untested assumption | Does a new variant really transmit faster, or did it just arrive at a better time? |
+| **Evaluate a past policy** | How many cases did a vaccination campaign actually avert? |
+| **Compare prospective policies** | Would ring vaccination contain a future outbreak better than mass vaccination? |
+
+## Decision-relevant questions
+
+- The last two motivations are inherently about a **decision** — the most natural fit for this project
+  - recall the Ebola treatment-beds example from Day 1: a counterfactual, and timing
+- A question from the first three can often be **reframed** around a decision: "why did coverage among confirmed cases rise?" → "should the vaccination schedule, or the case definition, be revised?"
+
+## Elements of a modelling question
+
+| Element | Guiding question | Example |
+|---|---|---|
+| **Decision** | Which decision will the result inform, and who is responsible? | Where to conduct a reactive measles campaign |
+| **Population and setting** | Where, in whom, over which period? | Children 6 months–14 years, three districts, 2027 |
+| **Intervention(s)** | Which options are compared? | Campaign for 6–59 months vs 6 months–14 years |
+| **Comparator** | Against which reference? | Routine immunisation only |
+| **Outcome** | Which results reported? | Cases and deaths averted; doses per case averted |
+| **Time horizon** | Over which period? | 12 months |
+
+## Too broad, too narrow, about right
+
+| | Example |
+|---|---|
+| Too broad | "Model malaria in Mozambique" |
+| No model needed | "What was the incidence of cholera in 2024?" |
+| About right | "How many cholera cases could a reactive OCV campaign reaching 70% within 4 weeks avert in district X during the next rainy season, compared with WASH alone?" |
+
+## Is a transmission model needed?
+
+A transmission model is needed when the answer depends on:
+
+- **indirect effects** (herd protection) — Day 1, Day 4
+- **thresholds** (elimination, critical coverage) — Day 1, Day 4, Day 5
+- **non-linear dynamics** (timing, peaks, overshoot) — Day 4
+
+Otherwise: descriptive or statistical methods (Day 2) may suffice
+
+## Choosing the model structure
+
+| If… | then include… | from |
+|---|---|---|
+| latent period matters (quarantine, timing) | E compartment | Day 5 |
+| immunity wanes | R → S | Day 5 |
+| horizon of years | births and deaths | Day 5 |
+| intervention or contacts differ by age | age structure, contact matrix | Day 6 |
+| vectors or environment | vector / water compartments | Day 7 |
+| introductions, small populations | stochastic model | Module 2 |
+| long latency and reactivation (TB) | fast and slow latency | Day 8 |
+| only the current course of an outbreak | outbreak analytics ($R_t$, nowcasting), not a mechanistic model | Day 2 |
+
+## The principle of parsimony
+
+- Every compartment needs **parameters**; every parameter needs a **source**
+- Complex models are harder to **calibrate**, **check** and **explain**
+- Start simple, add complexity only if it **changes the answer**
+
+::: {.key}
+Draw the flow diagram **before** writing code — and discuss it with disease experts.
+:::
+
+## Summary
+
+- Start from the **decision**, not the model; specify population, intervention, comparator, outcome, horizon
+- The best project questions evaluate a past policy or compare prospective policies — or can be reframed that way
+- A transmission model is needed only when indirect effects, thresholds or non-linear dynamics matter
+- Choose the **simplest adequate** structure, drawing on Days 5–8; draw the diagram first
+
+## Practical: question, flow diagram and data {.practical-slide}
+
+::: {.practical}
+**Project work: question, flow diagram and data**
+
+- Formulate the project question (Step 1 table) — Exercises 8.1–8.2
+- Draw the flow diagram with rates and assumptions — Exercise 8.3
+- Explore the available data in R: description, epidemic curve, missing data — Exercise 8.4
+
+Course book: Practical "Question, flow diagram and data" (Exercises 8.1–8.4)
+:::
+
+## This afternoon
+
+- **Lecture 2**: data sources, the parameter table, the analysis plan, and the two mentors who will support your project
+- **Practical 2**: completing the parameter table and a first implementation, towards Day 10's presentation
+
+## References {.smaller}
+
+::: {#refs}
+:::

@@ -1,0 +1,98 @@
+---
+title: "Vector-borne and environmental transmission"
+subtitle: "Module 1 · Day 7 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Vector-borne diseases: malaria and dengue |
+| **Practical 1** | A vector-borne disease model (dengue) |
+| Lecture 2 (afternoon) | Environmental transmission: cholera |
+| Practical 2 (afternoon) | A cholera model and a case study |
+| *Bonus* (afternoon) | *Ebola and viral haemorrhagic fevers* |
+
+Course book: Chapter "Vector-borne and environmental transmission"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
+2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
+3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
+4. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
+
+[This morning covers objectives 1 and the vector-borne half of objective 3; the rest is this afternoon.]{.small}
+
+# Lecture 1 — Vector-borne diseases
+
+## Not every infection spreads person to person
+
+- Days 4–6: every model so far transmits **directly** between humans
+- Malaria, dengue and other arboviral diseases transmit **human → vector → human**
+- The model needs **two populations**, linked by transmission in **both directions**
+
+## The Ross–Macdonald structure
+
+![Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa.](../images/malaria.svg){.diagram fig-align="center" width="78%"}
+
+- Mosquito must **survive** the extrinsic incubation period (≈ 10–12 days) before it can transmit
+
+## Why vector survival dominates R0
+
+$$
+R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
+$$
+
+- Adult mosquito mortality $g$ enters **exponentially** (via $e^{-gn}$, survival of the incubation period $n$) and **again** in the denominator
+- Small changes in $g$ → **large** changes in $R_0$
+
+::: key
+This is why insecticide-treated nets and indoor residual spraying — which raise $g$ — are the most effective malaria interventions, more so than reducing the biting rate $a$ alone. Developed fully in the malaria case study.
+:::
+
+## Dengue: the same structure, extra complications
+
+- *Aedes aegypti* (and, in some settings, *Aedes albopictus*) — an increasingly important arbovirus in Africa
+- Same cross-species structure: **SEIR** for humans (latent ≈5 days, infectious ≈5 days), **SEI** for mosquitoes (extrinsic incubation ≈10 days, infectious for life)
+- Two complications beyond malaria:
+  - **four co-circulating serotypes**, each giving only brief cross-protection against the others
+  - a **second infection with a different serotype** carries higher risk of severe disease (*antibody-dependent enhancement*) — complicating both dynamics and vaccine design
+- Chikungunya and Zika: same *Aedes* mosquitoes, similar SEIR–SEI structure
+
+## Summary
+
+- Vector-borne transmission needs two linked populations, not one
+- Vector mortality enters $R_0$ exponentially via the extrinsic incubation period — the single most sensitive parameter for malaria control
+- Dengue reuses the Ross–Macdonald structure, but with four serotypes and antibody-dependent enhancement
+
+## Practical: a vector-borne disease model {.practical-slide}
+
+::: {.practical}
+**A model for dengue (Exercise 7.1)**
+
+- Draw the flow diagram: SEIR for humans, SEI for mosquitoes, cross-species transmission
+- Write the equations, following the Ross–Macdonald structure, and implement with `ode()`
+- Which interventions — larval source reduction, insecticide spraying, repellents and bed nets, vaccination — act on which parameters or compartments?
+
+Course book: Practical "A vector-borne disease model" (Exercise 7.1)
+:::
+
+## This afternoon
+
+- **Lecture 2**: a different kind of indirect transmission — through a **contaminated water reservoir** (cholera)
+- **Practical 2**: comparing WASH and vaccination interventions, and a case study of a real 2026 outbreak
+- **Bonus**: Ebola virus disease — community, hospital and funeral transmission
+
+## References {.smaller}
+
+::: {#refs}
+:::

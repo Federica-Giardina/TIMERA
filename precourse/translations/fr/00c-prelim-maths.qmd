@@ -227,7 +227,7 @@ prop_infectious <- c(children = 0.02, adults = 0.005)
 C %*% prop_infectious        # contacts infectieux par jour, par groupe
 ```
 
-Pour une matrice carrée $K$, une **valeur propre** $\rho$ et un **vecteur propre** $\mathbf{v}$ vérifient $K\mathbf{v} = \rho\mathbf{v}$ : la multiplication par $K$ ne fait que changer l'échelle de $\mathbf{v}$. Si $K$ est la **matrice de nouvelle génération**, dont l'élément $K_{ij}$ est le nombre d'infections dans le groupe $i$ causées par un individu infectieux du groupe $j$, des multiplications successives décrivent les générations successives d'infection. Après quelques générations, le nombre de cas est multiplié à chaque génération par la **valeur propre dominante** de $K$, qui est donc le nombre de reproduction de base $R_0$ (@sec-adding-realism).
+Pour une matrice carrée $K$, une **valeur propre** $\rho$ et un **vecteur propre** $\mathbf{v}$ vérifient $K\mathbf{v} = \rho\mathbf{v}$ : la multiplication par $K$ ne fait que changer l'échelle de $\mathbf{v}$. Si $K$ est la **matrice de nouvelle génération**, dont l'élément $K_{ij}$ est le nombre d'infections dans le groupe $i$ causées par un individu infectieux du groupe $j$, des multiplications successives décrivent les générations successives d'infection. Après quelques générations, le nombre de cas est multiplié à chaque génération par la **valeur propre dominante** de $K$, qui est donc le nombre de reproduction de base $R_0$ (@sec-ar-ngm).
 
 ```{r}
 K <- matrix(c(2.0, 0.5,

@@ -227,7 +227,7 @@ prop_infectious <- c(children = 0.02, adults = 0.005)
 C %*% prop_infectious        # contactos infecciosos por dia, por grupo
 ```
 
-Para uma matriz quadrada $K$, um **valor próprio** $\rho$ e um **vetor próprio** $\mathbf{v}$ satisfazem $K\mathbf{v} = \rho\mathbf{v}$: a multiplicação por $K$ apenas altera a escala de $\mathbf{v}$. Se $K$ for a **matriz da próxima geração**, cujo elemento $K_{ij}$ é o número de infeções no grupo $i$ causadas por um indivíduo infeccioso do grupo $j$, multiplicações sucessivas descrevem gerações sucessivas de infeção. Após algumas gerações, o número de casos é multiplicado em cada geração pelo **valor próprio dominante** de $K$, que é, portanto, o número básico de reprodução $R_0$ (@sec-adding-realism).
+Para uma matriz quadrada $K$, um **valor próprio** $\rho$ e um **vetor próprio** $\mathbf{v}$ satisfazem $K\mathbf{v} = \rho\mathbf{v}$: a multiplicação por $K$ apenas altera a escala de $\mathbf{v}$. Se $K$ for a **matriz da próxima geração**, cujo elemento $K_{ij}$ é o número de infeções no grupo $i$ causadas por um indivíduo infeccioso do grupo $j$, multiplicações sucessivas descrevem gerações sucessivas de infeção. Após algumas gerações, o número de casos é multiplicado em cada geração pelo **valor próprio dominante** de $K$, que é, portanto, o número básico de reprodução $R_0$ (@sec-ar-ngm).
 
 ```{r}
 K <- matrix(c(2.0, 0.5,

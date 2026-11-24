@@ -1,0 +1,229 @@
+---
+title: "Introduction to infectious disease modelling"
+subtitle: "Module 1 · Day 1 · Afternoon"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+library(outbreaks)
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| Lecture 1 | Why model infectious diseases? (morning) |
+| Introductions | Each participant presents themselves (morning) |
+| **Lecture 2** | Key quantities and types of models |
+| **Practical** | Historical outbreaks and the reproduction number |
+
+Course book: Chapter "Introduction to infectious disease modelling"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
+2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
+3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
+4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
+5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
+6. Describe the modelling cycle and the principal limitations of models.
+7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
+
+[This afternoon covers objectives 3–7; objectives 1–2 were covered this morning.]{.small}
+
+# Lecture 2 — Key quantities and types of models
+
+## Natural history of infection
+
+```{r}
+#| fig-height: 3.6
+segments <- data.frame(
+  y = c(2, 2, 2, 1, 1, 1),
+  phase = c("Latent period", "Infectious period", "Not infectious",
+            "Incubation period", "Symptomatic period", "Recovered"),
+  start = c(0, 3, 10, 0, 5, 12), end = c(3, 10, 14, 5, 12, 14),
+  fill = c("#fde9c8", "#f8d3cf", "#eeeeee", "#fde9c8", "#f8d3cf", "#d8eed8"))
+ggplot(segments) +
+  geom_rect(aes(xmin = start, xmax = end, ymin = y - 0.32, ymax = y + 0.32, fill = fill),
+            colour = "white", linewidth = 1) +
+  geom_text(aes(x = (start + end) / 2, y = y, label = phase), size = 5.5) +
+  scale_fill_identity() +
+  scale_y_continuous(breaks = 1:2, labels = c("Clinical course", "Infectiousness")) +
+  scale_x_continuous(breaks = seq(0, 14, 2)) +
+  labs(x = "Days since infection", y = NULL) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+- **Latent period**: infection → infectiousness · **Incubation period**: infection → symptoms
+- If infectiousness starts **before** symptoms (influenza, COVID-19), isolation of symptomatic cases alone is less effective than for diseases where it starts at or after symptom onset (Ebola, SARS)
+
+## Generation and serial intervals
+
+- **Generation interval**: time between infection of a case and infection of the persons it infects
+  - rarely observed directly; determines the **speed** of growth
+- **Serial interval**: time between symptom onset of a case and of the persons it infects
+  - observable from contact tracing; used as a proxy for the generation interval
+
+| Infection           | Generation time (days) |
+|---------------------|------------------------|
+| Influenza           | ≈ 3                    |
+| COVID-19            | ≈ 5–6                  |
+| Measles             | ≈ 12                   |
+| Ebola virus disease | ≈ 15                   |
+
+## The basic reproduction number
+
+$R_0$: average number of secondary infections caused by **one** typical infectious person in a **fully susceptible** population
+
+$$
+R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period}}
+$$
+
+This decomposition is not just algebra: each factor is something a **programme can change**, and it tells you which lever a given intervention pulls.
+
+## Values of R0
+
+| Disease              | $R_0$   | Generation time |
+|----------------------|---------|-----------------|
+| Measles              | 12–18   | 12 days         |
+| Pertussis            | 12–17   | 20 days         |
+| Rubella              | 5–7     | 18 days         |
+| COVID-19 (ancestral) | 2–3     | 5–6 days        |
+| Ebola virus disease  | 1.5–2.5 | 15 days         |
+| Pandemic influenza   | 1.4–2   | 3 days          |
+
+[Values vary between settings and studies [@anderson1991; @vynnycky2010].]{.small}
+
+## The effective reproduction number
+
+- $R_t$: average number of secondary cases per case **at time** $t$
+  - accounts for immunity accumulated so far, and any control measures in place
+- With a proportion $s$ of the population susceptible and random mixing: $R_t = R_0 \, s$
+- $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
+
+::: key
+Control means bringing and keeping $R_t$ **below 1**.
+:::
+
+## Interventions: which lever does each one pull?
+
+| Mechanism | Examples |
+|---|---|
+| Reduce **contacts** $c$ | isolation, quarantine, school closure, safe burials |
+| Reduce **transmission probability** $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
+| Reduce **duration of infectiousness** $D$ | early diagnosis and treatment, active case finding |
+| Move **S directly to R** | vaccination (Day 5) |
+| Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
+
+::: key
+Classifying an intervention this way tells you which model structure is needed to evaluate it.
+:::
+
+## Control, elimination, eradication
+
+- **Control**: incidence or mortality reduced to an acceptable level; transmission may continue
+- **Elimination**: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed
+- **Eradication**: permanent, worldwide interruption of transmission — achieved only for smallpox (humans) and rinderpest (livestock)
+
+::: key
+Which of these is achievable depends on whether $R_t$ can be brought — and **held** — below 1.
+:::
+
+Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
+
+## Generations of infection
+
+```{r}
+#| fig-height: 4.2
+bind_rows(lapply(c(0.8, 1, 1.5, 2.5), \(R) tibble(generation = 0:8, cases = R^(0:8), R = factor(R)))) |>
+  ggplot(aes(generation, cases, colour = R)) +
+  geom_line(linewidth = 1.2) + geom_point(size = 2) +
+  scale_y_log10() +
+  labs(x = "Generation", y = "Cases (log scale)", colour = "R")
+```
+
+Expected cases in generation $g$, starting from one case in a large, mostly susceptible population: $R^g$
+
+## Speed of an epidemic
+
+- Time of generation $g$ ≈ $g \times T_g$
+- Number of generations to reach 1,000 cases with $R = 1.5$: $\log(1000)/\log(1.5) \approx 17$
+
+|                     | $R$ | $T_g$   | Time to 1,000 cases |
+|---------------------|-----|---------|---------------------|
+| Influenza           | 1.5 | 3 days  | ≈ 7 weeks           |
+| Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
+
+::: key
+Speed depends on **both** $R$ and the generation time — two diseases with the same $R_0$ can unfold at very different paces.
+:::
+
+## Classification of models
+
+|   | Option A | Option B |
+|------------------------|------------------------|------------------------|
+| Randomness | **Deterministic** — average behaviour | **Stochastic** — chance events |
+| Unit | **Compartmental** (S, I, R) | **Individual-based** |
+| Time | **Continuous** (differential equations) | **Discrete** (time steps, generations) |
+| Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
+
+::: key
+Use the **simplest** model that is adequate for the question.
+:::
+
+## When are stochastic models needed?
+
+- Small numbers: **introductions**, **elimination**, small populations
+- Questions about **probabilities**: will an imported case cause an outbreak?
+- Deterministic models describe the **average** of many possible epidemics, and say nothing about how variable the outcome could be
+
+Stochastic models are treated in Module 2.
+
+## The modelling cycle
+
+![](../images/modelling_cycle.svg){.diagram fig-align="center" width="55%"}
+
+Model development is **iterative**: when the model does not reproduce the data, its assumptions are revisited — not just its parameters.
+
+## Limitations of models
+
+- **Biased data**: under-reporting, reporting delays, changes in testing
+- **Excessive complexity**: parameters that cannot be estimated from the available data
+- **Spurious precision**: point estimates presented without uncertainty
+- **Structural uncertainty**: different plausible model structures can give different answers
+
+::: key
+A model is a tool for structured reasoning — only as reliable as its assumptions, which should always be stated explicitly.
+:::
+
+## Summary
+
+- Cases generate cases → non-linear dynamics, indirect effects, thresholds
+- Transmission models explore **what would happen if…**
+- $R_0 = c \times p \times D$ links transmission to interventions; $R_t$ indicates whether an outbreak is growing
+- Interventions are classified by what they act on; control, elimination and eradication differ in whether $R_t$ stays below 1
+- Speed depends on $R$ **and** the generation time
+- Choose the simplest adequate model; state assumptions explicitly
+
+## Practical: historical outbreaks and the reproduction number {.practical-slide}
+
+::: practical
+**A single, shortened practical for this afternoon**
+
+- Set up the RStudio project for the course (folders `data/`, `R/`, `output/`)
+- Influenza in a boarding school, 1978, and Ebola virus disease in Sierra Leone, 2014 (Exercises 1.1–1.2)
+- Measles in Hagelloch, 1861 — counting secondary cases per case
+- The components of $R_0$ and the speed of epidemics (Exercise 1.3)
+- *Bonus* (Exercise 1.4): a fuller description of the Hagelloch measles outbreak
+
+Course book: Practical "Historical outbreaks and the reproduction number" (Exercises 1.1–1.3, bonus 1.4)
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::

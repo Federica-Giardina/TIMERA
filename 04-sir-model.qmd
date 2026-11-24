@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 4 · [Slides](slides/day04-sir.html)
+## Teaching plan — Day 4 · [Slides: morning](slides/day04-sir-am.html) · [afternoon](slides/day04-sir-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h) | Compartments, force of infection, model equations, numerical solution (@sec-sir-compartments – @sec-sir-ode) |
@@ -28,12 +28,6 @@ By the end of this chapter, participants should be able to:
 5. Calculate the final size of an epidemic, with and without pre-existing immunity, and the herd immunity threshold.
 6. Compare the output of the SIR model with outbreak data.
 :::
-
-```{r}
-library(deSolve)
-library(tidyverse)
-library(outbreaks)
-```
 
 ::: {.session-marker}
 Lecture 1 — Compartments, equations and numerical solution
@@ -103,6 +97,10 @@ The SIR equations have no closed-form solution, but they can be solved numerical
 4. the **parameter values** (`parms`).
 
 ```{r}
+library(deSolve)
+library(tidyverse)
+library(outbreaks)
+
 sir_model <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
     N <- S + I + R

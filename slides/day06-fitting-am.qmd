@@ -1,0 +1,241 @@
+---
+title: "Linking models to data"
+subtitle: "Module 1 · Day 6 · Morning"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+library(outbreaks)
+school <- influenza_england_1978_school |> mutate(time = as.numeric(date - min(date)) + 1)
+predict_I <- function(beta, gamma, times = school$time) {
+  ode(c(S = 762, I = 1, R = 0), c(0, times), sir_model, c(beta = beta, gamma = gamma))[-1, "I"]
+}
+nll <- function(lp) -sum(dpois(school$in_bed, predict_I(exp(lp[1]), exp(lp[2])), log = TRUE))
+fit_ml <- optim(log(c(1.5, 0.5)), nll)
+est <- exp(fit_ml$par)
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| **Lecture 1** | Data, likelihood, identifiability and growth rates |
+| **Practical 1** | Fitting the SIR model and incidence data |
+| Lecture 2 (afternoon) | Age structure, contact matrices and seasonality |
+| Practical 2 (afternoon) | Age-structured and seasonal models |
+
+Course book: Chapter "Linking models to data; age-structured and seasonal models"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
+2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
+3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
+4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
+5. Recognise the principal sources of bias in fitting models to surveillance data.
+6. Explain how a social contact matrix determines the force of infection in an age-structured model, implement such a model for an African country, and calculate $R_0$ with the next-generation matrix.
+7. Incorporate seasonal variation in transmission.
+
+[This morning covers objectives 1–5; objectives 6–7 are this afternoon.]{.small}
+
+# Lecture 1 — Data, likelihood, identifiability and growth rates
+
+## From a model to an estimate
+
+- Every model built so far (Days 3–5) has used **chosen** parameter values
+- Real decisions need parameters **estimated from local data**
+- Fitting also **tests** the model: a poor fit indicates wrong assumptions, not just the wrong numbers
+
+## Which model output corresponds to the data?
+
+| Data | Model quantity |
+|---|---|
+| Persons currently ill, in bed, hospitalised | $I(t)$ (prevalence) |
+| New cases per day or week | $\beta S I/N$ summed over the period (incidence) |
+| Cumulative cases | cumulative incidence |
+| Seroprevalence | $R(t)/N$ |
+| Deaths | flow into D |
+
+## The observation model
+
+Data ≠ model output. The **observation process** adds:
+
+1. **Under-ascertainment**: reported = $\rho$ × incidence
+2. **Random variation** around the expected value
+   - Poisson: variance = mean
+   - Negative binomial: variance = $\mu + \mu^2/k$ (overdispersion)
+3. **Reporting delays** and weekday effects (Day 2)
+
+::: {.key}
+Transmission model + observation model → **likelihood** of the data
+:::
+
+## Example: the boarding school data
+
+```{r}
+#| fig-height: 4
+ggplot(school, aes(time, in_bed)) + geom_point(size = 3) +
+  labs(x = "Day", y = "Boys confined to bed")
+```
+
+- 763 boys; number in bed each day ≈ prevalence $I(t)$ — the same outbreak fitted on Day 4
+- Unknown: $\beta$ and $\gamma$
+
+## Least squares
+
+Choose the parameters that minimise
+
+$$
+SS(\beta, \gamma) = \sum_t \big(y_t - \hat{I}(t; \beta, \gamma)\big)^2
+$$
+
+- Simple and intuitive
+- Gives equal weight to all deviations — but counts vary more when they are large
+
+## Likelihood
+
+The **likelihood** is the probability of the observed data, given the parameters:
+
+$$
+L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad y_t \sim \text{Poisson}(\hat{I}(t))
+$$
+
+- In practice: the **log-likelihood** $\sum_t \log P(y_t \mid \hat I(t))$
+- **Maximum likelihood estimate** (MLE): the parameters that make the data most probable
+- Same principle as in regression models (preliminary learning P2)
+
+## Finding the maximum: optimisation
+
+- No formula for the MLE → **numerical optimisation**
+- Algorithm (e.g. Nelder–Mead in `optim()`): start from initial values, move towards better values, stop when no improvement
+- Practical points:
+  - optimise $\log \beta$, $\log \gamma$ to keep them positive (recall Day 3's checks on function inputs)
+  - try several **starting values** (local optima)
+  - check **convergence**
+
+## The likelihood surface
+
+```{r}
+#| fig-height: 4.6
+grid <- expand_grid(beta = seq(1.4, 2.0, length.out = 30), gamma = seq(0.38, 0.58, length.out = 30)) |>
+  mutate(ll = -map2_dbl(log(beta), log(gamma), \(b, g) nll(c(b, g))))
+ggplot(grid, aes(beta, gamma, z = ll - max(ll))) +
+  geom_contour_filled(breaks = c(-Inf, -100, -30, -10, -3, -1, 0)) +
+  geom_point(aes(x = est[1], y = est[2]), size = 4, colour = "white", inherit.aes = FALSE) +
+  labs(x = expression(beta), y = expression(gamma), fill = "Relative\nlog-likelihood") +
+  theme(legend.position = "right")
+```
+
+## The fitted model
+
+```{r}
+fine <- seq(0.1, 15, 0.1)
+ggplot() +
+  geom_point(data = school, aes(time, in_bed), size = 3) +
+  geom_line(data = tibble(time = fine, I = predict_I(est[1], est[2], fine)), aes(time, I),
+            colour = "#D55E00", linewidth = 1.3) +
+  labs(x = "Day", y = "Boys confined to bed")
+```
+
+MLE: $\beta$ = `r round(est[1], 2)`, $\gamma$ = `r round(est[2], 2)` per day → $R_0$ = `r round(est[1] / est[2], 2)`, infectious period `r round(1 / est[2], 1)` days
+
+## Identifiability
+
+A parameter is **identifiable** if different values give different predictions.
+
+- **Transmission rate and reporting fraction**: during exponential growth, reported incidence ≈ $\rho\, I_0 e^{rt}$ — data determine $r$ and $\rho I_0$, but **not** $\rho$ alone
+  - information on $\rho$ comes from the **peak** (susceptible depletion) or from **serology**
+- **Transmission rate and duration of infectiousness**: $r = \gamma(R_0-1)$ can be reproduced by many $(\beta, \gamma)$ pairs
+
+**Signs**: flat likelihood as a parameter varies, estimates that depend on starting values, strong correlation between estimates
+
+## Growth rate and doubling time
+
+Early in an epidemic: $\text{cases}(t) \approx C e^{r t}$
+
+- $\log(\text{cases})$ is linear in time, slope $r$
+- Estimated by **Poisson regression** of counts on time
+- **Doubling time** $T_d = \ln 2 / r$
+
+## Example: Ebola virus disease, Sierra Leone 2014
+
+```{r}
+ebola_sl <- ebola_sierraleone_2014 |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, name = "cases") |> mutate(t = as.numeric(week - min(week)) / 7)
+early <- filter(ebola_sl, week >= as.Date("2014-06-01"), week < as.Date("2014-10-01"))
+g <- glm(cases ~ t, family = poisson, data = early)
+r_day <- coef(g)[["t"]] / 7
+ggplot(ebola_sl, aes(week, cases)) + geom_col(fill = "grey70") +
+  geom_line(data = early |> mutate(fit = fitted(g)), aes(y = fit), colour = "#D55E00", linewidth = 1.3) +
+  scale_y_log10() + labs(x = "Week of onset", y = "Cases (log scale)")
+```
+
+$r$ = `r round(r_day, 3)` per day → doubling time ≈ `r round(log(2) / r_day)` days
+
+## From growth rate to reproduction number
+
+The relationship depends on the **generation interval** [@wallinga2007]:
+
+| Generation interval | $R$ |
+|---|---|
+| Exponential, mean $D$ (SIR) | $1 + rD$ |
+| Latent $1/\sigma$ + infectious $1/\gamma$ (SEIR) | $(1 + r/\sigma)(1 + r/\gamma)$ |
+| Gamma, mean $T_g$, SD $s$ | $(1 + r s^2/T_g)^{T_g^2/s^2}$ |
+
+Ebola, $T_g$ = 15.3 days, SD 9.3 days [@who2014ebola] → $R \approx$ `r round((1 + r_day * 9.3^2 / 15.3)^(15.3^2 / 9.3^2), 2)`
+
+## Same growth, different R
+
+```{r}
+#| fig-height: 3.8
+tibble(Tg = seq(2, 30, 0.5)) |>
+  mutate(R = (1 + 0.05 * (Tg * 0.5)^2 / Tg)^(Tg^2 / (Tg * 0.5)^2)) |>
+  ggplot(aes(Tg, R)) + geom_line(linewidth = 1.3, colour = "#0072B2") +
+  labs(x = "Mean generation time (days)", y = "R for r = 0.05/day")
+```
+
+A doubling time of 14 days means $R \approx 1.2$ for influenza-like generation times, but $R > 2$ for long generation times (e.g. tuberculosis, HIV)
+
+## Pitfalls of surveillance data
+
+- **Ascertainment changes**: more testing → more cases
+- **Reporting delays**: recent counts incomplete (Day 2)
+- **Type of date**: report ≠ onset ≠ infection
+- **Interventions and behaviour change** during the observation period — a model with constant parameters then fits poorly or gives biased estimates
+- **Identifiability** and **local optima** (above)
+
+## Summary
+
+- Match the **model output** to the **type of data**, and specify an **observation model**
+- Estimate parameters by maximising the **likelihood**; numerical optimisation needs several starting values
+- Early data identify the **growth rate**, not every parameter (e.g. not $\rho$ alone, not $R_0$ and $D$ separately)
+- $T_d = \ln2/r$; converting $r$ to $R$ needs the generation interval
+- Always question the data-generating process before trusting an estimate
+
+## Practical: fitting the SIR model and incidence data {.practical-slide}
+
+::: {.practical}
+**Fitting the SIR model and incidence data**
+
+- Least squares versus maximum likelihood; sensitivity to starting values; fixing a parameter; negative binomial likelihood (Exercises 6.1–6.4)
+- Fitting to incidence data with under-reporting: identifiability of $\rho$ and $R_0$ (Exercise 6.5)
+- Growth rate and reproduction number for Ebola in Sierra Leone (Exercise 6.6)
+- Ebola virus disease, DRC 2026: early growth (Exercise 6.7)
+
+Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1–6.7)
+:::
+
+## This afternoon
+
+- **Lecture 2**: age-structured models — contact matrices, the next-generation matrix — and seasonality
+- **Practical 2**: an age-structured measles model, a school closure, seasonal forcing
+
+## References {.smaller}
+
+::: {#refs}
+:::

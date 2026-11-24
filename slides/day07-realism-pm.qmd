@@ -1,0 +1,285 @@
+---
+title: "Vector-borne and environmental transmission"
+subtitle: "Module 1 · Day 7 · Afternoon"
+author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+siwr_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    wash <- ifelse(time >= t_int, 1 - wash_effect, 1)
+    lambda <- beta_I * I / N + beta_W * wash * W
+    dS <- -lambda * S
+    dI <-  lambda * S - gamma * I
+    dW <-  xi * (I / N - W)
+    dR <-  gamma * I
+    list(c(dS, dI, dW, dR))
+  })
+}
+parms_cholera <- c(beta_I = 0.1, beta_W = 0.3, gamma = 1 / 5, xi = 1 / 30, t_int = 30, wash_effect = 0)
+ebola_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + H + R
+    bF <- ifelse(time >= t_int, beta_F * (1 - safe_burial), beta_F)
+    bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
+    lambda <- (beta_I * I + bH * H + bF * F) / N
+    dS <- -lambda * S
+    dE <-  lambda * S - E / latent
+    dI <-  E / latent - I / onset_end
+    dH <-  p_hosp * I / onset_end - H / hosp_end
+    dF <-  cfr * ((1 - p_hosp) * I / onset_end + H / hosp_end) - F / funeral
+    dR <-  (1 - cfr) * ((1 - p_hosp) * I / onset_end + H / hosp_end)
+    dB <-  F / funeral
+    list(c(dS, dE, dI, dH, dF, dR, dB))
+  })
+}
+parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5, latent = 9, onset_end = 5,
+                 hosp_end = 7, funeral = 2, p_hosp = 0.5, cfr = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
+```
+
+## Programme of the day
+
+| Session | Content |
+|---|---|
+| Lecture 1 (morning) | Vector-borne diseases: malaria and dengue |
+| Practical 1 (morning) | A vector-borne disease model (dengue) |
+| **Lecture 2** | Environmental transmission: cholera |
+| **Practical 2** | A cholera model and a case study |
+| *Bonus* | *Ebola and viral haemorrhagic fevers* |
+
+Course book: Chapter "Vector-borne and environmental transmission"
+
+## Learning objectives
+
+By the end of this chapter, participants should be able to:
+
+1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
+2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
+3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
+4. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
+
+[This afternoon covers objective 2, objective 4, and the cholera half of objective 3; vector-borne diseases were this morning.]{.small}
+
+# Lecture 2 — Environmental transmission: cholera
+
+## A second route beyond direct contact
+
+This morning: transmission via a **vector**. This afternoon: transmission via a **contaminated environment** — relevant for cholera, but also typhoid and some helminth infections.
+
+- Cholera spreads **directly** (households, food) **and** through **contaminated water**
+- Infectious individuals **shed** *Vibrio cholerae* into the environment, where it can **survive for weeks**
+
+## The SIWR model
+
+![Susceptibles are infected through contact with infectious individuals ($\beta_I I/N$) or through contaminated water ($\beta_W W$). Infectious individuals shed vibrios into the water, removed at rate $\xi$.](../images/siwr.svg){.diagram fig-align="center" width="78%"}
+
+$$
+\frac{dS}{dt} = -\left(\beta_I \frac{I}{N} + \beta_W W\right) S, \qquad \frac{dW}{dt} = \xi \left(\frac{I}{N} - W\right)
+$$
+
+## Why an environmental compartment?
+
+- $W$ represents pathogen concentration in the water, not a group of people
+- Two new parameters relative to a direct-transmission model: **shedding** (infectious → W) and **decay/removal** $\xi$ (mean persistence $1/\xi$)
+- $R_0 = (\beta_I + \beta_W)/\gamma$ [@codeco2001]: direct and waterborne routes contribute **additively**
+
+::: key
+Decomposing $R_0$ by route — exactly as for Ebola's settings below — tells you which intervention acts on which route.
+:::
+
+## Interventions act on different routes
+
+| Intervention | Acts on | Mechanism |
+|---|---|---|
+| WASH (water, sanitation, hygiene) | $\beta_W$ | reduces waterborne exposure |
+| Oral cholera vaccine | $S$ | removes susceptibles directly |
+| Case management | shedding, $F$-equivalent | reduces mortality and onward shedding |
+
+## The model in R
+
+```{r}
+#| echo: true
+#| eval: false
+siwr_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    wash <- ifelse(time >= t_int, 1 - wash_effect, 1)   # WASH reduces waterborne transmission
+    lambda <- beta_I * I / N + beta_W * wash * W
+    dS <- -lambda * S
+    dI <-  lambda * S - gamma * I
+    dW <-  xi * (I / N - W)
+    dR <-  gamma * I
+    list(c(dS, dI, dW, dR))
+  })
+}
+```
+
+## Effect of a WASH intervention
+
+```{r}
+#| fig-height: 3.6
+init <- c(S = 1e5 - 10, I = 10, W = 0, R = 0)
+cholera <- map_dfr(c(0, 0.3, 0.6), function(eff) {
+  p <- parms_cholera; p["wash_effect"] <- eff
+  ode(init, 0:365, siwr_model, p) |> as.data.frame() |> mutate(WASH = paste0(eff * 100, "% reduction"))
+})
+ggplot(cholera, aes(time, I, colour = WASH)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = 30, linetype = 2) +
+  labs(x = "Day", y = "Infectious persons", colour = NULL)
+```
+
+$R_0 = 2$ · intervention from day 30 reduces $\beta_W$ — note the **slow** decline, not an immediate drop
+
+## Why does the decline take so long?
+
+- $W$ only tracks $I/N$ with a **lag** set by $\xi$ (here, mean persistence 30 days)
+- Reducing $\beta_W$ does not immediately empty the reservoir that has already built up
+- This is the same kind of **delay** you learned to expect from Day 2's reporting-delay and nowcasting discussion — but here it is a delay in the **transmission process** itself, not in surveillance
+
+## Summary
+
+- Environmental transmission adds a compartment for pathogen concentration, with its own shedding and decay dynamics
+- $R_0$ decomposes additively into direct and waterborne contributions, mirroring the setting-specific decomposition used for Ebola (bonus, below)
+- WASH, vaccination and case management act on three different parts of the model — and an intervention on $\beta_W$ only acts with a lag set by $\xi$
+
+## Practical: a cholera model {.practical-slide}
+
+::: {.practical}
+**Cholera interventions (Exercise 7.2)**
+
+- Why the epidemic declines slowly after a WASH intervention (role of $\xi$)
+- Timing of the intervention: day 10, 30 or 60 — how much does it matter?
+- Where WASH, vaccination and case management each act on the flow diagram
+- Adding a reactive oral cholera vaccination campaign (`events` in `ode()`)
+
+Course book: Practical "A cholera model" (Exercise 7.2)
+:::
+
+## Case study: the 2026 Bundibugyo virus outbreak
+
+- Ituri province, DRC, from May 2026 — the data behind Exercise 6.7's growth-rate estimate [@ebengo2026]
+- Two techniques from this course, applied to a **real, recent** outbreak:
+  - growth-rate estimation (Day 6), corrected for reporting delay
+  - a **spatial** extension of the next-generation matrix (Day 6) — health zones instead of age groups, linked by a **mobility matrix** instead of a contact matrix
+
+## Report dates versus onset dates
+
+```{r}
+drc <- read_csv("../data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
+  mutate(t = row_number() - 1)
+g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
+c(r_per_day = coef(g)[["t"]] / 7, doubling_time_days = 7 * log(2) / coef(g)[["t"]])
+```
+
+- Report-date doubling time here: ≈ 19 days
+- Published doubling time, onset dates with delay correction [@ebengo2026]: **9.8 days** (95% CI 7.9–12.6)
+
+::: key
+Report dates mix the growth of transmission with changes in reporting speed and testing capacity — more than twice the doubling time, a very different urgency.
+:::
+
+## A spatial next-generation matrix
+
+- Population divided into **health zones**, linked by a mobility matrix from mobile-phone location data
+- Same eigenvalue logic as Day 6's age-structured next-generation matrix — only the "groups" and the "mixing matrix" change
+- Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) [@ebengo2026]
+
+## Discussion (small groups)
+
+::: key
+1. Why might report-date and onset-date (delay-corrected) growth estimates differ so much? What would this mean for decisions made early in an outbreak?
+2. The mobility-based model out-performed distance or population size alone. How does this compare to the role of the contact matrix in Day 6's age-structured model?
+3. A ten-day doubling time means cases increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?
+:::
+
+[@ebengo2026 is freely available at the DOI in Further Reading.]{.small}
+
+# Bonus — Ebola and viral haemorrhagic fevers
+
+## A zoonotic viral haemorrhagic fever
+
+- Ebola, Marburg and related viruses: virus persists in an **animal reservoir** (fruit bats suspected for several ebolaviruses), spilling over occasionally into humans
+- From there, transmission is person to person via **direct contact with body fluids**, in three distinct settings:
+  - **community**
+  - **health facilities** (inadequate infection prevention and control)
+  - **funerals** (washing and touching the body of the deceased)
+
+## The Legrand et al. (2007) model
+
+![Infected (E) become infectious in the community (I); a proportion is hospitalised (H). Fatal cases pass through a funeral compartment (F) before burial; survivors recover (R).](../images/ebola.svg){.diagram fig-align="center" width="82%"}
+
+## Decomposing R0 by setting
+
+Contribution of each setting = transmission rate × expected time spent in it:
+
+```{r}
+#| echo: true
+R0_parts <- with(as.list(parms_ebola), c(
+  community = beta_I * onset_end,
+  hospital  = p_hosp * beta_H * hosp_end,
+  funeral   = cfr * beta_F * funeral
+))
+round(R0_parts, 2); round(sum(R0_parts), 2)
+```
+
+Illustrative values — fitted values are reported by Legrand et al. (2007)
+
+## Combining interventions
+
+```{r}
+#| fig-height: 3.6
+init_ebola <- c(S = 2e5 - 5, E = 0, I = 5, H = 0, F = 0, R = 0, B = 0)
+scen_ebola <- tribble(
+  ~scenario,                                  ~safe_burial, ~ipc,
+  "No intervention",                          0,            0,
+  "Safe burials (80%)",                       0.8,          0,
+  "Safe burials and infection control (80%)", 0.8,          0.8)
+ebola_runs <- pmap_dfr(scen_ebola, function(scenario, safe_burial, ipc) {
+  p <- parms_ebola; p["safe_burial"] <- safe_burial; p["ipc"] <- ipc
+  ode(init_ebola, 0:600, ebola_model, p) |> as.data.frame() |> mutate(scenario = scenario)
+})
+ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
+  geom_line(linewidth = 1) + geom_vline(xintercept = 60, linetype = 2) +
+  labs(x = "Day", y = "Symptomatic cases", colour = NULL) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+## Safe burials and IPC alone are not enough
+
+- Safe burials (80%) **+** infection control (80%): $R \approx 1.06$ — **still above 1**
+- Community transmission alone already contributes $R \approx 0.9$
+- **Also needed**: early isolation (shortens time infectious in the community), contact tracing, ring vaccination (for Zaire ebolavirus)
+
+::: key
+Decomposing $R_0$ by setting shows **which combination** of interventions can bring $R$ below 1 — the same logic as cholera's direct/waterborne decomposition above.
+:::
+
+## Summary (bonus)
+
+| Disease group | Key structural feature | Relevance |
+|---|---|---|
+| Malaria, dengue (vector-borne) | human and vector populations | vector control acts on the most sensitive parameters |
+| Cholera (environmental transmission) | environmental reservoir; shedding and decay | WASH and vaccination act on different routes |
+| Ebola, viral haemorrhagic fevers | zoonotic spillover; community, hospital, funeral transmission | setting-specific interventions |
+
+## Bonus exercise
+
+::: {.practical}
+**Ebola transmission settings (Exercise 7.3, bonus)**
+
+- Which setting contributes most to $R_0$ without intervention?
+- $R$ under both interventions (80% reduction of funeral and hospital transmission) — below 1?
+- Which parameters do contact tracing, ring vaccination and community engagement each modify?
+- Add faster isolation (shorter `onset_end` from day 60): which combination brings $R$ below 1?
+
+Course book: Bonus exercise 7.3
+:::
+
+## References {.smaller}
+
+::: {#refs}
+:::
