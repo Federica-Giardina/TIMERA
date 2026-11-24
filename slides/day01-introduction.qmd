@@ -12,12 +12,12 @@ library(outbreaks)
 
 ## Programme of the day
 
-| Session | Content |
-|---|---|
-| **Lecture 1** | Why model infectious diseases? |
-| Practical 1 | Describing historical outbreaks in R |
-| **Lecture 2** | Key quantities and types of models |
-| Practical 2 | Generations of infection and the reproduction number |
+| Session       | Content                                              |
+|---------------|------------------------------------------------------|
+| **Lecture 1** | Why model infectious diseases?                       |
+| Practical 1   | Describing historical outbreaks in R                 |
+| **Lecture 2** | Key quantities and types of models                   |
+| Practical 2   | Generations of infection and the reproduction number |
 
 Course book: Chapter "Introduction to infectious disease modelling"
 
@@ -38,18 +38,19 @@ By the end of this lecture, participants should be able to:
 - For infectious diseases, the risk of infection depends on **how many others are infectious**
 - … which depends on **how many were infected before**, and on **how many are immune**
 
-::: {.key}
+::: key
 The population is a dynamic system: today's incidence determines tomorrow's risk.
 :::
 
 ## Three consequences
 
-:::: {.columns}
+::::: columns
 ::: {.column width="45%"}
-1. **Non-linear dynamics** — epidemics grow, peak and decline without intervention
-2. **Indirect effects** — vaccinating one person also protects others
-3. **Thresholds** — below a critical level, transmission cannot be sustained
+1.  **Non-linear dynamics** — epidemics grow, peak and decline without intervention
+2.  **Indirect effects** — vaccinating one person also protects others
+3.  **Thresholds** — below a critical level, transmission cannot be sustained
 :::
+
 ::: {.column width="55%"}
 ```{r}
 #| fig-width: 6
@@ -63,12 +64,12 @@ ggplot(out, aes(time, c(0, -diff(S)))) +
 
 [The epidemic stops before everyone is infected.]{.small}
 :::
-::::
+:::::
 
 ## Statistical and transmission models
 
-| | Statistical model | Transmission model |
-|---|---|---|
+|   | Statistical model | Transmission model |
+|------------------------|------------------------|------------------------|
 | Starting point | observed data | biological process |
 | Typical question | Is X associated with Y? | What happens if X changes? |
 | Independence of cases | usually assumed | not assumed |
@@ -92,13 +93,13 @@ The two are **complementary**: statistics are used to estimate model parameters.
 ## What are models used for?
 
 | Purpose | Example question |
-|---|---|
+|------------------------------------|------------------------------------|
 | **Understanding** | Why do measles epidemics recur every 2–3 years? |
 | **Estimation** | What is $R_0$ of a new pathogen? Is the outbreak still growing? |
 | **Projection** | How many hospital beds will be needed in four weeks? |
 | **Evaluation of interventions** | Which vaccination strategy averts the most deaths? |
 
-::: {.key}
+::: key
 Start from the **public health question**, not from the model.
 :::
 
@@ -108,7 +109,7 @@ Start from the **public health question**, not from the model.
 - Additional treatment beds averted an estimated **56,600 cases** (95% CrI 48,300–84,500)
 - **12,500 further cases** could have been averted had the beds arrived one month earlier
 
-::: {.key}
+::: key
 Key ingredients: a **counterfactual** and the **timing** of interventions.
 :::
 
@@ -121,7 +122,7 @@ Key ingredients: a **counterfactual** and the **timing** of interventions.
 ## Example: meningitis A and MenAfriVac
 
 - Age-structured, seasonal model of group A meningococcus [@karachaliou2015]
-- After mass campaigns: predicted **resurgence after ~15 years** without further vaccination
+- After mass campaigns: predicted **resurgence after \~15 years** without further vaccination
 - Best strategy: routine immunisation at 9 months **plus** a catch-up campaign
 - Informed WHO recommendations
 
@@ -132,14 +133,13 @@ Key ingredients: a **counterfactual** and the **timing** of interventions.
 
 ## Discussion
 
-::: {.key}
-Which decisions in your own work could be informed by a model?
-What question would you ask, and who would use the answer?
+::: key
+Which decisions in your own work could be informed by a model? What question would you ask, and who would use the answer?
 :::
 
 ## Practical session 1 {.practical-slide}
 
-::: {.practical}
+::: practical
 **Describing historical outbreaks in R**
 
 - Setting up an RStudio project for the course (folders `data/`, `R/`, `output/`)
@@ -192,12 +192,12 @@ ggplot(segments) +
 - **Serial interval**: time between symptom onset of a case and of the persons it infects
   - observable from contact tracing; used as a proxy for the generation interval
 
-| Infection | Generation time (days) |
-|---|---|
-| Influenza | ≈ 3 |
-| COVID-19 | ≈ 5–6 |
-| Measles | ≈ 12 |
-| Ebola virus disease | ≈ 15 |
+| Infection           | Generation time (days) |
+|---------------------|------------------------|
+| Influenza           | ≈ 3                    |
+| COVID-19            | ≈ 5–6                  |
+| Measles             | ≈ 12                   |
+| Ebola virus disease | ≈ 15                   |
 
 ## The basic reproduction number
 
@@ -207,33 +207,33 @@ $$
 R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period}}
 $$
 
-| Factor | Interventions |
-|---|---|
-| $c$ | isolation, quarantine, school closure, safe burials |
-| $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
-| $D$ | early diagnosis and treatment, case finding |
+| Factor | Interventions                                           |
+|--------|---------------------------------------------------------|
+| $c$    | isolation, quarantine, school closure, safe burials     |
+| $p$    | condoms, masks, bed nets, hand hygiene, water treatment |
+| $D$    | early diagnosis and treatment, case finding             |
 
 ## Values of R0
 
-| Disease | $R_0$ |
-|---|---|
-| Measles | 12–18 |
-| Pertussis | 12–17 |
-| Rubella | 5–7 |
-| COVID-19 (ancestral) | 2–3 |
-| Ebola virus disease | 1.5–2.5 |
-| Pandemic influenza | 1.4–2 |
+| Disease              | $R_0$   |
+|----------------------|---------|
+| Measles              | 12–18   |
+| Pertussis            | 12–17   |
+| Rubella              | 5–7     |
+| COVID-19 (ancestral) | 2–3     |
+| Ebola virus disease  | 1.5–2.5 |
+| Pandemic influenza   | 1.4–2   |
 
 [Values vary between settings and studies [@anderson1991; @vynnycky2010].]{.small}
 
 ## The effective reproduction number
 
-- $R_t$: average number of secondary cases per case **at time $t$**
+- $R_t$: average number of secondary cases per case **at time** $t$
   - accounts for immunity and control measures
 - With a proportion $s$ susceptible and random mixing: $R_t = R_0 \, s$
 - $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
 
-::: {.key}
+::: key
 Control means bringing and keeping $R_t$ **below 1**.
 :::
 
@@ -255,25 +255,25 @@ Expected cases in generation $g$: $R^g$
 - Time of generation $g$ ≈ $g \times T_g$
 - Number of generations to reach 1,000 cases with $R = 1.5$: $\log(1000)/\log(1.5) \approx 17$
 
-| | $R$ | $T_g$ | Time to 1,000 cases |
-|---|---|---|---|
-| Influenza | 1.5 | 3 days | ≈ 7 weeks |
-| Ebola virus disease | 1.5 | 15 days | ≈ 9 months |
+|                     | $R$ | $T_g$   | Time to 1,000 cases |
+|---------------------|-----|---------|---------------------|
+| Influenza           | 1.5 | 3 days  | ≈ 7 weeks           |
+| Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
 
-::: {.key}
+::: key
 Speed depends on **both** $R$ and the generation time.
 :::
 
 ## Classification of models
 
-| | Option A | Option B |
-|---|---|---|
+|   | Option A | Option B |
+|------------------------|------------------------|------------------------|
 | Randomness | **Deterministic** — average behaviour | **Stochastic** — chance events |
 | Unit | **Compartmental** (S, I, R) | **Individual-based** |
 | Time | **Continuous** (differential equations) | **Discrete** (time steps, generations) |
 | Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
 
-::: {.key}
+::: key
 Use the **simplest** model that is adequate for the question.
 :::
 
@@ -296,7 +296,7 @@ Stochastic models are treated in Module 2.
 - **Spurious precision**: point estimates without uncertainty
 - **Structural uncertainty**: different plausible models, different answers
 
-::: {.key}
+::: key
 A model is a tool for structured reasoning — only as reliable as its assumptions.
 :::
 
@@ -310,7 +310,7 @@ A model is a tool for structured reasoning — only as reliable as its assumptio
 
 ## Practical session 2
 
-::: {.practical}
+::: practical
 **Generations of infection and the reproduction number**
 
 - The components of $R_0$ and the effect of interventions
