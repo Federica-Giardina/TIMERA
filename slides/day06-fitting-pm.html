@@ -9,7 +9,7 @@
 <link href="day06-fitting-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Age-structured and seasonal models</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -224,7 +224,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -279,16 +279,16 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This afternoon covers objectives 6–7; objectives 1–5 were this morning.</span></p>
 </section>
 <section>
-<section id="lecture-2-age-structure-contact-matrices-and-seasonality" class="title-slide slide level1 center">
-<h1>Lecture 2 — Age structure, contact matrices and seasonality</h1>
+<section id="lecture-2---age-structure-contact-matrices-and-seasonality" class="title-slide slide level1 center">
+<h1>Lecture 2 - Age structure, contact matrices and seasonality</h1>
 
 </section>
 <section id="why-age-structure" class="slide level2">
 <h2>Why age structure?</h2>
 <ul>
-<li>Every model so far (Days 4–5, this morning) mixes the population <strong>homogeneously</strong> — one more assumption from Day 4 to relax</li>
+<li>Every model so far (Days 4–5, this morning) mixes the population <strong>homogeneously</strong>, one more assumption from Day 4 to relax</li>
 <li>Children have <strong>more contacts</strong> than adults, mostly with other children</li>
-<li>Age-targeted interventions — school closure, vaccination under five years, maternal vaccination — need a model that distinguishes <strong>who mixes with whom</strong></li>
+<li>Age-targeted interventions (school closure, vaccination under five years, maternal vaccination) need a model that distinguishes <strong>who mixes with whom</strong></li>
 </ul>
 </section>
 <section id="contact-matrices" class="slide level2">
@@ -331,7 +331,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="the-next-generation-matrix" class="slide level2">
 <h2>The next-generation matrix</h2>
-<p>In an age-structured model, <span class="math inline">\(R_0\)</span> is <strong>not</strong> a single product <span class="math inline">\(\beta D\)</span> — it is the dominant eigenvalue of the <strong>next-generation matrix</strong> <span class="math inline">\(K\)</span>:</p>
+<p>In an age-structured model, <span class="math inline">\(R_0\)</span> is <strong>not</strong> a single product <span class="math inline">\(\beta D\)</span>: it is the dominant eigenvalue of the <strong>next-generation matrix</strong> <span class="math inline">\(K\)</span>:</p>
 <p><span class="math display">\[
 K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
 \]</span></p>
@@ -357,7 +357,7 @@ K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
 </section>
 <section id="seasonality-a-worked-model" class="slide level2">
 <h2>Seasonality: a worked model</h2>
-<p>Day 5 introduced seasonality conceptually (<strong>?@sec-ext-seasonal</strong>) — a mechanism that sustains recurrent epidemics. A simple representation: a <strong>seasonally forced</strong> transmission rate</p>
+<p>Day 5 introduced seasonality conceptually (<strong>?@sec-ext-seasonal</strong>), as a mechanism that sustains recurrent epidemics. A simple representation is a <strong>seasonally forced</strong> transmission rate:</p>
 <p><span class="math display">\[
 \beta(t) = \beta_0 \left(1 + a \cos\left(\frac{2\pi (t - \phi)}{365}\right)\right)
 \]</span></p>
@@ -373,7 +373,7 @@ K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>Age-structured models need a contact matrix — who mixes with whom — not just overall contact rates</li>
+<li>Age-structured models need a contact matrix, specifying who mixes with whom, not just overall contact rates</li>
 <li>The next-generation matrix gives <span class="math inline">\(R_0\)</span> (its dominant eigenvalue) and the age (or spatial) distribution of early cases (its eigenvector)</li>
 <li>The same eigenvalue logic extends from age groups to geographic patches via a mobility matrix</li>
 <li>Seasonal forcing of <span class="math inline">\(\beta(t)\)</span> turns damped oscillations into persistent annual epidemics</li>

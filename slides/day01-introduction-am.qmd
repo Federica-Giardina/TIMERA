@@ -198,7 +198,7 @@ draw_tree(nodes, edges, size = 13, shorten = 0.14) +
 :::::
 
 ::: key
-The population is a dynamic system: today's incidence determines tomorrow's risk.
+The population is a dynamic system in which today's incidence determines tomorrow's risk.
 :::
 
 ## Three consequences {.conseq}
@@ -220,7 +220,7 @@ ggplot(out, aes(time, c(0, -diff(S)))) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
-Epidemics grow, peak and decline **without intervention**
+Epidemics grow, peak and decline **even without intervention**
 :::
 
 ::: {.column width="33%"}
@@ -276,10 +276,10 @@ Below a critical level, transmission **cannot be sustained**
 
 ## Why does an epidemic turn around on its own?
 
-- Early on, almost everyone a case meets is **susceptible** → each case infects several others
-- As the epidemic progresses, more contacts are already infected or immune → fewer **new** infections per case
+- Early on, almost everyone a case meets is **susceptible**, so each case infects several others
+- As the epidemic progresses, more contacts are already infected or immune, so fewer **new** infections occur per case
 - The epidemic peaks when, on average, each case infects **exactly one** other person, and declines once that number falls below one
-- This single idea - the changing number of susceptible contacts - underlies every model built in this course
+- This single idea, the changing number of susceptible contacts, underlies every model built in this course
 
 ## Statistical and transmission models
 
@@ -337,7 +337,7 @@ timeline_strip(2)
 [A threshold for malaria transmission]{.hist-topic}
 
 - Used a model to relate malaria transmission to **mosquito density**
-- Showed that transmission could be interrupted by reducing mosquito density **below a threshold** - without killing all mosquitoes [@ross1911]
+- Showed that transmission could be interrupted without killing all mosquitoes, provided mosquito density is reduced **below a threshold** [@ross1911]
 - The origin of the Ross–Macdonald model (Day 7)
 
 ```{r}
@@ -354,7 +354,7 @@ timeline_strip(3)
 
 [Why an epidemic declines]{.hist-topic}
 
-- Introduced a model that tracks **susceptible, infectious and removed** people - the SIR model (Day 4)
+- Introduced a model that tracks **susceptible, infectious and removed** people: the SIR model (Day 4)
 - Showed that an epidemic can **decline while some people are still susceptible** [@kermack1927]
 
 ```{r}
@@ -444,7 +444,7 @@ Compare what happened with a counterfactual
 ::::::
 
 ::: key
-Start from the **public health question**, not from the model.
+A modelling study should start from the **public health question**, not from the model: the question determines the appropriate model structure, the data required and the form of output useful to the decision-maker.
 :::
 
 ## Why does Lassa fever in Nigeria peak every January to March? {.case-slide}
@@ -615,7 +615,7 @@ img64("day01-figures/wooclap-qr.png", "width:220px;")
 Which decisions in your own work could be informed by a model? What question would you ask, and who would use the answer?
 :::
 
-Keep your answer in mind - it is a first, informal step towards the project question formulated on Day 9.
+This answer is a first, informal step towards the project question formulated on Day 9.
 
 ## Round of introductions {.practical-slide}
 
@@ -627,14 +627,14 @@ Tell the group:
 - your **name**, where you are **from** and where you **work**;
 - the type of **modelling question** you are interested in exploring after the workshop.
 
-A preliminary idea is fine, and you are welcome to change it as the workshop progresses - this is not a commitment.
+A preliminary idea is fine, and may be revised as the workshop progresses; it is not a commitment.
 
 Course book: "Round of introductions"
 :::
 
 ## This afternoon
 
-- **Lecture 2**: the quantities that describe how an epidemic grows and how it is controlled - $R_0$, $R_t$, generation time, interventions - and the main types of model used in this course
+- **Lecture 2**: the quantities that describe how an epidemic grows and is controlled ($R_0$, $R_t$, generation time, interventions), and the main types of model used in this course
 - **Practical**: describing three historical outbreaks in R, and the generation-based model of epidemic growth
 
 ## References {.smaller}

@@ -67,7 +67,7 @@ By the end of this chapter, participants should be able to:
 
 ## A second route beyond direct contact
 
-This morning: transmission via a **vector**. This afternoon: transmission via a **contaminated environment** - relevant for cholera, but also typhoid and some helminth infections.
+This morning: transmission via a **vector**. This afternoon: transmission via a **contaminated environment**, relevant for cholera, but also typhoid and some helminth infections.
 
 - Cholera spreads **directly** (households, food) **and** through **contaminated water**
 - Infectious individuals **shed** *Vibrio cholerae* into the environment, where it can **survive for weeks**
@@ -87,7 +87,7 @@ $$
 - $R_0 = (\beta_I + \beta_W)/\gamma$ [@codeco2001]: direct and waterborne routes contribute **additively**
 
 ::: key
-Decomposing $R_0$ by route - exactly as for Ebola's settings below - tells you which intervention acts on which route.
+Decomposing $R_0$ by route, exactly as for Ebola's settings below, indicates which intervention acts on which route.
 :::
 
 ## Interventions act on different routes
@@ -113,19 +113,19 @@ ggplot(cholera, aes(time, I, colour = WASH)) +
   labs(x = "Day", y = "Infectious persons", colour = NULL)
 ```
 
-$R_0 = 2$ · intervention from day 30 reduces $\beta_W$ - note the **slow** decline, not an immediate drop
+$R_0 = 2$ · intervention from day 30 reduces $\beta_W$; the decline is **slow**, not an immediate drop
 
 ## Why does the decline take so long?
 
 - $W$ only tracks $I/N$ with a **lag** set by $\xi$ (here, mean persistence 30 days)
 - Reducing $\beta_W$ does not immediately empty the reservoir that has already built up
-- This is the same kind of **delay** you learned to expect from Day 2's reporting-delay and nowcasting discussion - but here it is a delay in the **transmission process** itself, not in surveillance
+- This is the same kind of **delay** encountered in Day 2's reporting-delay and nowcasting discussion, but here the delay lies in the **transmission process** itself, not in surveillance
 
 ## Summary
 
 - Environmental transmission adds a compartment for pathogen concentration, with its own shedding and decay dynamics
 - $R_0$ decomposes additively into direct and waterborne contributions, mirroring the setting-specific decomposition used for Ebola (bonus, below)
-- WASH, vaccination and case management act on three different parts of the model - and an intervention on $\beta_W$ only acts with a lag set by $\xi$
+- WASH, vaccination and case management act on three different parts of the model; an intervention on $\beta_W$ only acts with a lag set by $\xi$
 
 ## Practical: a cholera model {.practical-slide}
 
@@ -133,7 +133,7 @@ $R_0 = 2$ · intervention from day 30 reduces $\beta_W$ - note the **slow** decl
 **Cholera interventions (Exercise 7.2)**
 
 - Why the epidemic declines slowly after a WASH intervention (role of $\xi$)
-- Timing of the intervention: day 10, 30 or 60 - how much does it matter?
+- Timing of the intervention (day 10, 30 or 60): how much does it matter?
 - Where WASH, vaccination and case management each act on the flow diagram
 - Adding a reactive oral cholera vaccination campaign (`events` in `ode()`)
 
@@ -142,10 +142,10 @@ Course book: Practical "A cholera model" (Exercise 7.2)
 
 ## Case study: the 2026 Bundibugyo virus outbreak
 
-- Ituri province, DRC, from May 2026 - the data behind Exercise 6.7's growth-rate estimate [@ebengo2026]
+- Ituri province, DRC, from May 2026, the source of the data behind Exercise 6.7's growth-rate estimate [@ebengo2026]
 - Two techniques from this course, applied to a **real, recent** outbreak:
   - growth-rate estimation (Day 6), corrected for reporting delay
-  - a **spatial** extension of the next-generation matrix (Day 6) - health zones instead of age groups, linked by a **mobility matrix** instead of a contact matrix
+  - a **spatial** extension of the next-generation matrix (Day 6): health zones instead of age groups, linked by a **mobility matrix** instead of a contact matrix
 
 ## Report dates versus onset dates
 
@@ -160,13 +160,13 @@ c(r_per_day = coef(g)[["t"]] / 7, doubling_time_days = 7 * log(2) / coef(g)[["t"
 - Published doubling time, onset dates with delay correction [@ebengo2026]: **9.8 days** (95% CI 7.9–12.6)
 
 ::: key
-Report dates mix the growth of transmission with changes in reporting speed and testing capacity - more than twice the doubling time, a very different urgency.
+Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is more than twice the published doubling time, implying a very different sense of urgency.
 :::
 
 ## A spatial next-generation matrix
 
 - Population divided into **health zones**, linked by a mobility matrix from mobile-phone location data
-- Same eigenvalue logic as Day 6's age-structured next-generation matrix - only the "groups" and the "mixing matrix" change
+- Same eigenvalue logic as Day 6's age-structured next-generation matrix; only the "groups" and the "mixing matrix" change
 - Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) [@ebengo2026]
 
 ## Discussion (small groups)
@@ -230,12 +230,12 @@ ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
 
 ## Safe burials and IPC alone are not enough
 
-- Safe burials (80%) **+** infection control (80%): $R \approx 1.06$ - **still above 1**
+- Safe burials (80%) **+** infection control (80%): $R \approx 1.06$, **still above 1**
 - Community transmission alone already contributes $R \approx 0.9$
 - **Also needed**: early isolation (shortens time infectious in the community), contact tracing, ring vaccination (for Zaire ebolavirus)
 
 ::: key
-Decomposing $R_0$ by setting shows **which combination** of interventions can bring $R$ below 1 - the same logic as cholera's direct/waterborne decomposition above.
+Decomposing $R_0$ by setting shows **which combination** of interventions can bring $R$ below 1, the same logic as cholera's direct/waterborne decomposition above.
 :::
 
 ## Summary (bonus)
@@ -252,7 +252,7 @@ Decomposing $R_0$ by setting shows **which combination** of interventions can br
 **Ebola transmission settings (Exercise 7.3, bonus)**
 
 - Which setting contributes most to $R_0$ without intervention?
-- $R$ under both interventions (80% reduction of funeral and hospital transmission) - below 1?
+- $R$ under both interventions (80% reduction of funeral and hospital transmission): is it below 1?
 - Which parameters do contact tracing, ring vaccination and community engagement each modify?
 - Add faster isolation (shorter `onset_end` from day 60): which combination brings $R$ below 1?
 

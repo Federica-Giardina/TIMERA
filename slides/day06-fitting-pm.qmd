@@ -68,9 +68,9 @@ By the end of this chapter, participants should be able to:
 
 ## Why age structure?
 
-- Every model so far (Days 4–5, this morning) mixes the population **homogeneously** - one more assumption from Day 4 to relax
+- Every model so far (Days 4–5, this morning) mixes the population **homogeneously**, one more assumption from Day 4 to relax
 - Children have **more contacts** than adults, mostly with other children
-- Age-targeted interventions - school closure, vaccination under five years, maternal vaccination - need a model that distinguishes **who mixes with whom**
+- Age-targeted interventions (school closure, vaccination under five years, maternal vaccination) need a model that distinguishes **who mixes with whom**
 
 ## Contact matrices
 
@@ -139,7 +139,7 @@ Children under 15 years: 95% of adults assumed immune; 10 initial cases aged 5�
 
 ## The next-generation matrix
 
-In an age-structured model, $R_0$ is **not** a single product $\beta D$ - it is the dominant eigenvalue of the **next-generation matrix** $K$:
+In an age-structured model, $R_0$ is **not** a single product $\beta D$: it is the dominant eigenvalue of the **next-generation matrix** $K$:
 
 $$
 K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
@@ -166,7 +166,7 @@ This metapopulation extension, with a real example, is taken up in the Day 7 cas
 
 ## Seasonality: a worked model
 
-Day 5 introduced seasonality conceptually (@sec-ext-seasonal) - a mechanism that sustains recurrent epidemics. A simple representation: a **seasonally forced** transmission rate
+Day 5 introduced seasonality conceptually (@sec-ext-seasonal), as a mechanism that sustains recurrent epidemics. A simple representation is a **seasonally forced** transmission rate:
 
 $$
 \beta(t) = \beta_0 \left(1 + a \cos\left(\frac{2\pi (t - \phi)}{365}\right)\right)
@@ -199,7 +199,7 @@ Without forcing ($a=0$): damped oscillations to equilibrium (Day 5). With forcin
 
 ## Summary
 
-- Age-structured models need a contact matrix - who mixes with whom - not just overall contact rates
+- Age-structured models need a contact matrix, specifying who mixes with whom, not just overall contact rates
 - The next-generation matrix gives $R_0$ (its dominant eigenvalue) and the age (or spatial) distribution of early cases (its eigenvector)
 - The same eigenvalue logic extends from age groups to geographic patches via a mobility matrix
 - Seasonal forcing of $\beta(t)$ turns damped oscillations into persistent annual epidemics

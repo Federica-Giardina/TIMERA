@@ -216,7 +216,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="a-second-route-beyond-direct-contact" class="slide level2">
 <h2>A second route beyond direct contact</h2>
-<p>This morning: transmission via a <strong>vector</strong>. This afternoon: transmission via a <strong>contaminated environment</strong> - relevant for cholera, but also typhoid and some helminth infections.</p>
+<p>This morning: transmission via a <strong>vector</strong>. This afternoon: transmission via a <strong>contaminated environment</strong>, relevant for cholera, but also typhoid and some helminth infections.</p>
 <ul>
 <li>Cholera spreads <strong>directly</strong> (households, food) <strong>and</strong> through <strong>contaminated water</strong></li>
 <li>Infectious individuals <strong>shed</strong> <em>Vibrio cholerae</em> into the environment, where it can <strong>survive for weeks</strong></li>
@@ -237,7 +237,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><span class="math inline">\(R_0 = (\beta_I + \beta_W)/\gamma\)</span> <span class="citation" data-cites="codeco2001">(<a href="#/references" role="doc-biblioref" onclick="">Codeço 2001</a>)</span>: direct and waterborne routes contribute <strong>additively</strong></li>
 </ul>
 <div class="key">
-<p>Decomposing <span class="math inline">\(R_0\)</span> by route - exactly as for Ebola’s settings below - tells you which intervention acts on which route.</p>
+<p>Decomposing <span class="math inline">\(R_0\)</span> by route, exactly as for Ebola’s settings below, indicates which intervention acts on which route.</p>
 </div>
 </section>
 <section id="interventions-act-on-different-routes" class="slide level2">
@@ -277,14 +277,14 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="effect-of-a-wash-intervention" class="slide level2">
 <h2>Effect of a WASH intervention</h2>
 
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="math inline">\(R_0 = 2\)</span> · intervention from day 30 reduces <span class="math inline">\(\beta_W\)</span> - note the <strong>slow</strong> decline, not an immediate drop</p>
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="math inline">\(R_0 = 2\)</span> · intervention from day 30 reduces <span class="math inline">\(\beta_W\)</span>; the decline is <strong>slow</strong>, not an immediate drop</p>
 </section>
 <section id="why-does-the-decline-take-so-long" class="slide level2">
 <h2>Why does the decline take so long?</h2>
 <ul>
 <li><span class="math inline">\(W\)</span> only tracks <span class="math inline">\(I/N\)</span> with a <strong>lag</strong> set by <span class="math inline">\(\xi\)</span> (here, mean persistence 30 days)</li>
 <li>Reducing <span class="math inline">\(\beta_W\)</span> does not immediately empty the reservoir that has already built up</li>
-<li>This is the same kind of <strong>delay</strong> you learned to expect from Day 2’s reporting-delay and nowcasting discussion - but here it is a delay in the <strong>transmission process</strong> itself, not in surveillance</li>
+<li>This is the same kind of <strong>delay</strong> encountered in Day 2’s reporting-delay and nowcasting discussion, but here the delay lies in the <strong>transmission process</strong> itself, not in surveillance</li>
 </ul>
 </section>
 <section id="summary" class="slide level2">
@@ -292,7 +292,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>Environmental transmission adds a compartment for pathogen concentration, with its own shedding and decay dynamics</li>
 <li><span class="math inline">\(R_0\)</span> decomposes additively into direct and waterborne contributions, mirroring the setting-specific decomposition used for Ebola (bonus, below)</li>
-<li>WASH, vaccination and case management act on three different parts of the model - and an intervention on <span class="math inline">\(\beta_W\)</span> only acts with a lag set by <span class="math inline">\(\xi\)</span></li>
+<li>WASH, vaccination and case management act on three different parts of the model; an intervention on <span class="math inline">\(\beta_W\)</span> only acts with a lag set by <span class="math inline">\(\xi\)</span></li>
 </ul>
 </section>
 <section id="practical-a-cholera-model" class="slide level2 practical-slide">
@@ -301,7 +301,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p><strong>Cholera interventions (Exercise 7.2)</strong></p>
 <ul>
 <li>Why the epidemic declines slowly after a WASH intervention (role of <span class="math inline">\(\xi\)</span>)</li>
-<li>Timing of the intervention: day 10, 30 or 60 - how much does it matter?</li>
+<li>Timing of the intervention (day 10, 30 or 60): how much does it matter?</li>
 <li>Where WASH, vaccination and case management each act on the flow diagram</li>
 <li>Adding a reactive oral cholera vaccination campaign (<code>events</code> in <code>ode()</code>)</li>
 </ul>
@@ -311,11 +311,11 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="case-study-the-2026-bundibugyo-virus-outbreak" class="slide level2">
 <h2>Case study: the 2026 Bundibugyo virus outbreak</h2>
 <ul>
-<li>Ituri province, DRC, from May 2026 - the data behind Exercise 6.7’s growth-rate estimate <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span></li>
+<li>Ituri province, DRC, from May 2026, the source of the data behind Exercise 6.7’s growth-rate estimate <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span></li>
 <li>Two techniques from this course, applied to a <strong>real, recent</strong> outbreak:
 <ul>
 <li>growth-rate estimation (Day 6), corrected for reporting delay</li>
-<li>a <strong>spatial</strong> extension of the next-generation matrix (Day 6) - health zones instead of age groups, linked by a <strong>mobility matrix</strong> instead of a contact matrix</li>
+<li>a <strong>spatial</strong> extension of the next-generation matrix (Day 6): health zones instead of age groups, linked by a <strong>mobility matrix</strong> instead of a contact matrix</li>
 </ul></li>
 </ul>
 </section>
@@ -332,14 +332,14 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Published doubling time, onset dates with delay correction <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span>: <strong>9.8 days</strong> (95% CI 7.9–12.6)</li>
 </ul>
 <div class="key">
-<p>Report dates mix the growth of transmission with changes in reporting speed and testing capacity - more than twice the doubling time, a very different urgency.</p>
+<p>Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is more than twice the published doubling time, implying a very different sense of urgency.</p>
 </div>
 </section>
 <section id="a-spatial-next-generation-matrix" class="slide level2">
 <h2>A spatial next-generation matrix</h2>
 <ul>
 <li>Population divided into <strong>health zones</strong>, linked by a mobility matrix from mobile-phone location data</li>
-<li>Same eigenvalue logic as Day 6’s age-structured next-generation matrix - only the “groups” and the “mixing matrix” change</li>
+<li>Same eigenvalue logic as Day 6’s age-structured next-generation matrix; only the “groups” and the “mixing matrix” change</li>
 <li>Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span></li>
 </ul>
 </section>
@@ -396,12 +396,12 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="safe-burials-and-ipc-alone-are-not-enough" class="slide level2">
 <h2>Safe burials and IPC alone are not enough</h2>
 <ul>
-<li>Safe burials (80%) <strong>+</strong> infection control (80%): <span class="math inline">\(R \approx 1.06\)</span> - <strong>still above 1</strong></li>
+<li>Safe burials (80%) <strong>+</strong> infection control (80%): <span class="math inline">\(R \approx 1.06\)</span>, <strong>still above 1</strong></li>
 <li>Community transmission alone already contributes <span class="math inline">\(R \approx 0.9\)</span></li>
 <li><strong>Also needed</strong>: early isolation (shortens time infectious in the community), contact tracing, ring vaccination (for Zaire ebolavirus)</li>
 </ul>
 <div class="key">
-<p>Decomposing <span class="math inline">\(R_0\)</span> by setting shows <strong>which combination</strong> of interventions can bring <span class="math inline">\(R\)</span> below 1 - the same logic as cholera’s direct/waterborne decomposition above.</p>
+<p>Decomposing <span class="math inline">\(R_0\)</span> by setting shows <strong>which combination</strong> of interventions can bring <span class="math inline">\(R\)</span> below 1, the same logic as cholera’s direct/waterborne decomposition above.</p>
 </div>
 </section>
 <section id="summary-bonus" class="slide level2">
@@ -444,7 +444,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p><strong>Ebola transmission settings (Exercise 7.3, bonus)</strong></p>
 <ul>
 <li>Which setting contributes most to <span class="math inline">\(R_0\)</span> without intervention?</li>
-<li><span class="math inline">\(R\)</span> under both interventions (80% reduction of funeral and hospital transmission) - below 1?</li>
+<li><span class="math inline">\(R\)</span> under both interventions (80% reduction of funeral and hospital transmission): is it below 1?</li>
 <li>Which parameters do contact tracing, ring vaccination and community engagement each modify?</li>
 <li>Add faster isolation (shorter <code>onset_end</code> from day 60): which combination brings <span class="math inline">\(R\)</span> below 1?</li>
 </ul>

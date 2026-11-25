@@ -72,7 +72,7 @@ These questions are answered with a small set of quantities estimated from a **l
 - Data quality checks: duplicates, impossible date sequences, missing values (this morning's practical)
 
 ::: key
-A well-maintained line list is one of the most valuable investments of an outbreak response - before any model is built.
+A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.
 :::
 
 ## Delay distributions
@@ -109,7 +109,7 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 ## The serial interval
 
 - From **transmission pairs** identified by contact tracing
-- Example: measles in Hagelloch, 1861 - mean ≈ 10.4 days, SD ≈ 1.7 days
+- Example: measles in Hagelloch, 1861, with mean ≈ 10.4 days, SD ≈ 1.7 days
 - Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days [@who2014ebola]
 - Can be **negative** if infectiousness precedes symptoms (the infectee's symptoms appear before the infector's)
 
@@ -118,7 +118,7 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 - Early phase: approximately **exponential** growth, $\text{cases}(t) \approx C e^{rt}$
 - **Doubling time** $T_d = \ln 2 / r$
 - Week-on-week **growth factor**: cases this week ÷ cases last week (> 1 growing, < 1 declining)
-- On a **log scale**, exponential growth is a straight line - easy to spot in the practical
+- On a **log scale**, exponential growth appears as a straight line, readily identified in the practical
 
 ## Early growth: read with caution
 
@@ -145,7 +145,7 @@ $$
 \widehat{\text{CFR}}_T = \frac{D_T}{\sum_{t \le T} c_t \, F(T - t)}
 $$
 
-$F$: distribution of the onset-to-death delay - the denominator counts cases that **would have died by now** if all were destined to die
+$F$: distribution of the onset-to-death delay; the denominator counts cases that **would have died by now** if all were destined to die
 
 ## CFR during an outbreak
 
@@ -186,7 +186,7 @@ map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks"
 ## Practical: cleaning and describing an outbreak line list {.practical-slide}
 
 ::: {.practical}
-**`ebola_sim` - a simulated line list with realistic data problems**
+**`ebola_sim`: a simulated line list with realistic data problems**
 
 - Harmonising categories, checking the consistency of dates, missing data (Exercise 2.1)
 - Epidemic curve, outcome by hospital, delay from onset to hospitalisation

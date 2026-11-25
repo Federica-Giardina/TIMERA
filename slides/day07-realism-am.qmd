@@ -57,23 +57,23 @@ $$
 - Small changes in $g$ → **large** changes in $R_0$
 
 ::: key
-This is why insecticide-treated nets and indoor residual spraying - which raise $g$ - are the most effective malaria interventions, more so than reducing the biting rate $a$ alone.
+This is why insecticide-treated nets and indoor residual spraying, which raise $g$, are the most effective malaria interventions, more so than reducing the biting rate $a$ alone.
 :::
 
 ## Dengue: the same structure, extra complications
 
-- *Aedes aegypti* (and, in some settings, *Aedes albopictus*) - an increasingly important arbovirus in Africa
+- *Aedes aegypti* (and, in some settings, *Aedes albopictus*), an increasingly important arbovirus in Africa
 - Same cross-species structure: **SEIR** for humans (latent ≈5 days, infectious ≈5 days), **SEI** for mosquitoes (extrinsic incubation ≈10 days, infectious for life)
 - Two complications beyond malaria:
   - **four co-circulating serotypes**, each giving only brief cross-protection against the others
-  - a **second infection with a different serotype** carries higher risk of severe disease (*antibody-dependent enhancement*) - complicating both dynamics and vaccine design
+  - a **second infection with a different serotype** carries higher risk of severe disease (*antibody-dependent enhancement*), complicating both dynamics and vaccine design
 - Chikungunya and Zika: same *Aedes* mosquitoes, similar SEIR–SEI structure
 - Most published dengue models extend this same cross-species structure to handle the four serotypes [@andraud2012]
 
 ## Summary
 
 - Vector-borne transmission needs two linked populations, not one
-- Vector mortality enters $R_0$ exponentially via the extrinsic incubation period - the single most sensitive parameter for malaria control
+- Vector mortality enters $R_0$ exponentially via the extrinsic incubation period: the single most sensitive parameter for malaria control
 - Dengue reuses the Ross–Macdonald structure, but with four serotypes and antibody-dependent enhancement
 
 ## Practical: a vector-borne disease model {.practical-slide}
@@ -83,16 +83,16 @@ This is why insecticide-treated nets and indoor residual spraying - which raise 
 
 - Draw the flow diagram: SEIR for humans, SEI for mosquitoes, cross-species transmission
 - Write the equations, following the Ross–Macdonald structure, and implement with `ode()`
-- Which interventions - larval source reduction, insecticide spraying, repellents and bed nets, vaccination - act on which parameters or compartments?
+- Which interventions (larval source reduction, insecticide spraying, repellents and bed nets, vaccination) act on which parameters or compartments?
 
 Course book: Practical "A vector-borne disease model" (Exercise 7.1)
 :::
 
 ## This afternoon
 
-- **Lecture 2**: a different kind of indirect transmission - through a **contaminated water reservoir** (cholera)
+- **Lecture 2**: a different kind of indirect transmission, through a **contaminated water reservoir** (cholera)
 - **Practical 2**: comparing WASH and vaccination interventions, and a case study of a real 2026 outbreak
-- **Bonus**: Ebola virus disease - community, hospital and funeral transmission
+- **Bonus**: Ebola virus disease: community, hospital and funeral transmission
 
 ## References {.smaller}
 

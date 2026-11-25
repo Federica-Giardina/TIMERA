@@ -28,7 +28,7 @@ By the end of this chapter, participants should be able to:
 1. Import, clean and describe their own outbreak or surveillance data in R.
 2. Write functions with arguments, default values and checks, and explain what happens inside a function.
 3. Translate a simple model into an R function and run it for different parameter values.
-4. Simulate the observation process - under-ascertainment and reporting delays - that links infections to surveillance data.
+4. Simulate the observation process, including under-ascertainment and reporting delays, that links infections to surveillance data.
 5. Locate and correct errors in R code.
 
 [This morning covers objective 1; objectives 2–5 are this afternoon.]{.small}
@@ -39,7 +39,7 @@ By the end of this chapter, participants should be able to:
 
 - Day 2: cleaning and describing **someone else's** outbreak line list (`ebola_sim`)
 - Today: the **same methods**, applied to data from **your own** work
-- A line list of a recent outbreak, or weekly surveillance data (IDSR, DHIS2) - anonymised before use
+- A line list of a recent outbreak, or weekly surveillance data (IDSR, DHIS2), anonymised before use
 - No suitable data? Use `mers_korea_2015$linelist` or `ebola_kikwit_1995` from the `outbreaks` package
 
 ## A systematic description answers the same questions
@@ -47,7 +47,7 @@ By the end of this chapter, participants should be able to:
 Whatever the disease or the data source:
 
 - **What**: what does one row represent? Which variables, over which period and area?
-- **Quality**: missing values, duplicates, implausible entries - how will each be handled?
+- **Quality**: missing values, duplicates, implausible entries, and how each will be handled
 - **Time, place, person**: how do cases distribute by date, location, age, sex?
 - **Delays and severity**, where the data allow it (Day 2 methods)
 - **Question**: which public health question could a model help answer? What additional data would this need?
@@ -70,5 +70,5 @@ Course book: Practical "Analysing your own data" (Exercise 3.1)
 
 ## This afternoon
 
-- **Lecture**: writing R **functions** - the building block for every model from Day 4 onwards
+- **Lecture**: writing R **functions**, the building block for every model from Day 4 onwards
 - **Practical**: running a model for many parameter values, simulating the observation process, and a first stochastic-flavoured model (Reed–Frost)

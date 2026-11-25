@@ -9,7 +9,7 @@
 <link href="day01-introduction-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Introduction to infectious disease modelling</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -158,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -209,8 +209,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This afternoon covers objectives 3–7; objectives 1–2 were covered this morning.</span></p>
 </section>
 <section>
-<section id="lecture-2-key-quantities-and-types-of-models" class="title-slide slide level1 center">
-<h1>Lecture 2 — Key quantities and types of models</h1>
+<section id="lecture-2---key-quantities-and-types-of-models" class="title-slide slide level1 center">
+<h1>Lecture 2 - Key quantities and types of models</h1>
 
 </section>
 <section id="natural-history-of-infection" class="slide level2">
@@ -266,7 +266,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="math display">\[
 R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period}}
 \]</span></p>
-<p>This decomposition is not just algebra: each factor is something a <strong>programme can change</strong>, and it tells you which lever a given intervention pulls.</p>
+<p>This decomposition is not merely algebraic: each factor corresponds to something a <strong>programme can change</strong>, indicating which lever a given intervention acts upon.</p>
 </section>
 <section id="values-of-r0" class="slide level2">
 <h2>Values of R0</h2>
@@ -324,7 +324,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <li><span class="math inline">\(R_t &gt; 1\)</span>: the epidemic grows · <span class="math inline">\(R_t &lt; 1\)</span>: the epidemic declines</li>
 </ul>
 <div class="key">
-<p>Control means bringing and keeping <span class="math inline">\(R_t\)</span> <strong>below 1</strong>.</p>
+<p>Control is achieved by bringing <span class="math inline">\(R_t\)</span> below 1, and keeping it there.</p>
 </div>
 </section>
 <section id="interventions-which-lever-does-each-one-pull" class="slide level2">
@@ -364,7 +364,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tbody>
 </table>
 <div class="key">
-<p>Classifying an intervention this way tells you which model structure is needed to evaluate it.</p>
+<p>Classifying an intervention in this way indicates which model structure is required to evaluate it.</p>
 </div>
 </section>
 <section id="control-elimination-eradication" class="slide level2">
@@ -372,10 +372,10 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <ul>
 <li><strong>Control</strong>: incidence or mortality reduced to an acceptable level; transmission may continue</li>
 <li><strong>Elimination</strong>: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed</li>
-<li><strong>Eradication</strong>: permanent, worldwide interruption of transmission — achieved only for smallpox (humans) and rinderpest (livestock)</li>
+<li><strong>Eradication</strong>: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)</li>
 </ul>
 <div class="key">
-<p>Which of these is achievable depends on whether <span class="math inline">\(R_t\)</span> can be brought — and <strong>held</strong> — below 1.</p>
+<p>Which of these is achievable depends on whether <span class="math inline">\(R_t\)</span> can be brought below 1, and <strong>held</strong> there.</p>
 </div>
 <p>Interventions are evaluated throughout this course against a <strong>counterfactual</strong>: the scenario without the intervention (recall the Sierra Leone Ebola example).</p>
 </section>
@@ -415,7 +415,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tbody>
 </table>
 <div class="key">
-<p>Speed depends on <strong>both</strong> <span class="math inline">\(R\)</span> and the generation time — two diseases with the same <span class="math inline">\(R_0\)</span> can unfold at very different paces.</p>
+<p>Speed depends on <strong>both</strong> <span class="math inline">\(R\)</span> and the generation time: two diseases with the same <span class="math inline">\(R_0\)</span> can unfold at very different paces.</p>
 </div>
 </section>
 <section id="classification-of-models" class="slide level2">
@@ -436,8 +436,8 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <tbody>
 <tr class="odd">
 <td>Randomness</td>
-<td><strong>Deterministic</strong> — average behaviour</td>
-<td><strong>Stochastic</strong> — chance events</td>
+<td><strong>Deterministic</strong>: average behaviour</td>
+<td><strong>Stochastic</strong>: chance events</td>
 </tr>
 <tr class="even">
 <td>Unit</td>
@@ -457,7 +457,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tbody>
 </table>
 <div class="key">
-<p>Use the <strong>simplest</strong> model that is adequate for the question.</p>
+<p>The <strong>simplest</strong> model adequate for the question is generally preferred.</p>
 </div>
 </section>
 <section id="when-are-stochastic-models-needed" class="slide level2">
@@ -472,7 +472,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <section id="the-modelling-cycle" class="slide level2">
 <h2>The modelling cycle</h2>
 
-<img data-src="../images/modelling_cycle.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:55.0%"><p>Model development is <strong>iterative</strong>: when the model does not reproduce the data, its assumptions are revisited — not just its parameters.</p>
+<img data-src="../images/modelling_cycle.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:55.0%"><p>Model development is <strong>iterative</strong>: when the model does not reproduce the data, its assumptions are revisited, not only its parameters.</p>
 </section>
 <section id="limitations-of-models" class="slide level2">
 <h2>Limitations of models</h2>
@@ -483,7 +483,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <li><strong>Structural uncertainty</strong>: different plausible model structures can give different answers</li>
 </ul>
 <div class="key">
-<p>A model is a tool for structured reasoning — only as reliable as its assumptions, which should always be stated explicitly.</p>
+<p>A model is a tool for structured reasoning, and is only as reliable as its assumptions; these should always be stated explicitly.</p>
 </div>
 </section>
 <section id="summary" class="slide level2">
@@ -504,7 +504,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <ul>
 <li>Set up the RStudio project for the course (folders <code>data/</code>, <code>R/</code>, <code>output/</code>)</li>
 <li>Influenza in a boarding school, 1978, and Ebola virus disease in Sierra Leone, 2014 (Exercises 1.1–1.2)</li>
-<li>Measles in Hagelloch, 1861 — counting secondary cases per case</li>
+<li>Measles in Hagelloch, 1861: counting secondary cases per case</li>
 <li>The components of <span class="math inline">\(R_0\)</span> and the speed of epidemics (Exercise 1.3)</li>
 <li><em>Bonus</em> (Exercise 1.4): a fuller description of the Hagelloch measles outbreak</li>
 </ul>
