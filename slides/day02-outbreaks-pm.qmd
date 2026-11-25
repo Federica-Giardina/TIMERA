@@ -1,7 +1,7 @@
 ---
 title: "Outbreak data: delays, growth and severity"
 subtitle: "Module 1 · Day 2 · Afternoon"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -39,7 +39,7 @@ By the end of this chapter, participants should be able to:
 
 [This afternoon focuses on objective 6; objectives 1–5 were covered this morning.]{.small}
 
-# Lecture 2 — Reporting delays and nowcasting
+# Lecture 2 - Reporting delays and nowcasting
 
 ## Reporting delays and right truncation
 
@@ -60,7 +60,7 @@ $$
 $$
 
 - $n_t^{\text{reported by }T}$: cases with onset (or hospitalisation) on day $t$, reported by the analysis date $T$
-- $F(d)$: probability that a case is reported within $d$ days — estimated from cases reported so far
+- $F(d)$: probability that a case is reported within $d$ days - estimated from cases reported so far
 
 ## Example: STEC O104:H4, Germany 2011
 
@@ -113,7 +113,7 @@ A nowcast is only as good as the assumption that the delay distribution has not 
 Course book: Practical "Delay distributions, the case fatality ratio and nowcasting" (Exercises 2.7–2.11)
 :::
 
-# Bonus — Real-time R(t) and projections
+# Bonus - Real-time R(t) and projections
 
 ## Learning objectives (bonus)
 
@@ -164,7 +164,7 @@ res$R |> transmute(date = ebola$date[t_end], m = `Mean(R)`, lo = `Quantile.0.025
 
 - **Date type**: report dates shift and smooth $R_t$ compared with onset dates
 - **Ascertainment**: the early increase partly reflects the scale-up of testing
-- **Serial interval**: poorly known for Bundibugyo virus — estimates of $R_t$ depend on it
+- **Serial interval**: poorly known for Bundibugyo virus - estimates of $R_t$ depend on it
 - **Right truncation**: the most recent estimates are biased downwards unless the data are nowcast first
 - **Early estimates**: based on few cases, and very uncertain [@gostic2020]
 

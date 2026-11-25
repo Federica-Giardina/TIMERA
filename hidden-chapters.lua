@@ -7,9 +7,7 @@ local hidden = {
   ["sec-stochastic"]    = "Module 2: stochastic models",
   ["sec-sensitivity"]   = "Module 2: sensitivity and uncertainty analysis",
   ["sec-bayesian"]      = "Module 2: Bayesian model fitting",
-  ["sec-policy"]        = "Module 2: from models to policy",
-  ["sec-case-malaria"]  = "malaria case study",
-  ["sec-case-rsv"]      = "RSV case study"
+  ["sec-policy"]        = "Module 2: from models to policy"
 }
 
 -- The preliminary chapters are unnumbered (P1–P3); Quarto cannot cross-reference

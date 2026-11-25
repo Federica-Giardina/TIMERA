@@ -1,6 +1,6 @@
 # Extending simple models: latency, demography and vaccination {#sec-extending}
 
-*Module 1, Day 5 — Extending simple models*
+*Module 1, Day 5 - Extending simple models*
 
 ```{r}
 #| include: false
@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 5 · [Slides: morning](slides/day05-extending-am.html) · [afternoon](slides/day05-extending-pm.html)
+## Teaching plan - Day 5 · [Slides: morning](slides/day05-extending-am.html) · [afternoon](slides/day05-extending-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h) | Construction of compartmental models, the SEIR model, births and deaths, endemic equilibrium, mean age at infection (@sec-ext-recipe – @sec-ext-age) |
@@ -31,7 +31,7 @@ By the end of this chapter, participants should be able to:
 :::
 
 ::: {.session-marker}
-Lecture 1 — Latency and demography
+Lecture 1 - Latency and demography
 :::
 
 ## A general procedure for constructing compartmental models {#sec-ext-recipe}
@@ -124,7 +124,7 @@ $$
 \frac{dE}{dt} = \left(\beta \frac{I}{N} + \lambda_{res}\right) S - \sigma E,
 $$
 
-with the remaining SEIR equations unchanged. Two consequences follow. First, cases can continue to occur through repeated spillover even where secondary human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$); an apparent increase in a surveillance signal may therefore reflect a change in reservoir exposure (for example, a rise in the rodent population after the harvest season) rather than a change in person-to-person transmission — a distinction that matters for the outbreak-detection questions of @sec-outbreaks. Second, interventions that act only on human-to-human contact, such as isolation of cases, cannot eliminate the infection: rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
+with the remaining SEIR equations unchanged. Two consequences follow. First, cases can continue to occur through repeated spillover even where secondary human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$); an apparent increase in a surveillance signal may therefore reflect a change in reservoir exposure (for example, a rise in the rodent population after the harvest season) rather than a change in person-to-person transmission - a distinction that matters for the outbreak-detection questions of @sec-outbreaks. Second, interventions that act only on human-to-human contact, such as isolation of cases, cannot eliminate the infection: rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
 
 ## Births and deaths: endemic infections {#sec-ext-demog}
 
@@ -183,7 +183,7 @@ For measles, the interval between epidemics in this model is about 1.5–2 years
 
 Two mechanisms sustain recurrent epidemics in real populations, rather than the single damped epidemic of @fig-endemic:
 
-- **Seasonality**: the transmission rate itself varies systematically over the year rather than being constant — with school terms for measles and influenza, with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, or with cold or rainy seasons for RSV. A transmission rate that is periodically higher and lower acts as a repeated perturbation, which prevents the oscillations from settling into equilibrium and instead sustains annual (or other periodic) epidemics.
+- **Seasonality**: the transmission rate itself varies systematically over the year rather than being constant - with school terms for measles and influenza, with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, or with cold or rainy seasons for RSV. A transmission rate that is periodically higher and lower acts as a repeated perturbation, which prevents the oscillations from settling into equilibrium and instead sustains annual (or other periodic) epidemics.
 - **Stochastic effects**: chance variation in who infects whom, particularly important when the number of infectious individuals is small (@sec-stochastic).
 
 Seasonality is developed further, with a worked model, on Day 6 (@sec-ar-seasonality).
@@ -211,13 +211,13 @@ Practical session 1
 ## Practical: SEIR, SEIRD and endemic dynamics {#sec-ext-p1}
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.1 — Latent period and growth
+## Exercise 5.1 - Latent period and growth
 1. Calculate the doubling time during the early phase of the SIR and SEIR epidemics above (hint: fit a straight line to $\log I$ over the first 20 days with `lm()`; the doubling time is $\ln 2$ divided by the slope).
 2. Repeat for latent periods of 2 and 10 days. How does the latent period affect the speed of the epidemic, the peak and the final size?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.2 — An SEIRD model for cholera
+## Exercise 5.2 - An SEIRD model for cholera
 In an outbreak setting, cholera can be represented by an SEIR model in which a proportion $f$ of infectious individuals die (the case fatality ratio): infectious individuals recover at rate $\gamma(1-f)$ and die at rate $\gamma f$. The model is implemented by the following function:
 
 ```{r}
@@ -240,7 +240,7 @@ seird_model <- function(time, state, parms) {
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.3 — Endemic measles
+## Exercise 5.3 - Endemic measles
 1. Using `sir_demog()`, calculate the interval between successive epidemic peaks during years 15–30 of the simulation, and compare it with $2\pi\sqrt{AD}$.
 2. Repeat the simulation with life expectancy of 60 years and with a birth rate twice as high (life expectancy 25 years, representing a young population with high fertility). How do the inter-epidemic interval and the mean age at infection change?
 :::
@@ -271,7 +271,7 @@ Halving the CFR halves the number of deaths. In this model the CFR hardly change
 :::
 
 ::: {.session-marker}
-Lecture 2 — Waning immunity and vaccination
+Lecture 2 - Waning immunity and vaccination
 :::
 
 ## Waning immunity: the SIRS model {#sec-ext-waning}
@@ -397,18 +397,18 @@ Practical session 2
 ## Practical: vaccination programmes and age shifts {#sec-ext-p2}
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.4 — Waning immunity
+## Exercise 5.4 - Waning immunity
 1. Using `sirs_model()`, calculate the endemic prevalence for durations of immunity of 0.5, 1, 2 and 5 years.
 2. At equilibrium, $S^*/N = 1/R_0$ also in the SIRS model. Verify this numerically.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.5 — Critical coverage
+## Exercise 5.5 - Critical coverage
 Using `sir_vacc()`, determine approximately the lowest effective coverage that prevents the re-establishment of endemic measles transmission. Compare the result with $1 - 1/R_0$.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.6 — A catch-up campaign
+## Exercise 5.6 - A catch-up campaign
 In the scenario with 80% routine coverage, a catch-up campaign is conducted in year 30, immunising 70% of all susceptible individuals.
 
 1. Implement the campaign by solving the model until year 30, moving 70% of `S` to `V`, and continuing the simulation from the modified state until year 60.
@@ -416,7 +416,7 @@ In the scenario with 80% routine coverage, a catch-up campaign is conducted in y
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 5.7 — Rubella and congenital rubella syndrome
+## Exercise 5.7 - Rubella and congenital rubella syndrome
 Assume $R_0 = 6$ for rubella and a life expectancy of 60 years.
 
 1. Calculate the mean age at infection without vaccination and with 50% and 80% vaccination coverage of infants (vaccine effectiveness 95%).

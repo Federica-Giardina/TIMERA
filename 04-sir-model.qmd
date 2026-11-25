@@ -1,6 +1,6 @@
 # The SIR model {#sec-sir}
 
-*Module 1, Day 4 — Introduction to compartmental models*
+*Module 1, Day 4 - Introduction to compartmental models*
 
 ```{r}
 #| include: false
@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 4 · [Slides: morning](slides/day04-sir-am.html) · [afternoon](slides/day04-sir-pm.html)
+## Teaching plan - Day 4 · [Slides: morning](slides/day04-sir-am.html) · [afternoon](slides/day04-sir-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h) | Compartments, force of infection, model equations, numerical solution (@sec-sir-compartments – @sec-sir-ode) |
@@ -30,7 +30,7 @@ By the end of this chapter, participants should be able to:
 :::
 
 ::: {.session-marker}
-Lecture 1 — Compartments, equations and numerical solution
+Lecture 1 - Compartments, equations and numerical solution
 :::
 
 ## Compartments {#sec-sir-compartments}
@@ -120,7 +120,7 @@ out <- ode(y = init, times = times, func = sir_model, parms = parms) |>
 head(out)
 ```
 
-The object `out` contains one row per time point and one column per compartment (@fig-sir-basic). The same structure — a model function, initial conditions, times and parameters passed to `ode()` — is used for all continuous-time models in this book.
+The object `out` contains one row per time point and one column per compartment (@fig-sir-basic). The same structure - a model function, initial conditions, times and parameters passed to `ode()` - is used for all continuous-time models in this book.
 
 ```{r}
 #| label: fig-sir-basic
@@ -150,14 +150,14 @@ Practical session 1
 The aim of this session is to become familiar with the implementation of compartmental models in R and with the behaviour of the SIR model. The code of @sec-sir-ode is the starting point of all exercises.
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.1 — Exploring the parameters
+## Exercise 4.1 - Exploring the parameters
 1. Solve the model for $\beta$ = 0.3, 0.4 and 0.6 per day (with $\gamma$ = 0.2). For each, record $R_0$, the day of the peak and the peak prevalence.
 2. Keeping $R_0 = 2$, change the mean infectious period from 5 to 10 days (adjust $\beta$ accordingly). What changes, and what does not?
 3. Verify numerically that $S + I + R$ remains equal to $N$ at all times.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.2 — Incidence and prevalence
+## Exercise 4.2 - Incidence and prevalence
 The column `I` of the output is the *prevalence* of infection. Surveillance systems usually report *incidence*.
 
 1. Calculate the daily incidence as the decrease in the number of susceptible individuals from one day to the next, `-diff(out$S)`, and plot it together with the prevalence.
@@ -165,7 +165,7 @@ The column `I` of the output is the *prevalence* of infection. Surveillance syst
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.3 — Discrete and continuous time
+## Exercise 4.3 - Discrete and continuous time
 The function `sir_discrete()` of @sec-r-model-function implements the same model in discrete time. Note that its default population size is $N$ = 10,000; to compare it with the model above, it must be called with `N = 1000`, e.g. `sir_discrete(R0 = 2, D = 5, N = 1000, days = 100, dt = 1)`.
 
 1. Run `sir_discrete()` with a time step of one day and the parameters above ($R_0$ = 2, $D$ = 5 days, $N$ = 1,000, one initial case), and plot its prevalence `I` together with the solution of `ode()`.
@@ -173,7 +173,7 @@ The function `sir_discrete()` of @sec-r-model-function implements the same model
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.4 — The SIS model
+## Exercise 4.4 - The SIS model
 For some infections (e.g. gonorrhoea, many bacterial infections) recovery does not confer immunity, and recovered individuals return to the susceptible state.
 
 The SIS model is implemented by the following function:
@@ -218,7 +218,7 @@ Incidence peaks slightly before prevalence: prevalence continues to increase as 
 :::
 
 ::: {.session-marker}
-Lecture 2 — Threshold, final size and herd immunity
+Lecture 2 - Threshold, final size and herd immunity
 :::
 
 ## The epidemic threshold {#sec-sir-threshold}
@@ -390,20 +390,20 @@ ggplot() +
 ```
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.5 — The boarding school outbreak
+## Exercise 4.5 - The boarding school outbreak
 1. Using `sir_model()` and the call to `ode()` above (see @sec-sir-ode), modify the values of `beta` and `gamma` and compare the resulting prevalence `out_school$I` with the data `school$in_bed`. Which values reproduce the data best? What are the corresponding estimates of $R_0$ and of the mean infectious period? (Formal estimation follows in @sec-fitting.)
 2. Use `final_size()` to calculate the proportion of boys infected according to the model. Compare it with the observed proportion confined to bed (67%) and suggest explanations for the difference.
 3. Calculate the proportion of boys that would have had to be vaccinated (vaccine effectiveness 70%) to prevent the outbreak.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.6 — Pre-existing immunity
+## Exercise 4.6 - Pre-existing immunity
 1. Solve the SIR model with $R_0 = 2.5$ ($N$ = 10,000) for initial immunity of 0%, 20%, 40% and 60% (place the immune individuals in R at time 0). Compare the final sizes with the values given by `final_size(R0, s0)`.
 2. At which level of initial immunity does the outbreak no longer occur? Compare with the herd immunity threshold.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.7 — Measles in a school
+## Exercise 4.7 - Measles in a school
 A measles case ($R_0 = 15$) is introduced into a school of 800 children in which 85% have been vaccinated with an effectiveness of 95%.
 
 1. Calculate the effective reproduction number at the time of introduction.
@@ -412,7 +412,7 @@ A measles case ($R_0 = 15$) is introduced into a school of 800 children in which
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 4.8 — Ebola virus disease without intervention
+## Exercise 4.8 - Ebola virus disease without intervention
 Ebola virus disease in West Africa had an estimated $R_0$ of approximately 1.8 and a mean infectious period of about 10 days. Simulate an outbreak in a district of 100,000 inhabitants initiated by 5 cases, over 500 days. Determine the day of the peak and the total number of infections in the absence of intervention. Why is this scenario unrealistic?
 :::
 
@@ -458,4 +458,4 @@ In the boarding school, the model predicts that approximately 97% of the boys we
 
 - @vynnycky2010, chapters 2–4.
 - @keeling2008, chapter 2.
-- @kermack1927 — the original formulation of the model.
+- @kermack1927 - the original formulation of the model.

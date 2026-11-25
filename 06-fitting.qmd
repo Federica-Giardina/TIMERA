@@ -1,6 +1,6 @@
 # Linking models to data {#sec-fitting}
 
-*Module 1, Day 6 — Linking models to data; age-structured and seasonal models*
+*Module 1, Day 6 - Linking models to data; age-structured and seasonal models*
 
 ```{r}
 #| include: false
@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
+## Teaching plan - Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
 | Session | Content |
 |---|---|
 | Lecture 1 (1 h, morning) | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
@@ -31,7 +31,7 @@ By the end of this chapter, participants should be able to:
 :::
 
 ::: {.session-marker}
-Lecture 1 — Data, likelihood and identifiability
+Lecture 1 - Data, likelihood and identifiability
 :::
 
 ## Correspondence between model output and data {#sec-fit-correspondence}
@@ -216,23 +216,23 @@ Practical 1 (morning)
 ## Practical: fitting the SIR model and incidence data {#sec-fit-p1}
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.1 — Least squares and maximum likelihood
+## Exercise 6.1 - Least squares and maximum likelihood
 1. Compare the estimates of $R_0$ and of the infectious period obtained by least squares and by maximum likelihood. Plot both fitted curves together with the data.
 2. Calculate the residuals (observed minus fitted) of the maximum likelihood fit. Are they larger at the peak than at the beginning and end of the outbreak? Why is this expected?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.2 — Starting values
+## Exercise 6.2 - Starting values
 Run `optim()` from five different starting values (e.g. $\beta$ between 0.5 and 5, $\gamma$ between 0.1 and 2). Do all runs converge to the same estimate? Inspect `fit_ml$convergence` (0 indicates successful convergence) and `fit_ml$value` (the minimum of the negative log-likelihood).
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.3 — Fixing a parameter
+## Exercise 6.3 - Fixing a parameter
 Fit the model with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta$ (hint: use `optimize()`, which minimises a function of a single parameter). Compare the quality of the fit with that of the model in which both parameters are estimated, using the **negative log-likelihood** at the optimum (`fit_ml$value` and the `objective` returned by `optimize()`): the lower the value, the better the fit.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.4 — Negative binomial likelihood
+## Exercise 6.4 - Negative binomial likelihood
 Fit the model with a negative binomial likelihood, estimating $\log \beta$, $\log \gamma$ and $\log k$. Compare the estimates of $R_0$ with those of the Poisson model. What does the estimate of $k$ indicate?
 :::
 
@@ -267,7 +267,7 @@ Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher neg
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.5 — Fitting to incidence data with under-reporting
+## Exercise 6.5 - Fitting to incidence data with under-reporting
 The code below simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported. The function `nll_incidence()` returns the negative log-likelihood of the reported cases on the days `days`, for given values of $R_0$, the infectious period `D` and the reporting fraction `rho`: the expected number of reported cases is `rho` multiplied by the model incidence.
 
 ```{r}
@@ -292,13 +292,13 @@ nll_incidence(R0 = 2, D = 5, rho = 0.3)
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.6 — Growth rate and reproduction number
+## Exercise 6.6 - Growth rate and reproduction number
 1. Calculate $R$ for the Sierra Leone data assuming an SIR model with a mean infectious period of 15.3 days. Explain the difference with the estimate based on the gamma-distributed serial interval.
 2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$. Repeat with `family = quasipoisson` and compare.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.7 — Ebola disease, Democratic Republic of the Congo, 2026
+## Exercise 6.7 - Ebola disease, Democratic Republic of the Congo, 2026
 Using the weekly data `data/ebola_bdbv_2026_drc_weekly.csv` (confirmed cases by week of report), estimate the growth rate and doubling time over the first five weeks. Discuss why this estimate may not reflect the growth of transmission.
 :::
 
@@ -338,7 +338,7 @@ Exercise 6.6: The SIR formula assumes an exponentially distributed generation in
 :::
 
 ::: {.session-marker}
-Lecture 2 — Age structure and seasonality
+Lecture 2 - Age structure and seasonality
 :::
 
 ## Respiratory infections and measles: age structure {#sec-ar-age}
@@ -525,14 +525,14 @@ Practical 2 (afternoon)
 ## Practical: age-structured and seasonal models {#sec-fit-p2}
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.8 — Age-structured measles model
+## Exercise 6.8 - Age-structured measles model
 1. Which age groups contribute most cases in each scenario? Explain the result using the contact matrix (@fig-contacts).
 2. Compare the total number of daily contacts by age group in Mozambique (`data/contacts_prem2017_mozambique.csv`) with those in Ethiopia. Then repeat the measles analysis using the Mozambican contact matrix and population (`data/population_wpp2017_2015.csv`). Do the results differ?
 3. The `finalsize` package calculates the final size of age-structured epidemics directly, without solving the differential equations. Consult its documentation and compare its results with those of `sir_age()`.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.9 — A school closure
+## Exercise 6.9 - A school closure
 School closure reduces contacts among children of school age. Using the Ethiopian contact matrix `C`, reduce by 50% the contacts between participants aged 5–19 years and contacts aged 5–19 years (rows and columns 2–4), keeping the value of `q`.
 
 1. Calculate $R_0$ with the modified matrix using `R0_from_q()` (temporarily replacing `C`).
@@ -540,7 +540,7 @@ School closure reduces contacts among children of school age. Using the Ethiopia
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.10 — Seasonal forcing
+## Exercise 6.10 - Seasonal forcing
 Using `sirs_seasonal()`, simulate the model with seasonal amplitudes $a$ = 0, 0.1, 0.3 and 0.5 for 20 years. Describe how the amplitude affects the regularity and the size of the annual epidemics. Change the peak of transmission $\phi$ to day 180: what changes?
 :::
 
@@ -574,7 +574,7 @@ c(cases_without = round(sum(run_measles(0.6)$cases)), cases_with_closure = round
 
 ## Further reading
 
-- @bjornstad2023, chapters 2–3 — likelihood-based fitting of epidemic models in R.
+- @bjornstad2023, chapters 2–3 - likelihood-based fitting of epidemic models in R.
 - @wallinga2007 on the relationship between growth rates and reproduction numbers.
 - @keeling2008, chapters 2 (fitting) and 3 (heterogeneity).
 - @pawitan2001 on likelihood-based inference.

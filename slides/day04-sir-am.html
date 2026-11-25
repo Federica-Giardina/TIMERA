@@ -9,7 +9,7 @@
 <link href="day04-sir-am_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>The SIR model</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -224,7 +224,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -278,15 +278,15 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This morning covers objectives 1–3; objectives 4–6 are this afternoon.</span></p>
 </section>
 <section>
-<section id="lecture-1-compartments-equations-and-numerical-solution" class="title-slide slide level1 center">
-<h1>Lecture 1 — Compartments, equations and numerical solution</h1>
+<section id="lecture-1---compartments-equations-and-numerical-solution" class="title-slide slide level1 center">
+<h1>Lecture 1 - Compartments, equations and numerical solution</h1>
 
 </section>
 <section id="from-day-3s-functions-to-a-real-model" class="slide level2">
 <h2>From Day 3’s functions to a real model</h2>
 <ul>
 <li>Day 3: write a model as a <strong>function</strong>, run it for different parameter values</li>
-<li>Today: the model everyone has heard of — <strong>SIR</strong> — built the same way, now solved with a proper numerical method</li>
+<li>Today: the model everyone has heard of - <strong>SIR</strong> - built the same way, now solved with a proper numerical method</li>
 <li>Every assumption is explicit, and every assumption can later be relaxed (Day 5 onwards)</li>
 </ul>
 </section>
@@ -312,7 +312,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>Large numbers: chance is ignored (<strong>deterministic</strong>)</li>
 </ol>
 <div class="key">
-<p>Each assumption can be relaxed — at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.</p>
+<p>Each assumption can be relaxed - at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.</p>
 </div>
 </section>
 <section id="the-force-of-infection" class="slide level2">
@@ -329,8 +329,18 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li><span class="math inline">\(\lambda\)</span>: <strong>per capita rate</strong> at which susceptibles are infected</li>
 <li>New infections per day (incidence): <span class="math inline">\(\lambda S = \beta S I / N\)</span></li>
-<li>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span> — the <strong>same</strong> <span class="math inline">\(\beta = c\,p\)</span> reappears here</li>
+<li>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span> - the <strong>same</strong> <span class="math inline">\(\beta = c\,p\)</span> reappears here</li>
 </ul>
+</section>
+<section id="frequency--versus-density-dependent-transmission" class="slide level2">
+<h2>Frequency- versus density-dependent transmission</h2>
+<ul>
+<li>Above: the number of contacts per person does <strong>not</strong> depend on population size - <strong>frequency-dependent</strong> transmission, appropriate for most human infections</li>
+<li>Alternative: contacts <strong>increase</strong> with population density, incidence written <span class="math inline">\(\beta S I\)</span> (no <span class="math inline">\(/N\)</span>) - <strong>density-dependent</strong> transmission, used for some animal infections and small, closed populations <span class="citation" data-cites="keeling2008">(<a href="#/references" role="doc-biblioref" onclick="">Keeling and Rohani 2008</a>)</span></li>
+</ul>
+<div class="key">
+<p>Which form is appropriate affects how <span class="math inline">\(\beta\)</span> scales when the population size changes - a modelling choice to state explicitly, not just a notational detail.</p>
+</div>
 </section>
 <section id="from-flows-to-equations" class="slide level2">
 <h2>From flows to equations</h2>
@@ -345,7 +355,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li><span class="math inline">\(\frac{dS}{dt}\)</span>: change in <span class="math inline">\(S\)</span> per day</li>
 <li><span class="math inline">\(S + I + R = N\)</span> remains constant</li>
-<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong> — this is what produces a peak and a decline</li>
+<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong> - this is what produces a peak and a decline</li>
 </ul>
 </section>
 <section id="interpretation-of-the-parameters" class="slide level2">
@@ -377,7 +387,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <tr class="even">
 <td><span class="math inline">\(R_0 = \beta/\gamma = \beta D\)</span></td>
 <td>secondary infections per case</td>
-<td>—</td>
+<td>-</td>
 </tr>
 </tbody>
 </table>
@@ -394,7 +404,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="how-are-the-equations-solved" class="slide level2">
 <h2>How are the equations solved?</h2>
 <ul>
-<li>No formula for <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> — unlike the discrete-time version on Day 3</li>
+<li>No formula for <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> - unlike the discrete-time version on Day 3</li>
 <li><strong>Numerical solution</strong>: start from the initial state, advance in small time steps using the derivatives</li>
 </ul>
 <p><span class="math display">\[
@@ -432,7 +442,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 
 <img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span>: persons currently infectious</li>
-<li><strong>Incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: new infections per day — usually what surveillance reports (recall Day 2)</li>
+<li><strong>Incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: new infections per day - usually what surveillance reports (recall Day 2)</li>
 </ul>
 </section>
 <section id="summary" class="slide level2">
@@ -451,7 +461,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <ul>
 <li>Exploring the effect of <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> on the epidemic curve</li>
 <li>Incidence versus prevalence</li>
-<li>Discrete-time (Day 3) versus continuous-time solutions — do they agree?</li>
+<li>Discrete-time (Day 3) versus continuous-time solutions - do they agree?</li>
 <li>The SIS model: an infection with no lasting immunity</li>
 </ul>
 <p>Course book: Practical “Implementing the SIR model” (Exercises 4.1–4.4)</p>
@@ -466,8 +476,10 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
-<div id="refs" role="list">
-
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-keeling2008" class="csl-entry" role="listitem">
+Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
+</div>
 </div>
 
 </section></section>

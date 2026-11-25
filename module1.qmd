@@ -1,3 +1,3 @@
-# Module 1 — Foundations {.unnumbered}
+# Module 1 - Foundations {.unnumbered}
 
 {{< include _module1-programme.qmd >}}

@@ -1,6 +1,6 @@
 # Stochastic models {#sec-stochastic}
 
-*Module 2, Lesson 2 — Advanced compartmental models: stochastic models (Day 2)*
+*Module 2, Lesson 2 - Advanced compartmental models: stochastic models (Day 2)*
 
 ```{r}
 #| include: false

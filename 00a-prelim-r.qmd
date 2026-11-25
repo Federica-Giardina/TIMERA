@@ -1,6 +1,6 @@
 # P1 Introduction to R {#sec-r .unnumbered}
 
-*Preliminary learning — R and RStudio basics*
+*Preliminary learning - R and RStudio basics*
 
 ```{r}
 #| include: false
@@ -343,11 +343,11 @@ Participants should be able to perform the following tasks without assistance be
 ## P1.15 Additional resources {.unnumbered .keep-short}
 
 - **Applied Epi interactive R tutorials** (English, French, Portuguese, Spanish): <https://www.appliedepi.org/resources/tutorials.html>.
-- **The Epidemiologist R Handbook** (available in several languages): <https://www.epirhandbook.com> — in particular the chapters on R basics, data cleaning, dates, grouping and `ggplot2`.
+- **The Epidemiologist R Handbook** (available in several languages): <https://www.epirhandbook.com> - in particular the chapters on R basics, data cleaning, dates, grouping and `ggplot2`.
 - **R for Data Science**, 2nd edition (Wickham H., Çetinkaya-Rundel M., Grolemund G.): <https://r4ds.hadley.nz>.
-- **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> — objects, functions and loops.
+- **Hands-On Programming with R** (Grolemund G.): <https://rstudio-education.github.io/hopr/> - objects, functions and loops.
 - **PATH/MACEPA Data Fellowship materials**, developed for public health staff in Africa and based on routine (DHIS2-type) malaria data; overview at <https://path-global-health.github.io/macepa-tech-training/>:
   - *Foundational R Skills* (<https://path-global-health.github.io/df_foundational_r/>): R and RStudio, `dplyr`/`tidyr`, `ggplot2`, messy data and joins;
   - *Secondary Topics for Data Analysis in R* (<https://path-global-health.github.io/df_secondary-r/>): functions, loops, error messages, maps, data completeness and time series plots;
   - *Foundational Data Skills* (<https://path-global-health.github.io/df_data-skills/>): organisation of project folders, version control with Git and GitHub.
-- **AMMnet Hackathon live sessions** (Applied Malaria Modeling Network), with recordings, code and data: <https://ammnet.github.io/ammnet-hackathon/> — data visualisation, data wrangling and mapping in R, some sessions in French and Portuguese.
+- **AMMnet Hackathon live sessions** (Applied Malaria Modeling Network), with recordings, code and data: <https://ammnet.github.io/ammnet-hackathon/> - data visualisation, data wrangling and mapping in R, some sessions in French and Portuguese.

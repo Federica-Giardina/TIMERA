@@ -1,6 +1,6 @@
 # Modelling control interventions {#sec-interventions}
 
-*Module 2, Lesson 2 — Advanced compartmental and intervention models (Day 2)*
+*Module 2, Lesson 2 - Advanced compartmental and intervention models (Day 2)*
 
 ```{r}
 #| include: false
@@ -15,7 +15,7 @@ By the end of this chapter, participants should be able to:
 2. Implement time-varying interventions (e.g. contact reduction) and discuss the importance of their timing and duration.
 3. Model a reactive vaccination campaign with the `events` mechanism of `deSolve` and evaluate the effect of delays.
 4. Model the isolation and treatment of cases.
-5. Calculate public health outcomes — cases and deaths averted, doses per case averted — relative to a counterfactual.
+5. Calculate public health outcomes - cases and deaths averted, doses per case averted - relative to a counterfactual.
 :::
 
 ```{r}
@@ -194,7 +194,7 @@ impact |>
 
 ::: {.callout-important}
 ## Key point
-The effect of an intervention must always be expressed relative to a **counterfactual** — what would have occurred in its absence — using outcomes that are relevant to decision-makers: cases, hospitalisations and deaths averted, and the resources required (doses, beds) per outcome averted.
+The effect of an intervention must always be expressed relative to a **counterfactual** - what would have occurred in its absence - using outcomes that are relevant to decision-makers: cases, hospitalisations and deaths averted, and the resources required (doses, beds) per outcome averted.
 :::
 
 ::: {.callout-note collapse="true"}

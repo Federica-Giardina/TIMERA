@@ -1,7 +1,7 @@
 ---
 title: "The SIR model"
 subtitle: "Module 1 · Day 4 · Afternoon"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -47,7 +47,7 @@ By the end of this chapter, participants should be able to:
 
 [This afternoon covers objectives 4–6; objectives 1–3 were this morning.]{.small}
 
-# Lecture 2 — Threshold, final size and herd immunity
+# Lecture 2 - Threshold, final size and herd immunity
 
 ## From "can it grow" to "how big, and how to stop it"
 
@@ -75,7 +75,7 @@ $R_0 = 1$ is a **threshold**: small changes around it have large effects. This i
 ## Why does the epidemic peak?
 
 - $I$ increases as long as $R_0 \, S/N > 1$
-- $R_t = R_0 S/N$: **effective reproduction number** — the same $R_t$ introduced on Day 1, now derived explicitly from the model
+- $R_t = R_0 S/N$: **effective reproduction number** - the same $R_t$ introduced on Day 1, now derived explicitly from the model
 - Peak when $S/N = 1/R_0$
 
 ```{r}
@@ -98,7 +98,7 @@ out |>
 - Example: $R_0 = 2$ → threshold 50% susceptible, but only ≈20% remain susceptible at the end
 
 ::: key
-The epidemic does not stop the instant $R_t$ crosses 1 — it keeps running until enough additional susceptibles are removed.
+The epidemic does not stop the instant $R_t$ crosses 1 - it keeps running until enough additional susceptibles are removed.
 :::
 
 ## Influence of R0
@@ -129,7 +129,7 @@ z = s_0\left(1 - e^{-R_0 z}\right)
 $$
 
 - No closed-form solution → solved numerically (`uniroot()`)
-- $z$ appears on **both sides** — this is why a root-finder, not algebra, is needed
+- $z$ appears on **both sides** - this is why a root-finder, not algebra, is needed
 
 ## Final size as a function of R0
 
@@ -166,7 +166,7 @@ $$
 | Measles | 15 | 97% | 93% | 96% |
 
 ::: {.key}
-Measles requires ≥ 95% coverage with **two doses** — outbreaks follow quickly when coverage falls. Vaccination is developed further on Day 5.
+Measles requires ≥ 95% coverage with **two doses** - outbreaks follow quickly when coverage falls. Vaccination is developed further on Day 5.
 :::
 
 ## Application: influenza in a boarding school, 1978
@@ -186,14 +186,14 @@ ggplot() +
 ## What does the model tell us?
 
 - Predicted final size: `r round(100 * final_size(1.7 / 0.45))`% infected; observed: 67% in bed
-  - mild or asymptomatic infections, pre-existing immunity — recall the model's assumptions from this morning
+  - mild or asymptomatic infections, pre-existing immunity - recall the model's assumptions from this morning
 - Critical vaccination coverage with $VE$ = 70%: > 100%
-  - vaccination alone could not have prevented this outbreak — a lever this strong cannot be pulled far enough
+  - vaccination alone could not have prevented this outbreak - a lever this strong cannot be pulled far enough
 
 ## Summary
 
 - An epidemic grows if $R_0 S/N > 1$; it peaks at $S/N = 1/R_0$ and overshoots
-- Final size: $z = s_0(1 - e^{-R_0 z})$ — not everyone is infected
+- Final size: $z = s_0(1 - e^{-R_0 z})$ - not everyone is infected
 - Herd immunity threshold $1 - 1/R_0$; critical coverage $(1 - 1/R_0)/VE$
 - A simple SIR model already reproduces real outbreak data reasonably well, but mismatches point to assumptions worth revisiting (Day 5 onwards)
 

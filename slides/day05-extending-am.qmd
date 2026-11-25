@@ -1,7 +1,7 @@
 ---
 title: "Extending simple models"
-subtitle: "Module 1 · Day 5 · Morning — latency, demography and vaccination"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+subtitle: "Module 1 · Day 5 · Morning - latency, demography and vaccination"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -47,7 +47,7 @@ By the end of this chapter, participants should be able to:
 
 [This morning covers objectives 1–4; objectives 5–7 are this afternoon.]{.small}
 
-# Lecture 1 — Latency, an external reservoir, demography and seasonality
+# Lecture 1 - Latency, an external reservoir, demography and seasonality
 
 ## From SIR to a whole family of models
 
@@ -97,7 +97,7 @@ pB <- ggplot(both, aes(time, R / 1e4, colour = model)) + geom_line(linewidth = 1
 patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bottom")
 ```
 
-**Slower**, **lower** peak — **same** final size
+**Slower**, **lower** peak - **same** final size
 
 ## Why the latent period matters
 
@@ -105,13 +105,13 @@ patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bot
   - same growth rate ≠ same $R_0$ (Day 6)
 - The latent period is a **window for contact tracing and quarantine**
   - quarantine of contacts prevents onward transmission before infectiousness starts
-- Example: Ebola virus disease — latent period ≈ 9 days, quarantine of 21 days
+- Example: Ebola virus disease - latent period ≈ 9 days, quarantine of 21 days
 
 ## Not every infection is sustained by people alone
 
 - SEIR (and SIR) assume transmission is **entirely** human-to-human
 - Some infections are maintained, wholly or partly, by an **external reservoir**: an animal host, a vector, or the environment (Day 7)
-- Example: **Lassa fever** — endemic in West Africa, reservoir in rodents of the genus *Mastomys* [@loiacono2015]
+- Example: **Lassa fever** - endemic in West Africa, reservoir in rodents of the genus *Mastomys* [@loiacono2015]
 
 ## An external force of infection: Lassa fever
 
@@ -128,7 +128,7 @@ $$
 - A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (@sec-outbreaks)
 
 ::: key
-Interventions that act only on human contacts — isolation, contact tracing — cannot eliminate a reservoir-sustained infection. Rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
+Interventions that act only on human contacts - isolation, contact tracing - cannot eliminate a reservoir-sustained infection. Rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
 :::
 
 ## Adding births and deaths: flow diagram
@@ -164,13 +164,13 @@ ggplot(endemic, aes(time / 365, I)) +
   labs(x = "Years", y = "Infectious (log scale)")
 ```
 
-Recurrent epidemics every ≈ 1.5–2 years; endemic equilibrium $S^*/N = 1/R_0$ — but the oscillations **damp out** over time in this model
+Recurrent epidemics every ≈ 1.5–2 years; endemic equilibrium $S^*/N = 1/R_0$ - but the oscillations **damp out** over time in this model
 
 ## Why don't real epidemics damp out?
 
 Two mechanisms sustain recurrent epidemics in **real** populations, rather than the single damped epidemic above:
 
-- **Seasonality**: the transmission rate itself varies over the year — school terms (measles, influenza), rainfall (malaria, cholera), the dry season (meningitis belt), cold/rainy seasons (RSV). A periodically forced transmission rate keeps perturbing the system, preventing it from settling at equilibrium.
+- **Seasonality**: the transmission rate itself varies over the year - school terms (measles, influenza), rainfall (malaria, cholera), the dry season (meningitis belt), cold/rainy seasons (RSV). A periodically forced transmission rate keeps perturbing the system, preventing it from settling at equilibrium.
 - **Stochastic effects**: chance variation in who infects whom, especially important when few people are infectious (Module 2)
 
 ::: key
@@ -179,7 +179,7 @@ Seasonality is developed further, with a worked seasonally-forced model, on Day 
 
 ## The mean age at infection
 
-At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$:
+At equilibrium, force of infection $\lambda^* = \mu(R_0 - 1)$ [@anderson1991]:
 
 $$
 A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1}
@@ -192,13 +192,14 @@ $$
 | Mumps | 5 | ≈ 15 years |
 
 - Conversely, from serology: $R_0 \approx 1 + L/A$
+- The interval between epidemics shown above is approximately $T \approx 2\pi\sqrt{AD}$, where $D$ is the generation time [@anderson1991] - consistent with measles' pre-vaccination biennial pattern
 
 ## Summary
 
 - Four steps: states → flows → rates → equations
 - Latency slows the epidemic; same $R_0$ and final size
 - A reservoir-sustained infection (Lassa fever) needs interventions beyond isolating human cases
-- Births make infections **endemic**, with recurrent — but, in this simple model, damped — epidemics
+- Births make infections **endemic**, with recurrent - but, in this simple model, damped - epidemics
 - Seasonality and chance are what sustain real recurrent epidemics
 - Mean age at infection ≈ $L/(R_0 - 1)$
 

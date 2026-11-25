@@ -1,7 +1,7 @@
 ---
 title: "Introduction to infectious disease modelling"
 subtitle: "Module 1 · Day 1 · Morning"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -35,7 +35,7 @@ By the end of this chapter, participants should be able to:
 
 [This morning covers objectives 1–2; the rest are covered this afternoon.]{.small}
 
-# Lecture 1 — Why model infectious diseases?
+# Lecture 1 - Why model infectious diseases?
 
 ## Welcome to TIMERA
 
@@ -58,9 +58,9 @@ The population is a dynamic system: today's incidence determines tomorrow's risk
 
 ::::: columns
 ::: {.column width="45%"}
-1.  **Non-linear dynamics** — epidemics grow, peak and decline without intervention
-2.  **Indirect effects** — vaccinating one person also protects others
-3.  **Thresholds** — below a critical level, transmission cannot be sustained
+1.  **Non-linear dynamics** - epidemics grow, peak and decline without intervention
+2.  **Indirect effects** - vaccinating one person also protects others
+3.  **Thresholds** - below a critical level, transmission cannot be sustained
 :::
 
 ::: {.column width="55%"}
@@ -74,7 +74,7 @@ ggplot(out, aes(time, c(0, -diff(S)))) +
   labs(x = "Day", y = "New infections per day")
 ```
 
-[The epidemic stops before everyone is infected — no intervention needed for it to decline.]{.small}
+[The epidemic stops before everyone is infected - no intervention needed for it to decline.]{.small}
 :::
 :::::
 
@@ -83,7 +83,7 @@ ggplot(out, aes(time, c(0, -diff(S)))) +
 - Early on, almost everyone a case meets is **susceptible** → each case infects several others
 - As the epidemic progresses, more contacts are already infected or immune → fewer **new** infections per case
 - The epidemic peaks when, on average, each case infects **exactly one** other person, and declines once that number falls below one
-- This single idea — the changing number of susceptible contacts — underlies every model built in this course
+- This single idea - the changing number of susceptible contacts - underlies every model built in this course
 
 ## Statistical and transmission models
 
@@ -99,15 +99,15 @@ The two are **complementary**: statistics are used to estimate model parameters 
 
 ## A short history (1)
 
-- **1760 — Daniel Bernoulli**: variolation against smallpox would increase life expectancy by about three years [@bernoulli1766]
+- **1760 - Daniel Bernoulli**: variolation against smallpox would increase life expectancy by about three years [@bernoulli1766]
   - the first model-based evaluation of a public health intervention
-- **1911 — Ronald Ross**: malaria transmission can be interrupted without killing all mosquitoes — only below a **threshold** density [@ross1911]
+- **1911 - Ronald Ross**: malaria transmission can be interrupted without killing all mosquitoes - only below a **threshold** density [@ross1911]
   - the origin of the Ross–Macdonald model (Day 7)
 
 ## A short history (2)
 
-- **1927 — Kermack & McKendrick**: the SIR model; epidemics end **before** all susceptibles are infected [@kermack1927] (Day 4)
-- **1970s–1990s — Anderson & May**: models enter public health routinely — vaccination, HIV, helminths [@anderson1991]
+- **1927 - Kermack & McKendrick**: the SIR model; epidemics end **before** all susceptibles are infected [@kermack1927] (Day 4)
+- **1970s–1990s - Anderson & May**: models enter public health routinely - vaccination, HIV, helminths [@anderson1991]
 - **2000s–today**: SARS, pandemic influenza, Ebola, cholera, COVID-19, mpox; routine planning of vaccination, malaria and TB programmes across Africa
 
 ## What are models used for?
@@ -149,7 +149,7 @@ Key ingredients: a **counterfactual** (what would have happened without the beds
 ## Examples: cholera and malaria
 
 - **Cholera**: models with an environmental reservoir examine waterborne versus person-to-person transmission, and compare WASH interventions [@fung2014; @codeco2001] (Day 7)
-- **Malaria**: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings [@griffin2010] (Day 7, malaria case study)
+- **Malaria**: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings [@griffin2010] (Day 7)
 
 ## Discussion (plenary, 5 minutes)
 
@@ -157,7 +157,7 @@ Key ingredients: a **counterfactual** (what would have happened without the beds
 Which decisions in your own work could be informed by a model? What question would you ask, and who would use the answer?
 :::
 
-Keep your answer in mind — it is a first, informal step towards the project question formulated on Day 9.
+Keep your answer in mind - it is a first, informal step towards the project question formulated on Day 9.
 
 ## Round of introductions {.practical-slide}
 
@@ -169,14 +169,14 @@ Tell the group:
 - your **name**, where you are **from** and where you **work**;
 - the type of **modelling question** you are interested in exploring after the workshop.
 
-A preliminary idea is fine, and you are welcome to change it as the workshop progresses — this is not a commitment.
+A preliminary idea is fine, and you are welcome to change it as the workshop progresses - this is not a commitment.
 
 Course book: "Round of introductions"
 :::
 
 ## This afternoon
 
-- **Lecture 2**: the quantities that describe how an epidemic grows and how it is controlled — $R_0$, $R_t$, generation time, interventions — and the main types of model used in this course
+- **Lecture 2**: the quantities that describe how an epidemic grows and how it is controlled - $R_0$, $R_t$, generation time, interventions - and the main types of model used in this course
 - **Practical**: describing three historical outbreaks in R, and the generation-based model of epidemic growth
 
 ## References {.smaller}

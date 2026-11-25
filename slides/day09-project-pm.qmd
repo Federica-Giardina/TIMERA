@@ -1,7 +1,7 @@
 ---
 title: "Designing a modelling project"
 subtitle: "Module 1 · Day 9 · Afternoon"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -33,11 +33,11 @@ By the end of this chapter, participants should be able to:
 
 [This afternoon covers objectives 3–6; objectives 1–2 were this morning.]{.small}
 
-# Lecture 2 — Data, parameters, analysis plan and mentoring
+# Lecture 2 - Data, parameters, analysis plan and mentoring
 
 ## From question and structure to a working model
 
-This morning: **what** to ask and **which structure** to use. This afternoon: the practical steps that turn a flow diagram into a running, documented analysis — plus the support available throughout.
+This morning: **what** to ask and **which structure** to use. This afternoon: the practical steps that turn a flow diagram into a running, documented analysis - plus the support available throughout.
 
 ## Data sources
 
@@ -54,16 +54,16 @@ This morning: **what** to ask and **which structure** to use. This afternoon: th
 
 ## The parameter table
 
-All parameters are documented **before** implementation — this is what makes assumptions transparent and feeds the sensitivity analysis (Module 2):
+All parameters are documented **before** implementation - this is what makes assumptions transparent and feeds the sensitivity analysis (Module 2):
 
 | Parameter | Symbol | Value | Range | Unit | Source |
 |---|---|---|---|---|---|
 | Latent period | $1/\sigma$ | 10 | 8–12 | days | literature |
 | Infectious period | $1/\gamma$ | 8 | 6–10 | days | literature |
-| $R_0$ | $R_0$ | 15 | 12–18 | — | literature |
-| Vaccine effectiveness | $VE$ | 0.85 | 0.80–0.93 | — | literature |
-| Routine coverage (MCV1) | $v$ | 0.70 | 0.60–0.80 | — | DHS |
-| Population size | $N$ | 250,000 | — | persons | census |
+| $R_0$ | $R_0$ | 15 | 12–18 | - | literature |
+| Vaccine effectiveness | $VE$ | 0.85 | 0.80–0.93 | - | literature |
+| Routine coverage (MCV1) | $v$ | 0.70 | 0.60–0.80 | - | DHS |
+| Population size | $N$ | 250,000 | - | persons | census |
 
 [Illustrative values for a measles model; must be verified for your own setting.]{.small}
 
@@ -95,7 +95,7 @@ The **range** feeds the sensitivity analysis (Module 2)
 - Results plausible compared with data
 
 ::: key
-These are the same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards — now make them explicit for your own model.
+These are the same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards - now make them explicit for your own model.
 :::
 
 ## Presenting the project proposal (Day 10)
@@ -111,7 +111,7 @@ These are the same sanity checks used, implicitly, every time a new model was in
 ## Giving feedback
 
 - Is the question clear and relevant to a decision?
-- Is the model structure appropriate — neither too simple nor unnecessarily complex?
+- Is the model structure appropriate - neither too simple nor unnecessarily complex?
 - Are the data sufficient and available in time?
 - Is the plan feasible?
 
@@ -138,11 +138,11 @@ From today, each fellow (or group) has **two mentors** with complementary roles,
 ## Using both mentors well
 
 - The two roles are **deliberately distinct**: one ensures the model is built, fitted and interpreted correctly; the other ensures the question, interventions and communication stay grounded in the real disease programme and health system
-- Involve **both** from Step 1 (question formulation) onward — not only at the end
+- Involve **both** from Step 1 (question formulation) onward - not only at the end
 - **Raise disagreements explicitly**: a gap between the modelling view and the programme view often reveals an assumption worth revisiting
 
 ::: key
-A disagreement between your two mentors is not a problem to smooth over — it is useful information about your model.
+A disagreement between your two mentors is not a problem to smooth over - it is useful information about your model.
 :::
 
 ## Summary
@@ -150,7 +150,7 @@ A disagreement between your two mentors is not a problem to smooth over — it i
 - Data sources range from local surveillance to global parameter databases; prefer local data, then fitting, then literature
 - Document every parameter, with a range, before implementing
 - The analysis plan runs from implementation checks to communication
-- Two mentors, two distinct roles — involve both from the start, and surface disagreements between them
+- Two mentors, two distinct roles - involve both from the start, and surface disagreements between them
 
 ## Practical: parameter table and first implementation {.practical-slide}
 

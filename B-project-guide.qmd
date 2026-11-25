@@ -42,7 +42,7 @@ Requirements:
 
 ## Project integration labs: checklists
 
-### Lab I (Module 2, Day 5) — integrating advanced methods
+### Lab I (Module 2, Day 5) - integrating advanced methods
 
 - [ ] The model runs without errors and the code is documented.
 - [ ] Consistency checks have been performed: no negative compartment sizes; constant population size in closed models; $R_0$ calculated from the parameters is consistent with the simulated growth.
@@ -50,7 +50,7 @@ Requirements:
 - [ ] At least one parameter has been estimated from data, **or** the use of literature values for all parameters has been justified.
 - [ ] A one-at-a-time sensitivity analysis has been performed for the principal outcome.
 
-### Lab II (Module 2, Day 6) — refining and consolidating results
+### Lab II (Module 2, Day 6) - refining and consolidating results
 
 - [ ] Scenarios are compared with a clearly defined counterfactual.
 - [ ] Outcomes are expressed in absolute numbers (cases, deaths, doses averted).
@@ -75,19 +75,19 @@ Requirements:
 > - [Main recommendation]
 > - [What happens if nothing is done]
 >
-> **The problem** — [2–3 sentences: burden, why now, what decision is pending]
+> **The problem** - [2–3 sentences: burden, why now, what decision is pending]
 >
-> **Approach** — [1 paragraph in non-technical language: the model, the data, the scenarios; no equations]
+> **Approach** - [1 paragraph in non-technical language: the model, the data, the scenarios; no equations]
 >
-> **Findings** — [2–3 paragraphs with one figure; absolute numbers with ranges; comparison with the counterfactual]
+> **Findings** - [2–3 paragraphs with one figure; absolute numbers with ranges; comparison with the counterfactual]
 >
-> **Policy options** — [table: option, expected impact, resources needed, feasibility]
+> **Policy options** - [table: option, expected impact, resources needed, feasibility]
 >
-> **Recommendations** — [concrete, prioritised, feasible]
+> **Recommendations** - [concrete, prioritised, feasible]
 >
-> **Limitations** — [the 2–3 assumptions that could change the conclusions]
+> **Limitations** - [the 2–3 assumptions that could change the conclusions]
 >
-> **Contact** — [name, institution, email] · **Sources** — [key references, data sources]
+> **Contact** - [name, institution, email] · **Sources** - [key references, data sources]
 
 ## Final report structure
 

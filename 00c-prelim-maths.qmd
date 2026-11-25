@@ -1,6 +1,6 @@
 # P3 Mathematical background {#sec-prelim-maths .unnumbered}
 
-*Preliminary learning — mathematics for infectious disease modelling*
+*Preliminary learning - mathematics for infectious disease modelling*
 
 ```{r}
 #| include: false
@@ -235,8 +235,8 @@ for (g in 1:6) {
 
 Two numerical tasks occur repeatedly in this book:
 
-- **finding the root** of an equation, i.e. the value at which a function equals zero, with `uniroot()` — for instance the final size equation $z = 1 - e^{-R_0 z}$ (@sec-sir);
-- **minimising or maximising** a function, with `optimize()` (one parameter) or `optim()` (several parameters) — for instance to estimate model parameters by maximum likelihood (@sec-fitting).
+- **finding the root** of an equation, i.e. the value at which a function equals zero, with `uniroot()` - for instance the final size equation $z = 1 - e^{-R_0 z}$ (@sec-sir);
+- **minimising or maximising** a function, with `optimize()` (one parameter) or `optim()` (several parameters) - for instance to estimate model parameters by maximum likelihood (@sec-fitting).
 
 ```{r}
 # Root: final size for R0 = 2
@@ -286,10 +286,10 @@ max(eigen(matrix(c(1.5, 0.3, 0.4, 0.6), 2, byrow = TRUE))$values)
 
 ## P3.11 Additional resources {.unnumbered}
 
-- @vynnycky2010, chapters 2–3 and their online model files — an introduction to the mathematics of infectious disease models, written for epidemiologists.
-- @otto2007: *A Biologist's Guide to Mathematical Modeling in Ecology and Evolution* — a thorough introduction to differential equations, equilibria, stability and matrices for life scientists (chapters 1–5 and the primers on calculus and linear algebra).
-- @bodine2014: *Mathematics for the Life Sciences* — calculus and linear algebra with biological applications.
-- @strogatz2015: *Nonlinear Dynamics and Chaos* — an accessible treatment of equilibria and stability (chapters 1–2) for participants who wish to study further.
-- OpenStax, *Precalculus 2e*, chapter 6 (Exponential and logarithmic functions) — a free introductory textbook (<https://openstax.org/details/books/precalculus-2e>).
+- @vynnycky2010, chapters 2–3 and their online model files - an introduction to the mathematics of infectious disease models, written for epidemiologists.
+- @otto2007: *A Biologist's Guide to Mathematical Modeling in Ecology and Evolution* - a thorough introduction to differential equations, equilibria, stability and matrices for life scientists (chapters 1–5 and the primers on calculus and linear algebra).
+- @bodine2014: *Mathematics for the Life Sciences* - calculus and linear algebra with biological applications.
+- @strogatz2015: *Nonlinear Dynamics and Chaos* - an accessible treatment of equilibria and stability (chapters 1–2) for participants who wish to study further.
+- OpenStax, *Precalculus 2e*, chapter 6 (Exponential and logarithmic functions) - a free introductory textbook (<https://openstax.org/details/books/precalculus-2e>).
 - Imperial College London, *Infectious Disease Modelling* specialisation (Coursera; free to audit), in particular the first course, which introduces differential equations through the SIR model (<https://www.coursera.org/specializations/infectious-disease-modelling>).
 - Khan Academy, courses on exponential functions, logarithms, differential calculus and matrices (<https://www.khanacademy.org/math>).

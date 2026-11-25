@@ -9,7 +9,7 @@
 <link href="day07-realism-am_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Vector-borne and environmental transmission</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -158,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -210,8 +210,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This morning covers objectives 1 and the vector-borne half of objective 3; the rest is this afternoon.</span></p>
 </section>
 <section>
-<section id="lecture-1-vector-borne-diseases" class="title-slide slide level1 center">
-<h1>Lecture 1 — Vector-borne diseases</h1>
+<section id="lecture-1---vector-borne-diseases" class="title-slide slide level1 center">
+<h1>Lecture 1 - Vector-borne diseases</h1>
 
 </section>
 <section id="not-every-infection-spreads-person-to-person" class="slide level2">
@@ -227,6 +227,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 
 <img data-src="../images/malaria.svg" class="diagram r-stretch quarto-figure-center" style="width:78.0%"><p class="caption">Humans are uninfected (<span class="math inline">\(1-x\)</span>) or infected (<span class="math inline">\(x\)</span>); mosquitoes are uninfected (<span class="math inline">\(1-e-z\)</span>), incubating (<span class="math inline">\(e\)</span>) or infectious (<span class="math inline">\(z\)</span>). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa.</p><ul>
 <li>Mosquito must <strong>survive</strong> the extrinsic incubation period (≈ 10–12 days) before it can transmit</li>
+<li>This structure, due to Ross and Macdonald <span class="citation" data-cites="ross1911 smith2012">(<a href="#/references" role="doc-biblioref" onclick="">Ross 1911</a>; <a href="#/references" role="doc-biblioref" onclick="">Smith et al. 2012</a>)</span>, underlies the great majority of vector-borne disease models published since <span class="citation" data-cites="reiner2013">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Reiner et al.</span> 2013</a>)</span></li>
 </ul>
 </section>
 <section id="why-vector-survival-dominates-r0" class="slide level2">
@@ -239,27 +240,28 @@ R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
 <li>Small changes in <span class="math inline">\(g\)</span> → <strong>large</strong> changes in <span class="math inline">\(R_0\)</span></li>
 </ul>
 <div class="key">
-<p>This is why insecticide-treated nets and indoor residual spraying — which raise <span class="math inline">\(g\)</span> — are the most effective malaria interventions, more so than reducing the biting rate <span class="math inline">\(a\)</span> alone. Developed fully in the malaria case study.</p>
+<p>This is why insecticide-treated nets and indoor residual spraying - which raise <span class="math inline">\(g\)</span> - are the most effective malaria interventions, more so than reducing the biting rate <span class="math inline">\(a\)</span> alone.</p>
 </div>
 </section>
 <section id="dengue-the-same-structure-extra-complications" class="slide level2">
 <h2>Dengue: the same structure, extra complications</h2>
 <ul>
-<li><em>Aedes aegypti</em> (and, in some settings, <em>Aedes albopictus</em>) — an increasingly important arbovirus in Africa</li>
+<li><em>Aedes aegypti</em> (and, in some settings, <em>Aedes albopictus</em>) - an increasingly important arbovirus in Africa</li>
 <li>Same cross-species structure: <strong>SEIR</strong> for humans (latent ≈5 days, infectious ≈5 days), <strong>SEI</strong> for mosquitoes (extrinsic incubation ≈10 days, infectious for life)</li>
 <li>Two complications beyond malaria:
 <ul>
 <li><strong>four co-circulating serotypes</strong>, each giving only brief cross-protection against the others</li>
-<li>a <strong>second infection with a different serotype</strong> carries higher risk of severe disease (<em>antibody-dependent enhancement</em>) — complicating both dynamics and vaccine design</li>
+<li>a <strong>second infection with a different serotype</strong> carries higher risk of severe disease (<em>antibody-dependent enhancement</em>) - complicating both dynamics and vaccine design</li>
 </ul></li>
 <li>Chikungunya and Zika: same <em>Aedes</em> mosquitoes, similar SEIR–SEI structure</li>
+<li>Most published dengue models extend this same cross-species structure to handle the four serotypes <span class="citation" data-cites="andraud2012">(<a href="#/references" role="doc-biblioref" onclick="">Andraud et al. 2012</a>)</span></li>
 </ul>
 </section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
 <li>Vector-borne transmission needs two linked populations, not one</li>
-<li>Vector mortality enters <span class="math inline">\(R_0\)</span> exponentially via the extrinsic incubation period — the single most sensitive parameter for malaria control</li>
+<li>Vector mortality enters <span class="math inline">\(R_0\)</span> exponentially via the extrinsic incubation period - the single most sensitive parameter for malaria control</li>
 <li>Dengue reuses the Ross–Macdonald structure, but with four serotypes and antibody-dependent enhancement</li>
 </ul>
 </section>
@@ -270,7 +272,7 @@ R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
 <ul>
 <li>Draw the flow diagram: SEIR for humans, SEI for mosquitoes, cross-species transmission</li>
 <li>Write the equations, following the Ross–Macdonald structure, and implement with <code>ode()</code></li>
-<li>Which interventions — larval source reduction, insecticide spraying, repellents and bed nets, vaccination — act on which parameters or compartments?</li>
+<li>Which interventions - larval source reduction, insecticide spraying, repellents and bed nets, vaccination - act on which parameters or compartments?</li>
 </ul>
 <p>Course book: Practical “A vector-borne disease model” (Exercise 7.1)</p>
 </div>
@@ -278,15 +280,26 @@ R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
 <section id="this-afternoon" class="slide level2">
 <h2>This afternoon</h2>
 <ul>
-<li><strong>Lecture 2</strong>: a different kind of indirect transmission — through a <strong>contaminated water reservoir</strong> (cholera)</li>
+<li><strong>Lecture 2</strong>: a different kind of indirect transmission - through a <strong>contaminated water reservoir</strong> (cholera)</li>
 <li><strong>Practical 2</strong>: comparing WASH and vaccination interventions, and a case study of a real 2026 outbreak</li>
-<li><strong>Bonus</strong>: Ebola virus disease — community, hospital and funeral transmission</li>
+<li><strong>Bonus</strong>: Ebola virus disease - community, hospital and funeral transmission</li>
 </ul>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
-<div id="refs" role="list">
-
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-andraud2012" class="csl-entry" role="listitem">
+Andraud, Mathieu, Niel Hens, Christiaan Marais, and Philippe Beutels. 2012. <span>“Dynamic Epidemiological Models for Dengue Transmission: A Systematic Review of Structural Approaches.”</span> <em>PLoS ONE</em> 7 (11): e49085.
+</div>
+<div id="ref-reiner2013" class="csl-entry" role="listitem">
+<span class="nocase">Reiner, Robert C. et al.</span> 2013. <span>“A Systematic Review of Mathematical Models of Mosquito-Borne Pathogen Transmission: 1970–2010.”</span> <em>Journal of the Royal Society Interface</em> 10 (81): 20120921.
+</div>
+<div id="ref-ross1911" class="csl-entry" role="listitem">
+Ross, Ronald. 1911. <em>The Prevention of Malaria</em>. 2nd ed. John Murray.
+</div>
+<div id="ref-smith2012" class="csl-entry" role="listitem">
+Smith, David L., Katherine E. Battle, Simon I. Hay, Christopher M. Barker, Thomas W. Scott, and F. Ellis McKenzie. 2012. <span>“Ross, <span>M</span>acdonald, and a Theory for the Dynamics and Control of Mosquito-Transmitted Pathogens.”</span> <em>PLoS Pathogens</em> 8 (4): e1002588.
+</div>
 </div>
 
 </section></section>

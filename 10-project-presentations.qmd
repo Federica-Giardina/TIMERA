@@ -1,9 +1,9 @@
 # Project presentations and recapitulation {#sec-presentations}
 
-*Module 1, Day 10 — Presentation of project proposals and recapitulation of Module 1*
+*Module 1, Day 10 - Presentation of project proposals and recapitulation of Module 1*
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 10
+## Teaching plan - Day 10
 | Session | Content |
 |---|---|
 | Morning | Presentation of project proposals (@sec-pres-schedule) |

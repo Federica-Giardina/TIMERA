@@ -1,6 +1,6 @@
 # Bayesian model fitting {#sec-bayesian}
 
-*Module 2, Lesson 4 — Introduction to Bayesian model fitting (Day 4)*
+*Module 2, Lesson 4 - Introduction to Bayesian model fitting (Day 4)*
 
 ```{r}
 #| include: false
@@ -11,7 +11,7 @@ source("_common.R")
 ## Learning objectives
 By the end of this chapter, participants should be able to:
 
-1. Explain the components of Bayes' theorem — prior, likelihood and posterior — in the context of epidemic models.
+1. Explain the components of Bayes' theorem - prior, likelihood and posterior - in the context of epidemic models.
 2. Compute the posterior distribution of a single parameter on a grid.
 3. Implement a Metropolis–Hastings algorithm to fit a compartmental model to outbreak data.
 4. Assess the convergence of Markov chain Monte Carlo (MCMC) samplers with trace plots, the effective sample size and $\hat{R}$.
@@ -45,7 +45,7 @@ $$
 
 ### Grid approximation for a single parameter
 
-In a serological survey after a measles outbreak, 34 of 120 children tested positive. The proportion $\pi$ infected is to be estimated. With a single parameter, the product of prior and likelihood can be evaluated on a grid of values. The prior, a Beta(4, 16) distribution, represents the belief — based on a previous outbreak — that the attack rate is approximately 20%.
+In a serological survey after a measles outbreak, 34 of 120 children tested positive. The proportion $\pi$ infected is to be estimated. With a single parameter, the product of prior and likelihood can be evaluated on a grid of values. The prior, a Beta(4, 16) distribution, represents the belief - based on a previous outbreak - that the attack rate is approximately 20%.
 
 ```{r}
 grid <- tibble(pi = seq(0.001, 0.999, length.out = 1000)) |>

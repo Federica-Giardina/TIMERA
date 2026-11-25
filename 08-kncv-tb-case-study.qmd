@@ -1,6 +1,6 @@
 # Case study: tuberculosis (KNCV) {#sec-kncv-tb}
 
-*Module 1, Day 8 — Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation (Degu Jerene, Roel Bakker and Demelash Assefa)*
+*Module 1, Day 8 - Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation (Degu Jerene, Roel Bakker and Demelash Assefa)*
 
 ```{r}
 #| include: false
@@ -77,7 +77,7 @@ parms_tb <- c(
 )
 ```
 
-The parameter values are illustrative and loosely based on published tuberculosis models; applied studies must calibrate them to national data (notifications, prevalence surveys, WHO estimates) — as is done, for a specific country, in the fitted baseline models used in Practical 1 (@sec-kncv-s3).
+The parameter values are illustrative and loosely based on published tuberculosis models; applied studies must calibrate them to national data (notifications, prevalence surveys, WHO estimates) - as is done, for a specific country, in the fitted baseline models used in Practical 1 (@sec-kncv-s3).
 
 ### Derived quantities
 
@@ -115,7 +115,7 @@ The following scenarios, starting in 2026, are compared:
 - **Tuberculosis preventive treatment (TPT)** for recently infected persons (e.g. household contacts), reducing fast progression by 50%;
 - the combination of both.
 
-These same two levers — case finding and preventive treatment — are explored in much greater depth, for real countries and with age, HIV and risk-group structure, by the EndTB/TB Vax and IHT practicals later on Day 8 (@sec-kncv-s4, @sec-kncv-s6); the simple model below previews, with a few parameters, what those richer models do with many.
+These same two levers - case finding and preventive treatment - are explored in much greater depth, for real countries and with age, HIV and risk-group structure, by the EndTB/TB Vax and IHT practicals later on Day 8 (@sec-kncv-s4, @sec-kncv-s6); the simple model below previews, with a few parameters, what those richer models do with many.
 
 ```{r}
 scenarios <- tribble(
@@ -198,7 +198,7 @@ The EndTB/TB Vax software (an R package), the XML model and scenario files, and 
 :::
 
 ::: {.session-marker}
-Session 1 — 09:15–10:15
+Session 1 - 09:15–10:15
 :::
 
 ### TB epidemiology for modelling {#sec-kncv-s1}
@@ -210,17 +210,17 @@ Session 1 — 09:15–10:15
 **Participant output.** A one-page natural-history and intervention map, used during both practical blocks that follow.
 
 ::: {.session-marker}
-Session 2 — 10:30–11:15
+Session 2 - 10:30–11:15
 :::
 
 ### EndTB/TB Vax model architecture {#sec-kncv-s2}
 
-**Content.** The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model's dimensions — TB state, age, HIV, vaccination, risk and socioeconomic group — and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history structure of @fig-tb-structure.
+**Content.** The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model's dimensions - TB state, age, HIV, vaccination, risk and socioeconomic group - and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history structure of @fig-tb-structure.
 
 **Learning objectives.** Interpret the structure and operation of the model; run a fitted country baseline and assess its performance, distinguishing stocks from flows and comparing simulated outputs with calibration targets; design and compare tuberculosis vaccine scenarios with different product profiles and delivery assumptions (action, efficacy, duration, coverage, target age, introduction schedule).
 
 ::: {.session-marker}
-Session 3 — 11:15–12:30
+Session 3 - 11:15–12:30
 :::
 
 ### Practical 1: baseline model and model checks {#sec-kncv-s3}
@@ -230,17 +230,17 @@ Session 3 — 11:15–12:30
 **Participant output.** A baseline-check sheet: one stocks plot, one flows plot, an interpretation of $R_0$, a comparison with calibration targets, and two baseline limitations.
 
 ::: {.session-marker}
-Session 4 — 13:15–14:30
+Session 4 - 13:15–14:30
 :::
 
 ### Practical 2: TB vaccine and TPT scenario experiments {#sec-kncv-s4}
 
-**Practical tasks.** Inspect a supplied vaccine XML (action, target age group, introduction date, delivery schedule, coverage, efficacy, duration or waning, and any HIV or TB-state dependencies), run the reference scenario, and create two controlled variations — for example lower coverage, shorter protection, a different target age, or prevention of infection versus prevention of disease. Then specify and run an XML combining population screening (active case finding) with preventive treatment, and compare it with the baseline and vaccine scenarios.
+**Practical tasks.** Inspect a supplied vaccine XML (action, target age group, introduction date, delivery schedule, coverage, efficacy, duration or waning, and any HIV or TB-state dependencies), run the reference scenario, and create two controlled variations - for example lower coverage, shorter protection, a different target age, or prevention of infection versus prevention of disease. Then specify and run an XML combining population screening (active case finding) with preventive treatment, and compare it with the baseline and vaccine scenarios.
 
 **Participant output.** A four-part interpretation for each comparison: the change made, the model transition it affects, the resulting change in outcomes, and the assumption that most limits the interpretation.
 
 ::: {.session-marker}
-Session 5 — 14:45–16:15
+Session 5 - 14:45–16:15
 :::
 
 ### IHT orientation and configuration {#sec-kncv-s5}
@@ -250,18 +250,18 @@ Session 5 — 14:45–16:15
 **Guided configuration.** Review and, where needed, edit population by age and sex, fertility, survival, migration and HIV estimates; configure TB target populations, notification projections, case definitions, patient- and provider-initiated pathways, resistance testing, treatment, prevention and vaccination inputs. A partially completed country dataset keeps the focus on the fields most relevant to the scenarios that follow, rather than full demographic data entry.
 
 ::: {.session-marker}
-Session 6 — 16:15–16:45
+Session 6 - 16:15–16:45
 :::
 
 ### Practical: IHT scenario comparison {#sec-kncv-s6}
 
-**Practical tasks.** Save the baseline as a new scenario, then create at least two programme scenarios by modifying target-population or care-cascade inputs — for example strengthened active case finding and treatment linkage, or active case finding combined with expanded preventive treatment or vaccination. Once the impact module has run, compare notifications, incidence and mortality, and identify which differences reflect intervention coverage and which depend on model assumptions.
+**Practical tasks.** Save the baseline as a new scenario, then create at least two programme scenarios by modifying target-population or care-cascade inputs - for example strengthened active case finding and treatment linkage, or active case finding combined with expanded preventive treatment or vaccination. Once the impact module has run, compare notifications, incidence and mortality, and identify which differences reflect intervention coverage and which depend on model assumptions.
 
 **Participant output.** A one-page comparison table: each scenario and its modified inputs, the direction of change in outcomes, an implementation constraint, and a major model limitation.
 
 ## Summary
 
-- Tuberculosis has a long and heterogeneous natural history — fast and slow progression, a long infectious period, partial protection against reinfection — which a transmission model must represent explicitly through its compartments.
+- Tuberculosis has a long and heterogeneous natural history - fast and slow progression, a long infectious period, partial protection against reinfection - which a transmission model must represent explicitly through its compartments.
 - Because much of current incidence arises from infections acquired years or decades ago, interventions that act only on recent infection (such as preventive treatment) do not touch the existing reservoir of remote latent infection, and incidence declines slowly even under effective interventions.
 - Case finding (shortening the infectious period) and preventive treatment (preventing progression) act on different parts of the natural history and are often complementary.
 - The EndTB/TB Vax and IHT tools extend this same logic to real countries, with age, HIV, socioeconomic and risk-group structure, model calibration to national data, and comparison of programmatic scenarios.

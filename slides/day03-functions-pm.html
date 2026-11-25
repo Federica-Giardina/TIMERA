@@ -9,7 +9,7 @@
 <link href="day03-functions-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Own data and programming models in R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -100,26 +100,7 @@
     code span.va { color: #111111; } /* Variable */
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
-    /* CSS for citations */
-    div.csl-bib-body { }
-    div.csl-entry {
-      clear: both;
-    }
-    .hanging-indent div.csl-entry {
-      margin-left:2em;
-      text-indent:-2em;
-    }
-    div.csl-left-margin {
-      min-width:2em;
-      float:left;
-    }
-    div.csl-right-inline {
-      margin-left:2em;
-      padding-left:1em;
-    }
-    div.csl-indent {
-      margin-left: 2em;
-    }  </style>
+  </style>
   <link rel="stylesheet" href="day03-functions-pm_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day03-functions-pm_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day03-functions-pm_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -224,7 +205,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -275,14 +256,14 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>Import, clean and describe their own outbreak or surveillance data in R.</li>
 <li>Write functions with arguments, default values and checks, and explain what happens inside a function.</li>
 <li>Translate a simple model into an R function and run it for different parameter values.</li>
-<li>Simulate the observation process — under-ascertainment and reporting delays — that links infections to surveillance data.</li>
+<li>Simulate the observation process - under-ascertainment and reporting delays - that links infections to surveillance data.</li>
 <li>Locate and correct errors in R code.</li>
 </ol>
 <p><span class="small">This afternoon covers objectives 2–5; objective 1 was this morning.</span></p>
 </section>
 <section>
-<section id="lecture-functions-and-models" class="title-slide slide level1 center">
-<h1>Lecture — Functions and models</h1>
+<section id="lecture---functions-and-models" class="title-slide slide level1 center">
+<h1>Lecture - Functions and models</h1>
 
 </section>
 <section id="why-functions" class="slide level2">
@@ -310,7 +291,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>name</strong>: <code>attack_rate</code> · <strong>arguments</strong>: <code>cases</code>, <code>population</code>, <code>per</code></li>
 <li><code>per = 100</code>: <strong>default value</strong>, used automatically when the argument is not given</li>
 <li><strong>body</strong> between <code>{ }</code>; the value of the <strong>last line</strong> is returned</li>
-<li>Objects created inside (<code>rate</code>) exist only while the function runs — they do not appear in the environment afterwards</li>
+<li>Objects created inside (<code>rate</code>) exist only while the function runs - they do not appear in the environment afterwards</li>
 </ul>
 </section>
 <section id="checking-inputs" class="slide level2">
@@ -326,7 +307,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 ## ! cases &gt;= 0 is not TRUE</code></pre>
 </div>
 </div>
-<p><code>stopifnot()</code> stops the function with an informative message when an assumption is violated — far easier to debug than a silently wrong number further downstream.</p>
+<p><code>stopifnot()</code> stops the function with an informative message when an assumption is violated - far easier to debug than a silently wrong number further downstream.</p>
 </section>
 <section id="from-equations-to-code-the-discrete-time-sir-model" class="slide level2">
 <h2>From equations to code: the discrete-time SIR model</h2>
@@ -365,7 +346,7 @@ R \leftarrow R + \text{new recoveries}
 <section id="one-function-many-scenarios" class="slide level2">
 <h2>One function, many scenarios</h2>
 
-<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><code>sir_discrete(R0 = 1.5, D = 5)</code>, <code>sir_discrete(R0 = 2, D = 5)</code>, <code>sir_discrete(R0 = 3, D = 5)</code> — same function, three questions</p>
+<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><code>sir_discrete(R0 = 1.5, D = 5)</code>, <code>sir_discrete(R0 = 2, D = 5)</code>, <code>sir_discrete(R0 = 3, D = 5)</code> - same function, three questions</p>
 </section>
 <section id="functions-as-arguments" class="slide level2">
 <h2>Functions as arguments</h2>
@@ -381,16 +362,16 @@ R \leftarrow R + \text{new recoveries}
 <section id="locating-and-correcting-errors" class="slide level2">
 <h2>Locating and correcting errors</h2>
 <ul>
-<li>Read the <strong>error message</strong> carefully — it usually names the function in which the error occurred</li>
+<li>Read the <strong>error message</strong> carefully - it usually names the function in which the error occurred</li>
 <li>Execute the code <strong>line by line</strong> and inspect intermediate objects with <code>head()</code>, <code>str()</code> or <code>View()</code></li>
 <li><code>traceback()</code> after an error shows the sequence of function calls; <code>browser()</code> inside a function pauses execution to inspect its variables</li>
 <li><strong>Test</strong> functions on simple cases with a known answer (e.g.&nbsp;a model with <span class="math inline">\(R_0 &lt; 1\)</span> should not produce an epidemic)</li>
-<li>AI assistants can help explain errors and draft code — but the code must be <strong>read, understood and tested</strong> before use</li>
+<li>AI assistants can help explain errors and draft code - but the code must be <strong>read, understood and tested</strong> before use</li>
 </ul>
 </section>
 <section id="a-generation-based-model-with-susceptible-depletion" class="slide level2">
 <h2>A generation-based model with susceptible depletion</h2>
-<p>On Day 1, growth was described by <span class="math inline">\(I_{g+1} = R \, I_g\)</span> — valid only while the population remains (almost) fully susceptible. The <strong>Reed–Frost model</strong> tracks the finite number of susceptibles <span class="math inline">\(S_g\)</span> explicitly: each susceptible escapes infection from each infectious person independently, so</p>
+<p>On Day 1, growth was described by <span class="math inline">\(I_{g+1} = R \, I_g\)</span> - valid only while the population remains (almost) fully susceptible. The <strong>Reed–Frost model</strong> tracks the finite number of susceptibles <span class="math inline">\(S_g\)</span> explicitly: each susceptible escapes infection from each infectious person independently, so</p>
 <p><span class="math display">\[
 I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 \]</span></p>
@@ -416,7 +397,7 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <section id="the-epidemic-turns-around-without-intervention" class="slide level2">
 <h2>The epidemic turns around without intervention</h2>
 
-<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>As susceptibles are depleted, each case generates fewer new cases — the mechanism studied in full with the SIR model on Day 4 (<strong>?@sec-sir</strong>)</p>
+<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>As susceptibles are depleted, each case generates fewer new cases - the mechanism studied in full with the SIR model on Day 4 (<strong>?@sec-sir</strong>)</p>
 </section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
@@ -424,7 +405,7 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <li>A function has a name, arguments (possibly with default values), a body and an output</li>
 <li>Models are written as functions and run for several parameter values, with results collected in a data frame</li>
 <li><code>stopifnot()</code>, <code>traceback()</code> and <code>browser()</code> help locate and correct errors</li>
-<li>The Reed–Frost model makes susceptible depletion explicit, generation by generation — a first, simple route to the behaviour explored with the SIR model from Day 4</li>
+<li>The Reed–Frost model makes susceptible depletion explicit, generation by generation - a first, simple route to the behaviour explored with the SIR model from Day 4</li>
 </ul>
 </section>
 <section id="practical-session-2" class="slide level2 practical-slide">
@@ -432,7 +413,7 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <div class="practical">
 <p><strong>Programming and simulating models</strong></p>
 <ul>
-<li>Final size with pre-existing immunity, using <code>sir_immune()</code> — compare with the herd immunity threshold <span class="math inline">\(1-1/R_0\)</span> (Exercise 3.2)</li>
+<li>Final size with pre-existing immunity, using <code>sir_immune()</code> - compare with the herd immunity threshold <span class="math inline">\(1-1/R_0\)</span> (Exercise 3.2)</li>
 <li>Effect of the reporting proportion on the observed epidemic curve (Exercise 3.3)</li>
 <li>Susceptible depletion in the Reed–Frost model: does everyone become infected? (Exercise 3.4)</li>
 </ul>
@@ -440,8 +421,8 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 </div>
 </section></section>
 <section>
-<section id="bonus-reproducible-reports-with-quarto" class="title-slide slide level1 center">
-<h1>Bonus — Reproducible reports with Quarto</h1>
+<section id="bonus---reproducible-reports-with-quarto" class="title-slide slide level1 center">
+<h1>Bonus - Reproducible reports with Quarto</h1>
 
 </section>
 <section id="why-reproducibility-matters" class="slide level2">
@@ -470,15 +451,9 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <span id="cb7-13"><a href="" aria-label="13"></a><span class="in">```{r}</span></span>
 <span id="cb7-14"><a href="" aria-label="14"></a>cases <span class="sc">|&gt;</span> <span class="fu">count</span>(date_onset) <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(date_onset, n)) <span class="sc">+</span> <span class="fu">geom_col</span>()</span>
 <span id="cb7-15"><a href="" aria-label="15"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Each render regenerates text, numbers <strong>and</strong> figures together — they can never fall out of sync.</p>
+<p>Each render regenerates text, numbers <strong>and</strong> figures together - they can never fall out of sync.</p>
 <div class="key">
 <p>This book is itself written in Quarto. Further information: <a href="https://quarto.org" class="uri">https://quarto.org</a></p>
-</div>
-</section>
-<section id="references" class="slide level2 smaller scrollable">
-<h2>References</h2>
-<div id="refs" role="list">
-
 </div>
 
 </section></section>

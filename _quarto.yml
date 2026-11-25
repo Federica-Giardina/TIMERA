@@ -49,11 +49,8 @@ book:
     #     - 11-sensitivity.qmd
     #     - 12-bayesian.qmd
     #     - 13-policy.qmd
-    # - part: "Case studies"
-    #   chapters:
-    #     - 14-case-malaria.qmd
-    #     - 15-case-rsv.qmd
-    # (16-case-tb.qmd was merged into 08-kncv-tb-case-study.qmd)
+    # (the malaria and RSV case studies, and 16-case-tb.qmd, were not carried
+    # through; 16-case-tb.qmd was merged into 08-kncv-tb-case-study.qmd)
   appendices:
     - A-setup.qmd
     - B-project-guide.qmd

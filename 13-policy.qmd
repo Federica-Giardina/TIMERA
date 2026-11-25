@@ -1,6 +1,6 @@
 # From models to policy {#sec-policy}
 
-*Module 2, Lessons 7–8 — Policy translation workshop and communication with stakeholders (Days 7–8)*
+*Module 2, Lessons 7–8 - Policy translation workshop and communication with stakeholders (Days 7–8)*
 
 ```{r}
 #| include: false
@@ -23,7 +23,7 @@ By the end of this chapter, participants should be able to:
 Models contribute to policy only if their results reach the relevant decision-makers at the appropriate time and in a usable form. Three principles apply:
 
 - **Timeliness is often more important than precision.** An approximate answer available before a decision is more useful than a precise answer available afterwards. Deadlines should be agreed with the decision-maker.
-- **Early engagement.** Programme managers and decision-makers should be involved in the formulation of the question (@sec-project-design), not only in the presentation of results. They are aware of the constraints — budget, vaccine supply, human resources — that determine which scenarios are realistic.
+- **Early engagement.** Programme managers and decision-makers should be involved in the formulation of the question (@sec-project-design), not only in the presentation of results. They are aware of the constraints - budget, vaccine supply, human resources - that determine which scenarios are realistic.
 - **Models inform decisions; they do not make them.** Decisions also depend on cost, feasibility, equity, acceptability and political considerations.
 
 | Audience | Information needs | Format |
@@ -40,7 +40,7 @@ A policy brief is a short (two-page), self-contained document that presents the 
 
 ### Structure
 
-1. **Title** stating the principal message — e.g. *"A reactive measles campaign within four weeks could prevent two-thirds of cases in district X"* rather than *"Modelling measles in district X"*.
+1. **Title** stating the principal message - e.g. *"A reactive measles campaign within four weeks could prevent two-thirds of cases in district X"* rather than *"Modelling measles in district X"*.
 2. **Key messages** (three to four points), summarising the brief.
 3. **The problem**: its relevance and urgency (burden, ongoing outbreak, pending decision).
 4. **Approach**: the methods in non-technical language, in a single paragraph without equations.

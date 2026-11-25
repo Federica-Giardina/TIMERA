@@ -1,7 +1,7 @@
 ---
 title: "Introduction to infectious disease modelling"
 subtitle: "Module 1 · Day 1 · Afternoon"
-author: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
+author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
 ```{r}
@@ -35,7 +35,7 @@ By the end of this chapter, participants should be able to:
 
 [This afternoon covers objectives 3–7; objectives 1–2 were covered this morning.]{.small}
 
-# Lecture 2 — Key quantities and types of models
+# Lecture 2 - Key quantities and types of models
 
 ## Natural history of infection
 
@@ -127,10 +127,10 @@ Classifying an intervention this way tells you which model structure is needed t
 
 - **Control**: incidence or mortality reduced to an acceptable level; transmission may continue
 - **Elimination**: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed
-- **Eradication**: permanent, worldwide interruption of transmission — achieved only for smallpox (humans) and rinderpest (livestock)
+- **Eradication**: permanent, worldwide interruption of transmission - achieved only for smallpox (humans) and rinderpest (livestock)
 
 ::: key
-Which of these is achievable depends on whether $R_t$ can be brought — and **held** — below 1.
+Which of these is achievable depends on whether $R_t$ can be brought - and **held** - below 1.
 :::
 
 Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
@@ -159,14 +159,14 @@ Expected cases in generation $g$, starting from one case in a large, mostly susc
 | Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
 
 ::: key
-Speed depends on **both** $R$ and the generation time — two diseases with the same $R_0$ can unfold at very different paces.
+Speed depends on **both** $R$ and the generation time - two diseases with the same $R_0$ can unfold at very different paces.
 :::
 
 ## Classification of models
 
 |   | Option A | Option B |
 |------------------------|------------------------|------------------------|
-| Randomness | **Deterministic** — average behaviour | **Stochastic** — chance events |
+| Randomness | **Deterministic** - average behaviour | **Stochastic** - chance events |
 | Unit | **Compartmental** (S, I, R) | **Individual-based** |
 | Time | **Continuous** (differential equations) | **Discrete** (time steps, generations) |
 | Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
@@ -187,7 +187,7 @@ Stochastic models are treated in Module 2.
 
 ![](../images/modelling_cycle.svg){.diagram fig-align="center" width="55%"}
 
-Model development is **iterative**: when the model does not reproduce the data, its assumptions are revisited — not just its parameters.
+Model development is **iterative**: when the model does not reproduce the data, its assumptions are revisited - not just its parameters.
 
 ## Limitations of models
 
@@ -197,7 +197,7 @@ Model development is **iterative**: when the model does not reproduce the data, 
 - **Structural uncertainty**: different plausible model structures can give different answers
 
 ::: key
-A model is a tool for structured reasoning — only as reliable as its assumptions, which should always be stated explicitly.
+A model is a tool for structured reasoning - only as reliable as its assumptions, which should always be stated explicitly.
 :::
 
 ## Summary
@@ -216,7 +216,7 @@ A model is a tool for structured reasoning — only as reliable as its assumptio
 
 - Set up the RStudio project for the course (folders `data/`, `R/`, `output/`)
 - Influenza in a boarding school, 1978, and Ebola virus disease in Sierra Leone, 2014 (Exercises 1.1–1.2)
-- Measles in Hagelloch, 1861 — counting secondary cases per case
+- Measles in Hagelloch, 1861 - counting secondary cases per case
 - The components of $R_0$ and the speed of epidemics (Exercise 1.3)
 - *Bonus* (Exercise 1.4): a fuller description of the Hagelloch measles outbreak
 

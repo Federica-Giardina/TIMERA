@@ -1,6 +1,6 @@
 # Own data and programming models in R {#sec-r-epi}
 
-*Module 1, Day 3 — Working with own data; functions and the preparation of compartmental models*
+*Module 1, Day 3 - Working with own data; functions and the preparation of compartmental models*
 
 ```{r}
 #| include: false
@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan — Day 3 · [Slides: morning](slides/day03-functions-am.html) · [afternoon](slides/day03-functions-pm.html)
+## Teaching plan - Day 3 · [Slides: morning](slides/day03-functions-am.html) · [afternoon](slides/day03-functions-pm.html)
 | Session | Content |
 |---|---|
 | Lecture (morning, short) | From description to a modelling question (@sec-r-l1) |
@@ -25,14 +25,14 @@ By the end of this chapter, participants should be able to:
 1. Import, clean and describe their own outbreak or surveillance data in R.
 2. Write functions with arguments, default values and checks, and explain what happens inside a function.
 3. Translate a simple model into an R function and run it for different parameter values.
-4. Simulate the observation process — under-ascertainment and reporting delays — that links infections to surveillance data.
+4. Simulate the observation process - under-ascertainment and reporting delays - that links infections to surveillance data.
 5. Locate and correct errors in R code.
 :::
 
 This chapter builds on the basic R skills of @sec-r and on the analysis of outbreak data in @sec-outbreaks. Because R programming is the subject of this chapter, the code used to produce graphs is displayed.
 
 ::: {.session-marker}
-Lecture — From description to a modelling question
+Lecture - From description to a modelling question
 :::
 
 ## From description to a modelling question {#sec-r-l1}
@@ -62,7 +62,7 @@ The work should be organised in the RStudio Project created on Day 1 (@sec-intro
 ```{r}
 #| eval: false
 # ---------------------------------------------------------------
-# Day 3 — Analysis of own data          Author: <name>   Date: <date>
+# Day 3 - Analysis of own data          Author: <name>   Date: <date>
 # Input:  data/<file name>              Output: output/<figures and tables>
 # ---------------------------------------------------------------
 library(tidyverse)
@@ -92,7 +92,7 @@ data |>
 ```
 
 ::: {.callout-tip icon="false"}
-## Exercise 3.1 — Guided analysis of own data
+## Exercise 3.1 - Guided analysis of own data
 Work through the following steps and write down the answers to the questions. The facilitators are available to help with problems specific to each dataset.
 
 1. **Description of the dataset.** What does one row represent (a case, a week, a district)? Which variables are available? Over which period and which geographical area?
@@ -105,7 +105,7 @@ Work through the following steps and write down the answers to the questions. Th
 :::
 
 ::: {.session-marker}
-Lecture — Functions and the preparation of compartmental models
+Lecture - Functions and the preparation of compartmental models
 :::
 
 ## Functions in R {#sec-r-functions}
@@ -351,7 +351,7 @@ The epidemic peaks and declines although no intervention takes place: as suscept
 ### Exercises
 
 ::: {.callout-tip icon="false"}
-## Exercise 3.2 — Final size with pre-existing immunity
+## Exercise 3.2 - Final size with pre-existing immunity
 The function `sir_immune()` below is a version of the discrete-time SIR model in which a proportion `p_immune` of the population is immune at the start. It returns the proportion of the population infected during the epidemic.
 
 ```{r}
@@ -380,12 +380,12 @@ sir_immune(R0 = 2, p_immune = 0)
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 3.3 — Reporting proportion
+## Exercise 3.3 - Reporting proportion
 Repeat the simulation of the observation process with `p_report = 0.1` and `p_report = 0.8`. How does the reporting proportion affect the shape and the variability of the observed epidemic curve?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 3.4 — Susceptible depletion in the Reed–Frost model
+## Exercise 3.4 - Susceptible depletion in the Reed–Frost model
 1. Run `reed_frost()` for $R_0$ = 1.2, 1.5, 2, 3 and 5 and calculate, for each, the proportion of the population eventually infected. Does everyone become infected?
 2. For $R_0 = 3$, calculate the effective reproduction number $R_0 S_g/N$ in each generation. In which generation does it fall below 1? Does transmission stop at that point? Compare the final proportion susceptible with $1/R_0$.
 3. Modify `reed_frost()` so that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`), and run it with $R_0 = 2$. Interpret the result in terms of the effective reproduction number, and compare it with the result of `sir_immune()` in Exercise 3.2.
@@ -463,8 +463,8 @@ This book is itself written in Quarto. Further information is available at <http
 
 ## Further reading
 
-- *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> — chapters on data cleaning, epidemic curves and writing functions.
-- *R for Data Science*, 2nd edition: <https://r4ds.hadley.nz> — chapters on functions and iteration.
+- *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> - chapters on data cleaning, epidemic curves and writing functions.
+- *R for Data Science*, 2nd edition: <https://r4ds.hadley.nz> - chapters on functions and iteration.
 - Epiverse-TRACE tutorials on outbreak analytics in R: <https://epiverse-trace.github.io/tutorials/>.
 - PATH/MACEPA *Secondary Topics for Data Analysis in R* (<https://path-global-health.github.io/df_secondary-r/>): writing functions, loops, `purrr` and the interpretation of error messages; reading messy data (<https://path-global-health.github.io/df_foundational_r/Reading-messy-data.html>).
 - AMMnet Hackathon sessions on reproducible workflows with GitHub, R and Quarto (<https://ammnet.github.io/ammnet-hackathon/posts/github/>; in Portuguese: <https://ammnet.github.io/ammnet-hackathon/posts/reproducible-analysis-r-quarto/>) and on cleaning geographic names with `prep_geonames()` (<https://ammnet.github.io/ammnet-hackathon/posts/geoname/>), useful for the analysis of participants' own data.

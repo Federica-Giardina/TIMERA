@@ -1,6 +1,6 @@
 # Sensitivity and uncertainty analysis {#sec-sensitivity}
 
-*Module 2, Lesson 3 — Sensitivity and uncertainty analysis (Day 3)*
+*Module 2, Lesson 3 - Sensitivity and uncertainty analysis (Day 3)*
 
 ```{r}
 #| include: false

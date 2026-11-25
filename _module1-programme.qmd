@@ -24,9 +24,9 @@ The lectures concentrate on concepts and theory; the practical sessions apply th
 | 5 | @sec-extending | *L:* Latency, an external reservoir, demography<br>*P:* SEIR, SEIRD and endemic dynamics | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes and age shifts | [Day 5](slides/day05-extending-am.html) · [pm](slides/day05-extending-pm.html) |
 | 6 | @sec-fitting | *L:* Data, likelihood and identifiability<br>*P:* Fitting the SIR model and incidence data | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | [Day 6](slides/day06-fitting-am.html) · [pm](slides/day06-fitting-pm.html) |
 | 7 | @sec-adding-realism | *L:* Vector-borne diseases (malaria, dengue)<br>*P:* A vector-borne disease model | *L:* Environmental transmission (cholera)<br>*P:* A cholera model and a case study | [Day 7](slides/day07-realism-am.html) · [pm](slides/day07-realism-pm.html) |
-| 8 | @sec-kncv-tb | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | — |
+| 8 | @sec-kncv-tb | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | - |
 | 9 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan, mentoring scheme<br>*P:* Project work: parameters and first model | [Day 9](slides/day09-project-am.html) · [pm](slides/day09-project-pm.html) |
-| 10 | @sec-presentations | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | — |
+| 10 | @sec-presentations | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | - |
 
 : *L*: lecture (1 hour); *P*: practical session. Bonus topics at the end of the chapters for Days 2, 3 and 7 are optional. {tbl-colwidths="[8,19,30,30,13]"}
 
