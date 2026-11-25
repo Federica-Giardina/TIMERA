@@ -82,7 +82,7 @@ ggplot(school, aes(time, in_bed)) + geom_point(size = 3) +
   labs(x = "Day", y = "Boys confined to bed")
 ```
 
-- 763 boys; number in bed each day ≈ prevalence $I(t)$ - the same outbreak fitted on Day 4
+- 763 boys; number in bed each day ≈ prevalence $I(t)$, the same outbreak fitted on Day 4
 - Unknown: $\beta$ and $\gamma$
 
 ## Least squares
@@ -94,7 +94,7 @@ SS(\beta, \gamma) = \sum_t \big(y_t - \hat{I}(t; \beta, \gamma)\big)^2
 $$
 
 - Simple and intuitive
-- Gives equal weight to all deviations - but counts vary more when they are large
+- Gives equal weight to all deviations, though counts vary more when they are large
 
 ## Likelihood
 
@@ -147,7 +147,7 @@ MLE: $\beta$ = `r round(est[1], 2)`, $\gamma$ = `r round(est[2], 2)` per day →
 
 A parameter is **identifiable** if different values give different predictions.
 
-- **Transmission rate and reporting fraction**: during exponential growth, reported incidence ≈ $\rho\, I_0 e^{rt}$ - data determine $r$ and $\rho I_0$, but **not** $\rho$ alone
+- **Transmission rate and reporting fraction**: during exponential growth, reported incidence ≈ $\rho\, I_0 e^{rt}$: data determine $r$ and $\rho I_0$, but **not** $\rho$ alone
   - information on $\rho$ comes from the **peak** (susceptible depletion) or from **serology**
 - **Transmission rate and duration of infectiousness**: $r = \gamma(R_0-1)$ can be reproduced by many $(\beta, \gamma)$ pairs
 
@@ -206,7 +206,7 @@ A doubling time of 14 days means $R \approx 1.2$ for influenza-like generation t
 - **Ascertainment changes**: more testing → more cases
 - **Reporting delays**: recent counts incomplete (Day 2)
 - **Type of date**: report ≠ onset ≠ infection
-- **Interventions and behaviour change** during the observation period - a model with constant parameters then fits poorly or gives biased estimates
+- **Interventions and behaviour change** during the observation period; a model with constant parameters then fits poorly or gives biased estimates
 - **Identifiability** and **local optima** (above)
 
 ## Summary
@@ -232,7 +232,7 @@ Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1
 
 ## This afternoon
 
-- **Lecture 2**: age-structured models - contact matrices, the next-generation matrix - and seasonality
+- **Lecture 2**: age-structured models (contact matrices, the next-generation matrix) and seasonality
 - **Practical 2**: an age-structured measles model, a school closure, seasonal forcing
 
 ## References {.smaller}

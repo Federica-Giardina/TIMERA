@@ -9,7 +9,7 @@
 <link href="day01-introduction-am_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Introduction to infectious disease modelling</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -158,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -213,8 +213,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This morning covers objectives 1–2; the rest are covered this afternoon.</span></p>
 </section>
 <section>
-<section id="lecture-1-why-model-infectious-diseases" class="title-slide slide level1 center">
-<h1>Lecture 1 — Why model infectious diseases?</h1>
+<section id="lecture-1---why-model-infectious-diseases" class="title-slide slide level1 center">
+<h1>Lecture 1 - Why model infectious diseases?</h1>
 
 </section>
 <section id="welcome-to-timera" class="slide level2">
@@ -234,7 +234,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>… which depends on <strong>how many were infected before</strong>, and on <strong>how many are immune</strong></li>
 </ul>
 <div class="key">
-<p>The population is a dynamic system: today’s incidence determines tomorrow’s risk.</p>
+<p>The population is a dynamic system in which today’s incidence determines tomorrow’s risk.</p>
 </div>
 </section>
 <section id="three-consequences" class="slide level2">
@@ -242,9 +242,9 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <div class="columns">
 <div class="column" style="width:45%;">
 <ol type="1">
-<li><strong>Non-linear dynamics</strong> — epidemics grow, peak and decline without intervention</li>
-<li><strong>Indirect effects</strong> — vaccinating one person also protects others</li>
-<li><strong>Thresholds</strong> — below a critical level, transmission cannot be sustained</li>
+<li><strong>Non-linear dynamics</strong>: epidemics grow, peak and decline even without intervention.</li>
+<li><strong>Indirect effects</strong>: vaccinating one person also protects others.</li>
+<li><strong>Thresholds</strong>: below a critical level, transmission cannot be sustained.</li>
 </ol>
 </div><div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
@@ -256,16 +256,16 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
-<p><span class="small">The epidemic stops before everyone is infected — no intervention needed for it to decline.</span></p>
+<p><span class="small">The epidemic stops before everyone is infected: no intervention is needed for it to decline.</span></p>
 </div></div>
 </section>
 <section id="why-does-an-epidemic-turn-around-on-its-own" class="slide level2">
 <h2>Why does an epidemic turn around on its own?</h2>
 <ul>
-<li>Early on, almost everyone a case meets is <strong>susceptible</strong> → each case infects several others</li>
-<li>As the epidemic progresses, more contacts are already infected or immune → fewer <strong>new</strong> infections per case</li>
+<li>Early on, almost everyone a case meets is <strong>susceptible</strong>, so each case infects several others</li>
+<li>As the epidemic progresses, more contacts are already infected or immune, so fewer <strong>new</strong> infections occur per case</li>
 <li>The epidemic peaks when, on average, each case infects <strong>exactly one</strong> other person, and declines once that number falls below one</li>
-<li>This single idea — the changing number of susceptible contacts — underlies every model built in this course</li>
+<li>This single idea, the changing number of susceptible contacts, underlies every model built in this course</li>
 </ul>
 </section>
 <section id="statistical-and-transmission-models" class="slide level2">
@@ -316,11 +316,11 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="a-short-history-1" class="slide level2">
 <h2>A short history (1)</h2>
 <ul>
-<li><strong>1760 — Daniel Bernoulli</strong>: variolation against smallpox would increase life expectancy by about three years <span class="citation" data-cites="bernoulli1766">(<a href="#/references" role="doc-biblioref" onclick="">Bernoulli 1766</a>)</span>
+<li><strong>1760 - Daniel Bernoulli</strong>: variolation against smallpox would increase life expectancy by about three years <span class="citation" data-cites="bernoulli1766">(<a href="#/references" role="doc-biblioref" onclick="">Bernoulli 1766</a>)</span>
 <ul>
 <li>the first model-based evaluation of a public health intervention</li>
 </ul></li>
-<li><strong>1911 — Ronald Ross</strong>: malaria transmission can be interrupted without killing all mosquitoes — only below a <strong>threshold</strong> density <span class="citation" data-cites="ross1911">(<a href="#/references" role="doc-biblioref" onclick="">Ross 1911</a>)</span>
+<li><strong>1911 - Ronald Ross</strong>: malaria transmission can be interrupted without killing all mosquitoes, provided the mosquito population is reduced below a <strong>threshold</strong> density <span class="citation" data-cites="ross1911">(<a href="#/references" role="doc-biblioref" onclick="">Ross 1911</a>)</span>
 <ul>
 <li>the origin of the Ross–Macdonald model (Day 7)</li>
 </ul></li>
@@ -329,8 +329,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="a-short-history-2" class="slide level2">
 <h2>A short history (2)</h2>
 <ul>
-<li><strong>1927 — Kermack &amp; McKendrick</strong>: the SIR model; epidemics end <strong>before</strong> all susceptibles are infected <span class="citation" data-cites="kermack1927">(<a href="#/references" role="doc-biblioref" onclick="">Kermack and McKendrick 1927</a>)</span> (Day 4)</li>
-<li><strong>1970s–1990s — Anderson &amp; May</strong>: models enter public health routinely — vaccination, HIV, helminths <span class="citation" data-cites="anderson1991">(<a href="#/references" role="doc-biblioref" onclick="">Anderson and May 1991</a>)</span></li>
+<li><strong>1927 - Kermack &amp; McKendrick</strong>: the SIR model; epidemics end <strong>before</strong> all susceptibles are infected <span class="citation" data-cites="kermack1927">(<a href="#/references" role="doc-biblioref" onclick="">Kermack and McKendrick 1927</a>)</span> (Day 4)</li>
+<li><strong>1970s–1990s - Anderson &amp; May</strong>: models enter public health routinely, including vaccination programmes, HIV and helminth infections <span class="citation" data-cites="anderson1991">(<a href="#/references" role="doc-biblioref" onclick="">Anderson and May 1991</a>)</span></li>
 <li><strong>2000s–today</strong>: SARS, pandemic influenza, Ebola, cholera, COVID-19, mpox; routine planning of vaccination, malaria and TB programmes across Africa</li>
 </ul>
 </section>
@@ -373,7 +373,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 </tbody>
 </table>
 <div class="key">
-<p>Start from the <strong>public health question</strong>, not from the model.</p>
+<p>A modelling study should start from the <strong>public health question</strong>, not from the model: the question determines the appropriate model structure, the data required and the form of output useful to the decision-maker.</p>
 </div>
 </section>
 <section id="example-ebola-sierra-leone-20142015" class="slide level2">
@@ -384,7 +384,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>12,500 further cases</strong> could have been averted had the beds arrived one month earlier</li>
 </ul>
 <div class="key">
-<p>Key ingredients: a <strong>counterfactual</strong> (what would have happened without the beds) and the <strong>timing</strong> of interventions.</p>
+<p>Two elements of the analysis are central: a <strong>counterfactual</strong> (what would have happened without the additional beds) and the <strong>timing</strong> of the intervention.</p>
 </div>
 </section>
 <section id="example-ebola-west-africa-2014" class="slide level2">
@@ -408,7 +408,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <h2>Examples: cholera and malaria</h2>
 <ul>
 <li><strong>Cholera</strong>: models with an environmental reservoir examine waterborne versus person-to-person transmission, and compare WASH interventions <span class="citation" data-cites="fung2014 codeco2001">(<a href="#/references" role="doc-biblioref" onclick="">Fung 2014</a>; <a href="#/references" role="doc-biblioref" onclick="">Codeço 2001</a>)</span> (Day 7)</li>
-<li><strong>Malaria</strong>: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span> (Day 7, malaria case study)</li>
+<li><strong>Malaria</strong>: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span> (Day 7)</li>
 </ul>
 </section>
 <section id="discussion-plenary-5-minutes" class="slide level2">
@@ -416,7 +416,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <div class="key">
 <p>Which decisions in your own work could be informed by a model? What question would you ask, and who would use the answer?</p>
 </div>
-<p>Keep your answer in mind — it is a first, informal step towards the project question formulated on Day 9.</p>
+<p>This answer is a first, informal step towards the project question formulated on Day 9.</p>
 </section>
 <section id="round-of-introductions" class="slide level2 practical-slide">
 <h2>Round of introductions</h2>
@@ -427,14 +427,14 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>your <strong>name</strong>, where you are <strong>from</strong> and where you <strong>work</strong>;</li>
 <li>the type of <strong>modelling question</strong> you are interested in exploring after the workshop.</li>
 </ul>
-<p>A preliminary idea is fine, and you are welcome to change it as the workshop progresses — this is not a commitment.</p>
+<p>A preliminary idea is fine, and may be revised as the workshop progresses; it is not a commitment.</p>
 <p>Course book: “Round of introductions”</p>
 </div>
 </section>
 <section id="this-afternoon" class="slide level2">
 <h2>This afternoon</h2>
 <ul>
-<li><strong>Lecture 2</strong>: the quantities that describe how an epidemic grows and how it is controlled — <span class="math inline">\(R_0\)</span>, <span class="math inline">\(R_t\)</span>, generation time, interventions — and the main types of model used in this course</li>
+<li><strong>Lecture 2</strong>: the quantities that describe how an epidemic grows and is controlled (<span class="math inline">\(R_0\)</span>, <span class="math inline">\(R_t\)</span>, generation time, interventions), and the main types of model used in this course</li>
 <li><strong>Practical</strong>: describing three historical outbreaks in R, and the generation-based model of epidemic growth</li>
 </ul>
 </section>

@@ -1,6 +1,6 @@
 ---
 title: "Extending simple models"
-subtitle: "Module 1 · Day 5 · Afternoon - latency, demography and vaccination"
+subtitle: "Module 1 · Day 5 · Afternoon: latency, demography and vaccination"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
 
@@ -58,7 +58,7 @@ By the end of this chapter, participants should be able to:
 
 ## From endemic infection to control
 
-This morning: why infections **persist** (demography, reservoirs, seasonality). This afternoon: how models help **control** them - vaccination's single most direct lever, formalised here for the endemic (not just the epidemic) setting introduced on Day 1 and Day 4.
+This morning: why infections **persist** (demography, reservoirs, seasonality). This afternoon: how models represent **control**, principally through vaccination, formalised here for the endemic (not just the epidemic) setting introduced on Day 1 and Day 4.
 
 ## Waning immunity: the SIRS model
 
@@ -66,7 +66,7 @@ This morning: why infections **persist** (demography, reservoirs, seasonality). 
 
 - Immunity lost at rate $\omega$ (mean duration $1/\omega$): flow from R back to S
 - Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)
-- Unlike the SIR model's assumption of **lifelong** immunity (Day 4) - another assumption relaxed
+- Unlike the SIR model's assumption of **lifelong** immunity (Day 4): another of its assumptions now relaxed
 
 ## Effect of waning immunity
 
@@ -84,7 +84,7 @@ map_dfr(c(1, 5), \(y) ode(c(S = 99990, I = 10, R = 0), seq(0, 3650, 5), sirs,
   labs(x = "Years", y = "Prevalence", colour = "Mean duration of immunity")
 ```
 
-Shorter immunity → **higher**, more **persistent** endemic prevalence - no births needed for persistence
+Shorter immunity → **higher**, more **persistent** endemic prevalence; no births are needed for persistence
 
 ## Routine vaccination of newborns
 
@@ -99,7 +99,7 @@ $$
 $$
 
 - Effective reproduction number at the new equilibrium: $R_0(1-v)$
-- Elimination requires $v > 1 - 1/R_0$ - the same herd-immunity condition derived on Day 4, now for routine vaccination of newborns rather than a one-off campaign
+- Elimination requires $v > 1 - 1/R_0$, the same herd-immunity condition derived on Day 4, now applied to routine vaccination of newborns rather than a one-off campaign
 
 ## The honeymoon period
 
@@ -141,7 +141,7 @@ $$
 | 50% | 30 years | 9 years |
 | 70% | 75 years | 17 years |
 
-Recall this morning: mean age at infection ≈ $L/(R_0-1)$ at baseline - vaccination acts exactly like reducing the **effective** $R_0$
+Recall this morning: mean age at infection ≈ $L/(R_0-1)$ at baseline; vaccination acts in the same way as a reduction in the **effective** $R_0$
 
 ## Rubella and congenital rubella syndrome
 
@@ -153,7 +153,7 @@ Recall this morning: mean age at infection ≈ $L/(R_0-1)$ at baseline - vaccina
 - WHO: introduce rubella vaccine only when **high coverage** can be achieved and sustained
 
 ::: key
-A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections - always check the age shift, not only the total.
+A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections; the age shift, not only the total, should always be examined.
 :::
 
 ## Vaccination campaigns
@@ -162,13 +162,13 @@ A vaccination programme can make a rare but severe outcome more common, even whi
 - **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
   - catch-up after the honeymoon period
   - outbreak response (Module 2)
-- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015] - recall the MenAfriVac example from Day 1
+- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015]; recall the MenAfriVac example from Day 1
 
 ## Summary
 
 - Waning immunity allows persistence without births
 - Vaccination below the critical coverage → honeymoon period, then resurgence
-- Vaccination increases the age at infection - important when severity depends on age (rubella/CRS)
+- Vaccination increases the age at infection, which matters when severity depends on age (rubella/CRS)
 - Models help plan **routine** schedules and **catch-up campaigns**
 - Together with this morning's reservoir and seasonality extensions, these are the building blocks reused throughout Days 6–7
 

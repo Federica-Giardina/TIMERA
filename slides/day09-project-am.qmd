@@ -37,7 +37,7 @@ By the end of this chapter, participants should be able to:
 
 ## From eight days of methods to your own project
 
-- Days 1–8: a toolbox - SIR/SEIR, fitting, age structure, vector-borne and environmental transmission
+- Days 1–8: a toolbox, comprising SIR/SEIR, fitting, age structure, vector-borne and environmental transmission
 - From today: **your own question**, using **your own data** where possible
 - The project runs from today through Module 2 and beyond
 
@@ -76,7 +76,7 @@ A good project usually starts from a **specific gap**, not a general topic:
 
 ## Decision-relevant questions
 
-- The last two motivations are inherently about a **decision** - the most natural fit for this project
+- The last two motivations are inherently about a **decision**, the most natural fit for this project
   - recall the Ebola treatment-beds example from Day 1: a counterfactual, and timing
 - A question from the first three can often be **reframed** around a decision: "why did coverage among confirmed cases rise?" → "should the vaccination schedule, or the case definition, be revised?"
 
@@ -103,9 +103,9 @@ A good project usually starts from a **specific gap**, not a general topic:
 
 A transmission model is needed when the answer depends on:
 
-- **indirect effects** (herd protection) - Day 1, Day 4
-- **thresholds** (elimination, critical coverage) - Day 1, Day 4, Day 5
-- **non-linear dynamics** (timing, peaks, overshoot) - Day 4
+- **indirect effects** (herd protection), introduced on Days 1 and 4
+- **thresholds** (elimination, critical coverage), introduced on Days 1, 4 and 5
+- **non-linear dynamics** (timing, peaks, overshoot), introduced on Day 4
 
 Otherwise: descriptive or statistical methods (Day 2) may suffice
 
@@ -129,13 +129,13 @@ Otherwise: descriptive or statistical methods (Day 2) may suffice
 - Start simple, add complexity only if it **changes the answer**
 
 ::: {.key}
-Draw the flow diagram **before** writing code - and discuss it with disease experts.
+The flow diagram is drawn **before** writing code, and discussed with disease experts.
 :::
 
 ## Summary
 
 - Start from the **decision**, not the model; specify population, intervention, comparator, outcome, horizon
-- The best project questions evaluate a past policy or compare prospective policies - or can be reframed that way
+- The best project questions evaluate a past policy or compare prospective policies, or can be reframed in that way
 - A transmission model is needed only when indirect effects, thresholds or non-linear dynamics matter
 - Choose the **simplest adequate** structure, drawing on Days 5–8; draw the diagram first
 
@@ -144,9 +144,9 @@ Draw the flow diagram **before** writing code - and discuss it with disease expe
 ::: {.practical}
 **Project work: question, flow diagram and data**
 
-- Formulate the project question (Step 1 table) - Exercises 8.1–8.2
-- Draw the flow diagram with rates and assumptions - Exercise 8.3
-- Explore the available data in R: description, epidemic curve, missing data - Exercise 8.4
+- Formulate the project question (Step 1 table): Exercises 8.1–8.2
+- Draw the flow diagram with rates and assumptions: Exercise 8.3
+- Explore the available data in R: description, epidemic curve, missing data; Exercise 8.4
 
 Course book: Practical "Question, flow diagram and data" (Exercises 8.1–8.4)
 :::

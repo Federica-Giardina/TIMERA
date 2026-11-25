@@ -9,7 +9,7 @@
 <link href="day02-outbreaks-am_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Outbreak data: delays, growth and severity</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -158,7 +158,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -212,8 +212,8 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This morning covers objectives 1–5; objective 6 (nowcasting) is this afternoon.</span></p>
 </section>
 <section>
-<section id="lecture-1-delays-growth-and-severity" class="title-slide slide level1 center">
-<h1>Lecture 1 — Delays, growth and severity</h1>
+<section id="lecture-1---delays-growth-and-severity" class="title-slide slide level1 center">
+<h1>Lecture 1 - Delays, growth and severity</h1>
 
 </section>
 <section id="decisions-under-uncertainty" class="slide level2">
@@ -274,7 +274,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>Data quality checks: duplicates, impossible date sequences, missing values (this morning’s practical)</li>
 </ul>
 <div class="key">
-<p>A well-maintained line list is one of the most valuable investments of an outbreak response — before any model is built.</p>
+<p>A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.</p>
 </div>
 </section>
 <section id="delay-distributions" class="slide level2">
@@ -305,7 +305,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <h2>The serial interval</h2>
 <ul>
 <li>From <strong>transmission pairs</strong> identified by contact tracing</li>
-<li>Example: measles in Hagelloch, 1861 — mean ≈ 10.4 days, SD ≈ 1.7 days</li>
+<li>Example: measles in Hagelloch, 1861, with mean ≈ 10.4 days, SD ≈ 1.7 days</li>
 <li>Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days <span class="citation" data-cites="who2014ebola">(<a href="#/references" role="doc-biblioref" onclick="">WHO Ebola Response Team 2014</a>)</span></li>
 <li>Can be <strong>negative</strong> if infectiousness precedes symptoms (the infectee’s symptoms appear before the infector’s)</li>
 </ul>
@@ -316,7 +316,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <li>Early phase: approximately <strong>exponential</strong> growth, <span class="math inline">\(\text{cases}(t) \approx C e^{rt}\)</span></li>
 <li><strong>Doubling time</strong> <span class="math inline">\(T_d = \ln 2 / r\)</span></li>
 <li>Week-on-week <strong>growth factor</strong>: cases this week ÷ cases last week (&gt; 1 growing, &lt; 1 declining)</li>
-<li>On a <strong>log scale</strong>, exponential growth is a straight line — easy to spot in the practical</li>
+<li>On a <strong>log scale</strong>, exponential growth appears as a straight line, readily identified in the practical</li>
 </ul>
 </section>
 <section id="early-growth-read-with-caution" class="slide level2">
@@ -347,7 +347,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="math display">\[
 \widehat{\text{CFR}}_T = \frac{D_T}{\sum_{t \le T} c_t \, F(T - t)}
 \]</span></p>
-<p><span class="math inline">\(F\)</span>: distribution of the onset-to-death delay — the denominator counts cases that <strong>would have died by now</strong> if all were destined to die</p>
+<p><span class="math inline">\(F\)</span>: distribution of the onset-to-death delay; the denominator counts cases that <strong>would have died by now</strong> if all were destined to die</p>
 </section>
 <section id="cfr-during-an-outbreak" class="slide level2">
 <h2>CFR during an outbreak</h2>
@@ -374,7 +374,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <section id="practical-cleaning-and-describing-an-outbreak-line-list" class="slide level2 practical-slide">
 <h2>Practical: cleaning and describing an outbreak line list</h2>
 <div class="practical">
-<p><strong><code>ebola_sim</code> — a simulated line list with realistic data problems</strong></p>
+<p><strong><code>ebola_sim</code>: a simulated line list with realistic data problems</strong></p>
 <ul>
 <li>Harmonising categories, checking the consistency of dates, missing data (Exercise 2.1)</li>
 <li>Epidemic curve, outcome by hospital, delay from onset to hospitalisation</li>

@@ -83,7 +83,7 @@ $$
 R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period}}
 $$
 
-This decomposition is not just algebra: each factor is something a **programme can change**, and it tells you which lever a given intervention pulls.
+This decomposition is not merely algebraic: each factor corresponds to something a **programme can change**, indicating which lever a given intervention acts upon.
 
 ## Values of R0
 
@@ -106,7 +106,7 @@ This decomposition is not just algebra: each factor is something a **programme c
 - $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
 
 ::: key
-Control means bringing and keeping $R_t$ **below 1**.
+Control is achieved by bringing $R_t$ below 1, and keeping it there.
 :::
 
 ## Interventions: which lever does each one pull?
@@ -120,17 +120,17 @@ Control means bringing and keeping $R_t$ **below 1**.
 | Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
 
 ::: key
-Classifying an intervention this way tells you which model structure is needed to evaluate it.
+Classifying an intervention in this way indicates which model structure is required to evaluate it.
 :::
 
 ## Control, elimination, eradication
 
 - **Control**: incidence or mortality reduced to an acceptable level; transmission may continue
 - **Elimination**: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed
-- **Eradication**: permanent, worldwide interruption of transmission - achieved only for smallpox (humans) and rinderpest (livestock)
+- **Eradication**: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)
 
 ::: key
-Which of these is achievable depends on whether $R_t$ can be brought - and **held** - below 1.
+Which of these is achievable depends on whether $R_t$ can be brought below 1, and **held** there.
 :::
 
 Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
@@ -159,20 +159,20 @@ Expected cases in generation $g$, starting from one case in a large, mostly susc
 | Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
 
 ::: key
-Speed depends on **both** $R$ and the generation time - two diseases with the same $R_0$ can unfold at very different paces.
+Speed depends on **both** $R$ and the generation time: two diseases with the same $R_0$ can unfold at very different paces.
 :::
 
 ## Classification of models
 
 |   | Option A | Option B |
 |------------------------|------------------------|------------------------|
-| Randomness | **Deterministic** - average behaviour | **Stochastic** - chance events |
+| Randomness | **Deterministic**: average behaviour | **Stochastic**: chance events |
 | Unit | **Compartmental** (S, I, R) | **Individual-based** |
 | Time | **Continuous** (differential equations) | **Discrete** (time steps, generations) |
 | Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
 
 ::: key
-Use the **simplest** model that is adequate for the question.
+The **simplest** model adequate for the question is generally preferred.
 :::
 
 ## When are stochastic models needed?
@@ -187,7 +187,7 @@ Stochastic models are treated in Module 2.
 
 ![](../images/modelling_cycle.svg){.diagram fig-align="center" width="55%"}
 
-Model development is **iterative**: when the model does not reproduce the data, its assumptions are revisited - not just its parameters.
+Model development is **iterative**: when the model does not reproduce the data, its assumptions are revisited, not only its parameters.
 
 ## Limitations of models
 
@@ -197,7 +197,7 @@ Model development is **iterative**: when the model does not reproduce the data, 
 - **Structural uncertainty**: different plausible model structures can give different answers
 
 ::: key
-A model is a tool for structured reasoning - only as reliable as its assumptions, which should always be stated explicitly.
+A model is a tool for structured reasoning, and is only as reliable as its assumptions; these should always be stated explicitly.
 :::
 
 ## Summary
@@ -216,7 +216,7 @@ A model is a tool for structured reasoning - only as reliable as its assumptions
 
 - Set up the RStudio project for the course (folders `data/`, `R/`, `output/`)
 - Influenza in a boarding school, 1978, and Ebola virus disease in Sierra Leone, 2014 (Exercises 1.1–1.2)
-- Measles in Hagelloch, 1861 - counting secondary cases per case
+- Measles in Hagelloch, 1861: counting secondary cases per case
 - The components of $R_0$ and the speed of epidemics (Exercise 1.3)
 - *Bonus* (Exercise 1.4): a fuller description of the Hagelloch measles outbreak
 

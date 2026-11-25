@@ -39,7 +39,7 @@ By the end of this chapter, participants should be able to:
 ## From Day 3's functions to a real model
 
 - Day 3: write a model as a **function**, run it for different parameter values
-- Today: the model everyone has heard of - **SIR** - built the same way, now solved with a proper numerical method
+- Today: the best-known compartmental model, **SIR**, built the same way and now solved with a proper numerical method
 - Every assumption is explicit, and every assumption can later be relaxed (Day 5 onwards)
 
 ## Compartmental models
@@ -61,7 +61,7 @@ By the end of this chapter, participants should be able to:
 6. Large numbers: chance is ignored (**deterministic**)
 
 ::: {.key}
-Each assumption can be relaxed - at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.
+Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.
 :::
 
 ## The force of infection
@@ -78,15 +78,15 @@ $$
 
 - $\lambda$: **per capita rate** at which susceptibles are infected
 - New infections per day (incidence): $\lambda S = \beta S I / N$
-- Recall Day 1: $R_0 = c\,p\,D$ - the **same** $\beta = c\,p$ reappears here
+- Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here
 
 ## Frequency- versus density-dependent transmission
 
-- Above: the number of contacts per person does **not** depend on population size - **frequency-dependent** transmission, appropriate for most human infections
-- Alternative: contacts **increase** with population density, incidence written $\beta S I$ (no $/N$) - **density-dependent** transmission, used for some animal infections and small, closed populations [@keeling2008]
+- Above: the number of contacts per person does **not** depend on population size, which is **frequency-dependent** transmission, appropriate for most human infections
+- Alternative: contacts **increase** with population density, and incidence is written $\beta S I$ (no $/N$), which is **density-dependent** transmission, used for some animal infections and small, closed populations [@keeling2008]
 
 ::: key
-Which form is appropriate affects how $\beta$ scales when the population size changes - a modelling choice to state explicitly, not just a notational detail.
+Which form is appropriate affects how $\beta$ scales when the population size changes; this is a modelling choice that should be stated explicitly, not merely a notational detail.
 :::
 
 ## From flows to equations
@@ -103,7 +103,7 @@ $$
 
 - $\frac{dS}{dt}$: change in $S$ per day
 - $S + I + R = N$ remains constant
-- The $SI$ product makes the system **non-linear** - this is what produces a peak and a decline
+- The $SI$ product makes the system **non-linear**; this is what produces a peak and a decline
 
 ## Interpretation of the parameters
 
@@ -134,7 +134,7 @@ tibble(day = seq(0, 25, 0.1)) |>
 
 ## How are the equations solved?
 
-- No formula for $S(t)$, $I(t)$, $R(t)$ - unlike the discrete-time version on Day 3
+- No formula for $S(t)$, $I(t)$, $R(t)$, unlike the discrete-time version on Day 3
 - **Numerical solution**: start from the initial state, advance in small time steps using the derivatives
 
 $$
@@ -201,7 +201,7 @@ tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
 ```
 
 - **Prevalence** $I(t)$: persons currently infectious
-- **Incidence** $\beta S I/N$: new infections per day - usually what surveillance reports (recall Day 2)
+- **Incidence** $\beta S I/N$: new infections per day, usually what surveillance reports (recall Day 2)
 
 ## Summary
 
@@ -217,7 +217,7 @@ tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
 
 - Exploring the effect of $\beta$ and $\gamma$ on the epidemic curve
 - Incidence versus prevalence
-- Discrete-time (Day 3) versus continuous-time solutions - do they agree?
+- Discrete-time (Day 3) versus continuous-time solutions: do they agree?
 - The SIS model: an infection with no lasting immunity
 
 Course book: Practical "Implementing the SIR model" (Exercises 4.1–4.4)

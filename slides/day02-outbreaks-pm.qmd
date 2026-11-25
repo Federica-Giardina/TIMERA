@@ -60,7 +60,7 @@ $$
 $$
 
 - $n_t^{\text{reported by }T}$: cases with onset (or hospitalisation) on day $t$, reported by the analysis date $T$
-- $F(d)$: probability that a case is reported within $d$ days - estimated from cases reported so far
+- $F(d)$: probability that a case is reported within $d$ days, estimated from cases reported so far
 
 ## Example: STEC O104:H4, Germany 2011
 
@@ -164,7 +164,7 @@ res$R |> transmute(date = ebola$date[t_end], m = `Mean(R)`, lo = `Quantile.0.025
 
 - **Date type**: report dates shift and smooth $R_t$ compared with onset dates
 - **Ascertainment**: the early increase partly reflects the scale-up of testing
-- **Serial interval**: poorly known for Bundibugyo virus - estimates of $R_t$ depend on it
+- **Serial interval**: poorly known for Bundibugyo virus; estimates of $R_t$ depend on it
 - **Right truncation**: the most recent estimates are biased downwards unless the data are nowcast first
 - **Early estimates**: based on few cases, and very uncertain [@gostic2020]
 

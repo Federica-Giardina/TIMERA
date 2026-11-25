@@ -9,7 +9,7 @@
 <link href="day05-extending-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.10.18">
 
-  <meta name="author" content="TIMERA — Training Initiative for Modelling Epidemic Response in Africa">
+  <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Extending simple models</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -153,12 +153,12 @@
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Extending simple models</h1>
-  <p class="subtitle">Module 1 · Day 5 · Afternoon — latency, demography and vaccination</p>
+  <p class="subtitle">Module 1 · Day 5 · Afternoon: latency, demography and vaccination</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-TIMERA — Training Initiative for Modelling Epidemic Response in Africa
+TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
@@ -213,13 +213,13 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="small">This afternoon covers objectives 5–7; objectives 1–4 were this morning.</span></p>
 </section>
 <section>
-<section id="lecture-2-waning-immunity-and-vaccination" class="title-slide slide level1 center">
-<h1>Lecture 2 — Waning immunity and vaccination</h1>
+<section id="lecture-2---waning-immunity-and-vaccination" class="title-slide slide level1 center">
+<h1>Lecture 2 - Waning immunity and vaccination</h1>
 
 </section>
 <section id="from-endemic-infection-to-control" class="slide level2">
 <h2>From endemic infection to control</h2>
-<p>This morning: why infections <strong>persist</strong> (demography, reservoirs, seasonality). This afternoon: how models help <strong>control</strong> them — vaccination’s single most direct lever, formalised here for the endemic (not just the epidemic) setting introduced on Day 1 and Day 4.</p>
+<p>This morning: why infections <strong>persist</strong> (demography, reservoirs, seasonality). This afternoon: how models represent <strong>control</strong>, principally through vaccination, formalised here for the endemic (not just the epidemic) setting introduced on Day 1 and Day 4.</p>
 </section>
 <section id="waning-immunity-the-sirs-model" class="slide level2">
 <h2>Waning immunity: the SIRS model</h2>
@@ -227,13 +227,13 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 <img data-src="../images/sirs.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:75.0%"><ul>
 <li>Immunity lost at rate <span class="math inline">\(\omega\)</span> (mean duration <span class="math inline">\(1/\omega\)</span>): flow from R back to S</li>
 <li>Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)</li>
-<li>Unlike the SIR model’s assumption of <strong>lifelong</strong> immunity (Day 4) — another assumption relaxed</li>
+<li>Unlike the SIR model’s assumption of <strong>lifelong</strong> immunity (Day 4): another of its assumptions now relaxed</li>
 </ul>
 </section>
 <section id="effect-of-waning-immunity" class="slide level2">
 <h2>Effect of waning immunity</h2>
 
-<img data-src="day05-extending-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Shorter immunity → <strong>higher</strong>, more <strong>persistent</strong> endemic prevalence — no births needed for persistence</p>
+<img data-src="day05-extending-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Shorter immunity → <strong>higher</strong>, more <strong>persistent</strong> endemic prevalence; no births are needed for persistence</p>
 </section>
 <section id="routine-vaccination-of-newborns" class="slide level2">
 <h2>Routine vaccination of newborns</h2>
@@ -247,7 +247,7 @@ TIMERA — Training Initiative for Modelling Epidemic Response in Africa
 \]</span></p>
 <ul>
 <li>Effective reproduction number at the new equilibrium: <span class="math inline">\(R_0(1-v)\)</span></li>
-<li>Elimination requires <span class="math inline">\(v &gt; 1 - 1/R_0\)</span> — the same herd-immunity condition derived on Day 4, now for routine vaccination of newborns rather than a one-off campaign</li>
+<li>Elimination requires <span class="math inline">\(v &gt; 1 - 1/R_0\)</span>, the same herd-immunity condition derived on Day 4, now applied to routine vaccination of newborns rather than a one-off campaign</li>
 </ul>
 </section>
 <section id="the-honeymoon-period" class="slide level2">
@@ -301,7 +301,7 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 </tr>
 </tbody>
 </table>
-<p>Recall this morning: mean age at infection ≈ <span class="math inline">\(L/(R_0-1)\)</span> at baseline — vaccination acts exactly like reducing the <strong>effective</strong> <span class="math inline">\(R_0\)</span></p>
+<p>Recall this morning: mean age at infection ≈ <span class="math inline">\(L/(R_0-1)\)</span> at baseline; vaccination acts in the same way as a reduction in the <strong>effective</strong> <span class="math inline">\(R_0\)</span></p>
 </section>
 <section id="rubella-and-congenital-rubella-syndrome" class="slide level2">
 <h2>Rubella and congenital rubella syndrome</h2>
@@ -316,7 +316,7 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 <li>WHO: introduce rubella vaccine only when <strong>high coverage</strong> can be achieved and sustained</li>
 </ul>
 <div class="key">
-<p>A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections — always check the age shift, not only the total.</p>
+<p>A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections; the age shift, not only the total, should always be examined.</p>
 </div>
 </section>
 <section id="vaccination-campaigns" class="slide level2">
@@ -328,7 +328,7 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 <li>catch-up after the honeymoon period</li>
 <li>outbreak response (Module 2)</li>
 </ul></li>
-<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span> — recall the MenAfriVac example from Day 1</li>
+<li>Timing of campaigns relative to the accumulation of susceptibles is a key modelling question <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span>; recall the MenAfriVac example from Day 1</li>
 </ul>
 </section>
 <section id="summary" class="slide level2">
@@ -336,7 +336,7 @@ A_v \approx \frac{L}{R_0(1 - v) - 1}
 <ul>
 <li>Waning immunity allows persistence without births</li>
 <li>Vaccination below the critical coverage → honeymoon period, then resurgence</li>
-<li>Vaccination increases the age at infection — important when severity depends on age (rubella/CRS)</li>
+<li>Vaccination increases the age at infection, which matters when severity depends on age (rubella/CRS)</li>
 <li>Models help plan <strong>routine</strong> schedules and <strong>catch-up campaigns</strong></li>
 <li>Together with this morning’s reservoir and seasonality extensions, these are the building blocks reused throughout Days 6–7</li>
 </ul>
