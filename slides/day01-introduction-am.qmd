@@ -2,12 +2,123 @@
 title: "Introduction to infectious disease modelling"
 subtitle: "Module 1 · Day 1 · Morning"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+# Day 1 references are kept in a separate file so the book's references.bib is unchanged
+bibliography: [../references.bib, day01-references.bib]
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* history slides */
+        .reveal .hist-year  { color: #0072B2; font-weight: 700; font-size: 0.9em; margin: 0.2em 0 0 0; }
+        .reveal .hist-name  { color: #1f3b57; font-weight: 700; font-size: 1.5em; margin: 0; line-height: 1.1; }
+        .reveal .hist-topic { color: #0072B2; font-weight: 700; font-size: 0.85em; margin: 0.1em 0 0.4em 0; }
+        .reveal .history ul { font-size: 0.8em; }
+
+        /* four goal cards */
+        .reveal .goal-intro { display: block; margin: 0.5em 0 0.9em 0; }
+        .reveal .goal-cards { display: flex; gap: 0.7em; margin-bottom: 1em; }
+        .reveal .goal-card  { flex: 1; background: #eaf3fb; border-radius: 10px; overflow: hidden; font-size: 0.66em; padding-bottom: 0.6em; }
+        .reveal .goal-card p { margin: 0.8em 0.9em; }
+        .reveal .goal-card p:first-child { margin: 0; }
+        .reveal .goal-head  { display: block; background: #0072B2; color: #fff; font-weight: 700; font-size: 1.15em; padding: 0.5em 0.8em; }
+        .reveal .goal-q     { color: #1f3b57; font-weight: 700; font-size: 1.15em; }
+        .reveal .goal-course { color: #666; font-size: 0.85em; }
+
+        /* case-study slides */
+        .reveal section.case-slide h2 { font-size: 1.1em; }
+        .reveal .goal-track p { display: flex; gap: 0.35em; margin: 0 0 0.3em 0; }
+        .reveal .goal-track span { flex: 1; background: #eaf3fb; color: #53677B; border-radius: 6px;
+                                   padding: 0.25em 0.5em; font-size: 0.48em; line-height: 1.3; }
+        .reveal .goal-track span.on { background: #0072B2; color: #fff; }
+        .reveal .case-source { display: block; font-size: 0.6em; color: #1f3b57; margin: 0.2em 0 0.6em 0; }
+        .reveal .case-text { font-size: 0.78em; }
+        .reveal .case-text p { margin: 0 0 1.1em 0; line-height: 1.35; }
+        .reveal .case-h { display: block; color: #0072B2; font-weight: 700; margin-top: 0.4em; }
+        .reveal .fig-title { display: block; font-size: 0.55em; color: #1f3b57; font-weight: 700; margin-top: 0.3em; }
+        .reveal .fig-caption { display: block; font-size: 0.5em; color: #555; line-height: 1.3; }
+        .reveal .fig-with-key { display: flex; align-items: center; justify-content: center; gap: 0.3em; }
+        .reveal .fig-group { display: table; margin-left: auto !important; margin-right: auto !important; }
+        .reveal .fig-with-key > div, .reveal .fig-with-key > p { flex: 0 0 auto; width: auto; margin: 0; }
+        .reveal .fig-with-key img { display: block; }
+        .reveal .fig-key { font-size: 0.5em; color: #333; flex: 0 0 auto; }
+        .reveal .fig-key p { margin: 0.6em 0; line-height: 1.25; white-space: nowrap; }
+        .reveal .fig-key .sw  { display: inline-block; width: 1.8em; height: 0.28em; vertical-align: middle; margin-right: 0.5em; }
+        .reveal .fig-key .dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: #000; vertical-align: middle; margin: 0 1.1em 0 0.6em; }
+
+        /* three consequences */
+        .reveal .conseq h3 { font-size: 0.95em; color: #1f3b57; margin-bottom: 0.1em; text-align: center; }
+        .reveal .conseq p  { font-size: 0.82em; }
+
+        /* Wooclap */
+        .reveal .woo-text { padding-top: 0.6em; }
+        .reveal .woo-prompt { display: block; color: #1f3b57; font-weight: 700; font-size: 1.35em; line-height: 1.25; margin-bottom: 0.6em; }
+        .reveal .woo-list ol { font-size: 0.78em; }
+        .reveal .woo-list li { margin-bottom: 0.5em; }
+        .reveal section.woo h2 { font-size: 1.15em; }
+        .reveal .woo-join { text-align: center; font-size: 0.65em; color: #1f3b57; padding-top: 0.4em; }
+        .reveal .woo-join img { margin: 0 auto 0.3em auto; }
+        .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
+        </style>
 ---
 
 ```{r}
 #| include: false
 source("_setup.R")
 library(outbreaks)
+
+# ---- Helpers used only in this deck ------------------------------------------
+
+# Embed an image file directly in the slide (base64), so the paper figures
+# travel with the rendered .html and need no extra folder in the book.
+img64 <- function(path, style = "max-width:100%; max-height:430px;") {
+  cat(sprintf('<img src="%s" style="%s">', knitr::image_uri(path), style))
+}
+
+col_case <- "#D55E00"   # infected (same orange as the epidemic curves)
+col_vacc <- "#0072B2"   # vaccinated (same blue as the slide theme)
+col_line <- "grey45"
+
+# Draw nodes and arrows between them; arrows are shortened so they stop at the circles
+draw_tree <- function(nodes, edges, size = 11, shorten = 0.16, dashed = NULL) {
+  e <- edges |>
+    left_join(select(nodes, id, x0 = x, y0 = y), by = c(from = "id")) |>
+    left_join(select(nodes, id, x1 = x, y1 = y), by = c(to = "id")) |>
+    mutate(xs = x0 + shorten * (x1 - x0), ys = y0 + shorten * (y1 - y0),
+           xe = x1 - shorten * (x1 - x0), ye = y1 - shorten * (y1 - y0),
+           type = if (is.null(dashed)) "solid" else if_else(paste(from, to) %in% dashed, "dashed", "solid"))
+  ggplot() +
+    geom_segment(data = e, aes(x = xs, y = ys, xend = xe, yend = ye, linetype = type),
+                 colour = col_line, linewidth = 0.9,
+                 arrow = arrow(length = unit(0.22, "cm"), type = "closed")) +
+    geom_point(data = nodes, aes(x, y, fill = I(fill), colour = I(stroke)),
+               shape = 21, size = size, stroke = 1.6) +
+    scale_linetype_identity() +
+    theme_void(base_size = 16)
+}
+
+# Timeline strip for the history slides: past milestones labelled, current one highlighted
+milestones <- tibble(
+  year = c("1760 / 1766", "1840", "1911", "1927", "1970s\u20131990s", "2000s\u2013today"),
+  who  = c("Bernoulli", "Farr", "Ross", "Kermack and\nMcKendrick", "Anderson\nand May", "Public health\npractice")
+)
+timeline_strip <- function(active) {
+  m <- milestones |>
+    mutate(x = row_number(),
+           state = case_when(x < active ~ "past", x == active ~ "now", TRUE ~ "future"))
+  lab <- filter(m, state != "future")
+  ggplot(m, aes(x, 0)) +
+    geom_segment(aes(x = 0.6, xend = 6.4, y = 0, yend = 0), colour = "grey80", linewidth = 1.4) +
+    geom_segment(aes(x = 0.6, xend = active, y = 0, yend = 0), colour = "#53677B", linewidth = 1.4) +
+    geom_point(aes(size = state, colour = state)) +
+    geom_text(data = lab, aes(y = -0.42, label = year, colour = state), fontface = "bold", size = 5.2) +
+    geom_text(data = lab, aes(y = -1.0, label = who), colour = "#1f3b57", size = 4.8, lineheight = 0.85) +
+    scale_size_manual(values = c(past = 4, now = 8, future = 3.5), guide = "none") +
+    scale_colour_manual(values = c(past = "#53677B", now = "#0072B2", future = "grey75"), guide = "none") +
+    coord_cartesian(xlim = c(0.5, 6.5), ylim = c(-1.35, 0.25), clip = "off") +
+    theme_void()
+}
 ```
 
 ## Programme of the day
@@ -15,25 +126,18 @@ library(outbreaks)
 | Session | Content |
 |---|---|
 | **Lecture 1** | Why model infectious diseases? |
-| **Introductions** | Each participant presents themselves (morning) |
-| **Lecture 2** | Key quantities and types of models (afternoon) |
+| **Introductions** | Each participant introduces themselves (morning) |
+| Lecture 2 | Key quantities and types of models (afternoon) |
 | Practical | Historical outbreaks and the reproduction number (afternoon) |
 
 Course book: Chapter "Introduction to infectious disease modelling"
 
 ## Learning objectives
 
-By the end of this chapter, participants should be able to:
+By the end of this lecture, participants should be able to:
 
 1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
 2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
-3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
-4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
-5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
-6. Describe the modelling cycle and the principal limitations of models.
-7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
-
-[This morning covers objectives 1–2; the rest are covered this afternoon.]{.small}
 
 # Lecture 1 - Why model infectious diseases?
 
@@ -44,39 +148,131 @@ By the end of this chapter, participants should be able to:
 - Module 2 (later): advanced methods, policy translation
 - Throughout: **small groups**, **your own data where possible**, a **project** that runs through the whole programme
 
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[Which infectious diseases are priorities in your work?]{.woo-prompt}
+
+Name up to three, entering one disease per response.
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day01-figures/wooclap-qr.png", "width:280px;")
+```
+
+**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX/questions/6afd9e4dd405a59b14204e96){.woo-results target="_blank" data-preview-link="false"}
+
 ## Cases generate cases
 
+::::: columns
+::: {.column width="45%"}
 - In most of epidemiology, outcomes of individuals are assumed to be **independent**
 - For infectious diseases, the risk of infection depends on **how many others are infectious**
 - … which depends on **how many were infected before**, and on **how many are immune**
+:::
+
+::: {.column width="55%"}
+```{r}
+#| fig-width: 6.5
+#| fig-height: 4.1
+nodes <- tibble(
+  id = 1:7,
+  x  = c(1, 2, 2, 3, 3, 3, 3),
+  y  = c(0, 1, -1, 1.5, 0.5, -0.5, -1.5),
+  fill = col_case, stroke = "white"
+)
+edges <- tibble(from = c(1, 1, 2, 2, 3, 3), to = 2:7)
+draw_tree(nodes, edges, size = 13, shorten = 0.14) +
+  annotate("text", x = 1:3, y = 2.3, label = paste("Generation", 1:3), fontface = "bold", size = 6, colour = "#1f3b57") +
+  annotate("text", x = 1:3, y = -2.3, label = c("1 case", "2 cases", "4 cases"), size = 5.5, colour = "grey30") +
+  coord_cartesian(xlim = c(0.6, 3.4), ylim = c(-2.5, 2.5))
+```
+:::
+:::::
 
 ::: key
 The population is a dynamic system: today's incidence determines tomorrow's risk.
 :::
 
-## Three consequences
+## Three consequences {.conseq}
 
-::::: columns
-::: {.column width="45%"}
-1.  **Non-linear dynamics** - epidemics grow, peak and decline without intervention
-2.  **Indirect effects** - vaccinating one person also protects others
-3.  **Thresholds** - below a critical level, transmission cannot be sustained
-:::
+:::::: columns
+::: {.column width="33%"}
+### Non-linear dynamics
 
-::: {.column width="55%"}
 ```{r}
-#| fig-width: 6
-#| fig-height: 4.5
+#| fig-width: 4.2
+#| fig-height: 3.3
 out <- ode(c(S = 9999, I = 1, R = 0), 0:120, sir_model, c(beta = 0.3, gamma = 0.1)) |>
   as.data.frame()
 ggplot(out, aes(time, c(0, -diff(S)))) +
-  geom_area(fill = "#D55E00", alpha = 0.6) +
-  labs(x = "Day", y = "New infections per day")
+  geom_area(fill = col_case, alpha = 0.3) +
+  geom_line(colour = col_case, linewidth = 1.2) +
+  labs(x = "Time", y = "New infections per day") +
+  theme_classic(base_size = 17) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
-[The epidemic stops before everyone is infected - no intervention needed for it to decline.]{.small}
+Epidemics grow, peak and decline **without intervention**
 :::
-:::::
+
+::: {.column width="33%"}
+### Indirect effects
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 3.3
+nodes <- tibble(
+  id = 1:6,
+  x  = c(1, 2, 3, 1, 2, 3),
+  y  = c(1, 1, 1, 0, 0, 0),
+  fill   = c(col_case, col_case, col_case, col_case, col_vacc, "white"),
+  stroke = c("white", "white", "white", "white", "white", "grey55")
+)
+edges <- tibble(from = c(1, 2, 4, 5), to = c(2, 3, 5, 6))
+draw_tree(nodes, edges, size = 11, shorten = 0.2, dashed = "5 6") +
+  annotate("text", x = 2.5, y = 0, label = "\u00d7", size = 9, colour = "grey30", fontface = "bold") +
+  annotate("text", x = 0.75, y = c(1.45, 0.45), hjust = 0, size = 5.2, colour = "#1f3b57",
+           label = c("Without vaccination", "With vaccination"), fontface = "bold") +
+  annotate("text", x = c(2, 3), y = -0.42, size = 4.8, colour = c(col_vacc, "grey35"),
+           label = c("Vaccinated", "Not vaccinated,\nbut protected"), lineheight = 0.85) +
+  coord_cartesian(xlim = c(0.7, 3.4), ylim = c(-0.75, 1.6))
+```
+
+Vaccinating one person **also protects others**
+:::
+
+::: {.column width="33%"}
+### Thresholds
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 3.3
+# R > 1: branches multiply; R < 1: the chain dies out
+nodes <- tibble(
+  id = 1:10,
+  x  = c(1, 0.6, 1.4, 0.35, 0.85, 1.15, 1.65,   3, 3, 3),
+  y  = c(3, 2, 2, 1, 1, 1, 1,                     3, 2, 1),
+  fill   = c(rep(col_case, 7), col_case, col_case, "white"),
+  stroke = c(rep("white", 9), "white")
+) |> filter(id != 10)
+edges <- tibble(from = c(1, 1, 2, 2, 3, 3, 8), to = c(2, 3, 4, 5, 6, 7, 9))
+draw_tree(nodes, edges, size = 7, shorten = 0.22) +
+  annotate("text", x = c(1, 3), y = 3.65, label = c("R > 1", "R < 1"), fontface = "bold", size = 6, colour = "#1f3b57") +
+  annotate("text", x = c(1, 3), y = 0.35, label = c("Branches multiply", "Chain dies out"), size = 5, colour = "grey30") +
+  coord_cartesian(xlim = c(0.1, 3.6), ylim = c(0.2, 3.9))
+```
+
+Below a critical level, transmission **cannot be sustained**
+:::
+::::::
 
 ## Why does an epidemic turn around on its own?
 
@@ -97,59 +293,321 @@ ggplot(out, aes(time, c(0, -diff(S)))) +
 
 The two are **complementary**: statistics are used to estimate model parameters (Day 6).
 
-## A short history (1)
+## A short history of infectious disease modelling {.history}
 
-- **1760 - Daniel Bernoulli**: variolation against smallpox would increase life expectancy by about three years [@bernoulli1766]
-  - the first model-based evaluation of a public health intervention
-- **1911 - Ronald Ross**: malaria transmission can be interrupted without killing all mosquitoes - only below a **threshold** density [@ross1911]
-  - the origin of the Ross–Macdonald model (Day 7)
+[1760 / 1766]{.hist-year}
 
-## A short history (2)
+[Daniel Bernoulli]{.hist-name}
 
-- **1927 - Kermack & McKendrick**: the SIR model; epidemics end **before** all susceptibles are infected [@kermack1927] (Day 4)
-- **1970s–1990s - Anderson & May**: models enter public health routinely - vaccination, HIV, helminths [@anderson1991]
-- **2000s–today**: SARS, pandemic influenza, Ebola, cholera, COVID-19, mpox; routine planning of vaccination, malaria and TB programmes across Africa
+[Smallpox inoculation]{.hist-topic}
 
-## What are models used for?
+- Used a life table to estimate how smallpox affected life expectancy
+- Showed a **population-level benefit** of smallpox inoculation (variolation)
+- Estimated a gain of about **three years** in life expectancy at birth [@bernoulli1766]
 
-| Purpose | Example question | Where in this course |
-|---|---|---|
-| **Understanding** | Why do measles epidemics recur every 2–3 years? | Days 4–5 |
-| **Estimation** | What is $R_0$ of a new pathogen? Is the outbreak still growing? | Days 2, 6 |
-| **Projection** | How many hospital beds will be needed in four weeks? | Day 2 |
-| **Evaluation of interventions** | Which vaccination strategy averts the most deaths? | Days 5, 7, 9 |
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(1)
+```
+
+## A short history of infectious disease modelling {.history}
+
+[1840]{.hist-year}
+
+[William Farr]{.hist-name}
+
+[The epidemic curve]{.hist-topic}
+
+- Used registered **smallpox deaths** in England and Wales
+- Described how mortality **rose, peaked and declined** over successive quarters [@martin1934]
+
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(2)
+```
+
+## A short history of infectious disease modelling {.history}
+
+[1911]{.hist-year}
+
+[Ronald Ross]{.hist-name}
+
+[A threshold for malaria transmission]{.hist-topic}
+
+- Used a model to relate malaria transmission to **mosquito density**
+- Showed that transmission could be interrupted by reducing mosquito density **below a threshold** - without killing all mosquitoes [@ross1911]
+- The origin of the Ross–Macdonald model (Day 7)
+
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(3)
+```
+
+## A short history of infectious disease modelling {.history}
+
+[1927]{.hist-year}
+
+[Kermack and McKendrick]{.hist-name}
+
+[Why an epidemic declines]{.hist-topic}
+
+- Introduced a model that tracks **susceptible, infectious and removed** people - the SIR model (Day 4)
+- Showed that an epidemic can **decline while some people are still susceptible** [@kermack1927]
+
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(4)
+```
+
+## A short history of infectious disease modelling {.history}
+
+[1970s–1990s]{.hist-year}
+
+[Anderson and May]{.hist-name}
+
+[Models for disease control]{.hist-topic}
+
+- Combined transmission models with **epidemiological data**
+- Extended the framework to other infections, including HIV and parasitic worms [@may1979; @anderson1991]
+
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(5)
+```
+
+## A short history of infectious disease modelling {.history}
+
+[2000s–today]{.hist-year}
+
+[Modelling in public health]{.hist-name}
+
+[Outbreak response and routine planning]{.hist-topic}
+
+- **Outbreak response** for SARS, pandemic influenza, Ebola, cholera, COVID-19 and mpox
+- **Routine planning** for vaccination, malaria control and tuberculosis programmes across Africa
+
+```{r}
+#| fig-width: 12
+#| fig-height: 1.5
+timeline_strip(6)
+```
+
+## Four goals of modelling
+
+[Every model starts from a public health question. Most questions fall into one of four types.]{.goal-intro}
+
+:::::: goal-cards
+::: goal-card
+[1 · Understanding]{.goal-head}
+
+[Why does a pattern occur?]{.goal-q}
+
+Explain a mechanism behind what we see in the data
+
+[In this course: Days 4–5]{.goal-course}
+:::
+
+::: goal-card
+[2 · Estimation]{.goal-head}
+
+[What are the key quantities?]{.goal-q}
+
+Infer growth, $R$ or severity from imperfect data
+
+[In this course: Days 2, 6]{.goal-course}
+:::
+
+::: goal-card
+[3 · Projection]{.goal-head}
+
+[What will happen next?]{.goal-q}
+
+Look forward under assumed plans or scenarios
+
+[In this course: Day 2]{.goal-course}
+:::
+
+::: goal-card
+[4 · Evaluation]{.goal-head}
+
+[What difference did it make?]{.goal-q}
+
+Compare what happened with a counterfactual
+
+[In this course: Days 5, 7, 9]{.goal-course}
+:::
+::::::
 
 ::: key
 Start from the **public health question**, not from the model.
 :::
 
-## Example: Ebola, Sierra Leone 2014–2015
+## Why does Lassa fever in Nigeria peak every January to March? {.case-slide}
 
-- Transmission model fitted to case data from 12 districts [@kucharski2015]
-- Additional treatment beds introduced during the response averted an estimated **56,600 cases** (95% CrI 48,300–84,500)
-- **12,500 further cases** could have been averted had the beds arrived one month earlier
-
-::: key
-Key ingredients: a **counterfactual** (what would have happened without the beds) and the **timing** of interventions.
+::: goal-track
+[**1 · Understanding**<br>Why does a pattern occur?]{.on} [**2 · Estimation**<br>What are the key quantities?]{.off} [**3 · Projection**<br>What will happen next?]{.off} [**4 · Evaluation**<br>What difference did it make?]{.off}
 :::
 
-## Example: Ebola, West Africa 2014
+[@mckendrick2023 · *PLoS Neglected Tropical Diseases*]{.case-source}
 
-- WHO Ebola Response Team: estimation of $R_0$, the serial interval and the case fatality ratio in the first nine months [@who2014ebola]
-- Projections of expected cases in the absence of improved control
-- Contributed to the scale-up of the international response
+:::: columns
+::: {.column .case-text width="36%"}
+[Findings]{.case-h}
 
-## Example: meningitis A and MenAfriVac
+A seasonal surge of rodents near homes each December drives spillover. About 97% of human cases came from rodents.
 
-- Age-structured, seasonal model of group A meningococcus in the African meningitis belt [@karachaliou2015]
-- After mass vaccination campaigns with MenAfriVac: predicted **resurgence after ≈15 years** without further vaccination
-- Best long-term strategy identified: routine immunisation at 9 months **plus** a catch-up campaign
-- Results informed WHO recommendations
+[Public health impact]{.case-h}
 
-## Examples: cholera and malaria
+Focus rodent control, safe food storage and prevention efforts on December to March.
+:::
 
-- **Cholera**: models with an environmental reservoir examine waterborne versus person-to-person transmission, and compare WASH interventions [@fung2014; @codeco2001] (Day 7)
-- **Malaria**: detailed transmission models compare combinations of bed nets, indoor residual spraying and mass treatment across African transmission settings [@griffin2010] (Day 7)
+::: {.column width="64%"}
+```{r}
+#| output: asis
+img64("day01-figures/lassa-mckendrick2023-fig3.png")
+```
+
+[Figure 3 – McKendrick et al. (2023)]{.fig-title}
+[Model fit (blue line, orange band) against weekly confirmed cases (black), 2018–2020.]{.fig-caption}
+:::
+::::
+
+## How fast did Bundibugyo Ebola spread in the first month of the DRC outbreak? {.case-slide}
+
+::: goal-track
+[**1 · Understanding**<br>Why does a pattern occur?]{.off} [**2 · Estimation**<br>What are the key quantities?]{.on} [**3 · Projection**<br>What will happen next?]{.off} [**4 · Evaluation**<br>What difference did it make?]{.off}
+:::
+
+[@ebengo2026 · *Science*]{.case-source}
+
+:::: columns
+::: {.column .case-text width="44%"}
+[Findings]{.case-h}
+
+From 5 May to 1 June 2026, cases doubled about every 10 days (growth rate 0.07 per day; 95% CI 8–13 days).
+
+Samples reach the laboratory several days after symptoms start (median 4.6 days), so the most recent days are always incomplete. Before fitting the growth rate, the authors added the samples expected but not yet received.
+
+[Public health impact]{.case-h}
+
+A fast early doubling time showed the response had to scale up quickly, even before data were complete.
+:::
+
+::: {.column width="56%"}
+```{r}
+#| output: asis
+img64("day01-figures/ebola-ebengo2026-fig2a.png")
+```
+
+[Figure 2A – Ebengo et al. (2026)]{.fig-title}
+[Black line: fitted exponential growth, adjusted for samples not yet received (yellow). Red: positive samples.]{.fig-caption}
+:::
+::::
+
+## What would Nigeria's malaria control plans achieve by 2030? {.case-slide}
+
+::: goal-track
+[**1 · Understanding**<br>Why does a pattern occur?]{.off} [**2 · Estimation**<br>What are the key quantities?]{.off} [**3 · Projection**<br>What will happen next?]{.on} [**4 · Evaluation**<br>What difference did it make?]{.off}
+:::
+
+[@ozodiegwu2023 · *Malaria Journal*]{.case-source}
+
+:::: columns
+::: {.column .case-text width="33%"}
+[Findings]{.case-h}
+
+Business as usual: deaths stay flat. Full strategic plan: deaths fall by about 76%. Budget plans: about 55%.
+
+[Public health impact]{.case-h}
+
+Informed Nigeria's 2021–2025 strategic plan and funding to expand SMC from 80 to 310 local areas.
+:::
+
+::: {.column width="67%"}
+::: fig-group
+::: fig-with-key
+```{r}
+#| output: asis
+img64("day01-figures/malaria-ozodiegwu2023-fig7c.png", "height:430px; width:auto; max-width:none;")
+```
+
+::: fig-key
+[]{.sw style="background:#923158"}Business as usual
+
+[]{.sw style="background:#00a08a"}[]{.sw style="background:#8972b3"}Budget-prioritised plans
+
+[]{.sw style="background:#f68620"}Full strategic plan (80% coverage)
+
+[]{.dot}Global targets
+:::
+:::
+
+[Figure 7C – Ozodiegwu et al. (2023)]{.fig-title}
+[Projected malaria deaths per 1,000, all ages, 2020–2030.]{.fig-caption}
+:::
+:::
+::::
+
+## What difference did Somalia's 2019–2020 measles campaigns make? {.case-slide}
+
+::: goal-track
+[**1 · Understanding**<br>Why does a pattern occur?]{.off} [**2 · Estimation**<br>What are the key quantities?]{.off} [**3 · Projection**<br>What will happen next?]{.off} [**4 · Evaluation**<br>What difference did it make?]{.on}
+:::
+
+[@thakkar2024 · *Vaccines*]{.case-source}
+
+:::: columns
+::: {.column .case-text width="36%"}
+[Findings]{.case-h}
+
+The campaigns averted about 72,000 reported cases and over 10,000 deaths. About 1 in 5 doses immunised a susceptible child.
+
+[Public health impact]{.case-h}
+
+Timely campaigns can reduce measles burden where routine vaccination is difficult to deliver.
+:::
+
+::: {.column width="64%"}
+```{r}
+#| output: asis
+img64("day01-figures/measles-thakkar2024-fig4.png")
+```
+
+[Figure 4 – Thakkar et al. (2024)]{.fig-title}
+[Compare the fitted trajectory (grey) with the scenario without the campaigns (yellow).]{.fig-caption}
+:::
+::::
+
+## Your turn: which goal does each question address? {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+Match each question to one goal: **Understanding · Estimation · Projection · Evaluation**
+
+::: woo-list
+1. If an Ebola outbreak keeps growing at its current rate, how many treatment beds will be needed in four weeks' time?
+2. Why do measles outbreaks keep recurring every few years in a region where routine vaccination coverage has stayed the same?
+3. How many child deaths did seasonal malaria chemoprevention campaigns prevent in northern Nigeria over the last three years?
+4. On average, how many people does one Lassa fever patient infect through human-to-human transmission, for example in hospitals?
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day01-figures/wooclap-qr.png", "width:220px;")
+```
+
+**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
 
 ## Discussion (plenary, 5 minutes)
 
