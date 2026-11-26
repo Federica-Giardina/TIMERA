@@ -34,6 +34,72 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -146,6 +212,36 @@
       margin-right: 0; 
     }
   </style>
+  <style>
+  /* ---- Styles used only in this deck (Day 9 afternoon) ---- */
+  .reveal section.datasrc table { font-size: 0.8em; }
+          .reveal .pref { display: flex; gap: 0.6em; margin-top: 0.5em; font-size: 0.7em; }
+  .reveal .pref p { margin: 0; }
+  .reveal .pref .step { flex: 1; background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.7em; }
+  .reveal .pref .step strong { color: #0072B2; }
+  .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.4em; }
+  .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.5em 0.8em; font-size: 0.8em; margin-bottom: 0.4em; }
+  .reveal section.params table { font-size: 0.72em; }
+  .reveal section.prefs .pref { font-size: 0.9em; margin-top: 1em; }
+  .reveal section.checks .side { font-size: 0.85em; }
+  .reveal section.checks .side li { margin-bottom: 0.55em; }
+  .reveal section.checks pre { font-size: 0.66em; }
+  .reveal .five { display: flex; gap: 0.5em; margin-top: 0.6em; }
+  .reveal .five p { margin: 0; }
+  .reveal .five .card { flex: 1; border: 1px solid #d5dde6; border-radius: 8px; background: #fbfcfe;
+                        padding: 0.5em 0.6em; font-size: 0.74em; min-height: 260px; }
+  .reveal .five .num { display: block; font-size: 1.8em; font-weight: 700; color: #0072B2; }
+  .reveal .five .ttl { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; margin-bottom: 0.4em; }
+  .reveal .mentors { display: flex; gap: 0.8em; margin: 0.3em 0 0.6em 0; }
+  .reveal .mentors p { margin: 0.3em 0; }
+  .reveal .mentors .card { flex: 1; border-radius: 10px; overflow: hidden; background: #eaf3fb; font-size: 0.76em; padding-bottom: 0.4em; }
+  .reveal .mentors .card p { padding: 0 0.9em; }
+  .reveal .mentors .card p:first-child { padding: 0; }
+  .reveal .mentors .head { display: block; background: #0072B2; color: #fff; font-weight: 700; font-size: 1.15em; padding: 0.5em 0.9em; }
+  .reveal .mentors .card.policy .head { background: #4d8f4d; }
+  .reveal .mentors .card.policy { background: #ecf6ec; }
+  .reveal section.mentoring ul { font-size: 0.78em; }
+  </style>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -216,12 +312,9 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h1>Lecture 2 - Data, parameters, analysis plan and mentoring</h1>
 
 </section>
-<section id="from-question-and-structure-to-a-working-model" class="slide level2">
-<h2>From question and structure to a working model</h2>
-<p>This morning: <strong>what</strong> to ask and <strong>which structure</strong> to use. This afternoon: the practical steps that turn a flow diagram into a running, documented analysis, together with the support available throughout.</p>
-</section>
-<section id="data-sources" class="slide level2">
+<section id="data-sources" class="slide level2 datasrc">
 <h2>Data sources</h2>
+<p>From a flow diagram to a running model: first, where the numbers come from.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -279,7 +372,21 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tbody>
 </table>
 </section>
-<section id="the-parameter-table" class="slide level2">
+<section id="back-to-our-example" class="slide level2 nostretch">
+<h2>Back to our example</h2>
+<p><span class="reminder"><strong>The question:</strong> how many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?</span></p>
+<p>Every arrow in the diagram needs a value: the <strong>parameter table</strong>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center" style="width:75.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="the-parameter-table" class="slide level2 params">
 <h2>The parameter table</h2>
 <p>All parameters are documented <strong>before</strong> implementation, which makes assumptions transparent and feeds the sensitivity analysis (Module 2):</p>
 <table class="caption-top">
@@ -335,6 +442,30 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <td>DHS</td>
 </tr>
 <tr class="even">
+<td>Campaign coverage</td>
+<td><span class="math inline">\(c\)</span></td>
+<td>0.80</td>
+<td>0.60–0.90</td>
+<td>-</td>
+<td>scenario</td>
+</tr>
+<tr class="odd">
+<td>Birth rate</td>
+<td><span class="math inline">\(b\)</span></td>
+<td>0.035</td>
+<td>0.030–0.040</td>
+<td>per year</td>
+<td>UN WPP</td>
+</tr>
+<tr class="even">
+<td>Death rate</td>
+<td><span class="math inline">\(\mu\)</span></td>
+<td>0.017</td>
+<td>0.014–0.020</td>
+<td>per year</td>
+<td>UN WPP</td>
+</tr>
+<tr class="odd">
 <td>Population size</td>
 <td><span class="math inline">\(N\)</span></td>
 <td>250,000</td>
@@ -344,17 +475,23 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 </tbody>
 </table>
-<p><span class="small">Illustrative values for a measles model; must be verified for your own setting.</span></p>
+<p><span class="note">Illustrative values for a measles model; must be verified for your own setting.</span></p>
 </section>
-<section id="where-do-parameter-values-come-from" class="slide level2">
+<section id="where-do-parameter-values-come-from" class="slide level2 prefs">
 <h2>Where do parameter values come from?</h2>
 <p>In decreasing order of preference for the local context:</p>
-<ol type="1">
-<li><strong>Local data</strong> (surveys, line lists, surveillance)</li>
-<li><strong>Estimation by fitting</strong> the model to local data (Day 6)</li>
-<li><strong>Published literature</strong>, preferably from comparable settings</li>
-</ol>
-<p>The <strong>range</strong> feeds the sensitivity analysis (Module 2)</p>
+<div class="pref">
+<div class="step">
+<p><strong>1 · Local data</strong><br>Surveys, line lists, surveillance</p>
+</div>
+<div class="step">
+<p><strong>2 · Estimation by fitting</strong><br>Fitting the model to local data (Day 6)</p>
+</div>
+<div class="step">
+<p><strong>3 · Published literature</strong><br>Preferably from comparable settings</p>
+</div>
+</div>
+<p>The <strong>range</strong> feeds the sensitivity analysis (Module 2).</p>
 </section>
 <section id="the-analysis-plan" class="slide level2">
 <h2>The analysis plan</h2>
@@ -367,8 +504,10 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Communicate</strong> to decision-makers</li>
 </ol>
 </section>
-<section id="checks-of-a-first-implementation" class="slide level2">
+<section id="checks-of-a-first-implementation" class="slide level2 checks">
 <h2>Checks of a first implementation</h2>
+<div class="columns">
+<div class="column side" style="width:38%;">
 <ul>
 <li>No negative compartments</li>
 <li>Population size constant (closed models)</li>
@@ -376,20 +515,51 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><span class="math inline">\(R_0 &lt; 1\)</span> → no epidemic</li>
 <li>Results plausible compared with data</li>
 </ul>
-<div class="key">
-<p>These are the same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards; here, they are made explicit for the participant’s own model.</p>
+<p><span class="note">The same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards; here they are made explicit for your own model.</span></p>
+</div><div class="column" style="width:62%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">9999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span><span class="dv">200</span>, sir_model,</span>
+<span id="cb1-2"><a href="" aria-label="2"></a>           <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.3</span>, <span class="at">gamma =</span> <span class="fl">0.1</span>)) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb1-3"><a href="" aria-label="3"></a></span>
+<span id="cb1-4"><a href="" aria-label="4"></a><span class="co"># no negative compartments</span></span>
+<span id="cb1-5"><a href="" aria-label="5"></a><span class="fu">all</span>(out[, <span class="fu">c</span>(<span class="st">"S"</span>, <span class="st">"I"</span>, <span class="st">"R"</span>)] <span class="sc">&gt;=</span> <span class="dv">0</span>)</span>
+<span id="cb1-6"><a href="" aria-label="6"></a><span class="do">## [1] TRUE</span></span>
+<span id="cb1-7"><a href="" aria-label="7"></a><span class="co"># population stays constant</span></span>
+<span id="cb1-8"><a href="" aria-label="8"></a><span class="fu">range</span>(out<span class="sc">$</span>S <span class="sc">+</span> out<span class="sc">$</span>I <span class="sc">+</span> out<span class="sc">$</span>R)</span>
+<span id="cb1-9"><a href="" aria-label="9"></a><span class="do">## [1] 10000 10000</span></span>
+<span id="cb1-10"><a href="" aria-label="10"></a><span class="co"># R0 = 0.5 &lt; 1: infections should never rise</span></span>
+<span id="cb1-11"><a href="" aria-label="11"></a>low <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">9999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span><span class="dv">200</span>, sir_model,</span>
+<span id="cb1-12"><a href="" aria-label="12"></a>           <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.05</span>, <span class="at">gamma =</span> <span class="fl">0.1</span>))</span>
+<span id="cb1-13"><a href="" aria-label="13"></a><span class="fu">max</span>(low[, <span class="st">"I"</span>])</span>
+<span id="cb1-14"><a href="" aria-label="14"></a><span class="do">## [1] 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div></div>
 </section>
 <section id="presenting-the-project-proposal-day-10" class="slide level2">
 <h2>Presenting the project proposal (Day 10)</h2>
-<p><strong>5 minutes, 5 slides</strong></p>
-<ol type="1">
-<li>Problem and decision</li>
-<li>Question (one sentence, using this morning’s elements)</li>
-<li>Model: flow diagram and assumptions</li>
-<li>Data available and still needed</li>
-<li>Expected outputs and timeline</li>
-</ol>
+<p><strong>10 minutes + 5 minutes for questions, 5 slides</strong></p>
+<div class="five">
+<div class="card">
+<p><span class="num">1</span> <span class="ttl">Problem and decision</span></p>
+<p>What is the public health problem, and which decision will your result inform?</p>
+</div>
+<div class="card">
+<p><span class="num">2</span> <span class="ttl">Question</span></p>
+<p>One sentence, using this morning’s elements: decision, population, intervention, comparator, outcome, horizon</p>
+</div>
+<div class="card">
+<p><span class="num">3</span> <span class="ttl">Model</span></p>
+<p>Flow diagram and key assumptions</p>
+</div>
+<div class="card">
+<p><span class="num">4</span> <span class="ttl">Data</span></p>
+<p>What you already have, and what is still needed</p>
+</div>
+<div class="card">
+<p><span class="num">5</span> <span class="ttl">Next steps</span></p>
+<p>What you will do between the modules</p>
+</div>
+</div>
 </section>
 <section id="giving-feedback" class="slide level2">
 <h2>Giving feedback</h2>
@@ -414,18 +584,20 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Ebola/Marburg</strong>: probability that an imported case causes an outbreak, and faster isolation (Module 2, stochastic models)</li>
 </ul>
 </section>
-<section id="the-mentoring-scheme" class="slide level2">
+<section id="the-mentoring-scheme" class="slide level2 mentoring">
 <h2>The mentoring scheme</h2>
 <p>From today, each fellow (or group) has <strong>two mentors</strong> with complementary roles, for the duration of the project:</p>
+<div class="mentors">
+<div class="card">
+<p><span class="head">Primary modelling mentor</span></p>
+<p>Guides the modelling question, method, assumptions, code, model fitting or calibration, diagnostics, uncertainty, scenarios, interpretation and reproducibility</p>
+</div>
+<div class="card policy">
+<p><span class="head">Secondary programme/policy mentor</span></p>
+<p>Strengthens disease, surveillance and health-system relevance; supports feasible intervention interpretation, stakeholder engagement and policy communication</p>
+</div>
+</div>
 <ul>
-<li><strong>Primary modelling mentor</strong>: guides the modelling question, method, assumptions, code, model fitting or calibration, diagnostics, uncertainty, scenarios, interpretation and reproducibility</li>
-<li><strong>Secondary programme/policy mentor</strong>: strengthens disease, surveillance and health-system relevance; supports feasible intervention interpretation, stakeholder engagement and policy communication</li>
-</ul>
-</section>
-<section id="using-both-mentors-well" class="slide level2">
-<h2>Using both mentors well</h2>
-<ul>
-<li>The two roles are <strong>deliberately distinct</strong>: one ensures the model is built, fitted and interpreted correctly; the other ensures the question, interventions and communication stay grounded in the real disease programme and health system</li>
 <li><strong>Both</strong> should be involved from Step 1 (question formulation) onward, not only at the end</li>
 <li>Disagreements between the two perspectives are best <strong>raised explicitly</strong>: a gap between the modelling view and the programme view often reveals an assumption worth revisiting</li>
 </ul>
@@ -438,7 +610,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>Data sources range from local surveillance to global parameter databases; prefer local data, then fitting, then literature</li>
 <li>Document every parameter, with a range, before implementing</li>
-<li>The analysis plan runs from implementation checks to communication</li>
+<li>The analysis plan runs from implementation checks to communication; the checks are a few lines of R</li>
 <li>Two mentors, two distinct roles; both involved from the start, with disagreements between them surfaced rather than smoothed over</li>
 </ul>
 </section>

@@ -127,6 +127,45 @@
       margin-right: 0; 
     }
   </style>
+  <style>
+  /* ---- Styles used only in this deck (Day 9 morning) ---- */
+  .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.3em; }
+
+  /* four goal cards (same style as Day 1) */
+  .reveal .goal-intro { display: block; margin: 0.3em 0 0.7em 0; }
+  .reveal .goal-cards { display: flex; gap: 0.7em; margin-bottom: 0.8em; }
+  .reveal .goal-card  { flex: 1; background: #eaf3fb; border-radius: 10px; overflow: hidden; font-size: 0.74em; padding-bottom: 0.6em; }
+  .reveal .goal-card p { margin: 0.7em 0.9em; }
+  .reveal .goal-card p:first-child { margin: 0; }
+  .reveal .goal-card.decision { outline: 3px solid #E69F00; }
+  .reveal .goal-head  { display: block; background: #0072B2; color: #fff; font-weight: 700; font-size: 1.15em; padding: 0.5em 0.8em; }
+  .reveal .goal-q     { color: #1f3b57; font-weight: 700; font-size: 1.1em; }
+  .reveal .goal-ex    { color: #333; font-style: italic; }
+  .reveal .decision-tag { display: block; color: #B36B00; font-weight: 700; font-size: 0.9em; }
+
+  /* three consequences (same style as Day 1) */
+  .reveal .conseq h3 { font-size: 0.85em; color: #1f3b57; margin-bottom: 0.1em; text-align: center; }
+  .reveal .conseq .column p { font-size: 0.75em; text-align: center; }
+
+  /* discussion */
+  .reveal section.discuss ol { font-size: 0.95em; }
+  .reveal section.discuss li { margin-bottom: 0.7em; }
+  .reveal .discuss-task { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.6em 0.9em; font-size: 0.85em; margin-top: 1em; line-height: 1.4; }
+  .reveal section.structure table { font-size: 0.72em; margin-bottom: 0.4em; }
+  .reveal .tbl-h { display: block; color: #0072B2; font-weight: 700; font-size: 0.8em; margin: 0.3em 0 0.1em 0; }
+  .reveal section.example .side { font-size: 0.8em; }
+  .reveal section.example .side li { margin-bottom: 0.35em; }
+  .reveal section.example .note { font-size: 0.75em; }
+  .reveal section.example .side li { margin-bottom: 0.5em; }
+  .reveal section.qtable table { font-size: 0.82em; }
+  .reveal .reframe { display: block; margin: 0.3em 0 0 1.6em; padding: 0.5em 0.9em; background: #eaf3fb; border-radius: 8px; line-height: 1.6; }
+  .reveal .toolbox { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5em; margin-top: 0.4em; }
+  .reveal .toolbox p { margin: 0; }
+  .reveal .tool { background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.7em; font-size: 0.68em; min-height: 150px; }
+  .reveal .tool-day { display: block; color: #0072B2; font-weight: 700; font-size: 0.95em; }
+  .reveal .tool-name { display: block; color: #1f3b57; font-weight: 700; font-size: 1.15em; margin-bottom: 0.3em; }
+  .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.4em 0.8em; font-size: 0.72em; margin-bottom: 0.3em; }
+  </style>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -199,106 +238,112 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="from-eight-days-of-methods-to-your-own-project" class="slide level2">
 <h2>From eight days of methods to your own project</h2>
-<ul>
-<li>Days 1–8: a toolbox, comprising SIR/SEIR, fitting, age structure, vector-borne and environmental transmission</li>
-<li>From today: <strong>your own question</strong>, using <strong>your own data</strong> where possible</li>
-<li>The project runs from today through Module 2 and beyond</li>
-</ul>
+<p>Days 1–8 gave you a <strong>toolbox</strong>. From today: <strong>your own question</strong>, using <strong>your own data</strong> where possible.</p>
+<div class="toolbox">
+<div class="tool">
+<p><span class="tool-day">Day 1</span> <span class="tool-name">Introduction</span></p>
+<p>Why model; four goals; <span class="math inline">\(R_0\)</span>, <span class="math inline">\(R_t\)</span>, generation time</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 2</span> <span class="tool-name">Outbreak data</span></p>
+<p>Delays, growth and severity; reporting delays and nowcasting</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 3</span> <span class="tool-name">Own data and R</span></p>
+<p>From description to a modelling question; functions, equations to code</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 4</span> <span class="tool-name">The SIR model</span></p>
+<p>Compartments, <span class="math inline">\(R_0\)</span>, herd immunity</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 5</span> <span class="tool-name">Extending models</span></p>
+<p>Latency, reservoirs, demography, seasonality; waning immunity, vaccination</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 6</span> <span class="tool-name">Fitting and age structure</span></p>
+<p>Likelihood, growth rates; contact matrices, seasonal forcing</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 7</span> <span class="tool-name">Water/vector-borne and zoonotic diseases</span></p>
+<p>Malaria and dengue; cholera</p>
+</div>
+<div class="tool">
+<p><span class="tool-day">Day 8</span> <span class="tool-name">Tuberculosis case study</span></p>
+<p>Long latency and reactivation</p>
+</div>
+</div>
 </section>
 <section id="the-timera-project" class="slide level2">
 <h2>The TIMERA project</h2>
-<table class="caption-top">
-<thead>
-<tr class="header">
-<th>Period</th>
-<th>Milestone</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Module 1, Day 9</td>
-<td>Question, flow diagram, data exploration</td>
-</tr>
-<tr class="even">
-<td>Module 1, Day 10</td>
-<td>Presentation of the project proposal</td>
-</tr>
-<tr class="odd">
-<td>Between modules</td>
-<td>First analyses, remote mentoring</td>
-</tr>
-<tr class="even">
-<td>Module 2</td>
-<td>Advanced methods, policy brief</td>
-</tr>
-<tr class="odd">
-<td>After Module 2</td>
-<td>Final report, policy brief, code</td>
-</tr>
-</tbody>
-</table>
-<p>Individually or in small groups · own data or provided datasets</p>
-</section>
+
+<img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="start-from-the-decision" class="slide level2">
 <h2>Start from the decision</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="key">
 <p>Who will use the result, for which decision, and by when?</p>
 </div>
 <ul>
 <li>A model that answers a question <strong>no one is asking</strong> will not be used</li>
 <li>Engage the decision-maker <strong>early</strong> (Module 2: policy translation)</li>
+<li><strong>Timeliness</strong>: a model that cannot answer the question before the decision has to be made will not inform that decision (although it may still be useful for future ones)</li>
 </ul>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="where-good-questions-come-from" class="slide level2">
+<section id="where-good-questions-come-from" class="slide level2 goals">
 <h2>Where good questions come from</h2>
-<p>A good project usually starts from a <strong>specific gap</strong>, not a general topic:</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Motivation</th>
-<th>Illustrative question</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Explain an unusual pattern</td>
-<td>Why did the CFR differ between two districts using the same case definition?</td>
-</tr>
-<tr class="even">
-<td>Quantify a process more precisely</td>
-<td>What proportion of infections are missed by symptom-based surveillance?</td>
-</tr>
-<tr class="odd">
-<td>Test a widely made but untested assumption</td>
-<td>Does a new variant really transmit faster, or did it just arrive at a better time?</td>
-</tr>
-<tr class="even">
-<td><strong>Evaluate a past policy</strong></td>
-<td>How many cases did a vaccination campaign actually avert?</td>
-</tr>
-<tr class="odd">
-<td><strong>Compare prospective policies</strong></td>
-<td>Would ring vaccination contain a future outbreak better than mass vaccination?</td>
-</tr>
-</tbody>
-</table>
+<p><span class="goal-intro">A good project usually starts from a <strong>specific gap</strong>, not a general topic. The motivations match the <strong>four goals of modelling</strong> from Day 1:</span></p>
+<div class="goal-cards">
+<div class="goal-card">
+<p><span class="goal-head">1 · Understanding</span></p>
+<p><span class="goal-q">Explain an unusual pattern, or test an untested assumption</span></p>
+<p><span class="goal-ex">Why did the CFR differ between two districts using the same case definition?</span></p>
+</div>
+<div class="goal-card">
+<p><span class="goal-head">2 · Estimation</span></p>
+<p><span class="goal-q">Quantify a process more precisely</span></p>
+<p><span class="goal-ex">What proportion of infections are missed by symptom-based surveillance?</span></p>
+</div>
+<div class="goal-card decision">
+<p><span class="goal-head">3 · Projection</span></p>
+<p><span class="goal-q">Compare prospective policies</span></p>
+<p><span class="goal-ex">Would ring vaccination contain a future outbreak better than mass vaccination?</span></p>
+<p><span class="decision-tag">Directly about a decision</span></p>
+</div>
+<div class="goal-card decision">
+<p><span class="goal-head">4 · Evaluation</span></p>
+<p><span class="goal-q">Evaluate a past policy</span></p>
+<p><span class="goal-ex">How many cases did a vaccination campaign actually avert?</span></p>
+<p><span class="decision-tag">Directly about a decision</span></p>
+</div>
+</div>
 </section>
 <section id="decision-relevant-questions" class="slide level2">
 <h2>Decision-relevant questions</h2>
 <ul>
-<li>The last two motivations are inherently about a <strong>decision</strong>, the most natural fit for this project
+<li><strong>Projection</strong> and <strong>Evaluation</strong> questions are inherently about a <strong>decision</strong>, the most natural fit for this project
 <ul>
-<li>recall the Ebola treatment-beds example from Day 1: a counterfactual, and timing</li>
+<li>recall the Day 1 case studies: Nigeria’s malaria control plans (Projection) and Somalia’s measles campaigns (Evaluation)</li>
 </ul></li>
-<li>A question from the first three can often be <strong>reframed</strong> around a decision: “why did coverage among confirmed cases rise?” → “should the vaccination schedule, or the case definition, be revised?”</li>
+<li>An Understanding or Estimation question can often be <strong>reframed</strong> around a decision, as in the Lassa fever case study from Day 1:</li>
 </ul>
+<p><span class="reframe">Understanding: “Why does Lassa fever in Nigeria peak every January to March?”<br>Decision: “When should rodent control and safe food storage campaigns take place to prevent the most cases?”</span></p>
 </section>
-<section id="elements-of-a-modelling-question" class="slide level2">
+<section id="elements-of-a-modelling-question" class="slide level2 qtable">
 <h2>Elements of a modelling question</h2>
+<p>Our running example for this morning: <strong>measles in three districts</strong>.</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -346,7 +391,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tbody>
 </table>
 </section>
-<section id="too-broad-too-narrow-about-right" class="slide level2">
+<section id="too-broad-too-narrow-about-right" class="slide level2 qtable">
 <h2>Too broad, too narrow, about right</h2>
 <table class="caption-top">
 <colgroup>
@@ -362,31 +407,73 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <tbody>
 <tr class="odd">
 <td>Too broad</td>
-<td>“Model malaria in Mozambique”</td>
+<td>“Model measles in Nigeria”</td>
 </tr>
 <tr class="even">
 <td>No model needed</td>
-<td>“What was the incidence of cholera in 2024?”</td>
+<td>“How many measles cases were reported in district X in 2025?”</td>
 </tr>
 <tr class="odd">
 <td>About right</td>
-<td>“How many cholera cases could a reactive OCV campaign reaching 70% within 4 weeks avert in district X during the next rainy season, compared with WASH alone?”</td>
+<td>“How many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?”</td>
 </tr>
 </tbody>
 </table>
+<p>The “about right” question names every element from the previous slide.</p>
 </section>
-<section id="is-a-transmission-model-needed" class="slide level2">
+<section id="discussion-can-you-fix-these-questions" class="slide level2 discuss">
+<h2>Discussion: can you fix these questions?</h2>
+<ol type="1">
+<li>“Model cholera in Mozambique.”</li>
+<li>“What was the incidence of malaria in Ethiopia in 2024?”</li>
+<li>“Will a new TB treatment work?”</li>
+<li>“How many children would be infected with measles in the whole of Africa if no one were ever vaccinated?”</li>
+</ol>
+<p><span class="discuss-task"><strong>In pairs (5 minutes):</strong> for each question, which elements are missing (decision, population and setting, intervention, comparator, outcome, time horizon)? Is a transmission model needed? Rewrite one of them so that it is “about right”.</span></p>
+</section>
+<section id="is-a-transmission-model-needed" class="slide level2 conseq">
 <h2>Is a transmission model needed?</h2>
-<p>A transmission model is needed when the answer depends on:</p>
-<ul>
-<li><strong>indirect effects</strong> (herd protection), introduced on Days 1 and 4</li>
-<li><strong>thresholds</strong> (elimination, critical coverage), introduced on Days 1, 4 and 5</li>
-<li><strong>non-linear dynamics</strong> (timing, peaks, overshoot), introduced on Day 4</li>
-</ul>
+<p>A transmission model is particularly useful when the answer depends on one of the three consequences of transmission from Day 1:</p>
+<div class="columns">
+<div class="column" style="width:33%;">
+<h3 id="indirect-effects">Indirect effects</h3>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<h3 id="thresholds">Thresholds</h3>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<h3 id="non-linear-dynamics">Non-linear dynamics</h3>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 <p>Otherwise: descriptive or statistical methods (Day 2) may suffice</p>
 </section>
-<section id="choosing-the-model-structure" class="slide level2">
+<section id="choosing-the-model-structure" class="slide level2 structure">
 <h2>Choosing the model structure</h2>
+<p><span class="tbl-h">Adding realism to a compartmental model</span></p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -427,14 +514,31 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <td>Day 7</td>
 </tr>
 <tr class="even">
-<td>introductions, small populations</td>
-<td>stochastic model</td>
-<td>Module 2</td>
-</tr>
-<tr class="odd">
 <td>long latency and reactivation (TB)</td>
 <td>fast and slow latency</td>
 <td>Day 8</td>
+</tr>
+</tbody>
+</table>
+<p><span class="tbl-h">A different kind of model</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>If…</th>
+<th>then use…</th>
+<th>from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>introductions, small populations</td>
+<td>stochastic model</td>
+<td>Module 2</td>
 </tr>
 <tr class="even">
 <td>only the current course of an outbreak</td>
@@ -443,6 +547,31 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 </tbody>
 </table>
+</section>
+<section id="our-example-from-question-to-flow-diagram" class="slide level2 example">
+<h2>Our example: from question to flow diagram</h2>
+<p><span class="reminder"><strong>The question:</strong> how many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?</span></p>
+<div class="columns">
+<div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day09-project-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column side" style="width:42%;">
+<p>Structure, from the tables:</p>
+<ul>
+<li><strong>Age structure</strong>: the campaign options differ by age (Day 6)</li>
+<li><strong>Vaccinated</strong> <span class="math inline">\(V\)</span>: the intervention (Day 5)</li>
+<li><strong>Latent period</strong> <span class="math inline">\(E\)</span>: about 10 days, which affects how quickly an outbreak grows before a reactive campaign (Day 5)</li>
+<li><strong>Births and deaths</strong>: in high-birth-rate settings, new susceptible infants matter even within 12 months (Day 5)</li>
+<li><strong>No waning</strong>: immunity after measles or vaccination is lifelong</li>
+</ul>
+</div></div>
 </section>
 <section id="the-principle-of-parsimony" class="slide level2">
 <h2>The principle of parsimony</h2>
@@ -459,8 +588,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h2>Summary</h2>
 <ul>
 <li>Start from the <strong>decision</strong>, not the model; specify population, intervention, comparator, outcome, horizon</li>
-<li>The best project questions evaluate a past policy or compare prospective policies, or can be reframed in that way</li>
-<li>A transmission model is needed only when indirect effects, thresholds or non-linear dynamics matter</li>
+<li><strong>Projection</strong> and <strong>Evaluation</strong> questions (comparing prospective policies, evaluating a past policy) link most directly to a decision; other questions can often be reframed in that way</li>
+<li>A transmission model is particularly useful when indirect effects, thresholds or non-linear dynamics matter</li>
 <li>Choose the <strong>simplest adequate</strong> structure, drawing on Days 5–8; draw the diagram first</li>
 </ul>
 </section>
