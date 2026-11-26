@@ -259,7 +259,7 @@ Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here
 img64("day04-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
@@ -336,7 +336,7 @@ ggplot(d, aes(day, still)) +
 img64("day04-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
@@ -544,7 +544,7 @@ tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
 img64("day04-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
