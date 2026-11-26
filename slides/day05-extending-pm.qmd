@@ -151,7 +151,7 @@ By the end of this chapter, participants should be able to:
 img64("day05-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
@@ -209,7 +209,7 @@ img64("day05-figures/sir_vacc_overview.svg", "width:72%; display:block; margin:0
 img64("day05-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
@@ -334,7 +334,7 @@ $L$ = life expectancy (here 60 years)
 img64("day05-figures/wooclap-qr.png", "width:220px;")
 ```
 
-**wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
 
@@ -433,7 +433,7 @@ tibble(strategy = c("No vaccination", "Mass campaign only",
   theme(panel.grid.major.y = element_blank())
 ```
 
-[Adapted from Karachaliou et al. (2015), Table 3]{.fig-title}
+[Adapted from Karachaliou et al. (2015), Table 3. Licensed under CC BY 4.0.]{.fig-title}
 [All ages, 40 years after vaccine introduction; mass campaign of 1–29-year-olds at 95% coverage; routine (9 months), periodic and catch-up vaccination at 80%.]{.fig-caption}
 :::
 ::::
