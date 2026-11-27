@@ -2,18 +2,78 @@
 title: "Own data and programming models in R"
 subtitle: "Module 1 · Day 3 · Morning"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* ---- Styles used only in this deck (Day 3 morning) ---- */
+        .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.4em; }
+        .reveal .kd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8em; margin-top: 0.4em; }
+        .reveal .kd-grid.three { grid-template-columns: repeat(3, 1fr); gap: 0.7em; }
+        .reveal .kd-grid p { margin: 0; }
+        .reveal .kd { background: #eaf3fb; border-radius: 8px; padding: 0.7em 1em; font-size: 0.86em; line-height: 1.45; }
+        .reveal .kd-grid.three .kd { font-size: 0.8em; }
+        .reveal .kd-grid.six { grid-template-columns: repeat(3, 1fr); gap: 0.6em; }
+        .reveal .kd-grid.six .kd { font-size: 0.74em; }
+        .reveal .ask-line { display: block; margin-top: 0.9em; color: #1f3b57; font-weight: 700; font-size: 0.85em; }
+        .reveal .kd .ask { display: block; margin-top: 0.5em; color: #1f3b57; font-weight: 700; }
+        .reveal .kd ul { margin: 0.2em 0 0 1em; padding: 0; }
+        .reveal .kd li { margin-bottom: 0.3em; }
+        .reveal .kd-h { display: block; color: #0072B2; font-weight: 700; font-size: 1.15em; margin-bottom: 0.2em; }
+        .reveal section.mock table { font-size: 0.66em; margin-top: 0.9em; margin-bottom: 1.2em; }
+        .reveal section.mock .columns { gap: 1.2em; margin-top: 0.6em; }
+        .reveal section.mock .mock-h { display: block; color: #1f3b57; font-weight: 700; font-size: 0.9em; margin-top: 0.6em; }
+        .reveal section.mock .mock-use { display: block; font-size: 0.82em; margin-top: 0.6em; line-height: 1.5; background: #f4f7fa; border-radius: 6px; padding: 0.7em 0.9em; }
+        .reveal .m-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45em; margin-top: 0; }
+        .reveal .m-grid p { margin: 0; }
+        .reveal .m-card { background: #eaf3fb; border-radius: 8px; padding: 0.3em 0.6em 0.35em 0.6em; font-size: 0.52em; line-height: 1.25; }
+        .reveal .m-line { display: block; margin-top: 0.15em; }
+        .reveal .m-q { display: block; color: #0072B2; font-weight: 700; font-size: 1.2em; }
+        .reveal .m-card img { display: block; margin: 0.25em auto 0.2em auto; }
+        .reveal .m-data { display: block; color: #1f3b57; font-weight: 700; }
+        .reveal .m-do { display: block; }
+        .reveal .m-fn { display: block; font-family: monospace; color: #0072B2; font-size: 0.95em; margin-top: 0.15em; }
+        .reveal section.prep ol { font-size: 0.82em; }
+        .reveal section.prep li { margin-bottom: 0.3em; }
+        .reveal section.cheat pre { font-size: 0.64em; }
+        .reveal section.cheat .side { font-size: 0.82em; }
+        .reveal section.cheat .side li { margin-bottom: 0.6em; }
+        </style>
 ---
 
 ```{r}
 #| include: false
 source("_setup.R")
+
+# ---- Helpers used only in this deck ------------------------------------------
+img64 <- function(path, style = "max-width:100%;") {
+  cat(sprintf('<img src="%s" style="%s">', knitr::image_uri(path), style))
+}
+# Small illustrative output plots for the "what could you do" cards (simulated data)
+col_case <- "#D55E00"; navy <- "#1f3b57"; col_blue <- "#0072B2"
+mini <- function(p, name) {
+  f <- file.path(tempdir(), paste0(name, ".png"))
+  p <- p + theme_minimal(base_size = 9) +
+    theme(plot.background = element_rect(fill = "white", colour = NA),
+          panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+          axis.title = element_text(size = 8, colour = "grey30"),
+          axis.text = element_text(size = 7, colour = "grey40"),
+          plot.margin = margin(4, 6, 2, 2))
+  ggsave(f, p, width = 3.3, height = 1.15, dpi = 170)
+  img64(f, "width:100%; border-radius:4px;")
+}
+set.seed(3)
+days <- 0:34
+curve <- round(2.5 * exp(0.085 * days))
 ```
 
 ## Programme of the day
 
 | Session | Content |
 |---|---|
-| **Lecture** (short) | From description to a modelling question |
+| **Lecture** (short) | Getting started with real data |
 | **Practical 1** | Guided analysis of own outbreak or surveillance data |
 | Lecture (afternoon, short) | Functions in R; from model equations to code |
 | Practical 2 (afternoon) | Programming and simulating models |
@@ -33,33 +93,416 @@ By the end of this chapter, participants should be able to:
 
 [This morning covers objective 1; objectives 2–5 are this afternoon.]{.small}
 
-# Lecture - From description to a modelling question
+# Lecture - Getting started with real data
 
-## Today builds on Day 2
+## Working with your own data
 
-- Day 2: cleaning and describing **someone else's** outbreak line list (`ebola_sim`)
-- Today: the **same methods**, applied to data from **your own** work
-- A line list of a recent outbreak, or weekly surveillance data (IDSR, DHIS2), anonymised before use
+- This morning: apply the methods from Day 2 (describing data, delays, growth, severity, $R_t$, nowcasting, projections) to data from **your own** work
+- Any kind of data: an outbreak line list, weekly surveillance (IDSR, DHIS2), laboratory or survey data
+- **Anonymise before use**: remove names, phone numbers and exact addresses, and keep the data on your own computer
 - No suitable data? Use `mers_korea_2015$linelist` or `ebola_kikwit_1995` from the `outbreaks` package
+- Or: continue anything from **Day 1 or 2** you want more time on
+- Choose the analyses that fit **your** data; facilitators help with problems specific to each dataset
 
-## A systematic description answers the same questions
+## What type of data is it?
 
-Whatever the disease or the data source:
+::: {.kd-grid .six}
+::: kd
+[Cases]{.kd-h}
+
+Line list or counts. Which **case definition**: suspected, probable or confirmed? Laboratory confirmation for all cases, or a sample?
+:::
+
+::: kd
+[Laboratory]{.kd-h}
+
+Tests done and tests positive (positivity), serotypes or genomic sequences, seroprevalence surveys
+:::
+
+::: kd
+[Contact tracing]{.kd-h}
+
+Who was in contact with whom; links between infector and infectee
+:::
+
+::: kd
+[Clinical outcomes]{.kd-h}
+
+Hospital records, death registration, follow-up of cases
+:::
+
+::: kd
+[Demographic]{.kd-h}
+
+Population by age and area (the **denominators** for rates), birth and death rates, migration
+:::
+
+::: kd
+[Health programmes and services]{.kd-h}
+
+Vaccination coverage and campaigns, doses given, treatment or bed-net distribution, bed occupancy
+:::
+:::
+
+[Which of these do you have, and which could you get?]{.ask-line}
+
+## Where does it come from, and why was it collected?
+
+::: kd-grid
+::: kd
+[Source]{.kd-h}
+
+- Routine surveillance (IDSR, DHIS2)
+- Outbreak investigation or response
+- A special study or survey
+- Programme or administrative records
+:::
+
+::: kd
+[The purpose shapes...]{.kd-h}
+
+- What was recorded: which variables, which dates
+- Who was included: only hospitalised cases? only those tested?
+- Completeness: do all facilities report, every week?
+- Delays: are recent weeks still being filled in?
+:::
+:::
+
+[Who could you ask about how the data were collected?]{.ask-line}
+
+## A systematic description
+
+Whatever the disease or the data source, a systematic description answers the same questions:
 
 - **What**: what does one row represent? Which variables, over which period and area?
 - **Quality**: missing values, duplicates, implausible entries, and how each will be handled
 - **Time, place, person**: how do cases distribute by date, location, age, sex?
-- **Delays and severity**, where the data allow it (Day 2 methods)
+- **Delays**: e.g. onset to report, onset to hospitalisation, where the data allow it (Day 2 methods)
+- **Severity**: e.g. hospitalisation, case fatality, where the data allow it (Day 2 methods)
 - **Question**: which public health question could a model help answer? What additional data would this need?
 
 ::: key
 This final question is a first, informal step towards the project question formulated on Day 9.
 :::
 
+## How is it formatted? One row per case, or one row per week? {.mock}
+
+:::: columns
+::: {.column width="50%"}
+[**Individual (line list)**: one row per case]{.mock-h}
+
+| case_id | date_onset | date_report | age | sex | district | outcome |
+|---|---|---|---|---|---|---|
+| 001 | 03/01/2026 | 07/01/2026 | 4 | F | A | recovered |
+| 002 | 04/01/2026 | 07/01/2026 | 27 | M | A | died |
+| 003 | 06/01/2026 | 12/01/2026 | 9 | M | B | recovered |
+| 004 | 06/01/2026 | 13/01/2026 | 61 | F | B | NA |
+
+[Delays, CFR, age and sex distributions, serial intervals (if linked); can always be **aggregated** into counts]{.mock-use}
+:::
+
+::: {.column width="50%"}
+[**Aggregated**: one row per week and district]{.mock-h}
+
+| week | district | cases | deaths |
+|---|---|---|---|
+| 2026-W01 | A | 12 | 1 |
+| 2026-W01 | B | 5 | 0 |
+| 2026-W02 | A | 19 | 2 |
+| 2026-W02 | B | 9 | 1 |
+
+[Epidemic curve, growth, $R_t$ (if the time resolution is fine enough), comparisons between areas; **cannot** be split back into individual delays or ages]{.mock-use}
+:::
+::::
+
+[Illustrative data.]{.note}
+
+## Time, place, person
+
+::: {.kd-grid .three}
+::: kd
+[Time]{.kd-h}
+
+- Which dates: onset, test, report, hospitalisation, outcome?
+- Daily, weekly or monthly?
+- Which period does it cover: the start of the outbreak, the peak, a full season, several years?
+- How long are the reporting delays?
+- Did the case definition or testing change over time?
+
+[When did cases occur? Growing, peaking or declining?]{.ask}
+:::
+
+::: kd
+[Place]{.kd-h}
+
+- National, region, district or facility level?
+- Did boundaries or reporting units change?
+- Are all units reporting (completeness)?
+
+[Where did the first cases occur? Where are most cases now?]{.ask}
+:::
+
+::: kd
+[Person]{.kd-h}
+
+- Age, sex, vaccination status, outcome
+- Population by age and area (denominators)
+- Context: testing volume, interventions, climate
+
+[Who is most affected, and at what rate?]{.ask}
+:::
+:::
+
+## What could you do with your data? {.methods}
+
+[Illustrative outputs from simulated data, with the Day 2 tools that produce them]{.note}
+
+::::: m-grid
+:::: m-card
+[How fast is it growing?]{.m-q}
+
+```{r}
+#| output: asis
+mini(ggplot(tibble(d = days, n = curve), aes(d, n)) +
+  geom_col(fill = col_case, width = 0.8) +
+  geom_line(aes(y = 2.5 * exp(0.085 * d)), colour = navy, linewidth = 0.8) +
+  annotate("text", x = 1, y = max(curve) * 0.9, label = "doubles every ~8 days", hjust = 0, size = 2.9, colour = navy) +
+  labs(x = "Day", y = "Cases"), "q_growth")
+```
+
+[**Needs:** a date (onset or report) per case, or daily/weekly counts]{.m-line}
+[**You get:** epidemic curve, growth rate, doubling time]{.m-line}
+[count(), ggplot()]{.m-fn}
+::::
+
+:::: m-card
+[How severe is it?]{.m-q}
+
+```{r}
+#| output: asis
+mini(ggplot(tibble(d = days, cfr = 0.40 - 0.25 * exp(-days / 9)), aes(d, cfr)) +
+  geom_hline(yintercept = 0.40, linetype = "dashed", colour = "grey45") +
+  geom_line(colour = col_case, linewidth = 1) +
+  annotate("text", x = 34, y = 0.44, label = "final CFR", hjust = 1, size = 2.9, colour = "grey30") +
+  annotate("text", x = 12, y = 0.2, label = "outcomes still pending", hjust = 0, size = 2.9, colour = col_case) +
+  scale_y_continuous(labels = scales::percent, limits = c(0.1, 0.47)) +
+  labs(x = "Day of the outbreak", y = "CFR"), "q_cfr")
+```
+
+[**Needs:** outcome (died/recovered) with dates of onset and outcome]{.m-line}
+[**You get:** CFR, allowing for outcomes not yet known]{.m-line}
+[count(), pivot_wider()]{.m-fn}
+::::
+
+:::: m-card
+[Who is most affected?]{.m-q}
+
+```{r}
+#| output: asis
+mini(ggplot(tibble(a = factor(c("0-4", "5-14", "15-29", "30-49", "50+"), levels = c("0-4", "5-14", "15-29", "30-49", "50+")), r = c(48, 31, 12, 9, 15)), aes(a, r)) +
+  geom_col(fill = col_blue, width = 0.65) +
+  labs(x = "Age group", y = "Per 100,000"), "q_who")
+```
+
+[**Needs:** age, sex or district per case, plus the **population at risk** in each group]{.m-line}
+[**You get:** incidence per 100,000, comparable across groups]{.m-line}
+[count(), left_join()]{.m-fn}
+::::
+
+:::: m-card
+[How long are the delays?]{.m-q}
+
+```{r}
+#| output: asis
+xs <- seq(0, 18, by = 0.1)
+dd <- bind_rows(
+  tibble(x = xs, y = dgamma(xs, 3, 0.55), w = "onset to hospital"),
+  tibble(x = xs, y = dgamma(xs, 9, 1.5), w = "serial interval"))
+mini(ggplot(dd, aes(x, y, colour = w)) +
+  geom_line(linewidth = 1) +
+  annotate("text", x = 11, y = 0.08, label = "onset to hospital", hjust = 0, size = 2.7, colour = col_blue) +
+  annotate("text", x = 7.5, y = 0.19, label = "serial interval", hjust = 0, size = 2.7, colour = col_case) +
+  scale_colour_manual(values = c(col_blue, col_case), guide = "none") +
+  labs(x = "Days", y = "Density"), "q_delay")
+```
+
+[**Needs:** two dates per case (e.g. onset, hospitalisation); onsets of linked pairs for the serial interval]{.m-line}
+[**You get:** fitted delay and serial interval distributions]{.m-line}
+[fitdistrplus]{.m-fn}
+::::
+
+:::: m-card
+[How many cases now and next week?]{.m-q}
+
+```{r}
+#| output: asis
+bd <- 0:30; bn <- round(4 + 30 / (1 + exp(-(bd - 18) / 4)))
+obs <- tibble(d = bd, n = bn, o = round(bn * pmin(1, (30.5 - bd) / 6)))
+fc <- tibble(d = 31:42, m = bn[31] * 1.01^(1:12),
+             lo = m * exp(-0.04 * (1:12)), hi = m * exp(0.05 * (1:12)))
+mini(ggplot() +
+  geom_col(data = obs, aes(d, n), fill = col_case, alpha = 0.3, width = 0.8) +
+  geom_col(data = obs, aes(d, o), fill = col_case, width = 0.8) +
+  geom_ribbon(data = fc, aes(d, ymin = lo, ymax = hi), fill = navy, alpha = 0.15) +
+  geom_line(data = fc, aes(d, m), colour = navy, linewidth = 0.8, linetype = "dashed") +
+  geom_vline(xintercept = 30.5, colour = "grey50", linewidth = 0.3) +
+  annotate("text", x = 29.5, y = 52, label = "nowcast", hjust = 1, size = 2.7, colour = col_case) +
+  annotate("text", x = 31.5, y = 52, label = "forecast", hjust = 0, size = 2.7, colour = navy) +
+  scale_y_continuous(limits = c(0, 56)) +
+  labs(x = "Day", y = "Cases"), "q_burden")
+```
+
+[**Needs:** dates of onset and of report per case]{.m-line}
+[**You get:** cases not yet reported; a short-term forecast]{.m-line}
+[simple nowcast (Day 2), project_cases()]{.m-fn}
+::::
+
+:::: m-card
+[Is transmission slowing?]{.m-q}
+
+```{r}
+#| output: asis
+set.seed(11)
+rt <- 1.7 - 0.95 * plogis((days - 19) / 3) + as.numeric(stats::filter(rnorm(35, 0, 0.3), rep(1/2, 2), circular = TRUE))
+half <- 0.12 + 0.9 * exp(-days / 6)
+mini(ggplot(tibble(d = days, r = rt, lo = rt - half, hi = rt + half), aes(d, r)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = col_blue, alpha = 0.2) +
+  geom_line(colour = col_blue, linewidth = 0.9) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  annotate("text", x = 0, y = 0.3, label = "below 1: declining", hjust = 0, size = 2.9, colour = navy) +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(x = "Day", y = expression(R[t])), "q_rt")
+```
+
+[**Needs:** daily counts; the serial interval of the disease]{.m-line}
+[**You get:** time-varying reproduction number, with its uncertainty]{.m-line}
+[EpiEstim::estimate_R()]{.m-fn}
+::::
+:::::
+
+
+## Before you can use it {.prep}
+
+Real data almost always need preparation first. Typical steps, in order:
+
+1. **Column names**: consistent and without spaces
+2. **Dates**: convert text to dates, and check the format (day/month or month/day?)
+3. **Categories**: harmonise spellings ("Hopital", "Hospital")
+4. **Duplicates**: remove repeated records
+5. **Implausible values**: dates in the future, onset after outcome, negative ages
+6. **Missing values**: count them, and decide how to handle each
+7. **Aggregate** a line list into daily or weekly counts, and **fill in** days or weeks with no cases
+8. **Join** population or other data, using a shared key (district, age group)
+
+[Document every decision in your script, so that the analysis can be repeated.]{.note}
+
+## Cleaning (1): import and tidy {.cheat}
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| echo: true
+#| eval: false
+library(tidyverse)
+library(janitor)
+
+# import (readxl::read_excel() for .xlsx files)
+data <- read_csv("data/my_data.csv")
+glimpse(data)
+
+data <- data |>
+  # 1. column names
+  clean_names() |>
+  # 2. dates (dmy = day/month/year)
+  mutate(date_onset = dmy(date_onset)) |>
+  # 3. categories
+  mutate(district = str_replace(district,
+                                "Distrct", "District")) |>
+  # 4. duplicates
+  distinct()
+```
+:::
+
+::: {.column .side width="38%"}
+- Steps 1–4 from the previous slide
+- `dmy()`, `mdy()` or `ymd()`: match the order in **your** dates
+- Check categories before and after: `count(data, district)`
+- Keep the **raw** file unchanged; save the cleaned data separately
+:::
+::::
+
+## Cleaning (2): check and fix {.cheat}
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| echo: true
+#| eval: false
+# 5. implausible values: count them first
+data |>
+  summarise(
+    future_onset  = sum(date_onset > today(), na.rm = TRUE),
+    outcome_first = sum(date_outcome < date_onset,
+                        na.rm = TRUE),
+    negative_age  = sum(age < 0, na.rm = TRUE))
+
+# ...then set the implausible value to NA
+data <- data |>
+  mutate(date_outcome = if_else(
+    date_outcome < date_onset, as.Date(NA), date_outcome))
+
+# 6. missing values per column
+data |>
+  summarise(across(everything(), \(x) sum(is.na(x))))
+```
+:::
+
+::: {.column .side width="38%"}
+- Set only the implausible value to `NA` rather than dropping the whole case: the rest of the record is still usable
+- Verify suspicious records with the data source where possible
+- Write down every decision, in a comment
+:::
+::::
+
+## Cleaning (3): from records to counts {.cheat}
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+#| echo: true
+#| eval: false
+weekly <- data |>
+  # 7. aggregate a line list into weekly counts
+  mutate(week = floor_date(date_onset, "week",
+                           week_start = 1)) |>
+  count(week, district) |>
+  # ...and fill in weeks with no cases
+  complete(week, district, fill = list(n = 0)) |>
+  # 8. join population data by a shared key
+  left_join(population, by = "district") |>
+  mutate(incidence_per_100k = n / pop * 1e5)
+
+ggplot(weekly, aes(week, n)) +
+  geom_col() +
+  facet_wrap(~ district) +
+  labs(x = "Week of onset", y = "Cases")
+```
+:::
+
+::: {.column .side width="38%"}
+- Without `complete()`, weeks with no cases are simply **missing**, not zero
+- The key (here `district`) must be spelled the same way in both tables
+- Aggregated data skip step 7: start from step 8
+:::
+::::
+
+
 ## This morning
 
 ::: practical
 **Work through Exercise 3.1 with your own data (or a substitute line list)**
+
+**Aim:** make at least one figure that tells a story about your data, one you could use to describe your public health question to colleagues
 
 - Start from the template script in your course R project
 - One script per analysis; document its purpose, author and date
