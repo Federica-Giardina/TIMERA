@@ -67,6 +67,19 @@ format:
         .reveal .woo-join img { margin: 0 auto 0.3em auto; }
         .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
         .reveal section.whyk .side { font-size: 0.85em; }
+        .reveal section.inr pre { font-size: 0.6em; }
+        .reveal section.inr .code-col pre { font-size: 0.5em; }
+        .reveal section.c2k .math.display { font-size: 0.8em; }
+        .reveal section.inr .side { font-size: 0.85em; }
+        .reveal section.inr .side li { margin-bottom: 0.6em; }
+        .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
+        .reveal section.inr > p { font-size: 0.85em; }
+        .reveal section.c2k .c2k-grid { display: grid; grid-template-columns: 1fr 0.7fr 1fr; gap: 0.8em; margin-top: 0.3em; }
+        .reveal section.c2k .c2k-grid p { margin: 0; }
+        .reveal section.c2k .c2k-card { background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.8em; font-size: 0.68em; line-height: 1.35; }
+        .reveal section.c2k .c2k-h { display: block; font-weight: 700; color: #0072B2; font-size: 1.1em; margin-bottom: 0.15em; }
+        .reveal section.c2k ul { font-size: 0.78em; margin-top: 0.8em; }
+        .reveal section.c2k li { margin-bottom: 0.4em; }
         .reveal section.whyk .side li { margin-bottom: 0.45em; }
         .reveal section.setq .side { font-size: 0.95em; }
         .reveal section.setq .side li { margin-bottom: 1em; }
@@ -364,6 +377,8 @@ $$
 $$
 
 where $\beta = q \times {\color{#B0447E}{c}}$: the **probability of transmission per contact** ($q$) times the number of **contacts per day** (${\color{#B0447E}{c}}$).
+
+[On Days 1 and 4 the probability of transmission per contact was called $p$; from here on, as in the course book, it is $q$. Both names are common in the literature and mean the same thing.]{.note}
 
 With age groups, contacts depend on **who meets whom**, so the single contact rate ${\color{#B0447E}{c}}$ becomes the contact matrix ${\color{#B0447E}{C}}$:
 
@@ -724,22 +739,65 @@ run_measles(0.6) |>
 ```
 
 ::: key
-Children are **42%** of the population but **89%** of cases: they are the least immune **and** have the most contacts.
+Children are **42%** of the population, **`r round(100 * sum(N_age[1:3] * 0.4) / sum(N_age * ifelse(seq_len(n) <= 3, 0.4, 0.05)))`%** of the susceptibles, and **89%** of cases: they are the least immune **and** have the most contacts.
 :::
 
-## From the example to $R_0$ {.trans}
+## $R_0$ with age groups {.trans}
 
-Before, $R_0 = q \times {\color{#B0447E}{c}} \times D$: probability of transmission per contact × contacts per day × days infectious.
+$$
+R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{\color{#B0447E}{c}}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
+$$
 
-**But what does this mean now that $c$ is a matrix?**
+- Without age groups: one contact rate ${\color{#B0447E}{c}}$, so one $R_0$ for everyone
+- With age groups, ${\color{#B0447E}{c}}$ becomes the contact matrix ${\color{#B0447E}{C}}$: an infected child and an infected adult have **different contacts**
+- So they cause **different numbers** of infections, in **different age groups**
+- We collect these numbers in the **next-generation matrix**
 
-With age groups, an infected child and an infected adult have different contacts, so they cause **different numbers of infections**, in **different age groups**.
+## From contacts to infections: the next-generation matrix {.c2k}
 
-We combine them in the **next-generation matrix**: $q \times {\color{#B0447E}{C}} \times D$ for every pair of age groups.
+$$
+\underbrace{\begin{array}{r|cc}
+ & \textbf{child} & \textbf{adult} \\ \hline
+\textbf{children} & {\color{#B0447E}{6}} & {\color{#B0447E}{2}} \\
+\textbf{adults} & {\color{#B0447E}{2}} & {\color{#B0447E}{2}}
+\end{array}}_{\textstyle {\color{#B0447E}{C}}}
+\quad \times \quad
+\underbrace{\;0.25\;}_{\textstyle q}
+\quad \times \quad
+\underbrace{\;2\;}_{\textstyle D}
+\quad = \quad
+\underbrace{\begin{array}{r|cc}
+ & \textbf{child} & \textbf{adult} \\ \hline
+\textbf{children} & 3 & 1 \\
+\textbf{adults} & 1 & 1
+\end{array}}_{\textstyle K}
+$$
+
+::: c2k-grid
+::: c2k-card
+[Contact matrix: the population]{.c2k-h}
+
+Who meets whom: contacts per day between children and adults
+:::
+
+::: c2k-card
+[$q$ and $D$: the pathogen]{.c2k-h}
+
+$q$: chance of infection per contact<br>$D$: days infectious
+:::
+
+::: c2k-card
+[Next-generation matrix]{.c2k-h}
+
+New infections caused by one infectious child or adult
+:::
+:::
+
+- $q \times D$ multiplies the **whole** matrix, so the **age pattern** of early cases stays the same, unless $q$ or $D$ differ by age (e.g. lower susceptibility in children)
+
+[Illustrative numbers, two age groups of equal size]{.note}
 
 ## Why $R_0$ needs a matrix {.whyk}
-
-In an age-structured model, $R_0$ is **not** a single product $q \times c \times D$: an infected child and an infected adult cause different numbers, and different **kinds**, of new infections.
 
 :::: columns
 ::: {.column width="50%"}
@@ -870,35 +928,76 @@ After a few generations, two things settle: the growth per generation, and the *
 :::
 ::::
 
-## In R {.gen}
+## In R: from contact matrix to $R_0$ {.inr}
 
 :::: columns
-::: {.column width="45%"}
-```{r}
-#| fig-width: 5
-#| fig-height: 3.6
-ggplot() + fan(1.4, "child", 3, 1) + fan(0, "adult", 1, 1) +
-  coord_cartesian(xlim = c(-0.75, 3.9), ylim = c(-0.6, 1.95)) + theme_void()
-```
-
-[Each column of $K$ comes from one infected person]{.note}
-:::
-
-::: {.column .side width="55%"}
+::: {.column .code-col width="60%"}
 ```{r}
 #| echo: true
-K <- matrix(c(3, 1,
-              1, 1), 2, byrow = TRUE)
-
-eigen(K)$values[1]    # R0
-
+#| collapse: true
+# 1. contact matrix (contacts per day)
+C <- matrix(c(6, 2,
+              2, 2), nrow = 2, byrow = TRUE,
+            dimnames = list(c("child", "adult"),
+                            c("child", "adult")))
+C
+# 2. the pathogen
+q <- 0.25   # probability of transmission per contact
+D <- 2      # days infectious
+# 3. next-generation matrix
+K <- q * D * C
+K
+# 4. R0 and the share of cases in each age group
+eigen(K)$values[1]
 v <- eigen(K)$vectors[, 1]
-v / sum(v)            # share of cases
+v / sum(v)
 ```
+:::
+
+::: {.column .side width="40%"}
+- Step 3 turns **contacts** into **infections**
+- $R_0$: the **dominant eigenvalue** of $K$
+- Share of cases: the **eigenvector**, rescaled to proportions
 
 [`eigen()` scales the eigenvector so that its squares add to 1; dividing by its sum turns it into proportions. More detail in the course book.]{.note}
 :::
 ::::
+
+## In R: a different pathogen {.inr}
+
+Same contact matrix, but a pathogen with a **longer infectious period**:
+
+:::: columns
+::: {.column width="50%"}
+[Pathogen A: $q$ = 0.25, $D$ = 2 days]{.inr-h}
+
+```{r}
+#| echo: true
+#| collapse: true
+K_A <- 0.25 * 2 * C
+eigen(K_A)$values[1]
+v_A <- eigen(K_A)$vectors[, 1]
+v_A / sum(v_A)
+```
+:::
+
+::: {.column width="50%"}
+[Pathogen B: $q$ = 0.25, $D$ = 6 days]{.inr-h}
+
+```{r}
+#| echo: true
+#| collapse: true
+K_B <- 0.25 * 6 * C
+eigen(K_B)$values[1]
+v_B <- eigen(K_B)$vectors[, 1]
+v_B / sum(v_B)
+```
+:::
+::::
+
+::: key
+$q$ and $D$ change $R_0$, but **not** who gets infected first: that depends on the contact matrix.
+:::
 
 ## Your turn: Wooclap {.woo}
 
