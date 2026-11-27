@@ -190,11 +190,13 @@ A susceptible person:
 
 - makes $c$ contacts per day
 - a proportion $I/N$ of them are with infectious people
-- each such contact transmits with probability $p$
+- each such contact transmits with probability $p$ (sometimes denoted $q$)
 
 $$
 \lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c\,p
 $$
+
+[$\beta = c\,p$ is sometimes written $\beta = c\,q$]{.small}
 
 - New infections per day (incidence): $\lambda S = \beta S I / N$
 :::
@@ -233,7 +235,7 @@ ggplot() +
 | $1/\gamma$ | mean infectious period $D$ | days |
 | $R_0 = \beta/\gamma = \beta D$ | secondary infections per case | - |
 
-Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here
+Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here (sometimes written $\beta = c\,q$)
 
 [$\beta$ is also called the *transmission rate*, *transmission parameter*, *transmission coefficient* or *effective contact rate* in the literature.]{.small}
 
