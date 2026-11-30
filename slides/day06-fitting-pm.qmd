@@ -2,6 +2,97 @@
 title: "Age-structured and seasonal models"
 subtitle: "Module 1 · Day 6 · Afternoon"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* ---- Styles used only in this deck (Day 6 afternoon) ---- */
+        .reveal section#learning-objectives ol { font-size: 0.88em; }
+        .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.3em; }
+        .reveal .side .note { font-size: 0.75em; }
+        .reveal .side { font-size: 0.8em; }
+        .reveal .side ul { margin-top: 0.2em; }
+        .reveal .side li { margin-bottom: 0.4em; }
+        .reveal .side p { margin: 0.3em 0; }
+        .reveal section.foi { font-size: 0.92em; }
+        .reveal section.foi .math.display { margin: 0.25em 0; }
+        .reveal section.foi p { margin: 0.25em 0; }
+        .reveal section.codewalk pre { font-size: 0.74em; }
+        .reveal section.codewalk pre code { max-height: 560px; }
+        .reveal .step { display: block; color: #0072B2; font-weight: 700; font-size: 0.95em; margin-bottom: 0.3em; }
+        .reveal section.gen table { font-size: 0.8em; margin-top: 0.9em; }
+        .reveal section.gen .side { font-size: 0.88em; }
+        .reveal section.gen .side li { margin-bottom: 0.7em; }
+        .reveal section.gen .math.display { margin: 0.7em 0; }
+        .reveal section.gen .math.display { font-size: 0.95em; }
+        .reveal section.ngm-terms .math.display { font-size: 1.15em; margin: 0.6em 0 0.8em 0; }
+        .reveal section.seas p { margin: 0.2em 0; }
+        .reveal section.readmat .columns { display: flex; align-items: center; }
+        .reveal section.readmat .side { font-size: 0.92em; }
+        .reveal section.readmat .side li { margin-bottom: 1.1em; }
+        .reveal section.statevec p, .reveal section.statevec li { font-size: 0.92em; }
+        .reveal section.putting .side li { margin-bottom: 0.5em; }
+        .reveal section.putting pre { font-size: 0.8em; }
+        .reveal section.places .columns, .reveal section.prem .columns { display: flex; align-items: center; }
+        .reveal section.places .side p, .reveal section.prem .side p { margin: 0 0 1em 0; line-height: 1.45; }
+        .reveal section.prem .side li { margin-bottom: 0.9em; }
+        .reveal section.places .side, .reveal section.prem .side { font-size: 0.88em; }
+        .reveal .panel-cap { display: block; font-size: 0.6em; color: #333; text-align: center; line-height: 1.3; margin-top: 0.2em; }
+        .reveal .bignum { display: block; text-align: center; font-size: 1.6em; color: #1f3b57; font-weight: 700; margin-top: 1.4em; }
+        .reveal section.putting .panel-cap { min-height: 3.2em; margin-bottom: 0.3em; }
+        .reveal section.putting .inputs-note { display: block; font-size: 0.75em; color: #333; margin-top: 0.3em; }
+        .reveal section.evec .key { margin: 0.4em 0; }
+        .reveal .box-g { border: 3px solid #0072B2; padding: 2px 8px; border-radius: 4px; }
+        .reveal .box-v { border: 3px solid #009E73; padding: 2px 8px; border-radius: 4px; }
+        .reveal .lab-g { display: block; border-left: 6px solid #0072B2; background: #EAF2FA; padding: 0.5em 0.7em; margin-bottom: 0.8em; }
+        .reveal .lab-v { display: block; border-left: 6px solid #009E73; background: #E8F5EE; padding: 0.5em 0.7em; }
+        .reveal section.gen .side pre { font-size: 0.8em; }
+        .reveal section.inputs .card { border: 1px solid #d5dde6; border-radius: 10px; padding: 0.5em 0.4em; height: 380px; background: #fbfcfe; }
+        .reveal section.inputs .card-h { display: block; text-align: center; font-size: 0.72em; color: #1f3b57; line-height: 1.3; height: 3.4em; }
+        .reveal section.inputs .card-big { display: flex; align-items: center; justify-content: center; height: 250px; font-size: 1.9em; color: #1f3b57; font-weight: 700; }
+        .reveal section.inputs .columns { display: flex; gap: 0.8em; justify-content: center; }
+        .reveal section.inputs .card img { display: block; margin: 0 auto; }
+        .reveal section.gen .lab-g { margin-top: 1em; margin-bottom: 1.6em; }
+        .reveal section.gen .side p { margin-bottom: 0.9em; }
+        .reveal section.trans p { margin-bottom: 1.1em; }
+        /* Wooclap */
+        .reveal .woo-text { padding-top: 0.3em; }
+        .reveal .woo-q { display: block; color: #1f3b57; font-weight: 700; font-size: 0.95em; line-height: 1.3; margin-bottom: 0.5em; }
+        .reveal .woo-list ol { font-size: 0.78em; }
+        .reveal .woo-list li { margin-bottom: 0.45em; }
+        .reveal section.woo h2 { font-size: 1.15em; }
+        .reveal .woo-join { text-align: center; font-size: 0.65em; color: #1f3b57; padding-top: 0.4em; }
+        .reveal .woo-join img { margin: 0 auto 0.3em auto; }
+        .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
+        .reveal section.whyk .side { font-size: 0.85em; }
+        .reveal section.inr pre { font-size: 0.6em; }
+        .reveal section.inr .code-col pre { font-size: 0.5em; }
+        .reveal section.c2k .math.display { font-size: 0.8em; }
+        .reveal section.foi .foi-mat { display: flex; align-items: center; margin-top: -0.4em; }
+        .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
+        .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
+        .reveal section.c2k ul { margin-top: 2em !important; }
+        .reveal section.c2k .note { display: block; margin-top: 1.6em; }
+        .reveal section.inr.spaced > p:first-of-type { margin-top: 1em; margin-bottom: 1.6em; }
+        .reveal section.inr.spaced .inr-h { margin-bottom: 0.6em; }
+        .reveal section.inr.spaced pre { font-size: 0.7em; }
+        .reveal section.inr.spaced .key { margin-top: 2.2em !important; }
+        .reveal section.inr .side { font-size: 0.85em; }
+        .reveal section.inr .side li { margin-bottom: 0.6em; }
+        .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
+        .reveal section.inr > p { font-size: 0.85em; }
+        .reveal section.c2k .c2k-grid { display: grid; grid-template-columns: 1fr 0.7fr 1fr; gap: 0.8em; margin-top: 0.3em; }
+        .reveal section.c2k .c2k-grid p { margin: 0; }
+        .reveal section.c2k .c2k-card { background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.8em; font-size: 0.68em; line-height: 1.35; }
+        .reveal section.c2k .c2k-h { display: block; font-weight: 700; color: #0072B2; font-size: 1.1em; margin-bottom: 0.15em; }
+        .reveal section.c2k ul { font-size: 0.78em; margin-top: 0.8em; }
+        .reveal section.c2k li { margin-bottom: 0.4em; }
+        .reveal section.whyk .side li { margin-bottom: 0.45em; }
+        .reveal section.setq .side { font-size: 0.95em; }
+        .reveal section.setq .side li { margin-bottom: 1em; }
+        </style>
 ---
 
 ```{r}
@@ -32,10 +123,126 @@ run_measles <- function(immune_children, immune_adults = 0.95) {
   immune <- ifelse(seq_len(n) <= 3, immune_children, immune_adults)
   S0 <- N_age * (1 - immune)
   I0 <- c(0, 10, rep(0, n - 2))
-  init <- c(S0 - I0, I0, N_age - S0)
+  init <- c(S0, I0, N_age * immune)
   out <- ode(init, 0:365, sir_age, list(q = q, C = C, N = N_age, D = D))
   S_end <- out[nrow(out), 2:(n + 1)]
   tibble(age = factor(age_groups, levels = age_groups), attack_rate = (S0 - S_end) / N_age, cases = S0 - S_end)
+}
+sirs_seasonal <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    beta <- beta0 * (1 + a * cos(2 * pi * (time - phi) / 365))
+    list(c(-beta * S * I / N + omega * R, beta * S * I / N - gamma * I, gamma * I - omega * R))
+  })
+}
+run_seasonal <- function(a, phi, years = 8) {
+  ode(c(S = 99990, I = 10, R = 0), seq(0, years * 365, 2), sirs_seasonal,
+      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = phi)) |>
+    as.data.frame() |>
+    mutate(a = a, phi = phi,
+           # new infections per day: beta(t) * S * I / N
+           inc = (2 / 7) * (1 + a * cos(2 * pi * (time - phi) / 365)) * S * I / (S + I + R))
+}
+
+# ---- Helpers used only in this deck ------------------------------------------
+# Embed an image file directly in the slide, so it travels with the rendered .html
+img64 <- function(path, style = "max-width:100%;") {
+  cat(sprintf('<img src="%s" style="%s">', knitr::image_uri(path), style))
+}
+col_S <- "#0072B2"; col_I <- "#D55E00"; col_R <- "#009E73"; navy <- "#1f3b57"
+fill_S <- "#DCEBF7"; fill_I <- "#FBE2D5"; fill_R <- "#D9F0E6"
+col_child <- "#E69F00"; col_adult <- "#6A3D9A"; col_old <- "#7F7F7F"
+# Arrow drawn as a line plus a filled triangle, so the head looks clean on every device
+arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, width = 0.07) {
+  d <- sqrt((xend - x)^2 + (yend - y)^2); ux <- (xend - x) / d; uy <- (yend - y) / d
+  bx <- xend - ux * len; by <- yend - uy * len
+  list(annotate("segment", x = x, y = y, xend = bx + ux * 0.02, yend = by + uy * 0.02,
+                colour = colour, linewidth = lw),
+       annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
+                y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
+}
+# Compartment diagrams: same style as the course book's SIR figure (images/sir.svg)
+dia_fill <- c(S = "#dbe9f6", I = "#f8d3cf", R = "#d8eed8")
+dia_line <- c(S = "#4f7cac", I = "#c0504d", R = "#4d8f4d")
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+# Rounded rectangle as a polygon; rx, ry are the corner radii in x and y data units
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+box <- function(x, y, label, comp, w = 0.42, h = 0.3, rx = 0.08, ry = 0.1, size = 8) {
+  r <- round_rect(x, y, w, h, rx, ry)
+  list(annotate("polygon", x = r$px, y = r$py, fill = dia_fill[[comp]],
+                colour = dia_line[[comp]], linewidth = 0.9),
+       annotate("text", x = x, y = y, label = label, colour = dia_text, size = size,
+                family = "serif", parse = TRUE))
+}
+
+# Illustrative three-group contact matrix (children, adults, elderly)
+C3 <- matrix(c(12, 6, 1,
+                4, 10, 1,
+                2, 4, 1), 3, byrow = TRUE)
+groups3 <- c("Children", "Adults", "Elderly")
+
+fan <- function(y0, who, kids, adults) {
+  targets <- c(rep(col_child, kids), rep(col_adult, adults))
+  ty <- y0 + seq(0.45, -0.45, length.out = length(targets))
+  c(list(annotate("point", x = 0, y = y0, size = 11, colour = ifelse(who == "child", col_child, col_adult)),
+         annotate("text", x = 0, y = y0 - 0.42, label = paste("1 infected", who), size = 5.5, colour = navy)),
+    unlist(map2(ty, targets, function(y, col)
+      c(arrow_poly(0.25, y0, 1.55, y, colour = "grey55", lw = 0.7, len = 0.1, width = 0.045),
+        list(annotate("point", x = 1.75, y = y, size = 6, colour = col))))),
+    list(annotate("text", x = 2.05, y = y0,
+                  label = sprintf("%d child%s, %d adult%s", kids, ifelse(kids == 1, "", "ren"),
+                                  adults, ifelse(adults == 1, "", "s")),
+                  hjust = 0, size = 5.5, colour = navy)))
+}
+
+# Illustrative two-group next-generation matrix and its generations
+K2 <- matrix(c(3, 1,
+               1, 1), 2, byrow = TRUE)
+gens <- Reduce(function(x, i) K2 %*% x, 1:5, accumulate = TRUE, init = c(1, 0)) |>
+  map(as.vector)
+gen_tab <- tibble(gen = 0:5, children = map_dbl(gens, 1), adults = map_dbl(gens, 2)) |>
+  mutate(total = children + adults,
+         growth = total / lag(total),
+         pct = children / total)
+show_gen_table <- function(k, boxed = FALSE) {
+  tab <- gen_tab |> filter(gen <= k) |>
+    transmute(Generation = gen, Children = children, Adults = adults, Total = total,
+              Growth = ifelse(is.na(growth), "", sprintf("%.2f", growth)),
+              `% children` = sprintf("%.0f%%", 100 * pct),
+              `% adults` = sprintf("%.0f%%", 100 * (1 - pct)))
+  if (boxed) {
+    last <- nrow(tab)
+    tab$Growth[last] <- sprintf('<span class="box-g">%s</span>', tab$Growth[last])
+    tab$`% children`[last] <- sprintf('<span class="box-v">%s</span>', tab$`% children`[last])
+    tab$`% adults`[last] <- sprintf('<span class="box-v">%s</span>', tab$`% adults`[last])
+  }
+  knitr::kable(tab, align = "ccccccc", escape = FALSE)
+}
+dots_plot <- function(k) {
+  d <- map_dfr(0:k, function(g) {
+    nc <- gen_tab$children[g + 1]; na <- gen_tab$adults[g + 1]; tot <- nc + na
+    idx <- seq_len(tot) - 1
+    tibble(g = g, x = g + (idx %% 6 - 2.5) * 0.15, y = (idx %/% 6) * 0.13,
+           who = rep(c("Child", "Adult"), c(nc, na)))
+  })
+  lab <- gen_tab |> filter(gen <= k)
+  ggplot(d, aes(x, y, colour = who)) +
+    geom_point(size = 5.5) +
+    annotate("text", x = 0:3, y = -0.18, label = 0:3, size = 6, colour = navy) +
+    annotate("text", x = 1.5, y = -0.36, label = "Generation", size = 6, colour = navy) +
+    annotate("text", x = lab$gen, y = 1.12, label = lab$total, size = 7,
+             fontface = "bold", colour = navy) +
+    scale_colour_manual(values = c(Child = col_child, Adult = col_adult), breaks = c("Child", "Adult"),
+                        name = NULL) +
+    coord_cartesian(xlim = c(-0.5, 3.5), ylim = c(-0.42, 1.2)) +
+    theme_void(base_size = 18) + theme(legend.position = "bottom")
 }
 ```
 
@@ -72,22 +279,82 @@ By the end of this chapter, participants should be able to:
 - Children have **more contacts** than adults, mostly with other children
 - Age-targeted interventions (school closure, vaccination under five years, maternal vaccination) need a model that distinguishes **who mixes with whom**
 
-## Contact matrices
+## Reading a contact matrix {.readmat}
 
-A contact matrix $C$ gives, for each age group $i$, the average daily contacts $C_{ij}$ with age group $j$. @prem2017 projected contact matrices for 152 countries, including Ethiopia and Mozambique, by combining survey data from eight countries with demographic data.
+:::: columns
+::: {.column width="55%"}
+```{r}
+#| fig-width: 6.2
+#| fig-height: 5.2
+expand_grid(i = 1:3, j = 1:3) |>
+  mutate(contacts = C3[cbind(i, j)]) |>
+  ggplot(aes(j, i, fill = contacts)) +
+  geom_tile(colour = "white", linewidth = 2) +
+  geom_text(aes(label = contacts, colour = contacts > 7), size = 9, fontface = "bold") +
+  annotate("rect", xmin = 0.5, xmax = 3.5, ymin = 0.5, ymax = 1.5, fill = NA,
+           colour = col_child, linewidth = 2) +
+  scale_fill_gradient(low = "#EAF2FA", high = "#08519C", guide = "none") +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = navy), guide = "none") +
+  scale_x_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
+  scale_y_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
+  labs(x = "Who they meet (column j)", y = "Who the person is (row i)") +
+  coord_fixed() +
+  theme(panel.grid = element_blank(), axis.text = element_text(colour = navy, size = 17),
+        axis.title = element_text(colour = navy),
+        axis.title.x = element_text(margin = margin(t = 12)),
+        axis.title.y = element_text(margin = margin(r = 12)))
+```
+:::
 
-![Population age structure, household contacts and all contacts in Germany, Bolivia and South Africa. Reproduced from @prem2017, Figure 3 (CC BY 4.0).](../images/prem2017_fig3.png){.diagram fig-align="center" width="62%"}
+::: {.column .side width="45%"}
+- $C_{ij}$: average number of **contacts per day** that one person in group $i$ has with people in group $j$
+- **Row** = who the person is; **column** = who they meet
+- Highlighted row: a child has $12 + 6 + 1 = 19$ contacts a day, mostly with other **children**
+- Elderly people have fewer contacts, so they drive less of the transmission
+
+[Illustrative numbers, three broad age groups]{.note}
+:::
+::::
+
+## Real contact matrices {.prem}
+
+:::: columns
+::: {.column .side width="45%"}
+@prem2017 projected contact matrices for **152 countries**, including many in Africa (e.g. Ethiopia, Mozambique), by combining contact surveys from eight European countries with demographic data.
+
+- **Top:** age structure of the population
+- **Bottom:** daily contacts by age (darker = more)
+- Younger populations (Bolivia, South Africa) have far more contacts **between and with children** than Germany
+
+[Note: the paper puts the age of the individual on the horizontal axis; our plots put it on the vertical axis (row $i$).]{.note}
+:::
+
+::: {.column width="55%"}
+```{r}
+#| output: asis
+img64("day06-figures/prem2017_fig3_crop.png", "width:100%; display:block; margin:0 auto;")
+```
+
+[Population age structure (a–c) and all contacts (g–i) in Germany, Bolivia and South Africa. Reproduced from @prem2017, Figure 3 (CC BY 4.0).]{.note}
+:::
+::::
 
 ## Contact patterns in Ethiopia
 
 ```{r}
-#| fig-height: 4.6
+#| fig-height: 4.2
 as_tibble(C, rownames = "participant") |>
   pivot_longer(-participant, names_to = "contact", values_to = "contacts") |>
   mutate(participant = factor(participant, levels = age_groups),
          contact = factor(contact, levels = age_groups)) |>
   ggplot(aes(contact, participant, fill = contacts)) +
-  geom_tile() + scale_fill_viridis_c() + coord_fixed() +
+  geom_tile() +
+  annotate("rect", xmin = 1.5, xmax = 4.5, ymin = 1.5, ymax = 4.5, fill = NA,
+           colour = col_child, linewidth = 1.4) +
+  annotate("text", x = 4.8, y = 3.9, label = "school-age children\nmeeting each other",
+           hjust = 0, size = 5, colour = navy, lineheight = 0.9) +
+  scale_fill_gradient(low = "white", high = "#08306B", trans = "sqrt", breaks = c(1, 5, 10, 20)) +
+  coord_fixed() +
   labs(x = "Age of contact (years)", y = "Age of participant (years)", fill = "Contacts\nper day") +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5), legend.position = "right",
         panel.grid = element_blank())
@@ -95,67 +362,725 @@ as_tibble(C, rownames = "participant") |>
 
 The strong diagonal band: children mix mostly with children of similar age (school)
 
-## An age-structured SIR model
+## Each age group gets its own S, I and R
 
-With $n$ age groups, the force of infection in group $i$ combines prevalence in **every** group $j$, weighted by contacts:
+```{r}
+#| fig-width: 10
+#| fig-height: 3.6
+ys <- c(2.2, 1.1, 0)
+cols <- c(col_child, col_adult, col_old)
+subs <- c("c", "a", "e")
+p <- ggplot() + xlim(-1.6, 4.9) + ylim(-0.45, 2.6) + theme_void()
+for (k in 1:3) {
+  y <- ys[k]
+  p <- p +
+    annotate("text", x = -1.5, y = y, label = groups3[k], hjust = 0, size = 7,
+             colour = dia_text, fontface = "bold") +
+    box(0.4, y, sprintf("italic(S)[%s]", subs[k]), "S") +
+    box(2.2, y, sprintf("italic(I)[%s]", subs[k]), "I") +
+    box(4.0, y, sprintf("italic(R)[%s]", subs[k]), "R") +
+    arrow_poly(0.84, y, 1.76, y, colour = dia_arrow, lw = 1.1) +
+    arrow_poly(2.64, y, 3.56, y, colour = dia_arrow, lw = 1.1) +
+    annotate("text", x = 1.3, y = y + 0.17, label = sprintf("lambda[%s]", subs[k]),
+             parse = TRUE, size = 6.5, colour = dia_text, family = "serif") +
+    annotate("text", x = 3.1, y = y + 0.17, label = "gamma", parse = TRUE, size = 6.5,
+             colour = dia_text, family = "serif")
+}
+p
+```
+
+- Three age groups × three compartments = **nine** equations; with 16 five-year age groups, 48
+- The groups are linked **only** through the force of infection $\lambda$: who meets whom
+
+## From one group to many {.foi}
+
+On Day 4, everyone mixed with everyone:
 
 $$
-\lambda_i = q \sum_j C_{ij} \frac{I_j}{N_j}
+\lambda = \beta \, {\frac{I}{N}}
+\qquad
+{\frac{I}{N}} = \text{prevalence: the proportion of the population that is infectious}
 $$
 
-![Each age group $k$ has its own $S_k$, $I_k$, $R_k$; $\lambda_k$ combines prevalence across all groups via row $k$ of $C$.](../images/age_structured.svg){.diagram fig-align="center" width="85%"}
+where $\beta = q \times {c}$: the **probability of transmission per contact** ($q$) times the number of **contacts per day** (${c}$).
 
-## The model as a function (same recipe as Day 3–5)
+With age groups, contacts depend on **who meets whom**, so the single contact rate ${c}$ becomes the contact matrix ${C}$:
+
+:::: {.columns .foi-mat}
+::: {.column width="50%"}
+$$
+\lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
+$$
+:::
+
+::: {.column width="50%"}
+```{r}
+#| fig-width: 4.4
+#| fig-height: 2.8
+#| out-width: "76%"
+#| fig-align: center
+expand_grid(i = 1:3, j = 1:3) |>
+  mutate(contacts = C3[cbind(i, j)]) |>
+  ggplot(aes(j, i, fill = contacts)) +
+  geom_tile(colour = "white", linewidth = 1.5) +
+  geom_text(aes(label = contacts, colour = contacts > 7), size = 6, fontface = "bold") +
+  scale_fill_gradient(low = "#EAF2FA", high = "#08519C", guide = "none") +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = navy), guide = "none") +
+  scale_x_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
+  scale_y_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
+  labs(x = NULL, y = NULL, title = "Our example matrix C") +
+  coord_fixed() +
+  theme(panel.grid = element_blank(), axis.text = element_text(colour = navy, size = 14),
+        axis.text.x = element_text(size = 13),
+        plot.title = element_text(colour = navy, size = 15, face = "bold", hjust = 0.5))
+```
+:::
+::::
+
+## Three age groups: one matrix multiplication {.foi}
+
+With our example contact matrix (children, adults, elderly):
+
+$$
+\begin{pmatrix} {\color{#2E9BE6}{\lambda_c}} \\ \lambda_a \\ \lambda_e \end{pmatrix}
+= q
+\begin{pmatrix}
+{\color{#2E9BE6}{12}} & {\color{#2E9BE6}{6}} & {\color{#2E9BE6}{1}} \\
+4 & 10 & 1 \\
+2 & 4 & 1
+\end{pmatrix}
+\begin{pmatrix} I_c / N_c \\ I_a / N_a \\ I_e / N_e \end{pmatrix}
+$$
+
+The first row, for children, written out:
+
+$$
+{\color{#2E9BE6}{\lambda_c}} = q \left( {\color{#2E9BE6}{12}} \, \frac{I_c}{N_c} + {\color{#2E9BE6}{6}} \, \frac{I_a}{N_a} + {\color{#2E9BE6}{1}} \, \frac{I_e}{N_e} \right)
+$$
+
+Children are infected by children, adults and the elderly, weighted by **how often they meet them** and **how many of them are infectious**.
+
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[An age-structured model predicts that vaccinating school-age children reduces infections in adults too. How could this happen?]{.woo-q}
+
+::: woo-list
+1. It can't: vaccinating children only protects the children who are vaccinated.
+2. Vaccination makes infections in adults less severe.
+3. Fewer infected children means fewer opportunities for transmission to adults.
+4. Adults have fewer contacts, so they were never really at risk.
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day06-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## The model in R: from one group to many {.statevec}
+
+Same recipe as Days 3–5: a function that returns the derivatives. `deSolve` passes all compartments in **one vector**, `state`:
+
+```{r}
+#| fig-width: 11.5
+#| fig-height: 4.6
+top <- tibble(comp = c("S", "I", "R"), x = c(2, 5.4, 8.8), y = 2.6, val = c(970, 15, 0),
+              lab = c("italic(S)", "italic(I)", "italic(R)"), idx = 1:3)
+bot <- tibble(comp = rep(c("S", "I", "R"), each = 3), x = c(1:3, 4.4 + 0:2, 7.8 + 0:2), y = 0.55,
+              val = c(400, 540, 30, 10, 5, 0, 0, 0, 0),
+              lab = paste0("italic(", rep(c("S", "I", "R"), each = 3), ")[", rep(c("c", "a", "e"), 3), "]"),
+              idx = 1:9)
+cells <- bind_rows(top, bot)
+shapes <- cells |> mutate(id = row_number()) |>
+  pmap_dfr(\(x, y, comp, id, ...) round_rect(x, y, 0.45, 0.425, 0.1, 0.09) |> mutate(id = id, comp = comp))
+ggplot(cells) +
+  geom_polygon(data = shapes, aes(px, py, group = id, fill = comp, colour = comp), linewidth = 0.9) +
+  geom_text(aes(x, y + 0.2, label = lab), parse = TRUE, size = 6.5, family = "serif", colour = dia_text) +
+  geom_text(aes(x, y - 0.12, label = val), size = 7, fontface = "bold", colour = dia_text) +
+  geom_text(aes(x, y - 0.6, label = paste0("[", idx, "]")), size = 4.2, colour = "grey45", family = "mono") +
+  annotate("text", x = -1.9, y = c(2.6, 0.55), label = c("No age\nstratification", "Three age\ngroups"),
+           hjust = 0, size = 6, colour = navy, fontface = "bold", lineheight = 0.9) +
+  annotate("text", x = -1.9, y = -0.75, label = "c = children\na = adults\ne = elderly",
+           hjust = 0, size = 4.6, colour = "grey30", lineheight = 0.95) +
+  annotate("text", x = c(2, 5.4, 8.8), y = 1.65,
+           label = c("S <- state[1]", "I <- state[2]", "R <- state[3]"),
+           family = "mono", size = 4.8, colour = navy) +
+  annotate("segment", x = c(0.55, 3.95, 7.35), xend = c(3.45, 6.85, 9.75), y = -0.25, yend = -0.25,
+           colour = navy, linewidth = 0.8) +
+  annotate("text", x = c(2, 5.4, 8.8), y = -0.55,
+           label = c("S <- state[1:3]", "I <- state[4:6]", "R <- state[7:9]"),
+           family = "mono", size = 4.8, colour = navy) +
+  annotate("text", x = c(2, 5.4, 8.8), y = -0.95,
+           label = c("S = (400, 540, 30)", "I = (10, 5, 0)", "R = (0, 0, 0)"),
+           size = 4.8, colour = "grey30") +
+  scale_fill_manual(values = dia_fill, guide = "none") +
+  scale_colour_manual(values = dia_line, guide = "none") +
+  coord_cartesian(xlim = c(-1.9, 10.3), ylim = c(-1.15, 3.1), expand = FALSE) + theme_void()
+```
+
+
+## The model in R, step 1: unpack the state {.codewalk}
+
+:::: columns
+::: {.column width="64%"}
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "2-5"
+sir_age <- function(time, state, parms) {
+  # 1. Split the state into one vector per compartment
+  S <- state[1:n]
+  I <- state[(n + 1):(2 * n)]
+  R <- state[(2 * n + 1):(3 * n)]
+
+  # 2. Force of infection for every age group at once
+  prevalence <- I / parms$N
+  lambda <- parms$q * as.vector(parms$C %*% prevalence)
+
+  # 3. The SIR equations, now for n age groups
+  dS <- -lambda * S
+  dI <-  lambda * S - I / parms$D
+  dR <-  I / parms$D
+
+  list(c(dS, dI, dR))
+}
+```
+:::
+
+::: {.column .side width="36%"}
+[Step 1]{.step}
+
+`deSolve` hands the function one long vector `state`: $3n$ numbers, where $n$ = number of age groups.
+
+Example with our three groups ($n$ = 3):
+
+- `S <- state[1:3]`
+  - $S_c, S_a, S_e$ = (400, 540, 30)
+- `I <- state[4:6]`
+  - $I_c, I_a, I_e$ = (10, 5, 0)
+- `R <- state[7:9]`
+  - $R_c, R_a, R_e$ = (0, 0, 0)
+
+Each is a vector: one number per age group.
+:::
+::::
+
+## The model in R, step 2: the force of infection {.codewalk}
+
+:::: columns
+::: {.column width="64%"}
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "7-9"
+sir_age <- function(time, state, parms) {
+  # 1. Split the state into one vector per compartment
+  S <- state[1:n]
+  I <- state[(n + 1):(2 * n)]
+  R <- state[(2 * n + 1):(3 * n)]
+
+  # 2. Force of infection for every age group at once
+  prevalence <- I / parms$N
+  lambda <- parms$q * as.vector(parms$C %*% prevalence)
+
+  # 3. The SIR equations, now for n age groups
+  dS <- -lambda * S
+  dI <-  lambda * S - I / parms$D
+  dR <-  I / parms$D
+
+  list(c(dS, dI, dR))
+}
+```
+:::
+
+::: {.column .side width="36%"}
+[Step 2]{.step}
+
+`prevalence`: proportion infectious in each age group, $I_j / N_j$. `parms$N` is the population of each age group, passed in when the model is run (next slide)
+
+`C %*% prevalence`: matrix multiplication. For each group $i$ it adds up $C_{ij} \times I_j / N_j$ over all groups $j$:
+
+$$\lambda_i = q \sum_j C_{ij} \frac{I_j}{N_j}$$
+
+One line gives $\lambda$ for all $n$ age groups.
+:::
+::::
+
+## The model in R, step 3: the equations {.codewalk}
+
+:::: columns
+::: {.column width="64%"}
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "11-16"
+sir_age <- function(time, state, parms) {
+  # 1. Split the state into one vector per compartment
+  S <- state[1:n]
+  I <- state[(n + 1):(2 * n)]
+  R <- state[(2 * n + 1):(3 * n)]
+
+  # 2. Force of infection for every age group at once
+  prevalence <- I / parms$N
+  lambda <- parms$q * as.vector(parms$C %*% prevalence)
+
+  # 3. The SIR equations, now for n age groups
+  dS <- -lambda * S
+  dI <-  lambda * S - I / parms$D
+  dR <-  I / parms$D
+
+  list(c(dS, dI, dR))
+}
+```
+:::
+
+::: {.column .side width="36%"}
+[Step 3]{.step}
+
+The same SIR equations as Day 4, but each line now works on **vectors**: `dS[1]` is the change in susceptible 0–4-year-olds, and so on.
+
+`dS`, `dI` and `dR` each have **one value per age group**: as many as there are in `S`.
+
+They are returned in the **same order** as `state`: all S, then all I, then all R.
+:::
+::::
+
+## Example: measles in Ethiopia {.codewalk}
+
+:::: columns
+::: {.column width="55%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 4.4
+immune_pc <- ifelse(seq_len(n) <= 3, 0.6, 0.95)
+tibble(age = factor(age_groups, levels = age_groups),
+       Immune = N_age * immune_pc / 1000, Susceptible = N_age * (1 - immune_pc) / 1000) |>
+  pivot_longer(-age, names_to = "status", values_to = "people") |>
+  mutate(status = factor(status, levels = c("Susceptible", "Immune"))) |>
+  ggplot(aes(age, people, fill = status)) +
+  geom_col() +
+  scale_fill_manual(values = c(Susceptible = col_child, Immune = "grey80"), name = NULL) +
+  labs(x = "Age group (years)", y = "People (thousands)") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5), legend.position = "top")
+```
+:::
+
+::: {.column width="45%"}
+Building the starting `state`:
 
 ```{r}
 #| echo: true
 #| eval: false
-sir_age <- function(time, state, parms) {
-  S <- state[1:n]; I <- state[(n + 1):(2 * n)]; R <- state[(2 * n + 1):(3 * n)]
-  prevalence <- I / parms$N                               # proportion infectious, each age group
-  lambda <- parms$q * as.vector(parms$C %*% prevalence)    # q * sum_j C[i,j] * I_j/N_j
-  dS <- -lambda * S
-  dI <-  lambda * S - I / parms$D
-  dR <-  I / parms$D
-  list(c(dS, dI, dR))
-}
+# immune: 60% children, 95% adults
+immune <- ifelse(1:n <= 3, 0.60, 0.95)
+
+# S and R: split by immunity
+S <- N_age * (1 - immune)
+# I: 10 cases aged 5-9
+I <- c(0, 10, rep(0, n - 2))
+R <- N_age * immune
+
+state <- c(S, I, R)
 ```
+:::
+::::
 
-16 five-year age groups; $q$ (transmission probability per contact) calibrated so that $R_0$ = 15 (measles)
+**10 measles cases aged 5–9 arrive. Who gets infected?**
 
-## Measles introduced by age group
-
-```{r}
-#| fig-height: 3.8
-scen <- bind_rows(`60% immune` = run_measles(0.6), `90% immune` = run_measles(0.9), .id = "children")
-ggplot(scen, aes(age, attack_rate, fill = children)) +
-  geom_col(position = "dodge") +
-  scale_y_continuous(labels = scales::percent) +
-  labs(x = "Age group (years)", y = "Proportion infected", fill = "Children <15y immune") +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
-```
-
-Children under 15 years: 95% of adults assumed immune; 10 initial cases aged 5–9 years
-
-## The next-generation matrix
-
-In an age-structured model, $R_0$ is **not** a single product $\beta D$: it is the dominant eigenvalue of the **next-generation matrix** $K$:
-
-$$
-K_{ij} = q\, D\, C_{ij} \frac{N_i}{N_j}
-$$
-
-- $K_{ij}$: expected infections in group $i$ caused by one infectious individual in group $j$, fully susceptible population
-- The dominant **eigenvalue** of $K$ is $R_0$ [@diekmann2010]; the eigenvector gives the **age distribution** of early infections
+## The model inputs {.putting .inputs}
 
 ```{r}
 #| echo: true
-K <- q * D * C * outer(N_age, N_age, "/")
-max(Re(eigen(K)$values))
+#| eval: false
+parms <- list(q = q, C = C, N = N_age, D = 8)
+out <- ode(y = state, times = 0:365, func = sir_age, parms = parms)
 ```
 
-## From age groups to places
+:::: {.columns}
+::: {.column .card width="23%"}
+[**q**: transmission probability per contact]{.card-h}
 
+[0.067]{.card-big}
+:::
+
+::: {.column .card width="23%"}
+[**C**: contact matrix, 16 × 16 age groups [@prem2017]]{.card-h}
+
+```{r}
+#| fig-width: 3
+#| fig-height: 2.9
+as_tibble(C, rownames = "participant") |>
+  pivot_longer(-participant, names_to = "contact", values_to = "contacts") |>
+  mutate(participant = factor(participant, levels = age_groups),
+         contact = factor(contact, levels = age_groups)) |>
+  ggplot(aes(contact, participant, fill = contacts)) +
+  geom_tile() +
+  scale_fill_gradient(low = "white", high = "#08306B", trans = "sqrt", guide = "none") +
+  scale_x_discrete(breaks = c("0-4", "75+")) + scale_y_discrete(breaks = c("0-4", "75+")) +
+  coord_fixed() + labs(x = NULL, y = NULL) +
+  theme(panel.grid = element_blank(), axis.text = element_text(size = 12),
+        plot.background = element_rect(fill = "#fbfcfe", colour = NA))
+```
+:::
+
+::: {.column .card width="23%"}
+[**N**: population by age group (UN WPP 2015, per million)]{.card-h}
+
+```{r}
+#| fig-width: 3
+#| fig-height: 2.9
+tibble(age = factor(age_groups, levels = age_groups), N = N_age / 1000) |>
+  ggplot(aes(age, N)) + geom_col(fill = col_S) +
+  scale_x_discrete(breaks = c("0-4", "75+")) +
+  labs(x = NULL, y = "Thousands") +
+  theme(axis.text = element_text(size = 12), axis.title = element_text(size = 12),
+        plot.background = element_rect(fill = "#fbfcfe", colour = NA))
+```
+:::
+
+::: {.column .card width="23%"}
+[**D**: mean duration of infectiousness]{.card-h}
+
+[8 days]{.card-big}
+:::
+::::
+
+[$q$ is chosen so that $R_0$ = 15 (measles). Recall: $R_0 = q \times c \times D$. The age groups in `N` must be **the same** as in the contact matrix `C`.]{.inputs-note}
+
+## Measles in Ethiopia: the epidemic curve
+
+```{r}
+#| fig-height: 3.6
+run_measles_ts <- function(immune_children, immune_adults = 0.95) {
+  immune <- ifelse(seq_len(n) <= 3, immune_children, immune_adults)
+  S0 <- N_age * (1 - immune)
+  I0 <- c(0, 10, rep(0, n - 2))
+  out <- ode(c(S0, I0, N_age * immune), 0:365, sir_age, list(q = q, C = C, N = N_age, D = D))
+  tibble(day = out[, 1], I = rowSums(out[, (n + 2):(2 * n + 1)]))
+}
+run_measles_ts(0.6) |>
+  ggplot(aes(day, I)) +
+  geom_line(linewidth = 1.4, colour = navy) +
+  scale_y_continuous(labels = scales::comma) +
+  coord_cartesian(xlim = c(0, 120)) +
+  labs(x = "Days", y = "Infectious people\n(all ages)")
+```
+
+A large outbreak, peaking about three weeks after the first cases.
+
+The curve shows **how big** the outbreak is, but this isn't the full story: **who is infected?**
+
+## Measles in Ethiopia: who is infected?
+
+```{r}
+#| fig-height: 3.4
+run_measles(0.6) |>
+  ggplot(aes(age, cases / 1000)) +
+  geom_col(fill = col_I) +
+  labs(x = "Age group (years)", y = "Cases\n(thousands)") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+```
+
+::: key
+Children are **42%** of the population, **`r round(100 * sum(N_age[1:3] * 0.4) / sum(N_age * ifelse(seq_len(n) <= 3, 0.4, 0.05)))`%** of the susceptibles, and **89%** of cases: they are the least immune **and** have the most contacts.
+:::
+
+## $R_0$ with age groups {.trans}
+
+$$
+R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{c}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
+$$
+
+- Without age groups: one contact rate ${c}$, so one $R_0$ for everyone
+- With age groups, ${c}$ becomes the contact matrix ${C}$: an infected child and an infected adult have **different contacts**
+- So they cause **different numbers** of infections, in **different age groups**
+- We collect these numbers in the **next-generation matrix**
+
+## From contacts to infections: the next-generation matrix {.c2k}
+
+$$
+\underbrace{\begin{array}{r|cc}
+ & \textbf{child} & \textbf{adult} \\ \hline
+\textbf{children} & {6} & {2} \\
+\textbf{adults} & {2} & {2}
+\end{array}}_{\textstyle {C}}
+\quad \times \quad
+\underbrace{\;0.25\;}_{\textstyle q}
+\quad \times \quad
+\underbrace{\;2\;}_{\textstyle D}
+\quad = \quad
+\underbrace{\begin{array}{r|cc}
+ & \textbf{child} & \textbf{adult} \\ \hline
+\textbf{children} & 3 & 1 \\
+\textbf{adults} & 1 & 1
+\end{array}}_{\textstyle K}
+$$
+
+::: c2k-grid
+::: c2k-card
+[Contact matrix: the population]{.c2k-h}
+
+Who meets whom: contacts per day between children and adults
+:::
+
+::: c2k-card
+[$q$ and $D$: the pathogen]{.c2k-h}
+
+$q$: chance of infection per contact<br>$D$: days infectious
+:::
+
+::: c2k-card
+[Next-generation matrix]{.c2k-h}
+
+New infections caused by one infectious child or adult
+:::
+:::
+
+- $q \times D$ multiplies the **whole** matrix, so the **age pattern** of early cases stays the same, unless $q$ or $D$ differ by age (e.g. lower susceptibility in children)
+
+[Illustrative numbers, two age groups of equal size]{.note}
+
+## Why $R_0$ needs a matrix {.whyk}
+
+:::: columns
+::: {.column width="50%"}
+```{r}
+#| fig-width: 5.4
+#| fig-height: 3.6
+ggplot() + fan(1.4, "child", 3, 1) + fan(0, "adult", 1, 1) +
+  coord_cartesian(xlim = c(-0.4, 3.9), ylim = c(-0.6, 1.95)) + theme_void()
+```
+:::
+
+::: {.column .side width="50%"}
+Collect these numbers in the **next-generation matrix** $K$:
+
+$$
+K \; = \;
+\begin{array}{r|cc}
+ & \textbf{child} & \textbf{adult} \\ \hline
+\textbf{children} & {\color{#E69F00}{3}} & {\color{#6A3D9A}{1}} \\
+\textbf{adults} & {\color{#E69F00}{1}} & {\color{#6A3D9A}{1}}
+\end{array}
+$$
+
+- **Column** $j$: who is infectious (one child, one adult)
+- **Row** $i$: who gets infected (children, adults)
+- $K_{ij}$: expected new infections in group $i$ caused by one infectious person in group $j$, in a fully susceptible population
+
+[Illustrative numbers, two age groups]{.note}
+:::
+::::
+
+## Following the generations: generation 1 {.gen}
+
+:::: columns
+::: {.column width="48%"}
+```{r}
+#| fig-width: 5.4
+#| fig-height: 4.6
+dots_plot(1)
+```
+:::
+
+::: {.column .side width="52%"}
+Start with **one infected child**. Multiplying by $K$ gives the next generation:
+
+$$
+\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}
+\begin{pmatrix} 1 \\ 0 \end{pmatrix}
+= \begin{pmatrix} 3 \\ 1 \end{pmatrix}
+$$
+
+```{r}
+show_gen_table(1)
+```
+:::
+::::
+
+## Following the generations: generation 2 {.gen}
+
+:::: columns
+::: {.column width="48%"}
+```{r}
+#| fig-width: 5.4
+#| fig-height: 4.6
+dots_plot(2)
+```
+:::
+
+::: {.column .side width="52%"}
+Each of the 3 children and the 1 adult now infects according to their **own column** of $K$:
+
+$$
+\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}
+\begin{pmatrix} 3 \\ 1 \end{pmatrix}
+= \begin{pmatrix} 3 \times 3 + 1 \times 1 \\ 1 \times 3 + 1 \times 1 \end{pmatrix}
+= \begin{pmatrix} 10 \\ 4 \end{pmatrix}
+$$
+
+```{r}
+show_gen_table(2)
+```
+:::
+::::
+
+## Following the generations: generation 3 {.gen}
+
+:::: columns
+::: {.column width="48%"}
+```{r}
+#| fig-width: 5.4
+#| fig-height: 4.6
+dots_plot(3)
+```
+:::
+
+::: {.column .side width="52%"}
+$$
+\begin{pmatrix} 3 & 1 \\ 1 & 1 \end{pmatrix}
+\begin{pmatrix} 10 \\ 4 \end{pmatrix}
+= \begin{pmatrix} 34 \\ 14 \end{pmatrix}
+$$
+
+```{r}
+show_gen_table(3)
+```
+
+The growth per generation and the share of children are **settling down**.
+:::
+::::
+
+## $R_0$ and the next-generation matrix {.gen}
+
+:::: columns
+::: {.column width="62%"}
+```{r}
+show_gen_table(5, boxed = TRUE)
+```
+:::
+
+::: {.column .side width="38%"}
+After a few generations, two things settle: the growth per generation, and the **share of cases in each age group**:
+
+[$R_0$ = **dominant eigenvalue** of $K$: the growth per generation (here 3.41)]{.lab-g}
+
+[**Eigenvector** of $K$: the share of cases in each age group (here 71% children, 29% adults)]{.lab-v}
+
+[@diekmann2010]{.note}
+:::
+::::
+
+## In R: from contact matrix to $R_0$ {.inr}
+
+:::: columns
+::: {.column .code-col width="60%"}
+```{r}
+#| echo: true
+#| collapse: true
+# 1. contact matrix (contacts per day)
+C <- matrix(c(6, 2,
+              2, 2), nrow = 2, byrow = TRUE,
+            dimnames = list(c("child", "adult"),
+                            c("child", "adult")))
+C
+# 2. the pathogen
+q <- 0.25   # probability of transmission per contact
+D <- 2      # days infectious
+# 3. next-generation matrix
+K <- q * D * C
+K
+# 4. R0 and the share of cases in each age group
+eigen(K)$values[1]
+v <- eigen(K)$vectors[, 1]
+v / sum(v)
+```
+:::
+
+::: {.column .side width="40%"}
+- Step 3 turns **contacts** into **infections**
+- $R_0$: the **dominant eigenvalue** of $K$
+- Share of cases: the **eigenvector**, rescaled to proportions
+
+[`eigen()` scales the eigenvector so that its squares add to 1; dividing by its sum turns it into proportions. More detail in the course book.]{.note}
+:::
+::::
+
+## In R: a different pathogen {.inr .spaced}
+
+Same contact matrix, but a pathogen with a **longer infectious period**:
+
+:::: columns
+::: {.column width="50%"}
+[Pathogen A: $q$ = 0.25, $D$ = 2 days]{.inr-h}
+
+```{r}
+#| echo: true
+#| collapse: true
+K_A <- 0.25 * 2 * C
+eigen(K_A)$values[1]
+v_A <- eigen(K_A)$vectors[, 1]
+v_A / sum(v_A)
+```
+:::
+
+::: {.column width="50%"}
+[Pathogen B: $q$ = 0.25, $D$ = 6 days]{.inr-h}
+
+```{r}
+#| echo: true
+#| collapse: true
+K_B <- 0.25 * 6 * C
+eigen(K_B)$values[1]
+v_B <- eigen(K_B)$vectors[, 1]
+v_B / sum(v_B)
+```
+:::
+::::
+
+::: key
+$q$ and $D$ change $R_0$, but **not** who gets infected first: that depends on the contact matrix.
+:::
+
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[A school closure halves the number of contacts between children. What happens to the reproduction number and to the share of early cases that are children?]{.woo-q}
+
+::: woo-list
+1. The reproduction number falls, and the share of children falls.
+2. The reproduction number falls, but the share of children stays the same.
+3. The reproduction number stays the same, but the share of children falls.
+4. Neither changes.
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day06-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## From age groups to places {.places}
+
+:::: columns
+::: {.column .side width="52%"}
 The same logic extends to **geography**: replace age groups by districts or health zones, and the contact matrix by a **mobility matrix** (travel surveys, mobile-phone data).
 
 ::: key
@@ -163,46 +1088,182 @@ The dominant eigenvalue of this spatial next-generation matrix is again $R_0$; i
 :::
 
 This metapopulation extension, with a real example, is taken up in the Day 7 case study.
+:::
 
-## Seasonality: a worked model
+::: {.column width="48%"}
+```{r}
+#| fig-width: 5.4
+#| fig-height: 5
+places <- c("City", "Town", "Rural area")
+M <- matrix(c(0.85, 0.10, 0.05,
+              0.15, 0.75, 0.10,
+              0.05, 0.15, 0.80), 3, byrow = TRUE)
+expand_grid(i = 1:3, j = 1:3) |>
+  mutate(share = M[cbind(i, j)]) |>
+  ggplot(aes(j, i, fill = share)) +
+  geom_tile(colour = "white", linewidth = 2) +
+  geom_text(aes(label = scales::percent(share), colour = share > 0.5), size = 7, fontface = "bold") +
+  scale_fill_gradient(low = "#EAF5EE", high = "#00694B", guide = "none") +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = navy), guide = "none") +
+  scale_x_continuous(breaks = 1:3, labels = places, expand = c(0, 0)) +
+  scale_y_continuous(breaks = 1:3, labels = places, expand = c(0, 0)) +
+  labs(x = "Where contacts happen (column j)", y = "Where people live (row i)",
+       caption = "Illustrative: share of contacts made in each place") +
+  coord_fixed() +
+  theme(panel.grid = element_blank(), axis.text = element_text(colour = navy, size = 15),
+        axis.title = element_text(colour = navy, size = 15),
+        axis.title.x = element_text(margin = margin(t = 10)),
+        plot.caption = element_text(colour = "grey40", size = 11, hjust = 0.5))
+```
+:::
+::::
 
-Day 5 introduced seasonality conceptually (@sec-ext-seasonal), as a mechanism that sustains recurrent epidemics. A simple representation is a **seasonally forced** transmission rate:
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[An infection has a clear peak during the rainy season each year. Your model uses a constant transmission rate and does not reproduce this pattern. What might you want to change?]{.woo-q}
+
+::: woo-list
+1. Increase the transmission rate throughout the year.
+2. Introduce infectious people at the start of every rainy season.
+3. Increase the population size in the rainy season.
+4. Let the transmission rate vary over the year.
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day06-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## Seasonality: a time-varying transmission rate
+
+Day 5 (morning) introduced seasonality conceptually, as a mechanism that sustains recurrent epidemics. A simple representation is a **seasonally forced** transmission rate:
 
 $$
 \beta(t) = \beta_0 \left(1 + a \cos\left(\frac{2\pi (t - \phi)}{365}\right)\right)
 $$
 
-- $a$: amplitude (0 = no seasonality) · $\phi$: day of peak transmission
+- $a$, the **amplitude**: how far transmission rises above and falls below its average $\beta_0$ (0 = no seasonality; 0.3 = ±30%)
+- $\phi$, the **phase**: the day of the year when transmission peaks
+- $a$ and $\phi$ usually cannot be measured directly: they are **estimated by fitting the model** to surveillance data from a location, using this morning's methods
 
-## Seasonal forcing sustains annual epidemics
+## Seasonal forcing sustains annual epidemics {.seas}
 
 ```{r}
 #| fig-height: 3.4
-sirs_seasonal <- function(time, state, parms) {
-  with(as.list(c(state, parms)), {
-    N <- S + I + R
-    beta <- beta0 * (1 + a * cos(2 * pi * (time - phi) / 365))
-    list(c(-beta * S * I / N + omega * R, beta * S * I / N - gamma * I, gamma * I - omega * R))
-  })
-}
-seas <- map_dfr(c(0, 0.3), function(a) {
-  ode(c(S = 99990, I = 10, R = 0), seq(0, 8 * 365, 2), sirs_seasonal,
-      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 0)) |>
-    as.data.frame() |> mutate(seasonality = paste("a =", a))
-})
-ggplot(seas, aes(time / 365, I, colour = seasonality)) +
-  geom_line() +
-  labs(x = "Years", y = "Infectious persons", colour = NULL)
+seas <- bind_rows(run_seasonal(0, 0), run_seasonal(0.3, 0)) |>
+  mutate(seasonality = paste("a =", a))
+high <- tibble(xmin = 0:8 - 0.25, xmax = 0:8 + 0.25)
+ggplot(seas) +
+  geom_rect(data = high, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
+            fill = "grey85", alpha = 0.6) +
+  geom_line(aes(time / 365, inc, colour = seasonality), linewidth = 0.9) +
+  scale_colour_manual(values = c("a = 0" = col_S, "a = 0.3" = col_I)) +
+  coord_cartesian(xlim = c(0, 8)) +
+  labs(x = "Years", y = "New infections\nper day", colour = NULL)
 ```
 
 Without forcing ($a=0$): damped oscillations to equilibrium (Day 5). With forcing ($a=0.3$): **persistent** annual epidemics
 
+[Grey bands: high-transmission season, when $\beta(t) > \beta_0$]{.note}
+
+## Changing the amplitude $a$ (same timing) {.seas}
+
+:::: columns
+::: {.column width="38%"}
+```{r}
+#| fig-width: 4.4
+#| fig-height: 4.1
+amp_cols <- c("0.1" = "#9ECAE1", "0.3" = "#4292C6", "0.5" = "#08306B")
+expand_grid(a = c(0.1, 0.3, 0.5), day = 0:365) |>
+  mutate(beta = 1 + a * cos(2 * pi * day / 365)) |>
+  ggplot(aes(day, beta, colour = factor(a))) +
+  geom_hline(yintercept = 1, colour = "grey60", linetype = "dashed") +
+  geom_line(linewidth = 1.3) +
+  scale_colour_manual(values = amp_cols, name = "a") +
+  labs(x = "Day of the year", y = expression(beta(t) / beta[0]), title = "Transmission rate") +
+  theme(plot.title = element_text(size = 16, colour = navy))
+```
+:::
+
+::: {.column width="62%"}
+```{r}
+#| fig-width: 6.6
+#| fig-height: 4.1
+map_dfr(c(0.1, 0.3, 0.5), \(a) run_seasonal(a, 0)) |>
+  filter(time >= 4 * 365) |>
+  ggplot(aes(time / 365, inc, colour = factor(a))) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ paste("a =", a), ncol = 1) +
+  scale_y_continuous(breaks = c(0, 1000)) +
+  scale_colour_manual(values = amp_cols, guide = "none") +
+  labs(x = "Years", y = "New infections per day", title = "Resulting epidemics") +
+  theme(plot.title = element_text(size = 16, colour = navy))
+```
+:::
+::::
+
+Stronger seasonality → **larger, sharper** epidemics, with deeper troughs in between
+
+## Changing the timing $\phi$ (same amplitude) {.seas}
+
+:::: columns
+::: {.column width="38%"}
+```{r}
+#| fig-width: 4.4
+#| fig-height: 4.1
+phi_cols <- c("0" = "#E69F00", "120" = "#009E73", "240" = "#CC79A7")
+expand_grid(phi = c(0, 120, 240), day = 0:365) |>
+  mutate(beta = 1 + 0.3 * cos(2 * pi * (day - phi) / 365)) |>
+  ggplot(aes(day, beta, colour = factor(phi))) +
+  geom_hline(yintercept = 1, colour = "grey60", linetype = "dashed") +
+  geom_line(linewidth = 1.3) +
+  scale_colour_manual(values = phi_cols, name = expression(phi)) +
+  labs(x = "Day of the year", y = expression(beta(t) / beta[0]), title = "Transmission rate") +
+  theme(plot.title = element_text(size = 16, colour = navy))
+```
+:::
+
+::: {.column width="62%"}
+```{r}
+#| fig-width: 6.6
+#| fig-height: 4.1
+map_dfr(c(0, 120, 240), \(p) run_seasonal(0.3, p)) |>
+  filter(time >= 4 * 365) |>
+  mutate(lab = factor(paste0("φ = ", phi, " days"), levels = paste0("φ = ", c(0, 120, 240), " days"))) |>
+  ggplot(aes(time / 365, inc, colour = factor(phi))) +
+  geom_vline(xintercept = 4:8, colour = "grey60", linetype = "dashed") +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ lab, ncol = 1) +
+  scale_y_continuous(breaks = c(0, 1000)) +
+  scale_colour_manual(values = phi_cols, guide = "none") +
+  coord_cartesian(xlim = c(4, 8)) +
+  labs(x = "Years", y = "New infections per day", title = "Resulting epidemics") +
+  theme(plot.title = element_text(size = 16, colour = navy))
+```
+:::
+::::
+
+Same epidemics, **shifted in time**: each one peaks shortly after transmission does
+
+[Dashed lines: 1 January]{.note}
+
 ## Summary
 
 - Age-structured models need a contact matrix, specifying who mixes with whom, not just overall contact rates
+- Each age group has its own S, I and R; the force of infection links them through the contact matrix (`C %*% prevalence` in R)
 - The next-generation matrix gives $R_0$ (its dominant eigenvalue) and the age (or spatial) distribution of early cases (its eigenvector)
 - The same eigenvalue logic extends from age groups to geographic patches via a mobility matrix
-- Seasonal forcing of $\beta(t)$ turns damped oscillations into persistent annual epidemics
+- Seasonal forcing of $\beta(t)$ turns damped oscillations into persistent annual epidemics: the amplitude $a$ sets their size, the phase $\phi$ their timing
 
 ## Practical: age-structured and seasonal models {.practical-slide}
 
