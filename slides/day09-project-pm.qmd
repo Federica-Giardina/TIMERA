@@ -2,11 +2,109 @@
 title: "Designing a modelling project"
 subtitle: "Module 1 · Day 9 · Afternoon"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* ---- Styles used only in this deck (Day 9 afternoon) ---- */
+        .reveal section.datasrc table { font-size: 0.8em; width: 100%; margin-top: 0.4em; }
+        .reveal section.datasrc td { padding: 0.36em 0.6em; }
+                .reveal .pref { display: flex; gap: 0.6em; margin-top: 0.5em; font-size: 0.7em; }
+        .reveal .pref p { margin: 0; }
+        .reveal .pref .step { flex: 1; background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.7em; }
+        .reveal .pref .step strong { color: #0072B2; }
+        .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.4em; }
+        .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.5em 0.8em; font-size: 0.8em; margin-bottom: 0.4em; }
+        .reveal section.params table { font-size: 0.72em; }
+        .reveal section.prefs .pref { font-size: 0.9em; margin-top: 1em; }
+        .reveal section.checks .side { font-size: 0.95em; }
+        .reveal section.checks .side li { margin-bottom: 0.55em; }
+        .reveal section.checks pre { font-size: 0.72em; }
+        .reveal section.checks .side { padding-top: 0.6em; }
+        .reveal .five { display: flex; gap: 0.5em; margin-top: 0.6em; }
+        .reveal .five p { margin: 0; }
+        .reveal .five .card { flex: 1; border: 1px solid #d5dde6; border-radius: 8px; background: #fbfcfe;
+                              padding: 0.5em 0.6em; font-size: 0.74em; min-height: 260px; }
+        .reveal .five .num { display: block; font-size: 1.8em; font-weight: 700; color: #0072B2; }
+        .reveal .five .ttl { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; margin-bottom: 0.4em; }
+        .reveal .mentors { display: flex; gap: 0.8em; margin: 0.3em 0 0.6em 0; }
+        .reveal .mentors p { margin: 0.3em 0; }
+        .reveal .mentors .card { flex: 1; border-radius: 10px; overflow: hidden; background: #eaf3fb; font-size: 0.76em; padding-bottom: 0.4em; }
+        .reveal .mentors .card p { padding: 0 0.9em; }
+        .reveal .mentors .card p:first-child { padding: 0; }
+        .reveal .mentors .head { display: block; background: #0072B2; color: #fff; font-weight: 700; font-size: 1.15em; padding: 0.5em 0.9em; }
+        .reveal .mentors .card.policy .head { background: #4d8f4d; }
+        .reveal .mentors .card.policy { background: #ecf6ec; }
+        .reveal section.mentoring ul { font-size: 0.78em; }
+        .reveal section.plan .columns { display: flex; align-items: center; min-height: 520px; }
+        .reveal section.plan ol { font-size: 0.9em; }
+        .reveal section.plan ol li { margin-bottom: 0.8em; }
+        .reveal .fig-cap { display: block; font-size: 0.5em; color: #555; margin-top: 0.3em; line-height: 1.3; }
+        .reveal section.checks3 ul { font-size: 0.95em; }
+        .reveal section.checks3 li { margin-bottom: 0.5em; }
+        .reveal section.mentor-ph .mentor-box { margin: 3em auto 0; width: 60%; text-align: center; background: #eaf3fb; border-radius: 10px; padding: 1.5em; font-size: 1.1em; color: #1f3b57; }
+        </style>
 ---
 
 ```{r}
 #| include: false
 source("_setup.R")
+
+# ---- Helpers used only in this deck ------------------------------------------
+navy <- "#1f3b57"
+col_S <- "#0072B2"; col_I <- "#D55E00"; col_R <- "#009E73"; col_V <- "#4d8f4d"
+fill_S <- "#DCEBF7"; fill_I <- "#FBE2D5"; fill_R <- "#D9F0E6"; fill_V <- "#d8eed8"
+# Arrow drawn as a line plus a filled triangle, so the head looks clean on every device
+arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, width = 0.07) {
+  d <- sqrt((xend - x)^2 + (yend - y)^2); ux <- (xend - x) / d; uy <- (yend - y) / d
+  bx <- xend - ux * len; by <- yend - uy * len
+  list(annotate("segment", x = x, y = y, xend = bx + ux * 0.02, yend = by + uy * 0.02,
+                colour = colour, linewidth = lw),
+       annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
+                y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
+}
+# Compartment boxes in the course book's style (images/sir.svg, seir.svg): rounded corners, black italic letters
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+box <- function(x, y, label, fill, col, w = 0.45, h = 0.32, size = 8) {
+  r <- round_rect(x, y, w, h, 0.08, 0.08)
+  list(annotate("polygon", x = r$px, y = r$py, fill = fill, colour = col, linewidth = 0.9),
+       annotate("text", x = x, y = y, label = label, colour = dia_text, size = size,
+                family = "serif", parse = TRUE))
+}
+# Flow diagram for the running measles example (used in both Day 9 decks)
+measles_flow <- function(size = 7) {
+  blk <- dia_arrow
+  ggplot() + theme_void() + coord_cartesian(xlim = c(-0.9, 7.4), ylim = c(-2.05, 1.45)) +
+    box(1, 0.4, "italic(S)[k]", "#dbe9f6", "#4f7cac", size = size) +
+    box(3, 0.4, "italic(E)[k]", "#fde9c8", "#c98a1a", size = size) +
+    box(5, 0.4, "italic(I)[k]", "#f8d3cf", "#c0504d", size = size) +
+    box(7, 0.4, "italic(R)[k]", "#d8eed8", "#4d8f4d", size = size) +
+    box(1, -1.35, "italic(V)[k]", "#d8eed8", "#4d8f4d", size = size) +
+    arrow_poly(-0.75, 0.4, 0.53, 0.4, colour = blk) +
+    arrow_poly(1.47, 0.4, 2.53, 0.4, colour = blk) +
+    arrow_poly(3.47, 0.4, 4.53, 0.4, colour = blk) +
+    arrow_poly(5.47, 0.4, 6.53, 0.4, colour = blk) +
+    arrow_poly(1, 0.06, 1, -1.01, colour = blk) +
+    annotate("text", x = -0.15, y = 0.62, label = "births", size = 4.6) +
+    annotate("text", x = 2, y = 0.66, label = "lambda[k]", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 4, y = 0.66, label = "sigma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 6, y = 0.66, label = "gamma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 1.12, y = -0.48, label = "campaign\n(by age group)", hjust = 0, size = 4.4, lineheight = 0.9) +
+    annotate("text", x = 2.3, y = -1.35, hjust = 0, size = 4.4, lineheight = 0.95, colour = navy,
+             label = "k = age group: 6–59 months, 5–14 years, 15+\nAll compartments: deaths at rate μ") +
+    annotate("text", x = 3, y = 1.25, label = "lambda[k]~from~the~contact~matrix~(Day~6)", parse = TRUE,
+             size = 4.4, colour = navy)
+}
 ```
 
 ## Programme of the day
@@ -35,24 +133,20 @@ By the end of this chapter, participants should be able to:
 
 # Lecture 2 - Data, parameters, analysis plan and mentoring
 
-## From question and structure to a working model
+## Back to our example {.nostretch}
 
-This morning: **what** to ask and **which structure** to use. This afternoon: the practical steps that turn a flow diagram into a running, documented analysis, together with the support available throughout.
+[**The question:** how many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?]{.reminder}
 
-## Data sources
+Every arrow in the diagram needs a value: the **parameter table**.
 
-| Source | Content | Use |
-|---|---|---|
-| National surveillance (IDSR, DHIS2) | weekly cases/deaths by district | fitting, $R_t$, validation |
-| Outbreak line lists | onset, report, outcome dates | epidemic curves, delays, serial interval |
-| DHS, MICS surveys | vaccination coverage, bed-net use | intervention coverage |
-| Serological surveys | immunity by age | initial conditions, force of infection |
-| Census, WorldPop, UN WPP | population by age, area | population size, births |
-| Contact matrices [@prem2017] | contacts by age | age-structured models (Day 6) |
-| Literature, `epiparameter` | natural history parameters | parameter values |
-| WUENIC | national coverage | vaccination scenarios |
+```{r}
+#| fig-width: 8.6
+#| fig-height: 3.4
+#| out-width: "75%"
+measles_flow(size = 8)
+```
 
-## The parameter table
+## The parameter table {.params}
 
 All parameters are documented **before** implementation, which makes assumptions transparent and feeds the sensitivity analysis (Module 2):
 
@@ -63,52 +157,183 @@ All parameters are documented **before** implementation, which makes assumptions
 | $R_0$ | $R_0$ | 15 | 12–18 | - | literature |
 | Vaccine effectiveness | $VE$ | 0.85 | 0.80–0.93 | - | literature |
 | Routine coverage (MCV1) | $v$ | 0.70 | 0.60–0.80 | - | DHS |
+| Campaign coverage | $c$ | 0.80 | 0.60–0.90 | - | scenario |
+| Birth rate | $b$ | 0.035 | 0.030–0.040 | per year | UN WPP |
+| Death rate | $\mu$ | 0.017 | 0.014–0.020 | per year | UN WPP |
 | Population size | $N$ | 250,000 | - | persons | census |
 
-[Illustrative values for a measles model; must be verified for your own setting.]{.small}
+[Illustrative values for a measles model; must be verified for your own setting.]{.note}
 
-## Where do parameter values come from?
+## Where do parameter values come from? {.prefs}
 
 In decreasing order of preference for the local context:
 
-1. **Local data** (surveys, line lists, surveillance)
-2. **Estimation by fitting** the model to local data (Day 6)
-3. **Published literature**, preferably from comparable settings
+::: pref
+::: step
+**1 · Local data**<br>Surveys, line lists, surveillance
+:::
 
-The **range** feeds the sensitivity analysis (Module 2)
+::: step
+**2 · Estimation by fitting**<br>Fitting the model to local data (Day 6)
+:::
 
-## The analysis plan
+::: step
+**3 · Published literature**<br>Preferably from comparable settings
+:::
+:::
 
+The **range** feeds the sensitivity analysis (Module 2).
+
+## Data sources {.datasrc}
+
+Where to find the data for each parameter:
+
+| Source | Content | Use |
+|-------------|----------|----------|
+| National surveillance (IDSR, DHIS2) | weekly cases/deaths by district | fitting, $R_t$, validation |
+| Outbreak line lists | onset, report, outcome dates | epidemic curves, delays, serial interval |
+| DHS, MICS surveys | vaccination coverage, bed-net use | intervention coverage |
+| Serological surveys | immunity by age | initial conditions, force of infection |
+| Census, WorldPop, UN WPP | population by age, area | population size, births |
+| Contact matrices [@prem2017] | contacts by age | age-structured models (Day 6) |
+| Literature, `epiparameter` | natural history parameters | parameter values |
+| WHO/UNICEF immunisation coverage estimates (WUENIC) | national coverage | vaccination scenarios |
+
+## The analysis plan {.plan}
+
+:::: columns
+::: {.column width="30%"}
 1. **Implement** and **check** the model
 2. **Calibrate** to data, or justify literature values (Day 6)
 3. **Validate** against data not used for calibration
 4. **Scenarios** versus a counterfactual
 5. **Sensitivity and uncertainty** analysis
 6. **Communicate** to decision-makers
-
-## Checks of a first implementation
-
-- No negative compartments
-- Population size constant (closed models)
-- $R_0$ from the parameters consistent with the simulated growth
-- $R_0 < 1$ → no epidemic
-- Results plausible compared with data
-
-::: key
-These are the same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards; here, they are made explicit for the participant's own model.
 :::
 
-## Presenting the project proposal (Day 10)
+::: {.column width="70%"}
+![](day09-figures/malaria-ozodiegwu2023-fig1.png){width="100%"}
 
-**5 minutes, 5 slides**
+[Example workflow: malaria intervention planning in Nigeria. Ozodiegwu et al. (2023), *Malaria Journal* 22:137, Figure 1. Licensed under CC BY 4.0.]{.fig-cap}
+:::
+::::
 
-1. Problem and decision
-2. Question (one sentence, using this morning's elements)
-3. Model: flow diagram and assumptions
-4. Data available and still needed
-5. Expected outputs and timeline
+## Checks (1): bookkeeping {.checks}
 
-## Giving feedback
+:::: columns
+::: {.column .side width="34%"}
+- No **negative** compartments
+- **Population size** constant (closed models): $S + I + R = N$ at every time point
+
+[The same sanity checks used, implicitly, every time a new model was introduced from Day 4 onwards; here they are made explicit for your own model.]{.note}
+:::
+
+::: {.column width="66%"}
+```{r}
+#| echo: true
+#| collapse: true
+out <- ode(c(S = 9999, I = 1, R = 0), 0:200, sir_model,
+           c(beta = 0.3, gamma = 0.1)) |> as.data.frame()
+
+# no negative compartments
+all(out[, c("S", "I", "R")] >= 0)
+# population stays constant
+range(out$S + out$I + out$R)
+```
+
+```{r}
+#| fig-width: 6.4
+#| fig-height: 2.5
+out |>
+  mutate(`S + I + R` = S + I + R) |>
+  pivot_longer(-time) |>
+  mutate(name = factor(name, c("S", "I", "R", "S + I + R"))) |>
+  ggplot(aes(time, value, colour = name, linetype = name)) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c(S = "#4f7cac", I = "#c0504d", R = "#4d8f4d", "S + I + R" = "black"), name = NULL) +
+  scale_linetype_manual(values = c(S = 1, I = 1, R = 1, "S + I + R" = 2), name = NULL) +
+  labs(x = "Day", y = "Persons") +
+  theme(legend.position = "right")
+```
+:::
+::::
+
+## Checks (2): threshold behaviour {.checks}
+
+:::: columns
+::: {.column .side width="34%"}
+- With $R_0 < 1$, infections should **never rise**
+- With $R_0 > 1$, an epidemic should take off
+- If not: check the equations and the parameter units
+:::
+
+::: {.column width="66%"}
+```{r}
+#| echo: true
+#| collapse: true
+# R0 = beta / gamma = 3 > 1: an epidemic
+high <- ode(c(S = 9999, I = 1, R = 0), 0:200, sir_model,
+            c(beta = 0.3, gamma = 0.1))
+max(high[, "I"])
+# R0 = beta / gamma = 0.5 < 1: no epidemic
+low <- ode(c(S = 9999, I = 1, R = 0), 0:200, sir_model,
+           c(beta = 0.05, gamma = 0.1))
+max(low[, "I"])
+```
+
+```{r}
+#| fig-width: 6.4
+#| fig-height: 2.2
+bind_rows(as.data.frame(high) |> mutate(run = "R0 = 3"),
+          as.data.frame(low) |> mutate(run = "R0 = 0.5")) |>
+  ggplot(aes(time, I, colour = run)) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c("R0 = 3" = "#c0504d", "R0 = 0.5" = "#4f7cac"), name = NULL) +
+  labs(x = "Day", y = "Infectious") +
+  theme(legend.position = "right")
+```
+:::
+::::
+
+## Checks (3): is it plausible? {.checks3}
+
+Compare the model with what you already know:
+
+- **Peak timing and size**: of the same order as surveillance data?
+- **Age distribution of cases**: consistent with what is reported?
+- **Duration** of the outbreak: realistic for this disease and setting?
+- **Direction of effects**: e.g. higher coverage gives fewer cases, never more
+
+::: key
+If the model is implausible, check the code and parameter units first; then calibrate to data (Day 6).
+:::
+
+## The mentoring scheme {.mentor-ph}
+
+::: mentor-box
+**Presented by Dr. Degu Dare**<br>KNCV Tuberculosis Foundation
+:::
+
+## Summary
+
+- Data sources range from local surveillance to global parameter databases; prefer local data, then fitting, then literature
+- Document every parameter, with a range, before implementing
+- The analysis plan runs from implementation checks to communication; the first checks are a few lines of R
+- You will continue working with your mentors to develop your project
+
+## Practical: parameter table and first implementation {.practical-slide}
+
+::: {.practical}
+**Project work: parameter table and first implementation**
+
+- Start the parameter table (Exercise 8.5): this **first draft** becomes **slide 4** of your Day 10 slides. You do not need every value yet, just an idea of where to find them, plus any other data you think are important to discuss
+- Implement the model with the template script and perform the checks (Exercise 8.6)
+- Prepare the five slides for Day 10 (Exercise 8.7): they are also a good way to **introduce your project to your mentors**
+
+Course book: Practical "Parameter table and first implementation" (Exercises 8.5–8.7)
+:::
+
+## Tomorrow: giving feedback
 
 - Is the question clear and relevant to a decision?
 - Is the model structure appropriate (neither too simple nor unnecessarily complex)?
@@ -117,51 +342,6 @@ These are the same sanity checks used, implicitly, every time a new model was in
 
 ::: {.key}
 At least one strength and one suggestion for improvement.
-:::
-
-## Examples of project topics
-
-- **Cholera, Mozambique**: timing of reactive OCV campaigns after cyclone-associated outbreaks (SIWR model, Day 7)
-- **Malaria, Ethiopia**: combining IRS and ITNs in a highland district with seasonal transmission (Ross–Macdonald, Day 7)
-- **Measles, Ethiopia/Nigeria**: immunity gap and the case for a catch-up campaign (Day 5, Day 6)
-- **Tuberculosis**: active case finding among household contacts (Day 8)
-- **RSV**: maternal vaccination or long-acting monoclonal antibodies on infant hospitalisations
-- **Ebola/Marburg**: probability that an imported case causes an outbreak, and faster isolation (Module 2, stochastic models)
-
-## The mentoring scheme
-
-From today, each fellow (or group) has **two mentors** with complementary roles, for the duration of the project:
-
-- **Primary modelling mentor**: guides the modelling question, method, assumptions, code, model fitting or calibration, diagnostics, uncertainty, scenarios, interpretation and reproducibility
-- **Secondary programme/policy mentor**: strengthens disease, surveillance and health-system relevance; supports feasible intervention interpretation, stakeholder engagement and policy communication
-
-## Using both mentors well
-
-- The two roles are **deliberately distinct**: one ensures the model is built, fitted and interpreted correctly; the other ensures the question, interventions and communication stay grounded in the real disease programme and health system
-- **Both** should be involved from Step 1 (question formulation) onward, not only at the end
-- Disagreements between the two perspectives are best **raised explicitly**: a gap between the modelling view and the programme view often reveals an assumption worth revisiting
-
-::: key
-A disagreement between the two mentors is not a problem to be smoothed over; it is useful information about the model.
-:::
-
-## Summary
-
-- Data sources range from local surveillance to global parameter databases; prefer local data, then fitting, then literature
-- Document every parameter, with a range, before implementing
-- The analysis plan runs from implementation checks to communication
-- Two mentors, two distinct roles; both involved from the start, with disagreements between them surfaced rather than smoothed over
-
-## Practical: parameter table and first implementation {.practical-slide}
-
-::: {.practical}
-**Project work: parameter table and first implementation**
-
-- Complete the parameter table (Exercise 8.5)
-- Implement the model with the template script and perform the checks (Exercise 8.6)
-- Prepare the five slides for Day 10 (Exercise 8.7)
-
-Course book: Practical "Parameter table and first implementation" (Exercises 8.5–8.7)
 :::
 
 ## References {.smaller}

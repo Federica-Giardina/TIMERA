@@ -2,11 +2,136 @@
 title: "Designing a modelling project"
 subtitle: "Module 1 · Day 9 · Morning"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* ---- Styles used only in this deck (Day 9 morning) ---- */
+        .reveal .note { display: block; font-size: 0.6em; color: #555; margin-top: 0.3em; }
+
+        /* four goal cards (same style as Day 1) */
+        .reveal .goal-intro { display: block; margin: 0.3em 0 0.7em 0; }
+        .reveal .goal-cards { display: flex; gap: 0.7em; margin-bottom: 0.8em; }
+        .reveal .goal-card  { flex: 1; background: #eaf3fb; border-radius: 10px; overflow: hidden; font-size: 0.74em; padding-bottom: 0.6em; }
+        .reveal .goal-card p { margin: 0.7em 0.9em; }
+        .reveal .goal-card p:first-child { margin: 0; }
+        .reveal .goal-card.decision { outline: 3px solid #E69F00; }
+        .reveal .goal-head  { display: block; background: #0072B2; color: #fff; font-weight: 700; font-size: 1.15em; padding: 0.5em 0.8em; }
+        .reveal .goal-q     { color: #1f3b57; font-weight: 700; font-size: 1.1em; }
+        .reveal .goal-ex    { color: #333; font-style: italic; }
+        .reveal .decision-tag { display: block; color: #B36B00; font-weight: 700; font-size: 0.9em; }
+
+        /* three consequences (same style as Day 1) */
+        .reveal .conseq h3 { font-size: 0.85em; color: #1f3b57; margin-bottom: 0.1em; text-align: center; }
+        .reveal .conseq .column p { font-size: 0.75em; text-align: center; }
+
+        /* discussion */
+        .reveal section.discuss ol { font-size: 0.95em; }
+        .reveal section.discuss li { margin-bottom: 0.7em; }
+        .reveal .discuss-task { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.6em 0.9em; font-size: 0.85em; margin-top: 1em; line-height: 1.4; }
+        .reveal section.structure table { font-size: 0.72em; margin-bottom: 0.4em; }
+        .reveal .tbl-h { display: block; color: #0072B2; font-weight: 700; font-size: 0.8em; margin: 0.3em 0 0.1em 0; }
+        .reveal section.example .side { font-size: 0.8em; }
+        .reveal section.example .side li { margin-bottom: 0.35em; }
+        .reveal section.example .note { font-size: 0.75em; }
+        .reveal section.example .side li { margin-bottom: 0.5em; }
+        .reveal section.qtable table { font-size: 0.82em; }
+        .reveal .reframe { display: block; margin: 0.3em 0 0 1.6em; padding: 0.5em 0.9em; background: #eaf3fb; border-radius: 8px; line-height: 1.6; }
+        .reveal .toolbox { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5em; margin-top: 0.4em; }
+        .reveal .toolbox p { margin: 0; }
+        .reveal .tool { background: #eaf3fb; border-radius: 8px; padding: 0.5em 0.7em; font-size: 0.68em; min-height: 150px; }
+        .reveal .tool-day { display: block; color: #0072B2; font-weight: 700; font-size: 0.95em; }
+        .reveal .tool-name { display: block; color: #1f3b57; font-weight: 700; font-size: 1.15em; margin-bottom: 0.3em; }
+        .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.4em 0.8em; font-size: 0.72em; margin-bottom: 0.3em; }
+        .reveal .five { display: flex; gap: 0.5em; margin-top: 0.6em; }
+        .reveal .five p { margin: 0; }
+        .reveal .five .card { flex: 1; border: 1px solid #d5dde6; border-radius: 8px; background: #fbfcfe;
+                              padding: 0.5em 0.6em; font-size: 0.74em; min-height: 260px; }
+        .reveal .five .num { display: block; font-size: 1.8em; font-weight: 700; color: #0072B2; }
+        .reveal .five .ttl { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; margin-bottom: 0.4em; }
+        </style>
 ---
 
 ```{r}
 #| include: false
 source("_setup.R")
+
+# ---- Helpers used only in this deck ------------------------------------------
+col_case <- "#D55E00"   # infected
+col_vacc <- "#0072B2"   # vaccinated
+col_line <- "black"
+navy     <- "#1f3b57"
+col_S <- "#0072B2"; col_I <- "#D55E00"; col_R <- "#009E73"; col_V <- "#4d8f4d"
+fill_S <- "#DCEBF7"; fill_I <- "#FBE2D5"; fill_R <- "#D9F0E6"; fill_V <- "#d8eed8"
+
+# Nodes and arrows (as in Day 1); arrows stop at the circles
+draw_tree <- function(nodes, edges, size = 11, shorten = 0.16, dashed = NULL) {
+  e <- edges |>
+    left_join(select(nodes, id, x0 = x, y0 = y), by = c(from = "id")) |>
+    left_join(select(nodes, id, x1 = x, y1 = y), by = c(to = "id")) |>
+    mutate(xs = x0 + shorten * (x1 - x0), ys = y0 + shorten * (y1 - y0),
+           xe = x1 - shorten * (x1 - x0), ye = y1 - shorten * (y1 - y0),
+           type = if (is.null(dashed)) "solid" else if_else(paste(from, to) %in% dashed, "dashed", "solid"))
+  ggplot() +
+    geom_segment(data = e, aes(x = xs, y = ys, xend = xe, yend = ye, linetype = type),
+                 colour = col_line, linewidth = 0.9,
+                 arrow = arrow(length = unit(0.22, "cm"), type = "closed")) +
+    geom_point(data = nodes, aes(x, y, fill = I(fill), colour = I(stroke)),
+               shape = 21, size = size, stroke = 1.6) +
+    scale_linetype_identity() +
+    theme_void(base_size = 16)
+}
+# Arrow drawn as a line plus a filled triangle, so the head looks clean on every device
+arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, width = 0.07) {
+  d <- sqrt((xend - x)^2 + (yend - y)^2); ux <- (xend - x) / d; uy <- (yend - y) / d
+  bx <- xend - ux * len; by <- yend - uy * len
+  list(annotate("segment", x = x, y = y, xend = bx + ux * 0.02, yend = by + uy * 0.02,
+                colour = colour, linewidth = lw),
+       annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
+                y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
+}
+# Compartment boxes in the course book's style (images/sir.svg, seir.svg): rounded corners, black italic letters
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+box <- function(x, y, label, fill, col, w = 0.45, h = 0.32, size = 8) {
+  r <- round_rect(x, y, w, h, 0.08, 0.08)
+  list(annotate("polygon", x = r$px, y = r$py, fill = fill, colour = col, linewidth = 0.9),
+       annotate("text", x = x, y = y, label = label, colour = dia_text, size = size,
+                family = "serif", parse = TRUE))
+}
+# Flow diagram for the running measles example (used in both Day 9 decks)
+measles_flow <- function(size = 7) {
+  blk <- dia_arrow
+  ggplot() + theme_void() + coord_cartesian(xlim = c(-0.9, 7.4), ylim = c(-2.05, 1.45)) +
+    box(1, 0.4, "italic(S)[k]", "#dbe9f6", "#4f7cac", size = size) +
+    box(3, 0.4, "italic(E)[k]", "#fde9c8", "#c98a1a", size = size) +
+    box(5, 0.4, "italic(I)[k]", "#f8d3cf", "#c0504d", size = size) +
+    box(7, 0.4, "italic(R)[k]", "#d8eed8", "#4d8f4d", size = size) +
+    box(1, -1.35, "italic(V)[k]", "#d8eed8", "#4d8f4d", size = size) +
+    arrow_poly(-0.75, 0.4, 0.53, 0.4, colour = blk) +
+    arrow_poly(1.47, 0.4, 2.53, 0.4, colour = blk) +
+    arrow_poly(3.47, 0.4, 4.53, 0.4, colour = blk) +
+    arrow_poly(5.47, 0.4, 6.53, 0.4, colour = blk) +
+    arrow_poly(1, 0.06, 1, -1.01, colour = blk) +
+    annotate("text", x = -0.15, y = 0.62, label = "births", size = 4.6) +
+    annotate("text", x = 2, y = 0.66, label = "lambda[k]", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 4, y = 0.66, label = "sigma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 6, y = 0.66, label = "gamma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 1.12, y = -0.48, label = "campaign\n(by age group)", hjust = 0, size = 4.4, lineheight = 0.9) +
+    annotate("text", x = 2.3, y = -1.35, hjust = 0, size = 4.4, lineheight = 0.95, colour = navy,
+             label = "k = age group: 6–59 months, 5–14 years, 15+\nAll compartments: deaths at rate μ") +
+    annotate("text", x = 3, y = 1.25, label = "lambda[k]~from~the~contact~matrix~(Day~6)", parse = TRUE,
+             size = 4.4, colour = navy)
+}
 ```
 
 ## Programme of the day
@@ -37,50 +162,178 @@ By the end of this chapter, participants should be able to:
 
 ## From eight days of methods to your own project
 
-- Days 1–8: a toolbox, comprising SIR/SEIR, fitting, age structure, vector-borne and environmental transmission
-- From today: **your own question**, using **your own data** where possible
-- The project runs from today through Module 2 and beyond
+Days 1–8 gave you a **toolbox**. From today: **your own question**, using **your own data** where possible.
+
+::: toolbox
+::: tool
+[Day 1]{.tool-day}
+[Introduction]{.tool-name}
+
+Why model; four goals; $R_0$, $R_t$, generation time
+:::
+
+::: tool
+[Day 2]{.tool-day}
+[Outbreak data]{.tool-name}
+
+Delays, growth and severity; reporting delays and nowcasting
+:::
+
+::: tool
+[Day 3]{.tool-day}
+[Own data and R]{.tool-name}
+
+From description to a modelling question; functions, equations to code
+:::
+
+::: tool
+[Day 4]{.tool-day}
+[The SIR model]{.tool-name}
+
+Compartments, $R_0$, herd immunity
+:::
+
+::: tool
+[Day 5]{.tool-day}
+[Extending models]{.tool-name}
+
+Latency, reservoirs, demography, seasonality; waning immunity, vaccination
+:::
+
+::: tool
+[Day 6]{.tool-day}
+[Fitting and age structure]{.tool-name}
+
+Likelihood, growth rates; contact matrices, seasonal forcing
+:::
+
+::: tool
+[Day 7]{.tool-day}
+[Water/vector-borne and zoonotic diseases]{.tool-name}
+
+Malaria and dengue; cholera
+:::
+
+::: tool
+[Day 8]{.tool-day}
+[Tuberculosis case study]{.tool-name}
+
+Long latency and reactivation
+:::
+:::
+
 
 ## The TIMERA project
 
-| Period | Milestone |
-|---|---|
-| Module 1, Day 9 | Question, flow diagram, data exploration |
-| Module 1, Day 10 | Presentation of the project proposal |
-| Between modules | First analyses, remote mentoring |
-| Module 2 | Advanced methods, policy brief |
-| After Module 2 | Final report, policy brief, code |
+```{r}
+#| fig-width: 11
+#| fig-height: 3.2
+ms <- tibble(x = 1:5,
+             when = c("Module 1\nDay 9", "Module 1\nDay 10", "Between\nmodules", "Module 2", "After\nModule 2"),
+             what = c("Question, flow diagram,\ndata and parameter\nexploration", "Presentation of the\nproject proposal",
+                      "First analyses,\nremote mentoring", "Advanced\nanalysis",
+                      "Final report, policy brief,\npublications"),
+             now = c(TRUE, FALSE, FALSE, FALSE, FALSE))
+ggplot(ms, aes(x, 0)) +
+  geom_segment(aes(x = 0.6, xend = 5.4, y = 0, yend = 0), colour = "grey75", linewidth = 1.6) +
+  geom_point(aes(size = now, colour = now)) +
+  geom_text(aes(y = 0.42, label = when, colour = now), fontface = "bold", size = 5.2, lineheight = 0.9) +
+  geom_text(aes(y = -0.5, label = what), colour = navy, size = 4.6, lineheight = 0.9) +
+  annotate("text", x = 1, y = 0.95, label = "Today", colour = col_vacc, fontface = "bold", size = 5) +
+  scale_size_manual(values = c(`TRUE` = 9, `FALSE` = 5), guide = "none") +
+  scale_colour_manual(values = c(`TRUE` = col_vacc, `FALSE` = "#53677B"), guide = "none") +
+  coord_cartesian(xlim = c(0.5, 5.5), ylim = c(-0.9, 1.1), clip = "off") +
+  theme_void()
+```
 
-Individually or in small groups · own data or provided datasets
 
 ## Start from the decision
 
+:::: columns
+::: {.column width="55%"}
 ::: {.key}
 Who will use the result, for which decision, and by when?
 :::
 
 - A model that answers a question **no one is asking** will not be used
 - Engage the decision-maker **early** (Module 2: policy translation)
+- **Timeliness**: a model that cannot answer the question before the decision has to be made will not inform that decision (although it may still be useful for future ones)
+:::
 
-## Where good questions come from
+::: {.column width="45%"}
+```{r}
+#| fig-width: 5
+#| fig-height: 4.2
+cyc <- tibble(lab = c("Decision", "Question", "Model", "Results"),
+              ang = c(90, 0, -90, 180) * pi / 180) |>
+  mutate(x = cos(ang), y = sin(ang))
+p <- ggplot() + theme_void() + coord_fixed(xlim = c(-1.6, 1.6), ylim = c(-1.45, 1.45))
+for (k in 1:4) {
+  # leave more room at the top and bottom labels, which are wider than the curve is steep there
+  gap <- function(a) if (abs(sin(a)) > 0.9) 0.62 else 0.42
+  a0 <- cyc$ang[k] - gap(cyc$ang[k]); a1 <- cyc$ang[k] - pi / 2 + gap(cyc$ang[k] - pi / 2)
+  p <- p + arrow_poly(cos(a0), sin(a0), cos(a1), sin(a1), colour = "black", lw = 1.1, len = 0.12, width = 0.06)
+}
+p + geom_label(data = cyc, aes(x, y, label = lab), size = 6, fontface = "bold", colour = navy,
+               fill = ifelse(cyc$lab == "Decision", "#fff1d6", "#eaf3fb"),
+               label.padding = unit(0.45, "lines"), label.size = 0)
+```
+:::
+::::
 
-A good project usually starts from a **specific gap**, not a general topic:
+## Where good questions come from {.goals}
 
-| Motivation | Illustrative question |
-|---|---|
-| Explain an unusual pattern | Why did the CFR differ between two districts using the same case definition? |
-| Quantify a process more precisely | What proportion of infections are missed by symptom-based surveillance? |
-| Test a widely made but untested assumption | Does a new variant really transmit faster, or did it just arrive at a better time? |
-| **Evaluate a past policy** | How many cases did a vaccination campaign actually avert? |
-| **Compare prospective policies** | Would ring vaccination contain a future outbreak better than mass vaccination? |
+[A good project usually starts from a **specific gap**, not a general topic. The motivations match the **four goals of modelling** from Day 1:]{.goal-intro}
+
+:::::: goal-cards
+::: goal-card
+[1 · Understanding]{.goal-head}
+
+[Explain an unusual pattern, or test an untested assumption]{.goal-q}
+
+[Why did the CFR differ between two districts using the same case definition?]{.goal-ex}
+:::
+
+::: goal-card
+[2 · Estimation]{.goal-head}
+
+[Quantify a process more precisely]{.goal-q}
+
+[What proportion of infections are missed by symptom-based surveillance?]{.goal-ex}
+:::
+
+::: {.goal-card .decision}
+[3 · Projection]{.goal-head}
+
+[Compare prospective policies]{.goal-q}
+
+[Would ring vaccination contain a future outbreak better than mass vaccination?]{.goal-ex}
+
+[Directly about a decision]{.decision-tag}
+:::
+
+::: {.goal-card .decision}
+[4 · Evaluation]{.goal-head}
+
+[Evaluate a past policy]{.goal-q}
+
+[How many cases did a vaccination campaign actually avert?]{.goal-ex}
+
+[Directly about a decision]{.decision-tag}
+:::
+::::::
 
 ## Decision-relevant questions
 
-- The last two motivations are inherently about a **decision**, the most natural fit for this project
-  - recall the Ebola treatment-beds example from Day 1: a counterfactual, and timing
-- A question from the first three can often be **reframed** around a decision: "why did coverage among confirmed cases rise?" → "should the vaccination schedule, or the case definition, be revised?"
+- **Projection** and **Evaluation** questions are inherently about a **decision**, the most natural fit for this project
+  - recall the Day 1 case studies: Nigeria's malaria control plans (Projection) and Somalia's measles campaigns (Evaluation)
+- An Understanding or Estimation question can often be **reframed** around a decision, as in the Lassa fever case study from Day 1:
 
-## Elements of a modelling question
+[Understanding: "Why does Lassa fever in Nigeria peak every January to March?"<br>Decision: "When should rodent control and safe food storage campaigns take place to prevent the most cases?"]{.reframe}
+
+## Elements of a modelling question {.qtable}
+
+Our running example for this morning: **measles in three districts**.
 
 | Element | Guiding question | Example |
 |---|---|---|
@@ -91,25 +344,101 @@ A good project usually starts from a **specific gap**, not a general topic:
 | **Outcome** | Which results reported? | Cases and deaths averted; doses per case averted |
 | **Time horizon** | Over which period? | 12 months |
 
-## Too broad, too narrow, about right
+## Too broad, too narrow, about right {.qtable}
 
 | | Example |
 |---|---|
-| Too broad | "Model malaria in Mozambique" |
-| No model needed | "What was the incidence of cholera in 2024?" |
-| About right | "How many cholera cases could a reactive OCV campaign reaching 70% within 4 weeks avert in district X during the next rainy season, compared with WASH alone?" |
+| Too broad | "Model measles in Nigeria" |
+| No model needed | "How many measles cases were reported in district X in 2025?" |
+| About right | "How many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?" |
 
-## Is a transmission model needed?
+The "about right" question names every element from the previous slide.
 
-A transmission model is needed when the answer depends on:
+## Discussion: can you fix these questions? {.discuss}
 
-- **indirect effects** (herd protection), introduced on Days 1 and 4
-- **thresholds** (elimination, critical coverage), introduced on Days 1, 4 and 5
-- **non-linear dynamics** (timing, peaks, overshoot), introduced on Day 4
+1. "Model cholera in Mozambique."
+2. "What was the incidence of malaria in Ethiopia in 2024?"
+3. "Will a new TB treatment work?"
+4. "How many children would be infected with measles in the whole of Africa if no one were ever vaccinated?"
+
+[**In pairs (5 minutes):** for each question, which elements are missing (decision, population and setting, intervention, comparator, outcome, time horizon)? Is a transmission model needed? Rewrite one of them so that it is "about right".]{.discuss-task}
+
+## Is a transmission model needed? {.conseq}
+
+A transmission model is particularly useful when the answer depends on one of the three consequences of transmission from Day 1:
+
+:::::: columns
+::: {.column width="33%"}
+### Non-linear dynamics
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 2.9
+out <- ode(c(S = 9999, I = 1, R = 0), 0:120, sir_model, c(beta = 0.3, gamma = 0.1)) |>
+  as.data.frame()
+ggplot(out, aes(time, c(0, -diff(S)))) +
+  geom_area(fill = col_case, alpha = 0.3) +
+  geom_line(colour = col_case, linewidth = 1.2) +
+  labs(x = "Time", y = "New infections") +
+  theme_classic(base_size = 17) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+:::
+
+::: {.column width="33%"}
+### Indirect effects
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 2.9
+nodes <- tibble(
+  id = 1:6,
+  x  = c(1, 2, 3, 1, 2, 3),
+  y  = c(1, 1, 1, 0, 0, 0),
+  fill   = c(col_case, col_case, col_case, col_case, col_vacc, "white"),
+  stroke = c("white", "white", "white", "white", "white", "grey55")
+)
+edges <- tibble(from = c(1, 2, 4, 5), to = c(2, 3, 5, 6))
+draw_tree(nodes, edges, size = 11, shorten = 0.2, dashed = "5 6") +
+  annotate("text", x = 2.5, y = 0, label = "×", size = 9, colour = "grey30", fontface = "bold") +
+  annotate("text", x = 0.75, y = c(1.45, 0.45), hjust = 0, size = 5.2, colour = navy,
+           label = c("Without vaccination", "With vaccination"), fontface = "bold") +
+  annotate("text", x = c(2, 3), y = -0.42, size = 4.8, colour = c(col_vacc, "grey35"),
+           label = c("Vaccinated", "Not vaccinated,\nbut protected"), lineheight = 0.85) +
+  coord_cartesian(xlim = c(0.7, 3.4), ylim = c(-0.75, 1.6))
+```
+
+:::
+
+::: {.column width="33%"}
+### Thresholds
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 2.9
+nodes <- tibble(
+  id = 1:9,
+  x  = c(1, 0.6, 1.4, 0.35, 0.85, 1.15, 1.65, 3, 3),
+  y  = c(3, 2, 2, 1, 1, 1, 1, 3, 2),
+  fill = col_case, stroke = "white"
+)
+edges <- tibble(from = c(1, 1, 2, 2, 3, 3, 8), to = c(2, 3, 4, 5, 6, 7, 9))
+draw_tree(nodes, edges, size = 7, shorten = 0.22) +
+  annotate("text", x = c(1, 3), y = 3.75, label = c("Each case\ninfects 2", "Each case\ninfects 1 or 0"),
+           fontface = "bold", size = 5, colour = navy, lineheight = 0.85) +
+  coord_cartesian(xlim = c(0.1, 3.9), ylim = c(0.6, 4.2))
+```
+
+:::
+
+::::::
 
 Otherwise: descriptive or statistical methods (Day 2) may suffice
 
-## Choosing the model structure
+## Choosing the model structure {.structure}
+
+[Adding realism to a compartmental model]{.tbl-h}
 
 | If… | then include… | from |
 |---|---|---|
@@ -118,9 +447,38 @@ Otherwise: descriptive or statistical methods (Day 2) may suffice
 | horizon of years | births and deaths | Day 5 |
 | intervention or contacts differ by age | age structure, contact matrix | Day 6 |
 | vectors or environment | vector / water compartments | Day 7 |
-| introductions, small populations | stochastic model | Module 2 |
 | long latency and reactivation (TB) | fast and slow latency | Day 8 |
+
+[A different kind of model]{.tbl-h}
+
+| If… | then use… | from |
+|---|---|---|
+| introductions, small populations | stochastic model | Module 2 |
 | only the current course of an outbreak | outbreak analytics ($R_t$, nowcasting), not a mechanistic model | Day 2 |
+
+## Our example: from question to flow diagram {.example}
+
+[**The question:** how many measles cases and deaths could a reactive campaign for children 6 months–14 years, reaching 80% within 4 weeks, avert in three districts over the next 12 months, compared with routine immunisation only?]{.reminder}
+
+:::: columns
+::: {.column width="58%"}
+```{r}
+#| fig-width: 6.8
+#| fig-height: 3.9
+measles_flow()
+```
+:::
+
+::: {.column .side width="42%"}
+Structure, from the tables:
+
+- **Age structure**: the campaign options differ by age (Day 6)
+- **Vaccinated** $V$: the intervention (Day 5)
+- **Latent period** $E$: about 10 days, which affects how quickly an outbreak grows before a reactive campaign (Day 5)
+- **Births and deaths**: in high-birth-rate settings, new susceptible infants matter even within 12 months (Day 5)
+- **No waning**: immunity after measles or vaccination is lifelong
+:::
+::::
 
 ## The principle of parsimony
 
@@ -135,9 +493,50 @@ The flow diagram is drawn **before** writing code, and discussed with disease ex
 ## Summary
 
 - Start from the **decision**, not the model; specify population, intervention, comparator, outcome, horizon
-- The best project questions evaluate a past policy or compare prospective policies, or can be reframed in that way
-- A transmission model is needed only when indirect effects, thresholds or non-linear dynamics matter
+- **Projection** and **Evaluation** questions (comparing prospective policies, evaluating a past policy) link most directly to a decision; other questions can often be reframed in that way
+- A transmission model is particularly useful when indirect effects, thresholds or non-linear dynamics matter
 - Choose the **simplest adequate** structure, drawing on Days 5–8; draw the diagram first
+
+## Presenting the project proposal (Day 10)
+
+**10 minutes + 5 minutes for questions, 5 slides**
+
+::: five
+::: card
+[1]{.num}
+[Problem and decision]{.ttl}
+
+What is the public health problem, and which decision will your result inform?
+:::
+
+::: card
+[2]{.num}
+[Question]{.ttl}
+
+One sentence, using this morning's elements: decision, population, intervention, comparator, outcome, horizon
+:::
+
+::: card
+[3]{.num}
+[Model]{.ttl}
+
+Flow diagram and key assumptions
+:::
+
+::: card
+[4]{.num}
+[Data]{.ttl}
+
+What you already have, and what is still needed
+:::
+
+::: card
+[5]{.num}
+[Next steps]{.ttl}
+
+What you will do between the modules
+:::
+:::
 
 ## Practical: question, flow diagram and data {.practical-slide}
 
@@ -147,11 +546,12 @@ The flow diagram is drawn **before** writing code, and discussed with disease ex
 - Formulate the project question (Step 1 table): Exercises 8.1–8.2
 - Draw the flow diagram with rates and assumptions: Exercise 8.3
 - Explore the available data in R: description, epidemic curve, missing data; Exercise 8.4
+- Put your work straight into your **Day 10 slides**: the problem, the decision and who will use the result on slide 1, your question on slide 2, your flow diagram on slide 3
 
 Course book: Practical "Question, flow diagram and data" (Exercises 8.1–8.4)
 :::
 
 ## This afternoon
 
-- **Lecture 2**: data sources, the parameter table, the analysis plan, and the two mentors who will support your project
+- **Lecture 2**: the parameter table, data sources, the analysis plan and first checks, and the mentoring scheme
 - **Practical 2**: completing the parameter table and a first implementation, towards Day 10's presentation
