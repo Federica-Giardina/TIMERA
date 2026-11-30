@@ -275,6 +275,7 @@
   .reveal section.inr pre { font-size: 0.6em; }
   .reveal section.inr .code-col pre { font-size: 0.5em; }
   .reveal section.c2k .math.display { font-size: 0.8em; }
+  .reveal section.foi .foi-mat { display: flex; align-items: center; margin-top: -0.4em; }
   .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
   .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
   .reveal section.c2k ul { margin-top: 2em !important; }
@@ -439,11 +440,23 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 {\frac{I}{N}} = \text{prevalence: the proportion of the population that is infectious}
 \]</span></p>
 <p>where <span class="math inline">\(\beta = q \times {c}\)</span>: the <strong>probability of transmission per contact</strong> (<span class="math inline">\(q\)</span>) times the number of <strong>contacts per day</strong> (<span class="math inline">\({c}\)</span>).</p>
-<p><span class="note">On Days 1 and 4 the probability of transmission per contact was called <span class="math inline">\(p\)</span>; from here on, as in the course book, it is <span class="math inline">\(q\)</span>. Both names are common in the literature and mean the same thing.</span></p>
 <p>With age groups, contacts depend on <strong>who meets whom</strong>, so the single contact rate <span class="math inline">\({c}\)</span> becomes the contact matrix <span class="math inline">\({C}\)</span>:</p>
+<div class="columns foi-mat">
+<div class="column" style="width:50%;">
 <p><span class="math display">\[
 \lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
 \]</span></p>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:76.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
 <section id="three-age-groups-one-matrix-multiplication" class="slide level2 foi">
 <h2>Three age groups: one matrix multiplication</h2>
@@ -489,7 +502,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h2>The model in R: from one group to many</h2>
 <p>Same recipe as Days 3–5: a function that returns the derivatives. <code>deSolve</code> passes all compartments in <strong>one vector</strong>, <code>state</code>:</p>
 
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="the-model-in-r-step-1-unpack-the-state" class="slide level2 codewalk">
 <h2>The model in R, step 1: unpack the state</h2>
 <div class="columns">
@@ -603,7 +616,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -641,7 +654,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -652,7 +665,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -666,13 +679,13 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="measles-in-ethiopia-the-epidemic-curve" class="slide level2">
 <h2>Measles in Ethiopia: the epidemic curve</h2>
 
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>A large outbreak, peaking about three weeks after the first cases.</p>
+<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>A large outbreak, peaking about three weeks after the first cases.</p>
 <p>The curve shows <strong>how big</strong> the outbreak is, but this isn’t the full story: <strong>who is infected?</strong></p>
 </section>
 <section id="measles-in-ethiopia-who-is-infected" class="slide level2">
 <h2>Measles in Ethiopia: who is infected?</h2>
 
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
 <p>Children are <strong>42%</strong> of the population, <strong>85%</strong> of the susceptibles, and <strong>89%</strong> of cases: they are the least immune <strong>and</strong> have the most contacts.</p>
 </div>
 </section>
@@ -734,7 +747,7 @@ R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{c}}_{\
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -765,7 +778,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -833,7 +846,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -911,7 +924,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-23-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-24-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1154,12 +1167,12 @@ K \; = \;
 <h2>Your turn: Wooclap</h2>
 <div class="columns">
 <div class="column woo-text" style="width:66%;">
-<p><span class="woo-q">A school closure halves the number of contacts between children. What happens to the reproduction number <span class="math inline">\(R_t\)</span> and to the share of early cases that are children?</span></p>
+<p><span class="woo-q">A school closure halves the number of contacts between children. What happens to the reproduction number and to the share of early cases that are children?</span></p>
 <div class="woo-list">
 <ol type="1">
-<li><span class="math inline">\(R_t\)</span> falls, and the share of children falls.</li>
-<li><span class="math inline">\(R_t\)</span> falls, but the share of children stays the same.</li>
-<li><span class="math inline">\(R_t\)</span> stays the same, but the share of children falls.</li>
+<li>The reproduction number falls, and the share of children falls.</li>
+<li>The reproduction number falls, but the share of children stays the same.</li>
+<li>The reproduction number stays the same, but the share of children falls.</li>
 <li>Neither changes.</li>
 </ol>
 </div>
@@ -1185,7 +1198,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-30-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-31-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1228,7 +1241,7 @@ K \; = \;
 <section id="seasonal-forcing-sustains-annual-epidemics" class="slide level2 seas">
 <h2>Seasonal forcing sustains annual epidemics</h2>
 
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-32-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Without forcing (<span class="math inline">\(a=0\)</span>): damped oscillations to equilibrium (Day 5). With forcing (<span class="math inline">\(a=0.3\)</span>): <strong>persistent</strong> annual epidemics</p>
+<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-33-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Without forcing (<span class="math inline">\(a=0\)</span>): damped oscillations to equilibrium (Day 5). With forcing (<span class="math inline">\(a=0.3\)</span>): <strong>persistent</strong> annual epidemics</p>
 <p><span class="note">Grey bands: high-transmission season, when <span class="math inline">\(\beta(t) &gt; \beta_0\)</span></span></p>
 </section>
 <section id="changing-the-amplitude-a-same-timing" class="slide level2 seas">
@@ -1239,7 +1252,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-33-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-34-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1249,7 +1262,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-34-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1265,7 +1278,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-36-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1275,7 +1288,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-36-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-37-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
