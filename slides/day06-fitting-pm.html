@@ -275,6 +275,14 @@
   .reveal section.inr pre { font-size: 0.6em; }
   .reveal section.inr .code-col pre { font-size: 0.5em; }
   .reveal section.c2k .math.display { font-size: 0.8em; }
+  .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
+  .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
+  .reveal section.c2k ul { margin-top: 2em !important; }
+  .reveal section.c2k .note { display: block; margin-top: 1.6em; }
+  .reveal section.inr.spaced > p:first-of-type { margin-top: 1em; margin-bottom: 1.6em; }
+  .reveal section.inr.spaced .inr-h { margin-bottom: 0.6em; }
+  .reveal section.inr.spaced pre { font-size: 0.7em; }
+  .reveal section.inr.spaced .key { margin-top: 2.2em !important; }
   .reveal section.inr .side { font-size: 0.85em; }
   .reveal section.inr .side li { margin-bottom: 0.6em; }
   .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
@@ -426,25 +434,25 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h2>From one group to many</h2>
 <p>On Day 4, everyone mixed with everyone:</p>
 <p><span class="math display">\[
-\lambda = \beta \, {\color{#D55E00}{\frac{I}{N}}}
+\lambda = \beta \, {\frac{I}{N}}
 \qquad
-{\color{#D55E00}{\frac{I}{N}}} = \text{prevalence: the proportion of the population that is infectious}
+{\frac{I}{N}} = \text{prevalence: the proportion of the population that is infectious}
 \]</span></p>
-<p>where <span class="math inline">\(\beta = q \times {\color{#B0447E}{c}}\)</span>: the <strong>probability of transmission per contact</strong> (<span class="math inline">\(q\)</span>) times the number of <strong>contacts per day</strong> (<span class="math inline">\({\color{#B0447E}{c}}\)</span>).</p>
+<p>where <span class="math inline">\(\beta = q \times {c}\)</span>: the <strong>probability of transmission per contact</strong> (<span class="math inline">\(q\)</span>) times the number of <strong>contacts per day</strong> (<span class="math inline">\({c}\)</span>).</p>
 <p><span class="note">On Days 1 and 4 the probability of transmission per contact was called <span class="math inline">\(p\)</span>; from here on, as in the course book, it is <span class="math inline">\(q\)</span>. Both names are common in the literature and mean the same thing.</span></p>
-<p>With age groups, contacts depend on <strong>who meets whom</strong>, so the single contact rate <span class="math inline">\({\color{#B0447E}{c}}\)</span> becomes the contact matrix <span class="math inline">\({\color{#B0447E}{C}}\)</span>:</p>
+<p>With age groups, contacts depend on <strong>who meets whom</strong>, so the single contact rate <span class="math inline">\({c}\)</span> becomes the contact matrix <span class="math inline">\({C}\)</span>:</p>
 <p><span class="math display">\[
-\lambda_i = q \sum_j {\color{#B0447E}{C_{ij}}} \, {\color{#D55E00}{\frac{I_j}{N_j}}}
+\lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
 \]</span></p>
 </section>
 <section id="three-age-groups-one-matrix-multiplication" class="slide level2 foi">
 <h2>Three age groups: one matrix multiplication</h2>
 <p>With our example contact matrix (children, adults, elderly):</p>
 <p><span class="math display">\[
-\begin{pmatrix} {\color{#B0447E}{\lambda_c}} \\ \lambda_a \\ \lambda_e \end{pmatrix}
+\begin{pmatrix} {\color{#2E9BE6}{\lambda_c}} \\ \lambda_a \\ \lambda_e \end{pmatrix}
 = q
 \begin{pmatrix}
-{\color{#B0447E}{12}} &amp; {\color{#B0447E}{6}} &amp; {\color{#B0447E}{1}} \\
+{\color{#2E9BE6}{12}} &amp; {\color{#2E9BE6}{6}} &amp; {\color{#2E9BE6}{1}} \\
 4 &amp; 10 &amp; 1 \\
 2 &amp; 4 &amp; 1
 \end{pmatrix}
@@ -452,7 +460,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 \]</span></p>
 <p>The first row, for children, written out:</p>
 <p><span class="math display">\[
-{\color{#B0447E}{\lambda_c}} = q \left( {\color{#B0447E}{12}} \, \frac{I_c}{N_c} + {\color{#B0447E}{6}} \, \frac{I_a}{N_a} + {\color{#B0447E}{1}} \, \frac{I_e}{N_e} \right)
+{\color{#2E9BE6}{\lambda_c}} = q \left( {\color{#2E9BE6}{12}} \, \frac{I_c}{N_c} + {\color{#2E9BE6}{6}} \, \frac{I_a}{N_a} + {\color{#2E9BE6}{1}} \, \frac{I_e}{N_e} \right)
 \]</span></p>
 <p>Children are infected by children, adults and the elderly, weighted by <strong>how often they meet them</strong> and <strong>how many of them are infectious</strong>.</p>
 </section>
@@ -671,11 +679,11 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="r_0-with-age-groups" class="slide level2 trans">
 <h2><span class="math inline">\(R_0\)</span> with age groups</h2>
 <p><span class="math display">\[
-R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{\color{#B0447E}{c}}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
+R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{c}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
 \]</span></p>
 <ul>
-<li>Without age groups: one contact rate <span class="math inline">\({\color{#B0447E}{c}}\)</span>, so one <span class="math inline">\(R_0\)</span> for everyone</li>
-<li>With age groups, <span class="math inline">\({\color{#B0447E}{c}}\)</span> becomes the contact matrix <span class="math inline">\({\color{#B0447E}{C}}\)</span>: an infected child and an infected adult have <strong>different contacts</strong></li>
+<li>Without age groups: one contact rate <span class="math inline">\({c}\)</span>, so one <span class="math inline">\(R_0\)</span> for everyone</li>
+<li>With age groups, <span class="math inline">\({c}\)</span> becomes the contact matrix <span class="math inline">\({C}\)</span>: an infected child and an infected adult have <strong>different contacts</strong></li>
 <li>So they cause <strong>different numbers</strong> of infections, in <strong>different age groups</strong></li>
 <li>We collect these numbers in the <strong>next-generation matrix</strong></li>
 </ul>
@@ -685,9 +693,9 @@ R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{\color
 <p><span class="math display">\[
 \underbrace{\begin{array}{r|cc}
 &amp; \textbf{child} &amp; \textbf{adult} \\ \hline
-\textbf{children} &amp; {\color{#B0447E}{6}} &amp; {\color{#B0447E}{2}} \\
-\textbf{adults} &amp; {\color{#B0447E}{2}} &amp; {\color{#B0447E}{2}}
-\end{array}}_{\textstyle {\color{#B0447E}{C}}}
+\textbf{children} &amp; {6} &amp; {2} \\
+\textbf{adults} &amp; {2} &amp; {2}
+\end{array}}_{\textstyle {C}}
 \quad \times \quad
 \underbrace{\;0.25\;}_{\textstyle q}
 \quad \times \quad
@@ -1113,7 +1121,7 @@ K \; = \;
 <p><span class="note"><code>eigen()</code> scales the eigenvector so that its squares add to 1; dividing by its sum turns it into proportions. More detail in the course book.</span></p>
 </div></div>
 </section>
-<section id="in-r-a-different-pathogen" class="slide level2 inr">
+<section id="in-r-a-different-pathogen" class="slide level2 inr spaced">
 <h2>In R: a different pathogen</h2>
 <p>Same contact matrix, but a pathogen with a <strong>longer infectious period</strong>:</p>
 <div class="columns">

@@ -70,6 +70,14 @@ format:
         .reveal section.inr pre { font-size: 0.6em; }
         .reveal section.inr .code-col pre { font-size: 0.5em; }
         .reveal section.c2k .math.display { font-size: 0.8em; }
+        .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
+        .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
+        .reveal section.c2k ul { margin-top: 2em !important; }
+        .reveal section.c2k .note { display: block; margin-top: 1.6em; }
+        .reveal section.inr.spaced > p:first-of-type { margin-top: 1em; margin-bottom: 1.6em; }
+        .reveal section.inr.spaced .inr-h { margin-bottom: 0.6em; }
+        .reveal section.inr.spaced pre { font-size: 0.7em; }
+        .reveal section.inr.spaced .key { margin-top: 2.2em !important; }
         .reveal section.inr .side { font-size: 0.85em; }
         .reveal section.inr .side li { margin-bottom: 0.6em; }
         .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
@@ -129,7 +137,10 @@ sirs_seasonal <- function(time, state, parms) {
 run_seasonal <- function(a, phi, years = 8) {
   ode(c(S = 99990, I = 10, R = 0), seq(0, years * 365, 2), sirs_seasonal,
       c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = phi)) |>
-    as.data.frame() |> mutate(a = a, phi = phi)
+    as.data.frame() |>
+    mutate(a = a, phi = phi,
+           # new infections per day: beta(t) * S * I / N
+           inc = (2 / 7) * (1 + a * cos(2 * pi * (time - phi) / 365)) * S * I / (S + I + R))
 }
 
 # ---- Helpers used only in this deck ------------------------------------------
@@ -149,11 +160,25 @@ arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, w
        annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
                 y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
 }
-box <- function(x, y, label, fill, col, w = 0.42, h = 0.3, size = 7) {
-  list(annotate("rect", xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h,
-                fill = fill, colour = col, linewidth = 1.1),
-       annotate("text", x = x, y = y, label = label, colour = col, size = size,
-                fontface = "bold.italic", parse = TRUE))
+# Compartment diagrams: same style as the course book's SIR figure (images/sir.svg)
+dia_fill <- c(S = "#dbe9f6", I = "#f8d3cf", R = "#d8eed8")
+dia_line <- c(S = "#4f7cac", I = "#c0504d", R = "#4d8f4d")
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+# Rounded rectangle as a polygon; rx, ry are the corner radii in x and y data units
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+box <- function(x, y, label, comp, w = 0.42, h = 0.3, rx = 0.08, ry = 0.1, size = 8) {
+  r <- round_rect(x, y, w, h, rx, ry)
+  list(annotate("polygon", x = r$px, y = r$py, fill = dia_fill[[comp]],
+                colour = dia_line[[comp]], linewidth = 0.9),
+       annotate("text", x = x, y = y, label = label, colour = dia_text, size = size,
+                family = "serif", parse = TRUE))
 }
 
 # Illustrative three-group contact matrix (children, adults, elderly)
@@ -349,16 +374,16 @@ for (k in 1:3) {
   y <- ys[k]
   p <- p +
     annotate("text", x = -1.5, y = y, label = groups3[k], hjust = 0, size = 7,
-             colour = cols[k], fontface = "bold") +
-    box(0.4, y, sprintf("S[%s]", subs[k]), fill_S, col_S) +
-    box(2.2, y, sprintf("I[%s]", subs[k]), fill_I, col_I) +
-    box(4.0, y, sprintf("R[%s]", subs[k]), fill_R, col_R) +
-    arrow_poly(0.84, y, 1.76, y, colour = "black", lw = 1.1) +
-    arrow_poly(2.64, y, 3.56, y, colour = "black", lw = 1.1) +
+             colour = dia_text, fontface = "bold") +
+    box(0.4, y, sprintf("italic(S)[%s]", subs[k]), "S") +
+    box(2.2, y, sprintf("italic(I)[%s]", subs[k]), "I") +
+    box(4.0, y, sprintf("italic(R)[%s]", subs[k]), "R") +
+    arrow_poly(0.84, y, 1.76, y, colour = dia_arrow, lw = 1.1) +
+    arrow_poly(2.64, y, 3.56, y, colour = dia_arrow, lw = 1.1) +
     annotate("text", x = 1.3, y = y + 0.17, label = sprintf("lambda[%s]", subs[k]),
-             parse = TRUE, size = 6.5, colour = "black") +
+             parse = TRUE, size = 6.5, colour = dia_text, family = "serif") +
     annotate("text", x = 3.1, y = y + 0.17, label = "gamma", parse = TRUE, size = 6.5,
-             colour = "black")
+             colour = dia_text, family = "serif")
 }
 p
 ```
@@ -371,19 +396,19 @@ p
 On Day 4, everyone mixed with everyone:
 
 $$
-\lambda = \beta \, {\color{#D55E00}{\frac{I}{N}}}
+\lambda = \beta \, {\frac{I}{N}}
 \qquad
-{\color{#D55E00}{\frac{I}{N}}} = \text{prevalence: the proportion of the population that is infectious}
+{\frac{I}{N}} = \text{prevalence: the proportion of the population that is infectious}
 $$
 
-where $\beta = q \times {\color{#B0447E}{c}}$: the **probability of transmission per contact** ($q$) times the number of **contacts per day** (${\color{#B0447E}{c}}$).
+where $\beta = q \times {c}$: the **probability of transmission per contact** ($q$) times the number of **contacts per day** (${c}$).
 
 [On Days 1 and 4 the probability of transmission per contact was called $p$; from here on, as in the course book, it is $q$. Both names are common in the literature and mean the same thing.]{.note}
 
-With age groups, contacts depend on **who meets whom**, so the single contact rate ${\color{#B0447E}{c}}$ becomes the contact matrix ${\color{#B0447E}{C}}$:
+With age groups, contacts depend on **who meets whom**, so the single contact rate ${c}$ becomes the contact matrix ${C}$:
 
 $$
-\lambda_i = q \sum_j {\color{#B0447E}{C_{ij}}} \, {\color{#D55E00}{\frac{I_j}{N_j}}}
+\lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
 $$
 
 ## Three age groups: one matrix multiplication {.foi}
@@ -391,10 +416,10 @@ $$
 With our example contact matrix (children, adults, elderly):
 
 $$
-\begin{pmatrix} {\color{#B0447E}{\lambda_c}} \\ \lambda_a \\ \lambda_e \end{pmatrix}
+\begin{pmatrix} {\color{#2E9BE6}{\lambda_c}} \\ \lambda_a \\ \lambda_e \end{pmatrix}
 = q
 \begin{pmatrix}
-{\color{#B0447E}{12}} & {\color{#B0447E}{6}} & {\color{#B0447E}{1}} \\
+{\color{#2E9BE6}{12}} & {\color{#2E9BE6}{6}} & {\color{#2E9BE6}{1}} \\
 4 & 10 & 1 \\
 2 & 4 & 1
 \end{pmatrix}
@@ -404,7 +429,7 @@ $$
 The first row, for children, written out:
 
 $$
-{\color{#B0447E}{\lambda_c}} = q \left( {\color{#B0447E}{12}} \, \frac{I_c}{N_c} + {\color{#B0447E}{6}} \, \frac{I_a}{N_a} + {\color{#B0447E}{1}} \, \frac{I_e}{N_e} \right)
+{\color{#2E9BE6}{\lambda_c}} = q \left( {\color{#2E9BE6}{12}} \, \frac{I_c}{N_c} + {\color{#2E9BE6}{6}} \, \frac{I_a}{N_a} + {\color{#2E9BE6}{1}} \, \frac{I_e}{N_e} \right)
 $$
 
 Children are infected by children, adults and the elderly, weighted by **how often they meet them** and **how many of them are infectious**.
@@ -442,18 +467,19 @@ Same recipe as Days 3–5: a function that returns the derivatives. `deSolve` pa
 ```{r}
 #| fig-width: 11.5
 #| fig-height: 4.6
-fills <- c(S = fill_S, I = fill_I, R = fill_R); outl <- c(S = col_S, I = col_I, R = col_R)
 top <- tibble(comp = c("S", "I", "R"), x = c(2, 5.4, 8.8), y = 2.6, val = c(970, 15, 0),
-              lab = c("S", "I", "R"), idx = 1:3)
+              lab = c("italic(S)", "italic(I)", "italic(R)"), idx = 1:3)
 bot <- tibble(comp = rep(c("S", "I", "R"), each = 3), x = c(1:3, 4.4 + 0:2, 7.8 + 0:2), y = 0.55,
               val = c(400, 540, 30, 10, 5, 0, 0, 0, 0),
-              lab = paste0(rep(c("S", "I", "R"), each = 3), "[", rep(c("c", "a", "e"), 3), "]"),
+              lab = paste0("italic(", rep(c("S", "I", "R"), each = 3), ")[", rep(c("c", "a", "e"), 3), "]"),
               idx = 1:9)
 cells <- bind_rows(top, bot)
+shapes <- cells |> mutate(id = row_number()) |>
+  pmap_dfr(\(x, y, comp, id, ...) round_rect(x, y, 0.45, 0.425, 0.1, 0.09) |> mutate(id = id, comp = comp))
 ggplot(cells) +
-  geom_tile(aes(x, y, fill = comp, colour = comp), width = 0.9, height = 0.85, linewidth = 1) +
-  geom_text(aes(x, y + 0.2, label = lab, colour = comp), parse = TRUE, size = 5.5, fontface = "italic") +
-  geom_text(aes(x, y - 0.12, label = val), size = 7, fontface = "bold", colour = navy) +
+  geom_polygon(data = shapes, aes(px, py, group = id, fill = comp, colour = comp), linewidth = 0.9) +
+  geom_text(aes(x, y + 0.2, label = lab), parse = TRUE, size = 6.5, family = "serif", colour = dia_text) +
+  geom_text(aes(x, y - 0.12, label = val), size = 7, fontface = "bold", colour = dia_text) +
   geom_text(aes(x, y - 0.6, label = paste0("[", idx, "]")), size = 4.2, colour = "grey45", family = "mono") +
   annotate("text", x = -1.9, y = c(2.6, 0.55), label = c("No age\nstratification", "Three age\ngroups"),
            hjust = 0, size = 6, colour = navy, fontface = "bold", lineheight = 0.9) +
@@ -470,8 +496,8 @@ ggplot(cells) +
   annotate("text", x = c(2, 5.4, 8.8), y = -0.95,
            label = c("S = (400, 540, 30)", "I = (10, 5, 0)", "R = (0, 0, 0)"),
            size = 4.8, colour = "grey30") +
-  scale_fill_manual(values = fills, guide = "none") +
-  scale_colour_manual(values = outl, guide = "none") +
+  scale_fill_manual(values = dia_fill, guide = "none") +
+  scale_colour_manual(values = dia_line, guide = "none") +
   coord_cartesian(xlim = c(-1.9, 10.3), ylim = c(-1.15, 3.1), expand = FALSE) + theme_void()
 ```
 
@@ -745,11 +771,11 @@ Children are **42%** of the population, **`r round(100 * sum(N_age[1:3] * 0.4) /
 ## $R_0$ with age groups {.trans}
 
 $$
-R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{\color{#B0447E}{c}}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
+R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{c}}_{\text{contacts/day}} \times \underbrace{D}_{\text{infectious period}}
 $$
 
-- Without age groups: one contact rate ${\color{#B0447E}{c}}$, so one $R_0$ for everyone
-- With age groups, ${\color{#B0447E}{c}}$ becomes the contact matrix ${\color{#B0447E}{C}}$: an infected child and an infected adult have **different contacts**
+- Without age groups: one contact rate ${c}$, so one $R_0$ for everyone
+- With age groups, ${c}$ becomes the contact matrix ${C}$: an infected child and an infected adult have **different contacts**
 - So they cause **different numbers** of infections, in **different age groups**
 - We collect these numbers in the **next-generation matrix**
 
@@ -758,9 +784,9 @@ $$
 $$
 \underbrace{\begin{array}{r|cc}
  & \textbf{child} & \textbf{adult} \\ \hline
-\textbf{children} & {\color{#B0447E}{6}} & {\color{#B0447E}{2}} \\
-\textbf{adults} & {\color{#B0447E}{2}} & {\color{#B0447E}{2}}
-\end{array}}_{\textstyle {\color{#B0447E}{C}}}
+\textbf{children} & {6} & {2} \\
+\textbf{adults} & {2} & {2}
+\end{array}}_{\textstyle {C}}
 \quad \times \quad
 \underbrace{\;0.25\;}_{\textstyle q}
 \quad \times \quad
@@ -963,7 +989,7 @@ v / sum(v)
 :::
 ::::
 
-## In R: a different pathogen {.inr}
+## In R: a different pathogen {.inr .spaced}
 
 Same contact matrix, but a pathogen with a **longer infectious period**:
 
@@ -1114,10 +1140,10 @@ high <- tibble(xmin = 0:8 - 0.25, xmax = 0:8 + 0.25)
 ggplot(seas) +
   geom_rect(data = high, aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
             fill = "grey85", alpha = 0.6) +
-  geom_line(aes(time / 365, I, colour = seasonality), linewidth = 0.9) +
+  geom_line(aes(time / 365, inc, colour = seasonality), linewidth = 0.9) +
   scale_colour_manual(values = c("a = 0" = col_S, "a = 0.3" = col_I)) +
   coord_cartesian(xlim = c(0, 8)) +
-  labs(x = "Years", y = "Infectious persons", colour = NULL)
+  labs(x = "Years", y = "New infections\nper day", colour = NULL)
 ```
 
 Without forcing ($a=0$): damped oscillations to equilibrium (Day 5). With forcing ($a=0.3$): **persistent** annual epidemics
@@ -1149,12 +1175,12 @@ expand_grid(a = c(0.1, 0.3, 0.5), day = 0:365) |>
 #| fig-height: 4.1
 map_dfr(c(0.1, 0.3, 0.5), \(a) run_seasonal(a, 0)) |>
   filter(time >= 4 * 365) |>
-  ggplot(aes(time / 365, I, colour = factor(a))) +
+  ggplot(aes(time / 365, inc, colour = factor(a))) +
   geom_line(linewidth = 1) +
   facet_wrap(~ paste("a =", a), ncol = 1) +
-  scale_y_continuous(breaks = c(0, 5000)) +
+  scale_y_continuous(breaks = c(0, 1000)) +
   scale_colour_manual(values = amp_cols, guide = "none") +
-  labs(x = "Years", y = "Infectious persons", title = "Resulting epidemics") +
+  labs(x = "Years", y = "New infections per day", title = "Resulting epidemics") +
   theme(plot.title = element_text(size = 16, colour = navy))
 ```
 :::
@@ -1188,14 +1214,14 @@ expand_grid(phi = c(0, 120, 240), day = 0:365) |>
 map_dfr(c(0, 120, 240), \(p) run_seasonal(0.3, p)) |>
   filter(time >= 4 * 365) |>
   mutate(lab = factor(paste0("φ = ", phi, " days"), levels = paste0("φ = ", c(0, 120, 240), " days"))) |>
-  ggplot(aes(time / 365, I, colour = factor(phi))) +
+  ggplot(aes(time / 365, inc, colour = factor(phi))) +
   geom_vline(xintercept = 4:8, colour = "grey60", linetype = "dashed") +
   geom_line(linewidth = 1) +
   facet_wrap(~ lab, ncol = 1) +
-  scale_y_continuous(breaks = c(0, 5000)) +
+  scale_y_continuous(breaks = c(0, 1000)) +
   scale_colour_manual(values = phi_cols, guide = "none") +
   coord_cartesian(xlim = c(4, 8)) +
-  labs(x = "Years", y = "Infectious persons", title = "Resulting epidemics") +
+  labs(x = "Years", y = "New infections per day", title = "Resulting epidemics") +
   theme(plot.title = element_text(size = 16, colour = navy))
 ```
 :::
