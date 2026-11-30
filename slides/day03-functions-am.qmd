@@ -396,106 +396,9 @@ Real data almost always need preparation first. Typical steps, in order:
 
 [Document every decision in your script, so that the analysis can be repeated.]{.note}
 
-## Cleaning (1): import and tidy {.cheat}
-
-:::: columns
-::: {.column width="62%"}
-```{r}
-#| echo: true
-#| eval: false
-library(tidyverse)
-library(janitor)
-
-# import (readxl::read_excel() for .xlsx files)
-data <- read_csv("data/my_data.csv")
-glimpse(data)
-
-data <- data |>
-  # 1. column names
-  clean_names() |>
-  # 2. dates (dmy = day/month/year)
-  mutate(date_onset = dmy(date_onset)) |>
-  # 3. categories
-  mutate(district = str_replace(district,
-                                "Distrct", "District")) |>
-  # 4. duplicates
-  distinct()
-```
+::: key
+**R code for each step:** course book, Day 3 "Practical: analysing your own data" (template script).
 :::
-
-::: {.column .side width="38%"}
-- Steps 1–4 from the previous slide
-- `dmy()`, `mdy()` or `ymd()`: match the order in **your** dates
-- Check categories before and after: `count(data, district)`
-- Keep the **raw** file unchanged; save the cleaned data separately
-:::
-::::
-
-## Cleaning (2): check and fix {.cheat}
-
-:::: columns
-::: {.column width="62%"}
-```{r}
-#| echo: true
-#| eval: false
-# 5. implausible values: count them first
-data |>
-  summarise(
-    future_onset  = sum(date_onset > today(), na.rm = TRUE),
-    outcome_first = sum(date_outcome < date_onset,
-                        na.rm = TRUE),
-    negative_age  = sum(age < 0, na.rm = TRUE))
-
-# ...then set the implausible value to NA
-data <- data |>
-  mutate(date_outcome = if_else(
-    date_outcome < date_onset, as.Date(NA), date_outcome))
-
-# 6. missing values per column
-data |>
-  summarise(across(everything(), \(x) sum(is.na(x))))
-```
-:::
-
-::: {.column .side width="38%"}
-- Set only the implausible value to `NA` rather than dropping the whole case: the rest of the record is still usable
-- Verify suspicious records with the data source where possible
-- Write down every decision, in a comment
-:::
-::::
-
-## Cleaning (3): from records to counts {.cheat}
-
-:::: columns
-::: {.column width="62%"}
-```{r}
-#| echo: true
-#| eval: false
-weekly <- data |>
-  # 7. aggregate a line list into weekly counts
-  mutate(week = floor_date(date_onset, "week",
-                           week_start = 1)) |>
-  count(week, district) |>
-  # ...and fill in weeks with no cases
-  complete(week, district, fill = list(n = 0)) |>
-  # 8. join population data by a shared key
-  left_join(population, by = "district") |>
-  mutate(incidence_per_100k = n / pop * 1e5)
-
-ggplot(weekly, aes(week, n)) +
-  geom_col() +
-  facet_wrap(~ district) +
-  labs(x = "Week of onset", y = "Cases")
-```
-:::
-
-::: {.column .side width="38%"}
-- Without `complete()`, weeks with no cases are simply **missing**, not zero
-- The key (here `district`) must be spelled the same way in both tables
-- Aggregated data skip step 7: start from step 8
-:::
-::::
-
 
 ## This morning
 
@@ -503,6 +406,8 @@ ggplot(weekly, aes(week, n)) +
 **Work through Exercise 3.1 with your own data (or a substitute line list)**
 
 **Aim:** make at least one figure that tells a story about your data, one you could use to describe your public health question to colleagues
+
+**Every analysis will look different:** the steps you need, and the figure you make, depend on your data and your question.
 
 - Start from the template script in your course R project
 - One script per analysis; document its purpose, author and date

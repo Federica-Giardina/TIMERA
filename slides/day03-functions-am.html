@@ -34,72 +34,6 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
-    /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      { color: #003b4f; background-color: #f1f3f5; }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span { color: #003b4f; } /* Normal */
-    code span.al { color: #ad0000; } /* Alert */
-    code span.an { color: #5e5e5e; } /* Annotation */
-    code span.at { color: #657422; } /* Attribute */
-    code span.bn { color: #ad0000; } /* BaseN */
-    code span.bu { } /* BuiltIn */
-    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #20794d; } /* Char */
-    code span.cn { color: #8f5902; } /* Constant */
-    code span.co { color: #5e5e5e; } /* Comment */
-    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
-    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
-    code span.dt { color: #ad0000; } /* DataType */
-    code span.dv { color: #ad0000; } /* DecVal */
-    code span.er { color: #ad0000; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #ad0000; } /* Float */
-    code span.fu { color: #4758ab; } /* Function */
-    code span.im { color: #00769e; } /* Import */
-    code span.in { color: #5e5e5e; } /* Information */
-    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
-    code span.op { color: #5e5e5e; } /* Operator */
-    code span.ot { color: #003b4f; } /* Other */
-    code span.pp { color: #ad0000; } /* Preprocessor */
-    code span.sc { color: #5e5e5e; } /* SpecialChar */
-    code span.ss { color: #20794d; } /* SpecialString */
-    code span.st { color: #20794d; } /* String */
-    code span.va { color: #111111; } /* Variable */
-    code span.vs { color: #20794d; } /* VerbatimString */
-    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="day03-functions-am_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day03-functions-am_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
@@ -575,103 +509,16 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Join</strong> population or other data, using a shared key (district, age group)</li>
 </ol>
 <p><span class="note">Document every decision in your script, so that the analysis can be repeated.</span></p>
-</section>
-<section id="cleaning-1-import-and-tidy" class="slide level2 cheat">
-<h2>Cleaning (1): import and tidy</h2>
-<div class="columns">
-<div class="column" style="width:62%;">
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="" aria-label="2"></a><span class="fu">library</span>(janitor)</span>
-<span id="cb1-3"><a href="" aria-label="3"></a></span>
-<span id="cb1-4"><a href="" aria-label="4"></a><span class="co"># import (readxl::read_excel() for .xlsx files)</span></span>
-<span id="cb1-5"><a href="" aria-label="5"></a>data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/my_data.csv"</span>)</span>
-<span id="cb1-6"><a href="" aria-label="6"></a><span class="fu">glimpse</span>(data)</span>
-<span id="cb1-7"><a href="" aria-label="7"></a></span>
-<span id="cb1-8"><a href="" aria-label="8"></a>data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span></span>
-<span id="cb1-9"><a href="" aria-label="9"></a>  <span class="co"># 1. column names</span></span>
-<span id="cb1-10"><a href="" aria-label="10"></a>  <span class="fu">clean_names</span>() <span class="sc">|&gt;</span></span>
-<span id="cb1-11"><a href="" aria-label="11"></a>  <span class="co"># 2. dates (dmy = day/month/year)</span></span>
-<span id="cb1-12"><a href="" aria-label="12"></a>  <span class="fu">mutate</span>(<span class="at">date_onset =</span> <span class="fu">dmy</span>(date_onset)) <span class="sc">|&gt;</span></span>
-<span id="cb1-13"><a href="" aria-label="13"></a>  <span class="co"># 3. categories</span></span>
-<span id="cb1-14"><a href="" aria-label="14"></a>  <span class="fu">mutate</span>(<span class="at">district =</span> <span class="fu">str_replace</span>(district,</span>
-<span id="cb1-15"><a href="" aria-label="15"></a>                                <span class="st">"Distrct"</span>, <span class="st">"District"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb1-16"><a href="" aria-label="16"></a>  <span class="co"># 4. duplicates</span></span>
-<span id="cb1-17"><a href="" aria-label="17"></a>  <span class="fu">distinct</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="key">
+<p><strong>R code for each step:</strong> course book, Day 3 “Practical: analysing your own data” (template script).</p>
 </div>
-</div><div class="column side" style="width:38%;">
-<ul>
-<li>Steps 1–4 from the previous slide</li>
-<li><code>dmy()</code>, <code>mdy()</code> or <code>ymd()</code>: match the order in <strong>your</strong> dates</li>
-<li>Check categories before and after: <code>count(data, district)</code></li>
-<li>Keep the <strong>raw</strong> file unchanged; save the cleaned data separately</li>
-</ul>
-</div></div>
-</section>
-<section id="cleaning-2-check-and-fix" class="slide level2 cheat">
-<h2>Cleaning (2): check and fix</h2>
-<div class="columns">
-<div class="column" style="width:62%;">
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="" aria-label="1"></a><span class="co"># 5. implausible values: count them first</span></span>
-<span id="cb2-2"><a href="" aria-label="2"></a>data <span class="sc">|&gt;</span></span>
-<span id="cb2-3"><a href="" aria-label="3"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb2-4"><a href="" aria-label="4"></a>    <span class="at">future_onset  =</span> <span class="fu">sum</span>(date_onset <span class="sc">&gt;</span> <span class="fu">today</span>(), <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-5"><a href="" aria-label="5"></a>    <span class="at">outcome_first =</span> <span class="fu">sum</span>(date_outcome <span class="sc">&lt;</span> date_onset,</span>
-<span id="cb2-6"><a href="" aria-label="6"></a>                        <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb2-7"><a href="" aria-label="7"></a>    <span class="at">negative_age  =</span> <span class="fu">sum</span>(age <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb2-8"><a href="" aria-label="8"></a></span>
-<span id="cb2-9"><a href="" aria-label="9"></a><span class="co"># ...then set the implausible value to NA</span></span>
-<span id="cb2-10"><a href="" aria-label="10"></a>data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span></span>
-<span id="cb2-11"><a href="" aria-label="11"></a>  <span class="fu">mutate</span>(<span class="at">date_outcome =</span> <span class="fu">if_else</span>(</span>
-<span id="cb2-12"><a href="" aria-label="12"></a>    date_outcome <span class="sc">&lt;</span> date_onset, <span class="fu">as.Date</span>(<span class="cn">NA</span>), date_outcome))</span>
-<span id="cb2-13"><a href="" aria-label="13"></a></span>
-<span id="cb2-14"><a href="" aria-label="14"></a><span class="co"># 6. missing values per column</span></span>
-<span id="cb2-15"><a href="" aria-label="15"></a>data <span class="sc">|&gt;</span></span>
-<span id="cb2-16"><a href="" aria-label="16"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), \(x) <span class="fu">sum</span>(<span class="fu">is.na</span>(x))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div><div class="column side" style="width:38%;">
-<ul>
-<li>Set only the implausible value to <code>NA</code> rather than dropping the whole case: the rest of the record is still usable</li>
-<li>Verify suspicious records with the data source where possible</li>
-<li>Write down every decision, in a comment</li>
-</ul>
-</div></div>
-</section>
-<section id="cleaning-3-from-records-to-counts" class="slide level2 cheat">
-<h2>Cleaning (3): from records to counts</h2>
-<div class="columns">
-<div class="column" style="width:62%;">
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="" aria-label="1"></a>weekly <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a href="" aria-label="2"></a>  <span class="co"># 7. aggregate a line list into weekly counts</span></span>
-<span id="cb3-3"><a href="" aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">week =</span> <span class="fu">floor_date</span>(date_onset, <span class="st">"week"</span>,</span>
-<span id="cb3-4"><a href="" aria-label="4"></a>                           <span class="at">week_start =</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb3-5"><a href="" aria-label="5"></a>  <span class="fu">count</span>(week, district) <span class="sc">|&gt;</span></span>
-<span id="cb3-6"><a href="" aria-label="6"></a>  <span class="co"># ...and fill in weeks with no cases</span></span>
-<span id="cb3-7"><a href="" aria-label="7"></a>  <span class="fu">complete</span>(week, district, <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">n =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb3-8"><a href="" aria-label="8"></a>  <span class="co"># 8. join population data by a shared key</span></span>
-<span id="cb3-9"><a href="" aria-label="9"></a>  <span class="fu">left_join</span>(population, <span class="at">by =</span> <span class="st">"district"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-10"><a href="" aria-label="10"></a>  <span class="fu">mutate</span>(<span class="at">incidence_per_100k =</span> n <span class="sc">/</span> pop <span class="sc">*</span> <span class="fl">1e5</span>)</span>
-<span id="cb3-11"><a href="" aria-label="11"></a></span>
-<span id="cb3-12"><a href="" aria-label="12"></a><span class="fu">ggplot</span>(weekly, <span class="fu">aes</span>(week, n)) <span class="sc">+</span></span>
-<span id="cb3-13"><a href="" aria-label="13"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb3-14"><a href="" aria-label="14"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> district) <span class="sc">+</span></span>
-<span id="cb3-15"><a href="" aria-label="15"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Week of onset"</span>, <span class="at">y =</span> <span class="st">"Cases"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div><div class="column side" style="width:38%;">
-<ul>
-<li>Without <code>complete()</code>, weeks with no cases are simply <strong>missing</strong>, not zero</li>
-<li>The key (here <code>district</code>) must be spelled the same way in both tables</li>
-<li>Aggregated data skip step 7: start from step 8</li>
-</ul>
-</div></div>
 </section>
 <section id="this-morning" class="slide level2">
 <h2>This morning</h2>
 <div class="practical">
 <p><strong>Work through Exercise 3.1 with your own data (or a substitute line list)</strong></p>
 <p><strong>Aim:</strong> make at least one figure that tells a story about your data, one you could use to describe your public health question to colleagues</p>
+<p><strong>Every analysis will look different:</strong> the steps you need, and the figure you make, depend on your data and your question.</p>
 <ul>
 <li>Start from the template script in your course R project</li>
 <li>One script per analysis; document its purpose, author and date</li>
