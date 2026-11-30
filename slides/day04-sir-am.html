@@ -212,6 +212,47 @@
       margin-right: 0; 
     }
   </style>
+  <style>
+  /* ---- Styles used only in this deck (Day 4 morning) ---- */
+  .reveal .fd p { font-size: 0.78em; margin: 0; line-height: 1.4; }
+  .reveal section.fd .key { margin-top: 0.4em; }
+  .reveal section.foi .column > p, .reveal section.foi ul { font-size: 0.82em; }
+  .reveal section.foi .key { margin-top: 0; margin-bottom: 0.5em; font-size: 0.85em; }
+  .reveal section.nonlin ul { font-size: 0.85em; }
+  .reveal section.numsol .columns { align-items: center; }
+  .reveal section.numsol ul, .reveal section.numsol p, .reveal section.numsol ol { font-size: 0.85em; }
+  .reveal section.numsol ol { font-size: 0.8em; }
+  .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.2em; }
+  .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.5em 0.8em; }
+  .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.7em; margin: 0.15em 0; }
+  .reveal section.numsol .ex li { margin-bottom: 0.4em; }
+  .reveal section.numsol .ex ul { padding-left: 1.1em; }
+  .reveal section.numsol .ex-h { font-weight: 700; color: #1f3b57; }
+  .reveal section.numsol ol li { margin-bottom: 0.9em; }
+  .reveal section.numsol .pars { color: #666; font-size: 0.85em; }
+  .reveal section.numsol .eq { display: block; margin: 0.5em 0 0.2em 0.8em; font-size: 1.15em; }
+  .reveal section.numsol table { font-size: 0.68em; margin-top: 0.6em; }
+  .reveal section.numsol .key { font-size: 0.8em; margin-top: 0.6em; }
+  .reveal section.numsol .worked { font-size: 0.68em; background: #f4f6f8; border-radius: 6px; padding: 0.4em 0.7em; margin-top: 0.2em; line-height: 1.5; }
+  .reveal section.sir-code pre code { font-size: 1.25em !important; line-height: 1.35 !important; }
+  .reveal section.sir-code table { font-size: 0.68em; }
+  .reveal section.assume ol { font-size: 0.85em; }
+  .reveal section.eqs .columns { align-items: flex-start; }
+  .reveal section.eqs ul { margin-top: 0.9em; }
+  .reveal section.eqs ul { font-size: 0.9em; }
+  .reveal .out-caption { display: block; font-size: 0.55em; color: #555; margin-top: 0.3em; }
+  .reveal .times-note { font-size: 0.75em; margin-top: 0.6em; }
+
+  /* Wooclap */
+  .reveal .woo-text { padding-top: 0.3em; }
+  .reveal .woo-q { display: block; color: #1f3b57; font-weight: 700; font-size: 0.95em; line-height: 1.3; margin-bottom: 0.5em; }
+  .reveal .woo-list ol { font-size: 0.78em; }
+  .reveal .woo-list li { margin-bottom: 0.45em; }
+  .reveal section.woo h2 { font-size: 1.15em; }
+  .reveal .woo-join { text-align: center; font-size: 0.65em; color: #1f3b57; padding-top: 0.4em; }
+  .reveal .woo-join img { margin: 0 auto 0.3em auto; }
+  .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
+  </style>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -297,12 +338,14 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Describe the <strong>flows</strong> between compartments with <strong>rates</strong></li>
 </ul>
 
-<img data-src="../images/sir.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:80.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:85.0%"><ul>
 <li><strong>S</strong> susceptible · <strong>I</strong> infectious · <strong>R</strong> recovered (immune or removed)</li>
 </ul>
 </section>
-<section id="assumptions-of-the-sir-model" class="slide level2">
+<section id="assumptions-of-the-sir-model" class="slide level2 assume">
 <h2>Assumptions of the SIR model</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <ol type="1">
 <li><strong>Closed</strong> population: no births, deaths or migration</li>
 <li><strong>Homogeneous mixing</strong>: everyone can meet everyone</li>
@@ -311,52 +354,52 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Time infectious is <strong>exponentially distributed</strong>, mean <span class="math inline">\(1/\gamma\)</span></li>
 <li>Large numbers: chance is ignored (<strong>deterministic</strong>)</li>
 </ol>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 <div class="key">
-<p>Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.</p>
+<p>Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 1–4.</p>
 </div>
 </section>
-<section id="the-force-of-infection" class="slide level2">
+<section id="the-force-of-infection" class="slide level2 foi">
 <h2>The force of infection</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="key">
+<p><strong>Force of infection</strong> <span class="math inline">\(\lambda\)</span>: the <strong>per capita rate</strong> at which susceptibles are infected (per day), <span class="math inline">\(\;\lambda = \beta \, I/N\)</span></p>
+</div>
+<p><strong>Where does it come from?</strong></p>
 <p>A susceptible person:</p>
 <ul>
 <li>makes <span class="math inline">\(c\)</span> contacts per day</li>
 <li>a proportion <span class="math inline">\(I/N\)</span> of them are with infectious people</li>
-<li>each such contact transmits with probability <span class="math inline">\(p\)</span></li>
+<li>each such contact transmits with probability <span class="math inline">\(p\)</span> (sometimes denoted <span class="math inline">\(q\)</span>)</li>
 </ul>
 <p><span class="math display">\[
 \lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c\,p
 \]</span></p>
 <ul>
-<li><span class="math inline">\(\lambda\)</span>: <strong>per capita rate</strong> at which susceptibles are infected</li>
 <li>New infections per day (incidence): <span class="math inline">\(\lambda S = \beta S I / N\)</span></li>
-<li>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span>; the <strong>same</strong> <span class="math inline">\(\beta = c\,p\)</span> reappears here</li>
 </ul>
-</section>
-<section id="frequency--versus-density-dependent-transmission" class="slide level2">
-<h2>Frequency- versus density-dependent transmission</h2>
-<ul>
-<li>Above: the number of contacts per person does <strong>not</strong> depend on population size, which is <strong>frequency-dependent</strong> transmission, appropriate for most human infections</li>
-<li>Alternative: contacts <strong>increase</strong> with population density, and incidence is written <span class="math inline">\(\beta S I\)</span> (no <span class="math inline">\(/N\)</span>), which is <strong>density-dependent</strong> transmission, used for some animal infections and small, closed populations <span class="citation" data-cites="keeling2008">(<a href="#/references" role="doc-biblioref" onclick="">Keeling and Rohani 2008</a>)</span></li>
-</ul>
-<div class="key">
-<p>Which form is appropriate affects how <span class="math inline">\(\beta\)</span> scales when the population size changes; this is a modelling choice that should be stated explicitly, not merely a notational detail.</p>
+</div><div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
-</section>
-<section id="from-flows-to-equations" class="slide level2">
-<h2>From flows to equations</h2>
-<p>Each arrow appears twice: <strong>out</strong> of one compartment, <strong>into</strong> the next</p>
-<p><span class="math display">\[
-\begin{aligned}
-\frac{dS}{dt} &amp;= -\beta \frac{S I}{N} \\
-\frac{dI}{dt} &amp;= \beta \frac{S I}{N} - \gamma I \\
-\frac{dR}{dt} &amp;= \gamma I
-\end{aligned}
-\]</span></p>
-<ul>
-<li><span class="math inline">\(\frac{dS}{dt}\)</span>: change in <span class="math inline">\(S\)</span> per day</li>
-<li><span class="math inline">\(S + I + R = N\)</span> remains constant</li>
-<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong>; this is what produces a peak and a decline</li>
-</ul>
+</div>
+</div>
+</div></div>
 </section>
 <section id="interpretation-of-the-parameters" class="slide level2">
 <h2>Interpretation of the parameters</h2>
@@ -375,48 +418,254 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <td>per day</td>
 </tr>
 <tr class="even">
+<td><span class="math inline">\(\lambda = \beta I/N\)</span></td>
+<td>force of infection</td>
+<td>per day</td>
+</tr>
+<tr class="odd">
 <td><span class="math inline">\(\gamma\)</span></td>
 <td>recovery rate</td>
 <td>per day</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><span class="math inline">\(1/\gamma\)</span></td>
 <td>mean infectious period <span class="math inline">\(D\)</span></td>
 <td>days</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><span class="math inline">\(R_0 = \beta/\gamma = \beta D\)</span></td>
 <td>secondary infections per case</td>
 <td>-</td>
 </tr>
 </tbody>
 </table>
+<p>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span>; the <strong>same</strong> <span class="math inline">\(\beta = c\,p\)</span> reappears here (sometimes written <span class="math inline">\(\beta = c\,q\)</span>)</p>
+<p><span class="small"><span class="math inline">\(\beta\)</span> is also called the <em>transmission rate</em>, <em>transmission parameter</em>, <em>transmission coefficient</em> or <em>effective contact rate</em> in the literature.</span></p>
 <p><strong>Example</strong>: influenza in a boarding school, <span class="math inline">\(\beta \approx 1.7\)</span>/day, <span class="math inline">\(D \approx 2.2\)</span> days → <span class="math inline">\(R_0 \approx 3.8\)</span></p>
+</section>
+<section id="your-turn-wooclap" class="slide level2 woo">
+<h2>Your turn: Wooclap</h2>
+<div class="columns">
+<div class="column woo-text" style="width:66%;">
+<p><span class="woo-q">Two SIR models have the same transmission parameter, <span class="math inline">\(\beta\)</span>. Model A has <span class="math inline">\(\gamma = 0.2\)</span> recoveries per day; Model B has <span class="math inline">\(\gamma = 0.4\)</span> recoveries per day. What changes in Model B?</span></p>
+<div class="woo-list">
+<ol type="1">
+<li>The mean infectious period doubles and <span class="math inline">\(R_0\)</span> doubles.</li>
+<li>The mean infectious period halves, but <span class="math inline">\(R_0\)</span> stays the same.</li>
+<li>The mean infectious period halves and <span class="math inline">\(R_0\)</span> halves.</li>
+<li>The mean infectious period stays the same, but <span class="math inline">\(R_0\)</span> halves.</li>
+</ol>
+</div>
+</div><div class="column woo-join" style="width:34%;">
+<div class="cell" data-layout-align="center">
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXQAAAF0CAIAAAC8AVUEAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmVkNzIzMmU1LWVlNjYtNDhhMC05MTQ1LTI3NmFjMDQwMGI4MQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoes6mWMMZPmFAaWKZrnDFTAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6MTExYTZmYjktMmQxNi00YjFhLWFmNzktNWUxZjY5YWVmMGQwbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaGwmjYrFNpgy48K9PdAkqJIAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIFmFu+Nnx2Wb6wu2N+2RQnWfMPNjUkkCmzEoa2s947/UpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2jVKK1omYM4b2mudMn9uC0CAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggZxVjdMFRh9Ofidm2KIYxWlT+tKSs9CO02fn5vcFFEwNkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTplZDcyMzJlNS1lZTY2LTQ4YTAtOTE0NS0yNzZhYzA0MDBiODEvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDplMGNhNDllMS0zMGY2LTQxY2MtODI5NC1mZjlhODY2MGY1NDByY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWYW742fHZZvrC7Y37ZFCdZ8w82NSSQKbMShraz3jv9SiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIDkfyUI5VkPOXl1mRz8QsxxFCh0LyX/Qllc5fjC4XQvMomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIPp0bSYURAmvZWzoDo9koLd0gYCL7pG1tWQ5Dk7i4DV9dGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" style="width:220px;"></p>
+</div>
+<p><strong>app.wooclap.com/OZSLNTX</strong><br>or go to wooclap.com and enter <strong>OZSLNTX</strong></p>
+</div></div>
+<p><a href="https://app.wooclap.com/events/OZSLNTX" class="woo-results" target="_blank" data-preview-link="false">Show results in Wooclap ↗</a></p>
+</section>
+<section id="frequency--versus-density-dependent-transmission" class="slide level2 fd">
+<h2>Frequency- versus density-dependent transmission</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Contacts per person do <strong>not</strong> depend on population size<br>Incidence <span class="math inline">\(= \beta S I / N\)</span><br>Most human infections</p>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Contacts <strong>increase</strong> with population density<br>Incidence <span class="math inline">\(= \beta S I\)</span><br>Some animal infections; small, closed populations</p>
+</div></div>
+<div class="key">
+<p>Which form is appropriate affects how <span class="math inline">\(\beta\)</span> scales when the population size changes; this is a modelling choice that should be stated explicitly, not merely a notational detail.</p>
+</div>
 </section>
 <section id="exponentially-distributed-durations" class="slide level2">
 <h2>Exponentially distributed durations</h2>
 
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li>Leaving at constant rate <span class="math inline">\(\gamma\)</span> → 63% leave <strong>before</strong> the mean duration</li>
 <li>A memoryless assumption: real infectious periods are less variable (Day 5, Module 2)</li>
 </ul>
 </section>
-<section id="how-are-the-equations-solved" class="slide level2">
-<h2>How are the equations solved?</h2>
-<ul>
-<li>No formula for <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span>, unlike the discrete-time version on Day 3</li>
-<li><strong>Numerical solution</strong>: start from the initial state, advance in small time steps using the derivatives</li>
-</ul>
+<section id="your-turn-wooclap-1" class="slide level2 woo">
+<h2>Your turn: Wooclap</h2>
+<div class="columns">
+<div class="column woo-text" style="width:66%;">
+<p><span class="woo-q">You are using an SIR model to simulate an outbreak with a mean infectious period of 10 days. The outbreak starts with 100 initial infections. Approximately how many of these initial infections would we expect to have recovered after 10 days?</span></p>
+<div class="woo-list">
+<ol type="1">
+<li>All 100</li>
+<li>50</li>
+<li>It is impossible to calculate without running the model</li>
+<li>63</li>
+</ol>
+</div>
+</div><div class="column woo-join" style="width:34%;">
+<div class="cell" data-layout-align="center">
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXQAAAF0CAIAAAC8AVUEAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmVkNzIzMmU1LWVlNjYtNDhhMC05MTQ1LTI3NmFjMDQwMGI4MQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoes6mWMMZPmFAaWKZrnDFTAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6MTExYTZmYjktMmQxNi00YjFhLWFmNzktNWUxZjY5YWVmMGQwbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaGwmjYrFNpgy48K9PdAkqJIAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIFmFu+Nnx2Wb6wu2N+2RQnWfMPNjUkkCmzEoa2s947/UpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2jVKK1omYM4b2mudMn9uC0CAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggZxVjdMFRh9Ofidm2KIYxWlT+tKSs9CO02fn5vcFFEwNkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTplZDcyMzJlNS1lZTY2LTQ4YTAtOTE0NS0yNzZhYzA0MDBiODEvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDplMGNhNDllMS0zMGY2LTQxY2MtODI5NC1mZjlhODY2MGY1NDByY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWYW742fHZZvrC7Y37ZFCdZ8w82NSSQKbMShraz3jv9SiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIDkfyUI5VkPOXl1mRz8QsxxFCh0LyX/Qllc5fjC4XQvMomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIPp0bSYURAmvZWzoDo9koLd0gYCL7pG1tWQ5Dk7i4DV9dGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" style="width:220px;"></p>
+</div>
+<p><strong>app.wooclap.com/OZSLNTX</strong><br>or go to wooclap.com and enter <strong>OZSLNTX</strong></p>
+</div></div>
+<p><a href="https://app.wooclap.com/events/OZSLNTX" class="woo-results" target="_blank" data-preview-link="false">Show results in Wooclap ↗</a></p>
+</section>
+<section id="from-flows-to-equations" class="slide level2 nostretch eqs">
+<h2>From flows to equations</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Each arrow appears twice: <strong>out</strong> of one compartment, <strong>into</strong> the next</p>
+<div class="columns">
+<div class="column" style="width:50%;">
 <p><span class="math display">\[
-I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
+\begin{aligned}
+\frac{dS}{dt} &amp;= {\color{#D55E00}{-\,\beta \frac{S I}{N}}} \\
+\frac{dI}{dt} &amp;= {\color{#D55E00}{\beta \frac{S I}{N}}} \; {\color{#009E73}{-\,\gamma I}} \\
+\frac{dR}{dt} &amp;= {\color{#009E73}{\gamma I}}
+\end{aligned}
 \]</span></p>
+</div><div class="column" style="width:50%;">
+<ul>
+<li><span class="math inline">\(dS/dt\)</span>: change in <span class="math inline">\(S\)</span> per day</li>
+<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong>; this is what produces a peak and a decline</li>
+<li><span class="math inline">\(S + I + R = N\)</span> remains constant (closed population)</li>
+</ul>
+</div></div>
+</section>
+<section id="why-does-si-make-the-model-non-linear" class="slide level2 nonlin">
+<h2>Why does <span class="math inline">\(SI\)</span> make the model non-linear?</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>A new infection needs <strong>both</strong> an infectious and a susceptible person</li>
+<li>Early on, almost everyone is susceptible: more infectious people means proportionally more infections</li>
+<li>Later, susceptibles run out: more infectious people <strong>no longer</strong> means more infections</li>
+</ul>
+</div><div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="how-are-the-equations-solved-eulers-method" class="slide level2 numsol">
+<h2>How are the equations solved? Euler’s method</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p>The equations give the <strong>rate of change</strong> (<span class="math inline">\(dS/dt\)</span>, …), not <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> themselves, so we work them out <strong>step by step</strong>:</p>
+<ol type="1">
+<li><strong>Start</strong> at the initial values</li>
+<li>Use the equations to get the <strong>slope</strong>, e.g.&nbsp;<span class="math inline">\(dI/dt\)</span></li>
+<li><strong>Move forward</strong> one time step <span class="math inline">\(\Delta t\)</span> along that slope: <span class="eq"><span class="math inline">\(I(t + \Delta t) \approx I(t) + \Delta t \, \frac{dI}{dt}(t)\)</span></span></li>
+<li><strong>Repeat</strong> from the new point</li>
+</ol>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="ex-grid">
+<div class="ex">
+<p><span class="ex-h">Step 1: day 0 → 7</span> <span class="pars">(<span class="math inline">\(\beta\)</span> = 0.4, <span class="math inline">\(\gamma\)</span> = 0.2, <span class="math inline">\(N\)</span> = 1,000)</span></p>
+<ul>
+<li>Start: <span class="math inline">\(S = 999\)</span>, <span class="math inline">\(I = 1\)</span></li>
+<li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{999 \times 1}{1000} - 0.2 \times 1 \approx 0.2\)</span> per day</li>
+<li>Move forward: <span class="math inline">\(I(7) \approx 1 + 7 \times 0.2 = 2.4\)</span></li>
+</ul>
+</div>
+<div class="ex">
+<p><span class="ex-h">Step 2: day 7 → 14</span></p>
+<ul>
+<li>Start: <span class="math inline">\(S \approx 996.2\)</span>, <span class="math inline">\(I \approx 2.4\)</span></li>
+<li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{996.2 \times 2.4}{1000} - 0.2 \times 2.4 \approx 0.476\)</span> per day</li>
+<li>Move forward: <span class="math inline">\(I(14) \approx 2.4 + 7 \times 0.476 \approx 5.7\)</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-size-matters-eulers-method-vs.-ode" class="slide level2 numsol">
+<h2>Step size matters: Euler’s method vs.&nbsp;<code>ode()</code></h2>
+<div class="columns">
+<div class="column" style="width:48%;">
 <ul>
 <li>Smaller steps → more accurate, but slower</li>
-<li>R package <code>deSolve</code>: function <code>ode()</code> chooses the step size <strong>adaptively</strong></li>
+<li>As the steps get smaller, Euler’s method approaches the <strong>continuous-time</strong> solution (<strong>black line</strong>)</li>
+<li><code>ode()</code> (R package <code>deSolve</code>) computes it numerically with <strong>adaptive time steps</strong>: small where the curve changes quickly, larger where it is flat</li>
+<li>Other methods check the slope at <strong>several points within each step</strong>, so they follow the curve more closely; choose with <code>method =</code>:</li>
 </ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>method =</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"euler"</code></td>
+<td>Euler’s method: avoid</td>
+</tr>
+<tr class="even">
+<td><code>"lsoda"</code></td>
+<td>the <strong>default</strong>: adaptive, robust</td>
+</tr>
+<tr class="odd">
+<td><code>"rk4"</code>, <code>"ode45"</code>, <code>"radau"</code>, <code>"bdf"</code>, …</td>
+<td>other solvers: see <code>?ode</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="the-sir-model-in-r" class="slide level2">
+<section id="the-sir-model-in-r" class="slide level2 sir-code">
 <h2>The SIR model in R</h2>
+<div class="columns">
+<div class="column" style="width:63%;">
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-label="1"></a>sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
 <span id="cb1-2"><a href="" aria-label="2"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
@@ -427,31 +676,122 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <span id="cb1-7"><a href="" aria-label="7"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
 <span id="cb1-8"><a href="" aria-label="8"></a>  })</span>
 <span id="cb1-9"><a href="" aria-label="9"></a>}</span>
-<span id="cb1-10"><a href="" aria-label="10"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="at">times =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
-<span id="cb1-11"><a href="" aria-label="11"></a>           <span class="at">func =</span> sir_model, <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-10"><a href="" aria-label="10"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>),</span>
+<span id="cb1-11"><a href="" aria-label="11"></a>           <span class="at">times =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>, <span class="at">func =</span> sir_model,</span>
+<span id="cb1-12"><a href="" aria-label="12"></a>           <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>),</span>
+<span id="cb1-13"><a href="" aria-label="13"></a>           <span class="at">method =</span> <span class="st">"lsoda"</span>)  <span class="co"># default: can be left out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div><div class="column" style="width:37%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">time</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">I</th>
+<th style="text-align: right;">R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">999.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">998.6</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">998.0</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">997.4</td>
+<td style="text-align: right;">1.8</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">996.6</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">1.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">995.6</td>
+<td style="text-align: right;">2.7</td>
+<td style="text-align: right;">1.7</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><span class="out-caption">What <code>out</code> contains: one row per time point, one column per compartment</span></p>
+</div></div>
 <p>Four ingredients: <strong>equations</strong> (a function, exactly as on Day 3), <strong>initial state</strong>, <strong>times</strong>, <strong>parameters</strong></p>
+<p><span class="out-caption times-note"><code>times</code> sets when results are <strong>reported</strong>, not the step size: <code>ode()</code> chooses its own steps in between</span></p>
 </section>
-<section id="the-solution" class="slide level2">
+<section id="the-solution" class="slide level2 nostretch">
 <h2>The solution</h2>
-
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="math inline">\(R_0 = 2\)</span>, mean infectious period 5 days, <span class="math inline">\(N\)</span> = 1,000</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" style="width:68.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="math inline">\(R_0 = 2\)</span>, mean infectious period 5 days, <span class="math inline">\(N\)</span> = 1,000</p>
 </section>
 <section id="incidence-and-prevalence" class="slide level2">
 <h2>Incidence and prevalence</h2>
 
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span>: persons currently infectious</li>
 <li><strong>Incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: new infections per day, usually what surveillance reports (recall Day 2)</li>
+<li>Prevalence is higher because each person stays infectious for several days (5 on average), so cases accumulate</li>
 </ul>
+</section>
+<section id="your-turn-wooclap-2" class="slide level2 woo">
+<h2>Your turn: Wooclap</h2>
+<div class="columns">
+<div class="column woo-text" style="width:66%;">
+<p><span class="woo-q">Your surveillance data record the number of people who become infected each day. Which model quantity should you compare with these data, assuming all new infections are detected?</span></p>
+<div class="woo-list">
+<ol type="1">
+<li>The number currently infectious, <span class="math inline">\(I(t)\)</span></li>
+<li>The daily flow into the infectious compartment, <span class="math inline">\(\beta S I/N\)</span></li>
+<li>The cumulative number recovered, <span class="math inline">\(R(t)\)</span></li>
+<li>The daily flow out of the infectious compartment, <span class="math inline">\(\gamma I\)</span></li>
+</ol>
+</div>
+</div><div class="column woo-join" style="width:34%;">
+<div class="cell" data-layout-align="center">
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXQAAAF0CAIAAAC8AVUEAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmVkNzIzMmU1LWVlNjYtNDhhMC05MTQ1LTI3NmFjMDQwMGI4MQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoes6mWMMZPmFAaWKZrnDFTAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6MTExYTZmYjktMmQxNi00YjFhLWFmNzktNWUxZjY5YWVmMGQwbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaGwmjYrFNpgy48K9PdAkqJIAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIFmFu+Nnx2Wb6wu2N+2RQnWfMPNjUkkCmzEoa2s947/UpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2jVKK1omYM4b2mudMn9uC0CAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggZxVjdMFRh9Ofidm2KIYxWlT+tKSs9CO02fn5vcFFEwNkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTplZDcyMzJlNS1lZTY2LTQ4YTAtOTE0NS0yNzZhYzA0MDBiODEvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDplMGNhNDllMS0zMGY2LTQxY2MtODI5NC1mZjlhODY2MGY1NDByY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWYW742fHZZvrC7Y37ZFCdZ8w82NSSQKbMShraz3jv9SiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIDkfyUI5VkPOXl1mRz8QsxxFCh0LyX/Qllc5fjC4XQvMomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIPp0bSYURAmvZWzoDo9koLd0gYCL7pG1tWQ5Dk7i4DV9dGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEDm4TiLbvjAC2tAwng4Kvn0zcJFmlhEUKtS2FCOM+M8B8dn8QO31RHPnbWNhQf1Agu3pVqMeatPVAP1APVDt59mRk3tRAAACBhJREFUeF7t3d2tY2kVRVEu6kAIhEAIsQMhEDIxIgF6SbXnke0a4/nq+3Np6rxs1c/r9fobwLW/Xy8I8D/iAiTEBUiIC5AQFyAhLkBCXICEuAAJcQES4gIkxAVI/LGs+o9//mv5s6/0n3//+Zf3unqfZa8rT575aq/FJ77hJ1re2ZcLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyAhLkBimi1aLLMG7+Zq5uXq7u92nsVy5qv3WbzbeZ68+5XlDRe+XICEuAAJcQES4gIkxAVIiAuQEBcgIS5AQlyAhLgACXEBEmezRYurmYXFJ850PGl5n+X3WtZZLHtdWfa6utdiOc+VJ+/lywVIiAuQEBcgIS5AQlyAhLgACXEBEuICJMQFSIgLkBAXIPHobNG3upoNWeY+lr2Wv1n2Wv7mytVeV3fn1/lyARLiAiTEBUiIC5AQFyAhLkBCXICEuAAJcQES4gIkxAVImC16yDI7czUXs6zzbq7OvLwzz/DlAiTEBUiIC5AQFyAhLkBCXICEuAAJcQES4gIkxAVIiAuQeHS26Hee+1hmZ5b3uVrnScuZF9/6Psu9PpEvFyAhLkBCXICEuAAJcQES4gIkxAVIiAuQEBcgIS5AQlyAxNls0dX8yLda5keWN/zEdRbfeq/lN/1WvlyAhLgACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARI/r9crWfh38m7zI+82p/Nulvfh1/lyARLiAiTEBUiIC5AQFyAhLkBCXICEuAAJcQES4gIkxAVITP9v0TI78+S8xtV5lnWe9OQbXnm3My+/6fI3n+jqt1jeZ9nLlwuQEBcgIS5AQlyAhLgACXEBEuICJMQFSIgLkBAXICEuQOLR/7domVm4ssw+LJYzf+tei+XuyxteWc6zePLMn2h5Z18uQEJcgIS4AAlxARLiAiTEBUiIC5AQFyAhLkBCXICEuACJj/x/i64s8yPLDMXVOotlr8Vyryct57m6++ITz3Pl6p19uQAJcQES4gIkxAVIiAuQEBcgIS5AQlyAhLgACXEBEuICJB79f4uuLLMPy2zI4mqvZZ3Fcq9lryfXWSxnftLyPleu7r6c+cm9fLkACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiSm/7foypNzDYur81xZZkOuXN39ap13u/tyr6szX61z5eo8vlyAhLgACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLTbNGTcxZXnjzz1V5X61zNhjzp6u5Xlje8OvOyzpOW8yzv48sFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyDx83q9ThZe5hEWy8zC4uo8V67utfid7/5ult9i+bexrLO42mtZx5cLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyAhLkBi+n+L3s27zVlcWe61zHQsf3O117LO8jeL5V7f6uruV7/FwpcLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyAhLkBimi26mkdY5iOWva7WWfZaXJ3nytW9Fsvdn7TcfTnz1TqfaHmfhS8XICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyAhLkBCXIDEz+v1+suFr+YsrtZZvNteV67mPpb3WSznWfZa1nk3y72etLzh1ZmXvXy5AAlxARLiAiTEBUiIC5AQFyAhLkBCXICEuAAJcQES4gIkptmiT3Q1Q7FY5iyW8yzrfKJ3u/uT5/nEva7O7MsFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5AQFyDx6GzRMrNw5VvndJ60/F5X77zstbg6z5XlXk+eeTnPYjmzLxcgIS5AQlyAhLgACXEBEuICJMQFSIgLkBAXICEuQEJcgMQ0W3Q1j7BYZhauXN1rOfPVXp9oeZ8r3vnXLW+4/Ka+XICEuAAJcQES4gIkxAVIiAuQEBcgIS5AQlyAhLgACXEBEn8sqy5zBJ/o6l7LLMaV5czLeZZ1nrSc+UlPvs9y9yfPc8WXC5AQFyAhLkBCXICEuAAJcQES4gIkxAVIiAuQEBcgIS5AYpotWmYfvtXVTMfVOstvsey1rMP/t7zh8lsslr0WV+dZ+HIBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTEBUhMs0WLJ2cWrnzivMbiyXtd7bVY/o2923muLHe/crWXLxcgIS5AQlyAhLgACXEBEuICJMQFSIgLkBAXICEuQEJcgMTZbNHiW+c+lnst8xpX6yyWvZ60vM+T3u19lvMsb7iss1j28uUCJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTEBUiIC5B4dLboWy1zFleuZkMWy17L3Zd1lr95N1d3X9Z50tV5fLkACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTMFj3kanZmmftY9lrWWSx7LZbzXO31pOVeiyfvvuy13MuXC5AQFyAhLkBCXICEuAAJcQES4gIkxAVIiAuQEBcgIS5A4tHZomUe4Vtd3f1q7uNJy92fvNey12JZZ7n7lWWv5cxXfLkACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiTOZouenFl4N1d3X2ZDFst5lr3ebZ1vtbzzk5Z/GwtfLkBCXICEuAAJcQES4gIkxAVIiAuQEBcgIS5AQlyAhLgAiZ/X65UsDPzefLkACXEBEuICJMQFSIgLkBAXICEuQEJcgIS4AAlxARLiAiT+C5fOIB1ZdssFAAAAAElFTkSuQmCC" style="width:220px;"></p>
+</div>
+<p><strong>app.wooclap.com/OZSLNTX</strong><br>or go to wooclap.com and enter <strong>OZSLNTX</strong></p>
+</div></div>
+<p><a href="https://app.wooclap.com/events/OZSLNTX" class="woo-results" target="_blank" data-preview-link="false">Show results in Wooclap ↗</a></p>
 </section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
 <li>Compartments + flows + rates → system of differential equations</li>
-<li>Force of infection <span class="math inline">\(\lambda = \beta I/N\)</span> makes the model <strong>non-linear</strong></li>
-<li><span class="math inline">\(R_0 = \beta/\gamma\)</span>, exactly the quantity introduced on Day 1</li>
-<li>Equations are solved <strong>numerically</strong> with <code>ode()</code>, which needs a function, an initial state, times and parameters</li>
+<li><strong>Force of infection</strong> <span class="math inline">\(\lambda = \beta I/N\)</span>: the per capita rate at which susceptibles are infected (frequency-dependent)</li>
+<li>New infections <span class="math inline">\(\lambda S = \beta S I/N\)</span> contain the product <span class="math inline">\(SI\)</span>, which makes the model <strong>non-linear</strong></li>
+<li><span class="math inline">\(R_0 = \beta/\gamma = \beta D\)</span>, exactly the quantity introduced on Day 1</li>
+<li>Constant recovery rate → <strong>exponentially distributed</strong> infectious period: 63% recover before the mean</li>
+<li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span> ≠ <strong>incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: surveillance usually reports incidence</li>
+<li>The equations describe <strong>continuous time</strong>; <code>ode()</code> solves them numerically with adaptive steps</li>
 </ul>
 </section>
 <section id="practical-implementing-the-sir-model-in-r" class="slide level2 practical-slide">
@@ -479,6 +819,9 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-keeling2008" class="csl-entry" role="listitem">
 Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
+</div>
+<div id="ref-vynnycky2010" class="csl-entry" role="listitem">
+Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
 </div>
 </div>
 

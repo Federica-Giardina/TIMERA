@@ -2,12 +2,137 @@
 title: "The SIR model"
 subtitle: "Module 1 · Day 4 · Morning"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+# general SIR references, listed on the References slide without being cited on a slide
+nocite: |
+  @keeling2008, @vynnycky2010
+format:
+  revealjs:
+    # styles used only in this deck (kept in the header so they do not create an empty slide)
+    include-in-header:
+      text: |
+        <style>
+        /* ---- Styles used only in this deck (Day 4 morning) ---- */
+        .reveal .fd p { font-size: 0.78em; margin: 0; line-height: 1.4; }
+        .reveal section.fd .key { margin-top: 0.4em; }
+        .reveal section.foi .column > p, .reveal section.foi ul { font-size: 0.82em; }
+        .reveal section.foi .key { margin-top: 0; margin-bottom: 0.5em; font-size: 0.85em; }
+        .reveal section.nonlin ul { font-size: 0.85em; }
+        .reveal section.numsol .columns { align-items: center; }
+        .reveal section.numsol ul, .reveal section.numsol p, .reveal section.numsol ol { font-size: 0.85em; }
+        .reveal section.numsol ol { font-size: 0.8em; }
+        .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.2em; }
+        .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.5em 0.8em; }
+        .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.7em; margin: 0.15em 0; }
+        .reveal section.numsol .ex li { margin-bottom: 0.4em; }
+        .reveal section.numsol .ex ul { padding-left: 1.1em; }
+        .reveal section.numsol .ex-h { font-weight: 700; color: #1f3b57; }
+        .reveal section.numsol ol li { margin-bottom: 0.9em; }
+        .reveal section.numsol .pars { color: #666; font-size: 0.85em; }
+        .reveal section.numsol .eq { display: block; margin: 0.5em 0 0.2em 0.8em; font-size: 1.15em; }
+        .reveal section.numsol table { font-size: 0.68em; margin-top: 0.6em; }
+        .reveal section.numsol .key { font-size: 0.8em; margin-top: 0.6em; }
+        .reveal section.numsol .worked { font-size: 0.68em; background: #f4f6f8; border-radius: 6px; padding: 0.4em 0.7em; margin-top: 0.2em; line-height: 1.5; }
+        .reveal section.sir-code pre code { font-size: 1.25em !important; line-height: 1.35 !important; }
+        .reveal section.sir-code table { font-size: 0.68em; }
+        .reveal section.assume ol { font-size: 0.85em; }
+        .reveal section.eqs .columns { align-items: flex-start; }
+        .reveal section.eqs ul { margin-top: 0.9em; }
+        .reveal section.eqs ul { font-size: 0.9em; }
+        .reveal .out-caption { display: block; font-size: 0.55em; color: #555; margin-top: 0.3em; }
+        .reveal .times-note { font-size: 0.75em; margin-top: 0.6em; }
+
+        /* Wooclap */
+        .reveal .woo-text { padding-top: 0.3em; }
+        .reveal .woo-q { display: block; color: #1f3b57; font-weight: 700; font-size: 0.95em; line-height: 1.3; margin-bottom: 0.5em; }
+        .reveal .woo-list ol { font-size: 0.78em; }
+        .reveal .woo-list li { margin-bottom: 0.45em; }
+        .reveal section.woo h2 { font-size: 1.15em; }
+        .reveal .woo-join { text-align: center; font-size: 0.65em; color: #1f3b57; padding-top: 0.4em; }
+        .reveal .woo-join img { margin: 0 auto 0.3em auto; }
+        .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
+        </style>
 ---
 
 ```{r}
 #| include: false
 source("_setup.R")
 library(outbreaks)
+
+# ---- Helpers used only in this deck ------------------------------------------
+img64 <- function(path, style = "max-width:100%;") {
+  cat(sprintf('<img src="%s" style="%s">', knitr::image_uri(path), style))
+}
+col_S <- "#0072B2"; col_I <- "#D55E00"; col_R <- "#009E73"; navy <- "#1f3b57"
+fill_S <- "#DCEBF7"; fill_I <- "#FBE2D5"; fill_R <- "#D9F0E6"
+arr <- function(len = 0.25) arrow(length = unit(len, "cm"), type = "closed")
+# Arrow drawn as a line plus a filled triangle, so the head looks clean on every device
+arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, width = 0.07) {
+  d <- sqrt((xend - x)^2 + (yend - y)^2); ux <- (xend - x) / d; uy <- (yend - y) / d
+  bx <- xend - ux * len; by <- yend - uy * len
+  list(annotate("segment", x = x, y = y, xend = bx + ux * 0.02, yend = by + uy * 0.02,
+                colour = colour, linewidth = lw),
+       annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
+                y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
+}
+
+# S -> I -> R boxes (shared by the assumptions and equations slides)
+# Same style as the course book's SIR figure (images/sir.svg): rounded boxes, black italic letters
+dia_fill <- c("#dbe9f6", "#f8d3cf", "#d8eed8"); dia_line <- c("#4f7cac", "#c0504d", "#4d8f4d")
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+# Rounded rectangle as a polygon; rx, ry are the corner radii in x and y data units
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+sir_boxes <- function(y = 0, h = 0.45, w = 0.55, rx = 0.1, ry = 0.1, size = 9, names = TRUE, name_size = 3.6) {
+  out <- list()
+  for (k in 1:3) {
+    x <- c(1, 3, 5)[k]; r <- round_rect(x, y, w, h, rx, ry)
+    out <- c(out, list(
+      annotate("polygon", x = r$px, y = r$py, fill = dia_fill[k], colour = dia_line[k], linewidth = 0.9),
+      annotate("text", x = x, y = if (names) y + 0.33 * h else y, label = c("S", "I", "R")[k],
+               colour = dia_text, size = size, family = "serif", fontface = "italic")))
+    if (names) out <- c(out, list(
+      annotate("text", x = x, y = y - 0.45 * h, label = c("Susceptible", "Infectious", "Recovered")[k],
+               colour = "#555555", size = name_size)))
+  }
+  out
+}
+marker <- function(x, y, n) {
+  list(annotate("point", x = x, y = y, size = 8.5, colour = navy),
+       annotate("text", x = x, y = y, label = n, colour = "white", size = 4.6, fontface = "bold"))
+}
+
+# Contacts per person against population size
+contact_panel <- function(type) {
+  freq <- type == "frequency"
+  tibble(N = seq(0, 10, 0.1), y = if (freq) 5 else 0.6 + 0.85 * N) |>
+    ggplot(aes(N, y)) +
+    geom_line(linewidth = 1.8, colour = navy) +
+    scale_x_continuous(breaks = c(1.2, 8.8), labels = c("Village", "City")) +
+    scale_y_continuous(limits = c(0, 10)) +
+    labs(x = "Population size (or density)", y = "Contacts per person",
+         title = if (freq) "Frequency-dependent" else "Density-dependent") +
+    theme_classic(base_size = 16) +
+    theme(axis.text.y = element_blank(), axis.ticks = element_blank(),
+          plot.title = element_text(face = "bold", colour = navy, hjust = 0.5))
+}
+
+col_e7 <- "#CC79A7"   # Euler with 7-day steps (slides on numerical solution)
+# Euler's method for the SIR model (for the numerical-solution slide)
+euler_sir <- function(h, beta = 0.4, gamma = 0.2, N = 1000, tmax = 100) {
+  t <- seq(0, tmax, by = h); S <- I <- numeric(length(t)); S[1] <- N - 1; I[1] <- 1
+  for (k in seq_along(t)[-1]) {
+    inf <- beta * S[k - 1] * I[k - 1] / N
+    S[k] <- S[k - 1] - h * inf
+    I[k] <- I[k - 1] + h * (inf - gamma * I[k - 1])
+  }
+  tibble(time = t, I = I)
+}
 ```
 
 ## Programme of the day
@@ -47,105 +172,392 @@ By the end of this chapter, participants should be able to:
 - Divide the population into **compartments** by infection status
 - Describe the **flows** between compartments with **rates**
 
-![](../images/sir.svg){.diagram fig-align="center" width="80%"}
+```{r}
+#| fig-width: 10
+#| fig-height: 1.6
+#| fig-align: center
+#| out-width: "85%"
+ggplot() +
+  sir_boxes(h = 0.3, w = 0.55, rx = 0.08, ry = 0.1, size = 10, name_size = 5) +
+  arrow_poly(1.6, 0, 2.4, 0, colour = dia_arrow, lw = 1.3, len = 0.14, width = 0.06) +
+  arrow_poly(3.6, 0, 4.4, 0, colour = dia_arrow, lw = 1.3, len = 0.14, width = 0.06) +
+  annotate("text", x = 2, y = 0.16, label = "lambda == beta*I/N", parse = TRUE, size = 6.5,
+           colour = dia_text, family = "serif") +
+  annotate("text", x = 4, y = 0.16, label = "gamma", parse = TRUE, size = 7.5,
+           colour = dia_text, family = "serif") +
+  annotate("text", x = 2, y = -0.15, label = "force of infection", size = 4.6, colour = "#555555") +
+  annotate("text", x = 4, y = -0.15, label = "recovery rate", size = 4.6, colour = "#555555") +
+  coord_cartesian(xlim = c(0.4, 5.6), ylim = c(-0.36, 0.36)) +
+  theme_void()
+```
 
 - **S** susceptible · **I** infectious · **R** recovered (immune or removed)
 
-## Assumptions of the SIR model
+## Assumptions of the SIR model {.assume}
 
+:::: columns
+::: {.column width="50%"}
 1. **Closed** population: no births, deaths or migration
 2. **Homogeneous mixing**: everyone can meet everyone
 3. Infected individuals are **immediately infectious**
 4. Recovery gives **lifelong immunity**
 5. Time infectious is **exponentially distributed**, mean $1/\gamma$
 6. Large numbers: chance is ignored (**deterministic**)
-
-::: {.key}
-Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.
 :::
 
-## The force of infection
+::: {.column width="50%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 1.7
+ggplot() +
+  sir_boxes(h = 0.24, w = 0.5, rx = 0.09, ry = 0.06, size = 8, name_size = 3.2) +
+  arrow_poly(1.5, 0, 2.5, 0, colour = dia_arrow) +
+  arrow_poly(3.5, 0, 4.5, 0, colour = dia_arrow) +
+  annotate("text", x = 2, y = 0.3, label = "lambda == beta*I/N", parse = TRUE, size = 5.2,
+           colour = dia_text, family = "serif") +
+  annotate("text", x = 4, y = 0.3, label = "gamma", parse = TRUE, size = 6.5,
+           colour = dia_text, family = "serif") +
+  coord_cartesian(xlim = c(0.3, 5.7), ylim = c(-0.35, 0.42)) +
+  theme_void()
+```
+:::
+::::
+
+::: {.key}
+Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 1–4.
+:::
+
+## The force of infection {.foi}
+
+:::: columns
+::: {.column width="55%"}
+::: key
+**Force of infection** $\lambda$: the **per capita rate** at which susceptibles are infected (per day), $\;\lambda = \beta \, I/N$
+:::
+
+**Where does it come from?**
 
 A susceptible person:
 
 - makes $c$ contacts per day
 - a proportion $I/N$ of them are with infectious people
-- each such contact transmits with probability $p$
+- each such contact transmits with probability $p$ (sometimes denoted $q$)
 
 $$
 \lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c\,p
 $$
 
-- $\lambda$: **per capita rate** at which susceptibles are infected
 - New infections per day (incidence): $\lambda S = \beta S I / N$
-- Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here
-
-## Frequency- versus density-dependent transmission
-
-- Above: the number of contacts per person does **not** depend on population size, which is **frequency-dependent** transmission, appropriate for most human infections
-- Alternative: contacts **increase** with population density, and incidence is written $\beta S I$ (no $/N$), which is **density-dependent** transmission, used for some animal infections and small, closed populations [@keeling2008]
-
-::: key
-Which form is appropriate affects how $\beta$ scales when the population size changes; this is a modelling choice that should be stated explicitly, not merely a notational detail.
 :::
 
-## From flows to equations
-
-Each arrow appears twice: **out** of one compartment, **into** the next
-
-$$
-\begin{aligned}
-\frac{dS}{dt} &= -\beta \frac{S I}{N} \\
-\frac{dI}{dt} &= \beta \frac{S I}{N} - \gamma I \\
-\frac{dR}{dt} &= \gamma I
-\end{aligned}
-$$
-
-- $\frac{dS}{dt}$: change in $S$ per day
-- $S + I + R = N$ remains constant
-- The $SI$ product makes the system **non-linear**; this is what produces a peak and a decline
+::: {.column width="45%"}
+```{r}
+#| fig-width: 5
+#| fig-height: 5
+ang <- seq(90, 90 - 324, by = -36) * pi / 180
+contacts <- tibble(id = 1:10, x = cos(ang), y = sin(ang),
+                   type = c("inf", "sus", "sus", "inf", "sus", "sus", "sus", "inf", "sus", "sus"))
+tx <- 4   # the contact that transmits
+ggplot() +
+  geom_segment(data = contacts, aes(x = 0.14 * x, y = 0.14 * y, xend = 0.86 * x, yend = 0.86 * y),
+               colour = "grey75", linewidth = 0.8) +
+  arrow_poly(contacts$x[tx] * 0.86, contacts$y[tx] * 0.86, contacts$x[tx] * 0.17, contacts$y[tx] * 0.17,
+             col_I, lw = 2.2, len = 0.13, width = 0.065) +
+  geom_point(data = contacts, aes(x, y, fill = type), shape = 21, size = 11, colour = "white", stroke = 1.5) +
+  annotate("point", x = 0, y = 0, shape = 21, size = 14, fill = col_S, colour = "white", stroke = 1.5) +
+  scale_fill_manual(values = c(inf = col_I, sus = "grey80"), guide = "none") +
+  annotate("text", x = 0, y = -1.68, size = 5.2, colour = navy, lineheight = 0.95,
+           label = "c = 10 contacts today\nI/N = 3 of 10 are infectious (orange)\np: chance a contact with an infectious\nperson transmits (thick arrow)") +
+  coord_fixed(xlim = c(-1.25, 1.25), ylim = c(-2.15, 1.2)) +
+  theme_void()
+```
+:::
+::::
 
 ## Interpretation of the parameters
 
 | Parameter | Meaning | Unit |
 |---|---|---|
 | $\beta$ | effective contacts per infectious person per day | per day |
+| $\lambda = \beta I/N$ | force of infection | per day |
 | $\gamma$ | recovery rate | per day |
 | $1/\gamma$ | mean infectious period $D$ | days |
 | $R_0 = \beta/\gamma = \beta D$ | secondary infections per case | - |
 
+Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here (sometimes written $\beta = c\,q$)
+
+[$\beta$ is also called the *transmission rate*, *transmission parameter*, *transmission coefficient* or *effective contact rate* in the literature.]{.small}
+
 **Example**: influenza in a boarding school, $\beta \approx 1.7$/day, $D \approx 2.2$ days → $R_0 \approx 3.8$
+
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[Two SIR models have the same transmission parameter, $\beta$. Model A has $\gamma = 0.2$ recoveries per day; Model B has $\gamma = 0.4$ recoveries per day. What changes in Model B?]{.woo-q}
+
+::: woo-list
+1. The mean infectious period doubles and $R_0$ doubles.
+2. The mean infectious period halves, but $R_0$ stays the same.
+3. The mean infectious period halves and $R_0$ halves.
+4. The mean infectious period stays the same, but $R_0$ halves.
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day04-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## Frequency- versus density-dependent transmission {.fd}
+
+:::: columns
+::: {.column width="50%"}
+```{r}
+#| fig-width: 5.2
+#| fig-height: 2.4
+contact_panel("frequency")
+```
+
+Contacts per person do **not** depend on population size<br>Incidence $= \beta S I / N$<br>Most human infections
+:::
+
+::: {.column width="50%"}
+```{r}
+#| fig-width: 5.2
+#| fig-height: 2.4
+contact_panel("density")
+```
+
+Contacts **increase** with population density<br>Incidence $= \beta S I$<br>Some animal infections; small, closed populations
+:::
+::::
+
+::: key
+Which form is appropriate affects how $\beta$ scales when the population size changes; this is a modelling choice that should be stated explicitly, not merely a notational detail.
+:::
 
 ## Exponentially distributed durations
 
 ```{r}
 #| fig-height: 3.6
-tibble(day = seq(0, 25, 0.1)) |>
-  mutate(`Proportion still infectious` = exp(-day / 5)) |>
-  ggplot(aes(day, `Proportion still infectious`)) +
-  geom_line(linewidth = 1.3, colour = "#D55E00") +
+d <- tibble(day = seq(0, 25, 0.1)) |> mutate(still = exp(-day / 5))
+s5 <- exp(-1)
+ggplot(d, aes(day, still)) +
+  geom_line(linewidth = 1.3, colour = "#E8833A") +
   geom_vline(xintercept = 5, linetype = 2) +
-  annotate("text", x = 5.3, y = 0.9, label = "mean = 5 days", hjust = 0, size = 6) +
+  annotate("segment", x = 5.6, xend = 5.6, y = s5 + 0.01, yend = 0.99, linewidth = 1, colour = dia_line[3],
+           arrow = arrow(ends = "both", length = unit(0.15, "cm"))) +
+  annotate("segment", x = 5.6, xend = 5.6, y = 0.01, yend = s5 - 0.01, linewidth = 1, colour = "#E8833A",
+           arrow = arrow(ends = "both", length = unit(0.15, "cm"))) +
+  annotate("text", x = 6.1, y = (1 + s5) / 2, label = "63% have recovered by day 5", hjust = 0, size = 5.2,
+           colour = dia_line[3], fontface = "bold") +
+  annotate("text", x = 4.7, y = 0.16, label = "37% still infectious", hjust = 1, size = 5,
+           colour = "#E8833A", fontface = "bold") +
+  annotate("text", x = 4.7, y = 1.04, label = "mean = 5 days", hjust = 1, size = 5) +
   labs(x = "Days since becoming infectious", y = "Still infectious")
 ```
 
 - Leaving at constant rate $\gamma$ → 63% leave **before** the mean duration
 - A memoryless assumption: real infectious periods are less variable (Day 5, Module 2)
 
-## How are the equations solved?
+## Your turn: Wooclap {.woo}
 
-- No formula for $S(t)$, $I(t)$, $R(t)$, unlike the discrete-time version on Day 3
-- **Numerical solution**: start from the initial state, advance in small time steps using the derivatives
+:::: columns
+::: {.column .woo-text width="66%"}
+[You are using an SIR model to simulate an outbreak with a mean infectious period of 10 days. The outbreak starts with 100 initial infections. Approximately how many of these initial infections would we expect to have recovered after 10 days?]{.woo-q}
 
+::: woo-list
+1. All 100
+2. 50
+3. It is impossible to calculate without running the model
+4. 63
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day04-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## From flows to equations {.nostretch .eqs}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 1.5
+ggplot() +
+  sir_boxes(h = 0.42, w = 0.5, rx = 0.08, ry = 0.13, name_size = 4) +
+  arrow_poly(1.55, 0, 2.45, 0, col_I, lw = 1.8, len = 0.17, width = 0.09) +
+  arrow_poly(3.55, 0, 4.45, 0, col_R, lw = 1.8, len = 0.17, width = 0.09) +
+  annotate("text", x = 2, y = 0.3, label = "beta*S*I/N", parse = TRUE, size = 7.5, colour = col_I, family = "serif") +
+  annotate("text", x = 4, y = 0.3, label = "gamma*I", parse = TRUE, size = 7.5, colour = col_R, family = "serif") +
+  coord_cartesian(xlim = c(0.3, 5.7), ylim = c(-0.48, 0.5)) +
+  theme_void()
+```
+
+Each arrow appears twice: **out** of one compartment, **into** the next
+
+:::: columns
+::: {.column width="50%"}
 $$
-I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
+\begin{aligned}
+\frac{dS}{dt} &= {\color{#D55E00}{-\,\beta \frac{S I}{N}}} \\
+\frac{dI}{dt} &= {\color{#D55E00}{\beta \frac{S I}{N}}} \; {\color{#009E73}{-\,\gamma I}} \\
+\frac{dR}{dt} &= {\color{#009E73}{\gamma I}}
+\end{aligned}
 $$
+:::
 
+::: {.column width="50%"}
+- $dS/dt$: change in $S$ per day
+- The $SI$ product makes the system **non-linear**; this is what produces a peak and a decline
+- $S + I + R = N$ remains constant (closed population)
+:::
+::::
+
+## Why does $SI$ make the model non-linear? {.nonlin}
+
+:::: columns
+::: {.column width="40%"}
+- A new infection needs **both** an infectious and a susceptible person
+- Early on, almost everyone is susceptible: more infectious people means proportionally more infections
+- Later, susceptibles run out: more infectious people **no longer** means more infections
+:::
+
+::: {.column width="60%"}
+```{r}
+#| fig-width: 6.4
+#| fig-height: 4.3
+tibble(x = seq(0, 1, 0.01)) |>
+  mutate(linear = x, sir = x * (1 - x)) |>
+  ggplot(aes(x)) +
+  geom_line(aes(y = linear), linewidth = 1.3, linetype = "dashed", colour = "grey50") +
+  geom_line(aes(y = sir), linewidth = 1.8, colour = col_I) +
+  annotate("text", x = 0.5, y = 0.57, label = "If infections depended on I alone", hjust = 1, size = 4.6, colour = "grey35") +
+  annotate("text", x = 0.56, y = 0.31, hjust = 0, label = "SIR model: depends on S \u00d7 I", size = 4.8, colour = col_I, fontface = "bold") +
+  coord_cartesian(ylim = c(0, 0.6)) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Proportion of the population infectious", y = "New infections per day",
+       caption = "Illustrative only: the true peak depends on many factors,\na topic for this afternoon") +
+  theme_classic(base_size = 16) +
+  theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(),
+        plot.caption = element_text(colour = "grey40", size = 14, hjust = 0.5))
+```
+:::
+::::
+
+## How are the equations solved? Euler's method {.numsol}
+
+:::: columns
+::: {.column width="52%"}
+The equations give the **rate of change** ($dS/dt$, …), not $S(t)$, $I(t)$, $R(t)$ themselves, so we work them out **step by step**:
+
+1. **Start** at the initial values
+2. Use the equations to get the **slope**, e.g. $dI/dt$
+3. **Move forward** one time step $\Delta t$ along that slope:
+   <span class="eq">$I(t + \Delta t) \approx I(t) + \Delta t \, \frac{dI}{dt}(t)$</span>
+4. **Repeat** from the new point
+:::
+
+::: {.column width="48%"}
+```{r}
+#| fig-width: 5.6
+#| fig-height: 3.4
+h <- 7
+eu <- euler_sir(h, tmax = 21)
+truth <- ode(c(S = 999, I = 1, R = 0), seq(0, 21, 0.2), sir_model, c(beta = 0.4, gamma = 0.2)) |>
+  as.data.frame()
+ggplot() +
+  geom_line(data = truth, aes(time, I), colour = "grey20", linewidth = 1.4) +
+  geom_line(data = eu, aes(time, I), colour = col_e7, linewidth = 1) +
+  geom_point(data = eu, aes(time, I), colour = col_e7, size = 3) +
+  annotate("text", x = 20.5, y = max(truth$I), label = "continuous time", hjust = 1, colour = "grey20", size = 4.5) +
+  annotate("text", x = 21.5, y = -2, label = "Euler, steps of 7 days", hjust = 1, colour = col_e7, size = 4.5) +
+  annotate("text", x = 7, y = eu$I[2] + 4.5, label = "2.4", colour = col_e7, size = 5, fontface = "bold") +
+  annotate("text", x = 14, y = eu$I[3] + 4.5, label = "5.7", colour = col_e7, size = 5, fontface = "bold") +
+  annotate("segment", x = 0, xend = 7, y = -6, yend = -6, colour = navy, linewidth = 0.6,
+           arrow = arrow(ends = "both", length = unit(0.12, "cm"))) +
+  annotate("text", x = 3.5, y = -11, label = "Delta*t == 7~days", parse = TRUE, colour = navy, size = 4.5) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21)) +
+  labs(x = "Day", y = "Infectious, I(t)")
+```
+:::
+::::
+
+:::: {.ex-grid}
+::: ex
+[Step 1: day 0 → 7]{.ex-h} <span class="pars">($\beta$ = 0.4, $\gamma$ = 0.2, $N$ = 1,000)</span>
+
+- Start: $S = 999$, $I = 1$
+- Slope: $\frac{dI}{dt} = 0.4 \times \frac{999 \times 1}{1000} - 0.2 \times 1 \approx 0.2$ per day
+- Move forward: $I(7) \approx 1 + 7 \times 0.2 = 2.4$
+:::
+
+::: ex
+[Step 2: day 7 → 14]{.ex-h}
+
+- Start: $S \approx 996.2$, $I \approx 2.4$
+- Slope: $\frac{dI}{dt} = 0.4 \times \frac{996.2 \times 2.4}{1000} - 0.2 \times 2.4 \approx 0.476$ per day
+- Move forward: $I(14) \approx 2.4 + 7 \times 0.476 \approx 5.7$
+:::
+::::
+
+
+## Step size matters: Euler's method vs. `ode()` {.numsol}
+
+:::: columns
+::: {.column width="48%"}
 - Smaller steps → more accurate, but slower
-- R package `deSolve`: function `ode()` chooses the step size **adaptively**
+- As the steps get smaller, Euler's method approaches the **continuous-time** solution (**black line**)
+- `ode()` (R package `deSolve`) computes it numerically with **adaptive time steps**: small where the curve changes quickly, larger where it is flat
+- Other methods check the slope at **several points within each step**, so they follow the curve more closely; choose with `method =`:
 
-## The SIR model in R
+| `method =` | |
+|---|---|
+| `"euler"` | Euler's method: avoid |
+| `"lsoda"` | the **default**: adaptive, robust |
+| `"rk4"`, `"ode45"`, `"radau"`, `"bdf"`, … | other solvers: see `?ode` |
+:::
 
+::: {.column width="52%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 4.4
+exact <- ode(c(S = 999, I = 1, R = 0), seq(0, 100, 0.5), sir_model, c(beta = 0.4, gamma = 0.2)) |>
+  as.data.frame()
+steps <- bind_rows(euler_sir(7) |> mutate(h = "Euler, steps of 7 days"),
+                   euler_sir(1) |> mutate(h = "Euler, steps of 1 day"))
+ggplot() +
+  geom_line(data = exact, aes(time, I, colour = "Continuous time: ode()"), linewidth = 1.6) +
+  geom_line(data = steps, aes(time, I, colour = h), linewidth = 0.9) +
+  geom_point(data = steps, aes(time, I, colour = h), size = 2.2) +
+  scale_colour_manual(values = c("Continuous time: ode()" = "grey20", "Euler, steps of 1 day" = col_S,
+                                 "Euler, steps of 7 days" = col_e7),
+                      breaks = c("Continuous time: ode()", "Euler, steps of 1 day", "Euler, steps of 7 days")) +
+  labs(x = "Day", y = "Infectious, I(t)", colour = NULL) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+:::
+::::
+
+## The SIR model in R {.sir-code}
+
+:::: columns
+::: {.column width="63%"}
 ```{r}
 #| echo: true
 #| eval: false
@@ -158,15 +570,35 @@ sir_model <- function(time, state, parms) {
     list(c(dS, dI, dR))
   })
 }
-out <- ode(y = c(S = 999, I = 1, R = 0), times = 0:100,
-           func = sir_model, parms = c(beta = 0.4, gamma = 0.2))
+out <- ode(y = c(S = 999, I = 1, R = 0),
+           times = 0:100, func = sir_model,
+           parms = c(beta = 0.4, gamma = 0.2),
+           method = "lsoda")  # default: can be left out
 ```
+:::
+
+::: {.column width="37%"}
+```{r}
+out <- ode(c(S = 999, I = 1, R = 0), 0:100, sir_model, c(beta = 0.4, gamma = 0.2)) |>
+  as.data.frame()
+knitr::kable(head(round(out, 1), 6), align = "r")
+```
+
+[What `out` contains: one row per time point, one column per compartment]{.out-caption}
+:::
+::::
 
 Four ingredients: **equations** (a function, exactly as on Day 3), **initial state**, **times**, **parameters**
 
-## The solution
+[`times` sets when results are **reported**, not the step size: `ode()` chooses its own steps in between]{.out-caption .times-note}
+
+## The solution {.nostretch}
 
 ```{r}
+#| fig-width: 8
+#| fig-height: 4.2
+#| out-width: "68%"
+#| fig-align: center
 sir_model <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
     N  <- S + I + R
@@ -183,7 +615,7 @@ out |>
   mutate(name = factor(name, c("S", "I", "R"), c("Susceptible", "Infectious", "Recovered"))) |>
   ggplot(aes(time, value, colour = name)) +
   geom_line(linewidth = 1.3) +
-  scale_colour_manual(values = c("#0072B2", "#D55E00", "#009E73")) +
+  scale_colour_manual(values = c(col_S, col_I, col_R)) +
   labs(x = "Day", y = "Persons", colour = NULL)
 ```
 
@@ -192,23 +624,54 @@ $R_0 = 2$, mean infectious period 5 days, $N$ = 1,000
 ## Incidence and prevalence
 
 ```{r}
-#| fig-height: 4
+#| fig-height: 3.1
 tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
   pivot_longer(-time) |>
   ggplot(aes(time, value, colour = name)) +
   geom_line(linewidth = 1.3) +
+  scale_colour_manual(values = c(Incidence = "#F4A259", Prevalence = "#B34700")) +
   labs(x = "Day", y = "Persons", colour = NULL)
 ```
 
 - **Prevalence** $I(t)$: persons currently infectious
 - **Incidence** $\beta S I/N$: new infections per day, usually what surveillance reports (recall Day 2)
+- Prevalence is higher because each person stays infectious for several days (5 on average), so cases accumulate
+
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[Your surveillance data record the number of people who become infected each day. Which model quantity should you compare with these data, assuming all new infections are detected?]{.woo-q}
+
+::: woo-list
+1. The number currently infectious, $I(t)$
+2. The daily flow into the infectious compartment, $\beta S I/N$
+3. The cumulative number recovered, $R(t)$
+4. The daily flow out of the infectious compartment, $\gamma I$
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day04-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
 
 ## Summary
 
 - Compartments + flows + rates → system of differential equations
-- Force of infection $\lambda = \beta I/N$ makes the model **non-linear**
-- $R_0 = \beta/\gamma$, exactly the quantity introduced on Day 1
-- Equations are solved **numerically** with `ode()`, which needs a function, an initial state, times and parameters
+- **Force of infection** $\lambda = \beta I/N$: the per capita rate at which susceptibles are infected (frequency-dependent)
+- New infections $\lambda S = \beta S I/N$ contain the product $SI$, which makes the model **non-linear**
+- $R_0 = \beta/\gamma = \beta D$, exactly the quantity introduced on Day 1
+- Constant recovery rate → **exponentially distributed** infectious period: 63% recover before the mean
+- **Prevalence** $I(t)$ ≠ **incidence** $\beta S I/N$: surveillance usually reports incidence
+- The equations describe **continuous time**; `ode()` solves them numerically with adaptive steps
 
 ## Practical: implementing the SIR model in R {.practical-slide}
 
