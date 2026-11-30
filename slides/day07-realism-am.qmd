@@ -23,14 +23,10 @@ Course book: Chapter "Vector-borne and environmental transmission"
 
 ## Learning objectives
 
-By the end of this chapter, participants should be able to:
+By the end of this lecture, participants should be able to:
 
 1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
-2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
-3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
-4. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
-
-[This morning covers objectives 1 and the vector-borne half of objective 3; the rest is this afternoon.]{.small}
+2. Implement and compare interventions in a vector-borne disease model.
 
 # Lecture 1 - Vector-borne diseases
 

@@ -30,17 +30,13 @@ Course book: Chapter "Linking models to data; age-structured and seasonal models
 
 ## Learning objectives
 
-By the end of this chapter, participants should be able to:
+By the end of this lecture, participants should be able to:
 
 1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
 2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
 3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
 4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
 5. Recognise the principal sources of bias in fitting models to surveillance data.
-6. Explain how a social contact matrix determines the force of infection in an age-structured model, implement such a model for an African country, and calculate $R_0$ with the next-generation matrix.
-7. Incorporate seasonal variation in transmission.
-
-[This morning covers objectives 1–5; objectives 6–7 are this afternoon.]{.small}
 
 # Lecture 1 - Data, likelihood, identifiability and growth rates
 

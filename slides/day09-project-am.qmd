@@ -147,16 +147,10 @@ Course book: Chapter "Designing a modelling project"
 
 ## Learning objectives
 
-By the end of this chapter, participants should be able to:
+By the end of this lecture, participants should be able to:
 
 1. Formulate a policy-relevant question that can be addressed with a model.
 2. Select a model structure appropriate to the question, the disease and the available data.
-3. Identify data sources and parameter values, and document them in a parameter table.
-4. Implement and verify a first version of the model in R.
-5. Present a project proposal concisely and provide structured feedback on the proposals of others.
-6. Describe the roles of the primary modelling mentor and the secondary programme/policy mentor during the project.
-
-[This morning covers objectives 1–2; objectives 3–6 are this afternoon.]{.small}
 
 # Lecture 1 - The question and the model structure
 
