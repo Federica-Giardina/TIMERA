@@ -40,6 +40,30 @@ format:
         .reveal .woo-join { text-align: center; font-size: 0.65em; color: #1f3b57; padding-top: 0.4em; }
         .reveal .woo-join img { margin: 0 auto 0.3em auto; }
         .reveal .woo-results { position: absolute; right: 0; bottom: 1.6em; font-size: 0.5em; }
+        .reveal section.wane-eq .math.display { font-size: 0.95em; margin: 0.4em 0; }
+        .reveal section.wane-eq .key { font-size: 0.85em; margin-top: 0.4em; }
+        .reveal section.camp .math.display { font-size: 0.85em; margin: 0.2em 0; }
+        .reveal section.camp ul { font-size: 0.85em; margin-top: 0.3em; }
+        .reveal section.camp li { margin-bottom: 0.1em; }
+        .reveal section.strat2 .strat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; margin: 0.8em 0 1.2em; }
+        .reveal section.strat2 .strat { background: #eaf3fb; border-radius: 8px; padding: 0.7em 0.8em; font-size: 0.72em; text-align: center; display: flex; flex-direction: column; }
+        .reveal section.strat2 .strat > p:last-child { margin-top: auto; }
+        .reveal section.strat2 .strat-group p { margin: 0; }
+        .reveal section.strat2 .strat-group { display: block; text-align: center; font-weight: 700; color: white; background: #1f3b57; border-radius: 6px; padding: 0.2em 0; font-size: 0.8em; }
+        .reveal section.strat2 .g1 { grid-column: 1; }
+        .reveal section.strat2 .g2 { grid-column: 2 / span 3; }
+        .reveal section.strat2 .strat p { margin: 0.3em 0; }
+        .reveal section.strat2 .strat-h { display: block; font-weight: 700; color: #1f3b57; font-size: 1.15em; min-height: 2.6em; }
+        .reveal section.strat2 table { width: 100%; font-size: 0.78em; margin: 0.4em 0 0.9em; }
+        .reveal section.strat2 td { vertical-align: middle; padding: 0.35em 0.6em; }
+        .reveal section.strat2 .strat-arrow { display: inline-block; padding: 0.15em 0.7em; border-radius: 6px; font-weight: 700; font-size: 1.15em; color: white; }
+        .reveal section.strat2 .birth { background: #6b6b6b; }
+        .reveal section.strat2 .sv { background: #1DB954; }
+        .reveal section.gap ul { font-size: 0.85em; margin-top: 0.3em; }
+        .reveal section.gap li { margin-bottom: 0.7em; }
+        .reveal section.gap .columns { display: flex; align-items: flex-start; }
+        .reveal section.gap .column:first-child { padding-top: 1.6em; }
+        .reveal section.gap .key { margin-bottom: 0.2em; }
         </style>
 ---
 
@@ -68,6 +92,25 @@ box <- function(x, y, label, fill, col, w = 0.5, h = 0.36) {
   list(annotate("rect", xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h,
                 fill = fill, colour = col, linewidth = 1.2),
        annotate("text", x = x, y = y, label = label, colour = col, size = 8, fontface = "bold"))
+}
+# Compartment diagrams in the course book's style (images/sir.svg): rounded boxes, black italic letters
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+wane_hl <- "#1AA7EC"   # waning arrow and its terms
+camp_hl <- "#1DB954"   # campaign arrow and its terms
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
+rbox <- function(x, y, letter, name, fill, line, w = 0.5, h = 0.32, rx = 0.08, ry = 0.08) {
+  r <- round_rect(x, y, w, h, rx, ry)
+  list(annotate("polygon", x = r$px, y = r$py, fill = fill, colour = line, linewidth = 0.9),
+       annotate("text", x = x, y = y + 0.1, label = letter, colour = dia_text, size = 8,
+                family = "serif", fontface = "italic"),
+       annotate("text", x = x, y = y - 0.15, label = name, colour = "#555555", size = 3.6))
 }
 sir_demog <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
@@ -132,31 +175,6 @@ By the end of this chapter, participants should be able to:
 - Relevant for RSV, seasonal coronaviruses, cholera, malaria (clinical immunity)
 - Unlike the SIR model's assumption of **lifelong** immunity (Day 4): another of its assumptions now relaxed
 
-## Your turn: Wooclap {.woo}
-
-:::: columns
-::: {.column .woo-text width="66%"}
-[Immunity after infection lasts an average of 2 years for Disease A and 10 years for Disease B. Assuming everything else is the same, which would you expect to have higher endemic persistence?]{.woo-q}
-
-::: woo-list
-1. Disease A, because recovered people become susceptible again sooner.
-2. Disease B, because longer immunity allows more susceptible people to accumulate.
-3. Both equally, because immunity does not affect endemicity.
-:::
-:::
-
-::: {.column .woo-join width="34%"}
-```{r}
-#| output: asis
-img64("day05-figures/wooclap-qr.png", "width:220px;")
-```
-
-**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
-:::
-::::
-
-[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
-
 ## Effect of waning immunity
 
 ```{r}
@@ -189,32 +207,6 @@ Shorter immunity → **higher**, more **persistent** endemic prevalence; no birt
 img64("day05-figures/sir_vacc_overview.svg", "width:72%; display:block; margin:0 auto;")
 ```
 
-## Your turn: Wooclap {.woo}
-
-:::: columns
-::: {.column .woo-text width="66%"}
-[A vaccination programme is introduced. Assuming contact patterns and the pathogen's characteristics remain unchanged, what happens to $R_0$ and the effective reproduction number, $R_t$?]{.woo-q}
-
-::: woo-list
-1. Both decrease because fewer people are susceptible.
-2. $R_0$ decreases, but $R_t$ remains unchanged.
-3. $R_0$ remains unchanged, but $R_t$ decreases as successful vaccination reduces susceptibility.
-4. Neither changes because vaccination does not change the pathogen.
-:::
-:::
-
-::: {.column .woo-join width="34%"}
-```{r}
-#| output: asis
-img64("day05-figures/wooclap-qr.png", "width:220px;")
-```
-
-**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
-:::
-::::
-
-[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
-
 ## Routine vaccination: equations {.vacc-eq}
 
 :::: columns
@@ -245,6 +237,74 @@ $$
 
 [The effective vaccine coverage $v$ must exceed the herd immunity threshold $p_c = 1 - 1/R_0$ from Day 4 (measles: 93%).]{.link-line}
 
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[A new vaccine is introduced through **routine vaccination of newborns**. It protects for about 5 years on average, not for life. How would you include this in the model?]{.woo-q}
+
+::: woo-list
+1. Keep the model as it is: vaccinated newborns flow into V and remain there
+2. Add a flow from V back to S
+3. Add a flow from V to R
+4. Add a flow out of V, in the same way as deaths
+5. Lower the vaccine coverage $v$ instead
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day05-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## Adding waning vaccine immunity {.wane-eq}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 2.7
+#| fig-align: center
+#| out-width: "76%"
+wane_col <- wane_hl
+ggplot() +
+  rbox(1, 1, "S", "Susceptible", "#dbe9f6", "#4f7cac") +
+  rbox(3, 1, "I", "Infectious", "#f8d3cf", "#c0504d") +
+  rbox(5, 1, "R", "Recovered", "#d8eed8", "#4d8f4d") +
+  rbox(1, -0.45, "V", "Vaccinated", "#d8eed8", "#4d8f4d") +
+  arrow_poly(-0.6, 1, 0.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(-0.6, -0.45, 0.48, -0.45, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1.52, 1, 2.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(3.52, 1, 4.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1, -0.11, 1, 0.66, colour = wane_col, lw = 1.8, len = 0.13, width = 0.09) +
+  annotate("text", x = -0.05, y = 1.18, label = "(1-v)*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = -0.05, y = -0.27, label = "v*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 2, y = 1.18, label = "beta*S*I/N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 4, y = 1.18, label = "gamma*I", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 1.12, y = 0.28, label = "omega*V", parse = TRUE, size = 6, colour = wane_col,
+           family = "serif", hjust = 0) +
+  annotate("text", x = 1.75, y = 0.28, label = "waning vaccine immunity", size = 4.2, colour = wane_col, hjust = 0) +
+  annotate("text", x = 5.6, y = -0.45, label = "Deaths (rate μ)\nnot shown", size = 3.6,
+           colour = "#777777", hjust = 1, lineheight = 0.95) +
+  coord_cartesian(xlim = c(-0.7, 5.6), ylim = c(-0.8, 1.35)) +
+  theme_void()
+```
+
+$$
+\frac{dS}{dt} = (1 - v)\,\mu N - \beta \frac{S I}{N} \; \boxed{\color{#1AA7EC}{+\,\omega V}}
+\qquad\qquad
+\frac{dV}{dt} = v \mu N \; \boxed{\color{#1AA7EC}{-\,\omega V}}
+$$
+
+::: key
+Every new arrow appears **twice** in the equations: **out** of $V$ ($-\omega V$) and **into** $S$ ($+\omega V$).<br>Mean duration of protection: $1/\omega$.
+:::
+
 ## The honeymoon period {.nostretch}
 
 ```{r}
@@ -272,17 +332,56 @@ ggplot(hm, aes(year, pmax(I, 0.1), colour = coverage)) +
 
 [Measles, $R_0$ = 15, vaccination from year 20. Below the herd immunity threshold (93% effective coverage), unvaccinated children accumulate until there are enough susceptibles for transmission to resume.]{.honey-caption}
 
-## The immunity gap
-
-- After introduction of vaccination: **years with very few cases**
-- Unvaccinated susceptibles accumulate → **immunity gap**
-- If coverage < critical level: transmission **resumes**, often with outbreaks in older children
+## The immunity gap {.gap}
 
 ::: {.key}
 A period without cases does not mean the disease is under control.
 :::
 
+:::: columns
+::: {.column width="46%"}
+- After introduction of vaccination: **years with very few cases**
+- Unvaccinated susceptibles accumulate → **immunity gap**
+- If coverage < critical level: transmission **resumes**, often with outbreaks in **older children**
 - Models estimate the size of the gap and the timing of the next outbreak → **catch-up campaigns**
+:::
+
+::: {.column width="54%"}
+```{r}
+#| fig-width: 6
+#| fig-height: 4.4
+tt <- seq(0, 10, 0.02)
+t_out <- 6.6                                    # outbreak when susceptibles pass the threshold
+grow <- function(t) 1 - 0.32 * (1 - exp(-3 * (t - 1))) + 0.075 * (t - 1)
+sus <- ifelse(tt < 1, 1, grow(tt))
+peak <- grow(t_out)
+sus[tt >= t_out] <- 0.95 + (peak - 0.95) * exp(-1.6 * (tt[tt >= t_out] - t_out))
+cases <- ifelse(tt < 1, 0.55, 0.03 + 0.52 * exp(-4 * (tt - 1)))
+cases <- cases + 1.1 * exp(-((tt - (t_out + 0.4)) / 0.45)^2)
+d <- bind_rows(tibble(t = tt, y = sus, what = "Susceptibles"),
+               tibble(t = tt, y = cases, what = "New cases")) |>
+  mutate(what = factor(what, c("New cases", "Susceptibles")))
+ggplot(d, aes(t, y)) +
+  annotate("rect", xmin = 1, xmax = t_out, ymin = -Inf, ymax = Inf, fill = "grey88") +
+  geom_vline(xintercept = 1, linetype = 3, colour = "grey40") +
+  geom_hline(data = tibble(what = factor("Susceptibles", levels(d$what)), y = 1), aes(yintercept = y),
+             linetype = 2, colour = "grey30") +
+  geom_line(aes(colour = what), linewidth = 1.3) +
+  geom_text(data = tibble(what = factor(c("New cases", "Susceptibles", "Susceptibles", "New cases"), levels(d$what)),
+                          t = c(3.8, 5.0, 8.2, 1.15), y = c(0.3, 0.8, 1.04, 0.85),
+                          lab = c("honeymoon:\nvery few cases", "immunity gap builds up", "threshold", "vaccination\nstarts")),
+            aes(label = lab), size = 4, colour = "grey25", hjust = c(0.5, 0.5, 0, 0), lineheight = 0.9) +
+  geom_text(data = tibble(what = factor("New cases", levels(d$what)), t = t_out + 1.0, y = 1.0, lab = "outbreak"),
+            aes(label = lab), size = 4.2, colour = "#c0504d", hjust = 0) +
+  scale_x_continuous(expand = expansion(mult = c(0.01, 0.02))) +
+  scale_colour_manual(values = c("New cases" = "#c0504d", "Susceptibles" = "#4f7cac"), guide = "none") +
+  facet_wrap(~ what, ncol = 1, scales = "free_y") +
+  labs(x = "Time", y = NULL) +
+  theme(axis.text = element_blank(), panel.grid = element_blank(),
+        strip.text = element_text(size = 14, face = "bold", colour = "#1f3b57"))
+```
+:::
+::::
 
 ## The shift in the age at infection {.agesh}
 
@@ -299,12 +398,12 @@ $$
 [With effective coverage $v$]{.lbl}
 
 $$
-A_v \approx \frac{L}{R_0 \, {\color{#4d8f4d}{(1 - v)}} - 1}
+A_v \approx \frac{L}{R_0 \, {\color{#00A651}{(1 - v)}} - 1}
 $$
 :::
 ::::
 
-Vaccination acts like a reduction in the **effective** $R_0$: $\; R_0 \to R_0\,{\color{#4d8f4d}{(1 - v)}}$
+Vaccination acts like a reduction in the **effective** $R_0$: $\; R_0 \to R_0\,{\color{#00A651}{(1 - v)}}$
 
 $L$ = life expectancy (here 60 years)
 
@@ -313,32 +412,6 @@ $L$ = life expectancy (here 60 years)
 | 0% | 12 years | 4 years |
 | 50% | 30 years | 9 years |
 | 70% | 75 years | 17 years |
-
-## Your turn: Wooclap {.woo}
-
-:::: columns
-::: {.column .woo-text width="66%"}
-[A country introduces routine rubella vaccination of infants but only reaches about 50% effective coverage. Compared with before vaccination, what would you expect to happen to the number of babies born with congenital rubella syndrome?]{.woo-q}
-
-::: woo-list
-1. It decreases
-2. It stays about the same
-3. It could increase
-4. It falls to zero
-:::
-:::
-
-::: {.column .woo-join width="34%"}
-```{r}
-#| output: asis
-img64("day05-figures/wooclap-qr.png", "width:220px;")
-```
-
-**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
-:::
-::::
-
-[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
 
 ## Rubella and congenital rubella syndrome {.rubella}
 
@@ -376,24 +449,82 @@ tibble(v = seq(0, 0.78, 0.005)) |>
 A vaccination programme can make a rare but severe outcome more common, even while reducing overall infections; the age shift, not only the total, should always be examined.
 :::
 
-## Vaccination strategies {.strategies}
+## Your turn: Wooclap {.woo}
 
 :::: columns
-::: {.column width="55%"}
-- **Routine** immunisation: continuous protection of birth cohorts (modelled above)
-- **Campaigns** (supplementary immunisation activities): immunise many susceptibles at once
-  - catch-up after the honeymoon period
-  - outbreak response (Module 2)
-- Timing of campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015]
+::: {.column .woo-text width="66%"}
+[A country runs a **catch-up campaign** that vaccinates susceptible children who missed routine vaccination. How would you include this in the model?]{.woo-q}
+
+::: woo-list
+1. Increase the proportion of newborns vaccinated, $v$
+2. Add a flow from I to V
+3. Add a flow from S to V
+4. Add new people directly into V, in the same way as births
+:::
 :::
 
-::: {.column width="45%"}
+::: {.column .woo-join width="34%"}
 ```{r}
 #| output: asis
-img64("day05-figures/vacc_strategies.svg", "width:100%;")
+img64("day05-figures/wooclap-qr.png", "width:220px;")
 ```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
 :::
 ::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## Vaccinating after birth: campaigns {.camp}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 2.3
+#| fig-align: center
+#| out-width: "66%"
+ggplot() +
+  rbox(1, 1, "S", "Susceptible", "#dbe9f6", "#4f7cac") +
+  rbox(3, 1, "I", "Infectious", "#f8d3cf", "#c0504d") +
+  rbox(5, 1, "R", "Recovered", "#d8eed8", "#4d8f4d") +
+  rbox(1, -0.45, "V", "Vaccinated", "#d8eed8", "#4d8f4d") +
+  arrow_poly(-0.6, 1, 0.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1.52, 1, 2.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(3.52, 1, 4.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1, 0.66, 1, -0.11, colour = camp_hl, lw = 1.8, len = 0.13, width = 0.09) +
+  annotate("text", x = -0.05, y = 1.18, label = "mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 2, y = 1.18, label = "beta*S*I/N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 4, y = 1.18, label = "gamma*I", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 1.12, y = 0.28, label = "nu(t)*S", parse = TRUE, size = 6, colour = camp_hl,
+           family = "serif", hjust = 0) +
+  annotate("text", x = 1.85, y = 0.28, label = "vaccination of susceptibles", size = 4.2, colour = camp_hl, hjust = 0) +
+  annotate("text", x = 5.6, y = -0.45, label = "Deaths (rate μ)\nnot shown", size = 3.6,
+           colour = "#777777", hjust = 1, lineheight = 0.95) +
+  coord_cartesian(xlim = c(-0.7, 5.6), ylim = c(-0.8, 1.35)) +
+  theme_void()
+```
+
+$$
+\frac{dS}{dt} = \mu N - \beta \frac{S I}{N} \; \boxed{\color{#1DB954}{-\,\nu(t)\, S}}
+\qquad\qquad
+\frac{dV}{dt} = \boxed{\color{#1DB954}{+\,\nu(t)\, S}}
+$$
+
+- A **proportion of susceptibles** moves from S to V
+- For a campaign, $\nu(t)$ is non-zero only while the campaign runs
+
+## Vaccination strategies {.strat2}
+
+| Strategy | Example | In the model |
+|-----------|----------------------|--------|
+| **Routine, at birth** | BCG, hepatitis B birth dose, oral polio at birth | Births → V |
+| **Routine, at a later age** | measles (first dose) or MenAfriVac at 9 months | S → V |
+| **Catch-up campaign** | measles follow-up campaigns for under-5s every few years; MenAfriVac catch-up of 1–4-year-olds | S → V |
+| **Outbreak response** | reactive measles or cholera vaccination; Ebola ring vaccination (Module 2) | S → V |
+
+::: key
+Timing campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015].
+:::
+
 
 ## How can the impact of MenAfriVac be sustained after the mass campaigns? {.case-slide .nostretch}
 
@@ -444,7 +575,6 @@ tibble(strategy = c("No vaccination", "Mass campaign only",
 - Vaccination below the critical coverage → honeymoon period, then resurgence
 - Vaccination increases the age at infection, which matters when severity depends on age (rubella/CRS)
 - Models help plan **routine** schedules and **catch-up campaigns**
-- Together with this morning's reservoir and seasonality extensions, these are the building blocks reused throughout Days 6–7
 
 ## Practical: vaccination programmes and age shifts {.practical-slide}
 
