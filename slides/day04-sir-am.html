@@ -220,7 +220,20 @@
   .reveal section.foi .key { margin-top: 0; margin-bottom: 0.5em; font-size: 0.85em; }
   .reveal section.nonlin ul { font-size: 0.85em; }
   .reveal section.numsol .columns { align-items: center; }
-  .reveal section.numsol ul, .reveal section.numsol p { font-size: 0.85em; }
+  .reveal section.numsol ul, .reveal section.numsol p, .reveal section.numsol ol { font-size: 0.85em; }
+  .reveal section.numsol ol { font-size: 0.8em; }
+  .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.2em; }
+  .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.5em 0.8em; }
+  .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.7em; margin: 0.15em 0; }
+  .reveal section.numsol .ex li { margin-bottom: 0.4em; }
+  .reveal section.numsol .ex ul { padding-left: 1.1em; }
+  .reveal section.numsol .ex-h { font-weight: 700; color: #1f3b57; }
+  .reveal section.numsol ol li { margin-bottom: 0.9em; }
+  .reveal section.numsol .pars { color: #666; font-size: 0.85em; }
+  .reveal section.numsol .eq { display: block; margin: 0.5em 0 0.2em 0.8em; font-size: 1.15em; }
+  .reveal section.numsol table { font-size: 0.68em; margin-top: 0.6em; }
+  .reveal section.numsol .key { font-size: 0.8em; margin-top: 0.6em; }
+  .reveal section.numsol .worked { font-size: 0.68em; background: #f4f6f8; border-radius: 6px; padding: 0.4em 0.7em; margin-top: 0.2em; line-height: 1.5; }
   .reveal section.sir-code pre code { font-size: 1.25em !important; line-height: 1.35 !important; }
   .reveal section.sir-code table { font-size: 0.68em; }
   .reveal section.assume ol { font-size: 0.85em; }
@@ -228,6 +241,7 @@
   .reveal section.eqs ul { margin-top: 0.9em; }
   .reveal section.eqs ul { font-size: 0.9em; }
   .reveal .out-caption { display: block; font-size: 0.55em; color: #555; margin-top: 0.3em; }
+  .reveal .times-note { font-size: 0.75em; margin-top: 0.6em; }
 
   /* Wooclap */
   .reveal .woo-text { padding-top: 0.3em; }
@@ -324,7 +338,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Describe the <strong>flows</strong> between compartments with <strong>rates</strong></li>
 </ul>
 
-<img data-src="../images/sir.svg" class="diagram quarto-figure quarto-figure-center r-stretch" style="width:80.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:85.0%"><ul>
 <li><strong>S</strong> susceptible · <strong>I</strong> infectious · <strong>R</strong> recovered (immune or removed)</li>
 </ul>
 </section>
@@ -345,14 +359,14 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
 </div>
 </div></div>
 <div class="key">
-<p>Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 3, 4 and 2 in turn.</p>
+<p>Each assumption can be relaxed, at the cost of more parameters. Days 5–7 relax assumptions 1–4.</p>
 </div>
 </section>
 <section id="the-force-of-infection" class="slide level2 foi">
@@ -372,7 +386,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p><span class="math display">\[
 \lambda = c \, p \, \frac{I}{N} = \beta \frac{I}{N}, \qquad \beta = c\,p
 \]</span></p>
-<p><span class="small"><span class="math inline">\(\beta = c\,p\)</span> is sometimes written <span class="math inline">\(\beta = c\,q\)</span></span></p>
 <ul>
 <li>New infections per day (incidence): <span class="math inline">\(\lambda S = \beta S I / N\)</span></li>
 </ul>
@@ -381,7 +394,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -459,7 +472,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -470,7 +483,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -484,7 +497,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="exponentially-distributed-durations" class="slide level2">
 <h2>Exponentially distributed durations</h2>
 
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li>Leaving at constant rate <span class="math inline">\(\gamma\)</span> → 63% leave <strong>before</strong> the mean duration</li>
 <li>A memoryless assumption: real infectious periods are less variable (Day 5, Module 2)</li>
 </ul>
@@ -516,7 +529,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -534,8 +547,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div><div class="column" style="width:50%;">
 <ul>
 <li><span class="math inline">\(dS/dt\)</span>: change in <span class="math inline">\(S\)</span> per day</li>
-<li><span class="math inline">\(S + I + R = N\)</span> remains constant (closed population)</li>
 <li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong>; this is what produces a peak and a decline</li>
+<li><span class="math inline">\(S + I + R = N\)</span> remains constant (closed population)</li>
 </ul>
 </div></div>
 </section>
@@ -553,34 +566,96 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
 </div>
 </div></div>
 </section>
-<section id="how-are-the-equations-solved" class="slide level2 numsol">
-<h2>How are the equations solved?</h2>
+<section id="how-are-the-equations-solved-eulers-method" class="slide level2 numsol">
+<h2>How are the equations solved? Euler’s method</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p>The equations give the <strong>rate of change</strong> (<span class="math inline">\(dS/dt\)</span>, …), not <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> themselves, so we work them out <strong>step by step</strong>:</p>
+<ol type="1">
+<li><strong>Start</strong> at the initial values</li>
+<li>Use the equations to get the <strong>slope</strong>, e.g.&nbsp;<span class="math inline">\(dI/dt\)</span></li>
+<li><strong>Move forward</strong> one time step <span class="math inline">\(\Delta t\)</span> along that slope: <span class="eq"><span class="math inline">\(I(t + \Delta t) \approx I(t) + \Delta t \, \frac{dI}{dt}(t)\)</span></span></li>
+<li><strong>Repeat</strong> from the new point</li>
+</ol>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="ex-grid">
+<div class="ex">
+<p><span class="ex-h">Step 1: day 0 → 7</span> <span class="pars">(<span class="math inline">\(\beta\)</span> = 0.4, <span class="math inline">\(\gamma\)</span> = 0.2, <span class="math inline">\(N\)</span> = 1,000)</span></p>
+<ul>
+<li>Start: <span class="math inline">\(S = 999\)</span>, <span class="math inline">\(I = 1\)</span></li>
+<li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{999 \times 1}{1000} - 0.2 \times 1 \approx 0.2\)</span> per day</li>
+<li>Move forward: <span class="math inline">\(I(7) \approx 1 + 7 \times 0.2 = 2.4\)</span></li>
+</ul>
+</div>
+<div class="ex">
+<p><span class="ex-h">Step 2: day 7 → 14</span></p>
+<ul>
+<li>Start: <span class="math inline">\(S \approx 996.2\)</span>, <span class="math inline">\(I \approx 2.4\)</span></li>
+<li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{996.2 \times 2.4}{1000} - 0.2 \times 2.4 \approx 0.476\)</span> per day</li>
+<li>Move forward: <span class="math inline">\(I(14) \approx 2.4 + 7 \times 0.476 \approx 5.7\)</span></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-size-matters-eulers-method-vs.-ode" class="slide level2 numsol">
+<h2>Step size matters: Euler’s method vs.&nbsp;<code>ode()</code></h2>
 <div class="columns">
 <div class="column" style="width:48%;">
 <ul>
-<li>No formula for <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span>, unlike the discrete-time version on Day 3</li>
-<li><strong>Numerical solution</strong>: start from the initial state, advance in small time steps using the derivatives</li>
-</ul>
-<p><span class="math display">\[
-I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
-\]</span></p>
-<ul>
 <li>Smaller steps → more accurate, but slower</li>
-<li>R package <code>deSolve</code>: function <code>ode()</code> chooses the step size <strong>adaptively</strong></li>
+<li>As the steps get smaller, Euler’s method approaches the <strong>continuous-time</strong> solution (<strong>black line</strong>)</li>
+<li><code>ode()</code> (R package <code>deSolve</code>) computes it numerically with <strong>adaptive time steps</strong>: small where the curve changes quickly, larger where it is flat</li>
+<li>Other methods check the slope at <strong>several points within each step</strong>, so they follow the curve more closely; choose with <code>method =</code>:</li>
 </ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>method =</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"euler"</code></td>
+<td>Euler’s method: avoid</td>
+</tr>
+<tr class="even">
+<td><code>"lsoda"</code></td>
+<td>the <strong>default</strong>: adaptive, robust</td>
+</tr>
+<tr class="odd">
+<td><code>"rk4"</code>, <code>"ode45"</code>, <code>"radau"</code>, <code>"bdf"</code>, …</td>
+<td>other solvers: see <code>?ode</code></td>
+</tr>
+</tbody>
+</table>
 </div><div class="column" style="width:52%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -603,7 +678,8 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <span id="cb1-9"><a href="" aria-label="9"></a>}</span>
 <span id="cb1-10"><a href="" aria-label="10"></a>out <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="at">y =</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="dv">999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>),</span>
 <span id="cb1-11"><a href="" aria-label="11"></a>           <span class="at">times =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>, <span class="at">func =</span> sir_model,</span>
-<span id="cb1-12"><a href="" aria-label="12"></a>           <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-12"><a href="" aria-label="12"></a>           <span class="at">parms =</span> <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.4</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>),</span>
+<span id="cb1-13"><a href="" aria-label="13"></a>           <span class="at">method =</span> <span class="st">"lsoda"</span>)  <span class="co"># default: can be left out</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div><div class="column" style="width:37%;">
 <div class="cell" data-layout-align="center">
@@ -661,6 +737,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <p><span class="out-caption">What <code>out</code> contains: one row per time point, one column per compartment</span></p>
 </div></div>
 <p>Four ingredients: <strong>equations</strong> (a function, exactly as on Day 3), <strong>initial state</strong>, <strong>times</strong>, <strong>parameters</strong></p>
+<p><span class="out-caption times-note"><code>times</code> sets when results are <strong>reported</strong>, not the step size: <code>ode()</code> chooses its own steps in between</span></p>
 </section>
 <section id="the-solution" class="slide level2 nostretch">
 <h2>The solution</h2>
@@ -668,7 +745,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" style="width:68.0%"></p>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-16-1.png" class="quarto-figure quarto-figure-center" style="width:68.0%"></p>
 </figure>
 </div>
 </div>
@@ -678,7 +755,7 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <section id="incidence-and-prevalence" class="slide level2">
 <h2>Incidence and prevalence</h2>
 
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
+<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
 <li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span>: persons currently infectious</li>
 <li><strong>Incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: new infections per day, usually what surveillance reports (recall Day 2)</li>
 <li>Prevalence is higher because each person stays infectious for several days (5 on average), so cases accumulate</li>
@@ -709,9 +786,12 @@ I(t + h) \approx I(t) + h \, \frac{dI}{dt}(t)
 <h2>Summary</h2>
 <ul>
 <li>Compartments + flows + rates → system of differential equations</li>
-<li>Force of infection <span class="math inline">\(\lambda = \beta I/N\)</span> makes the model <strong>non-linear</strong></li>
-<li><span class="math inline">\(R_0 = \beta/\gamma\)</span>, exactly the quantity introduced on Day 1</li>
-<li>Equations are solved <strong>numerically</strong> with <code>ode()</code>, which needs a function, an initial state, times and parameters</li>
+<li><strong>Force of infection</strong> <span class="math inline">\(\lambda = \beta I/N\)</span>: the per capita rate at which susceptibles are infected (frequency-dependent)</li>
+<li>New infections <span class="math inline">\(\lambda S = \beta S I/N\)</span> contain the product <span class="math inline">\(SI\)</span>, which makes the model <strong>non-linear</strong></li>
+<li><span class="math inline">\(R_0 = \beta/\gamma = \beta D\)</span>, exactly the quantity introduced on Day 1</li>
+<li>Constant recovery rate → <strong>exponentially distributed</strong> infectious period: 63% recover before the mean</li>
+<li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span> ≠ <strong>incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: surveillance usually reports incidence</li>
+<li>The equations describe <strong>continuous time</strong>; <code>ode()</code> solves them numerically with adaptive steps</li>
 </ul>
 </section>
 <section id="practical-implementing-the-sir-model-in-r" class="slide level2 practical-slide">
