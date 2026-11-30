@@ -45,6 +45,12 @@ format:
         .reveal .tool-day { display: block; color: #0072B2; font-weight: 700; font-size: 0.95em; }
         .reveal .tool-name { display: block; color: #1f3b57; font-weight: 700; font-size: 1.15em; margin-bottom: 0.3em; }
         .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.4em 0.8em; font-size: 0.72em; margin-bottom: 0.3em; }
+        .reveal .five { display: flex; gap: 0.5em; margin-top: 0.6em; }
+        .reveal .five p { margin: 0; }
+        .reveal .five .card { flex: 1; border: 1px solid #d5dde6; border-radius: 8px; background: #fbfcfe;
+                              padding: 0.5em 0.6em; font-size: 0.74em; min-height: 260px; }
+        .reveal .five .num { display: block; font-size: 1.8em; font-weight: 700; color: #0072B2; }
+        .reveal .five .ttl { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; margin-bottom: 0.4em; }
         </style>
 ---
 
@@ -86,30 +92,40 @@ arrow_poly <- function(x, y, xend, yend, colour = "black", lw = 1, len = 0.16, w
        annotate("polygon", x = c(xend, bx - uy * width, bx + uy * width),
                 y = c(yend, by + ux * width, by - ux * width), fill = colour, colour = NA))
 }
+# Compartment boxes in the course book's style (images/sir.svg, seir.svg): rounded corners, black italic letters
+dia_text <- "#2b2b2b"; dia_arrow <- "#4a4a4a"
+round_rect <- function(x, y, w, h, rx, ry, n = 8) {
+  a <- seq(0, pi / 2, length.out = n)
+  cx <- c(x + w - rx, x - w + rx, x - w + rx, x + w - rx)
+  cy <- c(y + h - ry, y + h - ry, y - h + ry, y - h + ry)
+  ang <- list(a, a + pi / 2, a + pi, a + 3 * pi / 2)
+  tibble(px = unlist(map2(cx, ang, \(c0, t) c0 + rx * cos(t))),
+         py = unlist(map2(cy, ang, \(c0, t) c0 + ry * sin(t))))
+}
 box <- function(x, y, label, fill, col, w = 0.45, h = 0.32, size = 8) {
-  list(annotate("rect", xmin = x - w, xmax = x + w, ymin = y - h, ymax = y + h,
-                fill = fill, colour = col, linewidth = 1.2),
-       annotate("text", x = x, y = y, label = label, colour = col, size = size,
-                fontface = "bold.italic", parse = TRUE))
+  r <- round_rect(x, y, w, h, 0.08, 0.08)
+  list(annotate("polygon", x = r$px, y = r$py, fill = fill, colour = col, linewidth = 0.9),
+       annotate("text", x = x, y = y, label = label, colour = dia_text, size = size,
+                family = "serif", parse = TRUE))
 }
 # Flow diagram for the running measles example (used in both Day 9 decks)
 measles_flow <- function(size = 7) {
-  blk <- "black"
+  blk <- dia_arrow
   ggplot() + theme_void() + coord_cartesian(xlim = c(-0.9, 7.4), ylim = c(-2.05, 1.45)) +
-    box(1, 0.4, "S[k]", fill_S, col_S, size = size) +
-    box(3, 0.4, "E[k]", "#fff1d6", "#B36B00", size = size) +
-    box(5, 0.4, "I[k]", fill_I, col_I, size = size) +
-    box(7, 0.4, "R[k]", fill_R, col_R, size = size) +
-    box(1, -1.35, "V[k]", fill_V, col_V, size = size) +
+    box(1, 0.4, "italic(S)[k]", "#dbe9f6", "#4f7cac", size = size) +
+    box(3, 0.4, "italic(E)[k]", "#fde9c8", "#c98a1a", size = size) +
+    box(5, 0.4, "italic(I)[k]", "#f8d3cf", "#c0504d", size = size) +
+    box(7, 0.4, "italic(R)[k]", "#d8eed8", "#4d8f4d", size = size) +
+    box(1, -1.35, "italic(V)[k]", "#d8eed8", "#4d8f4d", size = size) +
     arrow_poly(-0.75, 0.4, 0.53, 0.4, colour = blk) +
     arrow_poly(1.47, 0.4, 2.53, 0.4, colour = blk) +
     arrow_poly(3.47, 0.4, 4.53, 0.4, colour = blk) +
     arrow_poly(5.47, 0.4, 6.53, 0.4, colour = blk) +
     arrow_poly(1, 0.06, 1, -1.01, colour = blk) +
     annotate("text", x = -0.15, y = 0.62, label = "births", size = 4.6) +
-    annotate("text", x = 2, y = 0.66, label = "lambda[k]", parse = TRUE, size = 6) +
-    annotate("text", x = 4, y = 0.66, label = "sigma", parse = TRUE, size = 6) +
-    annotate("text", x = 6, y = 0.66, label = "gamma", parse = TRUE, size = 6) +
+    annotate("text", x = 2, y = 0.66, label = "lambda[k]", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 4, y = 0.66, label = "sigma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
+    annotate("text", x = 6, y = 0.66, label = "gamma", parse = TRUE, size = 6, family = "serif", colour = dia_text) +
     annotate("text", x = 1.12, y = -0.48, label = "campaign\n(by age group)", hjust = 0, size = 4.4, lineheight = 0.9) +
     annotate("text", x = 2.3, y = -1.35, hjust = 0, size = 4.4, lineheight = 0.95, colour = navy,
              label = "k = age group: 6–59 months, 5–14 years, 15+\nAll compartments: deaths at rate μ") +
@@ -253,7 +269,9 @@ cyc <- tibble(lab = c("Decision", "Question", "Model", "Results"),
   mutate(x = cos(ang), y = sin(ang))
 p <- ggplot() + theme_void() + coord_fixed(xlim = c(-1.6, 1.6), ylim = c(-1.45, 1.45))
 for (k in 1:4) {
-  a0 <- cyc$ang[k] - 0.42; a1 <- cyc$ang[k] - pi / 2 + 0.42
+  # leave more room at the top and bottom labels, which are wider than the curve is steep there
+  gap <- function(a) if (abs(sin(a)) > 0.9) 0.62 else 0.42
+  a0 <- cyc$ang[k] - gap(cyc$ang[k]); a1 <- cyc$ang[k] - pi / 2 + gap(cyc$ang[k] - pi / 2)
   p <- p + arrow_poly(cos(a0), sin(a0), cos(a1), sin(a1), colour = "black", lw = 1.1, len = 0.12, width = 0.06)
 }
 p + geom_label(data = cyc, aes(x, y, label = lab), size = 6, fontface = "bold", colour = navy,
@@ -351,6 +369,24 @@ A transmission model is particularly useful when the answer depends on one of th
 
 :::::: columns
 ::: {.column width="33%"}
+### Non-linear dynamics
+
+```{r}
+#| fig-width: 4.2
+#| fig-height: 2.9
+out <- ode(c(S = 9999, I = 1, R = 0), 0:120, sir_model, c(beta = 0.3, gamma = 0.1)) |>
+  as.data.frame()
+ggplot(out, aes(time, c(0, -diff(S)))) +
+  geom_area(fill = col_case, alpha = 0.3) +
+  geom_line(colour = col_case, linewidth = 1.2) +
+  labs(x = "Time", y = "New infections") +
+  theme_classic(base_size = 17) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
+:::
+
+::: {.column width="33%"}
 ### Indirect effects
 
 ```{r}
@@ -396,23 +432,6 @@ draw_tree(nodes, edges, size = 7, shorten = 0.22) +
 
 :::
 
-::: {.column width="33%"}
-### Non-linear dynamics
-
-```{r}
-#| fig-width: 4.2
-#| fig-height: 2.9
-out <- ode(c(S = 9999, I = 1, R = 0), 0:120, sir_model, c(beta = 0.3, gamma = 0.1)) |>
-  as.data.frame()
-ggplot(out, aes(time, c(0, -diff(S)))) +
-  geom_area(fill = col_case, alpha = 0.3) +
-  geom_line(colour = col_case, linewidth = 1.2) +
-  labs(x = "Time", y = "New infections") +
-  theme_classic(base_size = 17) +
-  theme(axis.text = element_blank(), axis.ticks = element_blank())
-```
-
-:::
 ::::::
 
 Otherwise: descriptive or statistical methods (Day 2) may suffice
@@ -478,6 +497,47 @@ The flow diagram is drawn **before** writing code, and discussed with disease ex
 - A transmission model is particularly useful when indirect effects, thresholds or non-linear dynamics matter
 - Choose the **simplest adequate** structure, drawing on Days 5–8; draw the diagram first
 
+## Presenting the project proposal (Day 10)
+
+**10 minutes + 5 minutes for questions, 5 slides**
+
+::: five
+::: card
+[1]{.num}
+[Problem and decision]{.ttl}
+
+What is the public health problem, and which decision will your result inform?
+:::
+
+::: card
+[2]{.num}
+[Question]{.ttl}
+
+One sentence, using this morning's elements: decision, population, intervention, comparator, outcome, horizon
+:::
+
+::: card
+[3]{.num}
+[Model]{.ttl}
+
+Flow diagram and key assumptions
+:::
+
+::: card
+[4]{.num}
+[Data]{.ttl}
+
+What you already have, and what is still needed
+:::
+
+::: card
+[5]{.num}
+[Next steps]{.ttl}
+
+What you will do between the modules
+:::
+:::
+
 ## Practical: question, flow diagram and data {.practical-slide}
 
 ::: {.practical}
@@ -486,11 +546,12 @@ The flow diagram is drawn **before** writing code, and discussed with disease ex
 - Formulate the project question (Step 1 table): Exercises 8.1–8.2
 - Draw the flow diagram with rates and assumptions: Exercise 8.3
 - Explore the available data in R: description, epidemic curve, missing data; Exercise 8.4
+- Put your work straight into your **Day 10 slides**: the problem, the decision and who will use the result on slide 1, your question on slide 2, your flow diagram on slide 3
 
 Course book: Practical "Question, flow diagram and data" (Exercises 8.1–8.4)
 :::
 
 ## This afternoon
 
-- **Lecture 2**: data sources, the parameter table, the analysis plan, and the two mentors who will support your project
+- **Lecture 2**: the parameter table, data sources, the analysis plan and first checks, and the mentoring scheme
 - **Practical 2**: completing the parameter table and a first implementation, towards Day 10's presentation

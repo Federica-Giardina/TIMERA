@@ -165,6 +165,12 @@
   .reveal .tool-day { display: block; color: #0072B2; font-weight: 700; font-size: 0.95em; }
   .reveal .tool-name { display: block; color: #1f3b57; font-weight: 700; font-size: 1.15em; margin-bottom: 0.3em; }
   .reveal .reminder { display: block; background: #fff6e6; border-left: 6px solid #E69F00; padding: 0.4em 0.8em; font-size: 0.72em; margin-bottom: 0.3em; }
+  .reveal .five { display: flex; gap: 0.5em; margin-top: 0.6em; }
+  .reveal .five p { margin: 0; }
+  .reveal .five .card { flex: 1; border: 1px solid #d5dde6; border-radius: 8px; background: #fbfcfe;
+                        padding: 0.5em 0.6em; font-size: 0.74em; min-height: 260px; }
+  .reveal .five .num { display: block; font-size: 1.8em; font-weight: 700; color: #0072B2; }
+  .reveal .five .ttl { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; margin-bottom: 0.4em; }
   </style>
 </head>
 <body class="quarto-light">
@@ -436,7 +442,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>A transmission model is particularly useful when the answer depends on one of the three consequences of transmission from Day 1:</p>
 <div class="columns">
 <div class="column" style="width:33%;">
-<h3 id="indirect-effects">Indirect effects</h3>
+<h3 id="non-linear-dynamics">Non-linear dynamics</h3>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -447,7 +453,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div><div class="column" style="width:33%;">
-<h3 id="thresholds">Thresholds</h3>
+<h3 id="indirect-effects">Indirect effects</h3>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -458,7 +464,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div><div class="column" style="width:33%;">
-<h3 id="non-linear-dynamics">Non-linear dynamics</h3>
+<h3 id="thresholds">Thresholds</h3>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -593,6 +599,32 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Choose the <strong>simplest adequate</strong> structure, drawing on Days 5–8; draw the diagram first</li>
 </ul>
 </section>
+<section id="presenting-the-project-proposal-day-10" class="slide level2">
+<h2>Presenting the project proposal (Day 10)</h2>
+<p><strong>10 minutes + 5 minutes for questions, 5 slides</strong></p>
+<div class="five">
+<div class="card">
+<p><span class="num">1</span> <span class="ttl">Problem and decision</span></p>
+<p>What is the public health problem, and which decision will your result inform?</p>
+</div>
+<div class="card">
+<p><span class="num">2</span> <span class="ttl">Question</span></p>
+<p>One sentence, using this morning’s elements: decision, population, intervention, comparator, outcome, horizon</p>
+</div>
+<div class="card">
+<p><span class="num">3</span> <span class="ttl">Model</span></p>
+<p>Flow diagram and key assumptions</p>
+</div>
+<div class="card">
+<p><span class="num">4</span> <span class="ttl">Data</span></p>
+<p>What you already have, and what is still needed</p>
+</div>
+<div class="card">
+<p><span class="num">5</span> <span class="ttl">Next steps</span></p>
+<p>What you will do between the modules</p>
+</div>
+</div>
+</section>
 <section id="practical-question-flow-diagram-and-data" class="slide level2 practical-slide">
 <h2>Practical: question, flow diagram and data</h2>
 <div class="practical">
@@ -601,6 +633,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Formulate the project question (Step 1 table): Exercises 8.1–8.2</li>
 <li>Draw the flow diagram with rates and assumptions: Exercise 8.3</li>
 <li>Explore the available data in R: description, epidemic curve, missing data; Exercise 8.4</li>
+<li>Put your work straight into your <strong>Day 10 slides</strong>: the problem, the decision and who will use the result on slide 1, your question on slide 2, your flow diagram on slide 3</li>
 </ul>
 <p>Course book: Practical “Question, flow diagram and data” (Exercises 8.1–8.4)</p>
 </div>
@@ -608,7 +641,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="this-afternoon" class="slide level2">
 <h2>This afternoon</h2>
 <ul>
-<li><strong>Lecture 2</strong>: data sources, the parameter table, the analysis plan, and the two mentors who will support your project</li>
+<li><strong>Lecture 2</strong>: the parameter table, data sources, the analysis plan and first checks, and the mentoring scheme</li>
 <li><strong>Practical 2</strong>: completing the parameter table and a first implementation, towards Day 10’s presentation</li>
 </ul>
 
