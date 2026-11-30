@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 2 · [Slides: morning](slides/day02-outbreaks-am.html) · [afternoon](slides/day02-outbreaks-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
-| Practical 1 | Cleaning and describing an outbreak line list in R (@sec-ob-p1) |
-| Lecture 2 (1 h) | Reporting delays and nowcasting (@sec-nowcasting) |
+| Lecture 1 | Key questions at the start of an outbreak, delay distributions, early growth and severity (@sec-ob-questions – @sec-cfr) |
+| Practical 1 | Describing an outbreak line list in R (@sec-ob-p1); cleaning a raw line list, as a bonus exercise (@sec-ob-clean-bonus) |
+| Lecture 2 | Reporting delays and nowcasting (@sec-nowcasting) |
 | Practical 2 | Delay distributions, the case fatality ratio and nowcasting (@sec-ob-p2) |
 | Bonus | Real-time estimation of $R_t$ and short-term projections (@sec-ob-bonus) |
 :::
@@ -23,11 +23,10 @@ source("_common.R")
 By the end of this chapter, participants should be able to:
 
 1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
-2. Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.
-3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
-4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
-5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
-6. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
+2. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
+3. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
+4. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+5. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
 :::
 
 ::: {.session-marker}
@@ -217,9 +216,162 @@ The CFR estimated from reported cases is a *case* fatality ratio, not an *infect
 Practical session 1
 :::
 
-## Practical: cleaning and describing an outbreak line list {#sec-ob-p1}
+## Practical: describing an outbreak line list {#sec-ob-p1}
 
-The dataset `ebola_sim` of the `outbreaks` package contains a simulated line list of an Ebola outbreak, with data-quality problems typical of real outbreaks. In this practical, the line list is cleaned and described. Because the production of epidemiological tables and graphs is one of the skills addressed here, the code is displayed in full.
+The simulated Ebola line list `ebola_sim_clean$linelist`, already used earlier in this chapter to illustrate delay distributions and the case fatality ratio, is used again here to produce the descriptive outputs that follow directly from Lecture 1. Because the production of epidemiological tables and graphs is one of the skills addressed here, the code is displayed in full. (A raw, uncleaned version of the same outbreak is used in the bonus exercise at the end of this practical, for those who want to practise the data-cleaning step itself.)
+
+```{r}
+glimpse(linelist)
+```
+
+### Epidemic curve
+
+```{r}
+epicurve <- linelist |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, hospital)
+
+ggplot(epicurve, aes(week, n, fill = hospital)) +
+  geom_col() +
+  labs(x = "Week of symptom onset", y = "Cases", fill = "Hospital") +
+  guides(fill = guide_legend(nrow = 2))
+```
+
+### Outcome by hospital
+
+```{r}
+linelist |>
+  mutate(hospital = replace_na(as.character(hospital), "Unknown"),
+         outcome = replace_na(as.character(outcome), "Unknown")) |>
+  count(hospital, outcome) |>
+  pivot_wider(names_from = outcome, values_from = n, values_fill = 0) |>
+  mutate(cfr_known_outcome = round(Death / (Death + Recover), 2)) |>
+  arrange(desc(Death + Recover + Unknown))
+```
+
+### Delay from onset to hospitalisation
+
+The interval from symptom onset to hospitalisation determines the duration of community transmission, and is an indicator of the performance of case finding.
+
+```{r}
+delays <- linelist |>
+  mutate(onset_to_hosp = as.numeric(date_of_hospitalisation - date_of_onset),
+         month = floor_date(date_of_onset, "month"))
+
+delays |>
+  group_by(month) |>
+  summarise(cases = n(),
+            median = median(onset_to_hosp, na.rm = TRUE),
+            q25 = quantile(onset_to_hosp, 0.25, na.rm = TRUE),
+            q75 = quantile(onset_to_hosp, 0.75, na.rm = TRUE)) |>
+  filter(cases >= 20)
+
+ggplot(delays, aes(onset_to_hosp)) +
+  geom_histogram(binwidth = 1, fill = "steelblue", colour = "white") +
+  coord_cartesian(xlim = c(0, 25)) +
+  labs(x = "Days from onset to hospitalisation", y = "Cases")
+```
+
+### Time series
+
+Most analyses and models use complete time series, in which days without cases are represented by zeros. A 7-day rolling mean smooths day-to-day variation.
+
+```{r}
+daily <- linelist |>
+  count(date = date_of_onset, name = "cases") |>
+  complete(date = seq(min(date), max(date), by = "day"), fill = list(cases = 0)) |>
+  mutate(rolling_7 = as.numeric(stats::filter(cases, rep(1 / 7, 7), sides = 1)))
+
+ggplot(daily, aes(date)) +
+  geom_col(aes(y = cases), fill = "grey75") +
+  geom_line(aes(y = rolling_7), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Date of onset", y = "Daily cases", caption = "Line: 7-day rolling mean")
+```
+
+The weekly growth factor (@sec-early-growth) is calculated from weekly counts:
+
+```{r}
+weekly <- daily |>
+  mutate(week = floor_date(date, "week", week_start = 1)) |>
+  group_by(week) |>
+  summarise(cases = sum(cases)) |>
+  mutate(growth_factor = cases / lag(cases))
+weekly |> slice(6:12)
+```
+
+::: {.callout-tip icon="false"}
+## Exercise 2.1 - Epidemic curve by outcome
+Construct the weekly epidemic curve by date of onset with the bars coloured by `outcome` (Death, Recover, Unknown). How does the proportion of cases with an unknown outcome change over time? What does this imply for the estimation of the CFR?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.2 - Epidemic curves by hospital
+Display the weekly epidemic curves in separate panels for each hospital (hint: `facet_wrap(~ hospital)`). In which hospitals were the first cases admitted? Do all hospitals show the same epidemic pattern?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.3 - Delays by hospital
+Display the distribution of the delay from onset to hospitalisation for each hospital as box plots (hint: `geom_boxplot()`), and calculate the median delay per hospital. Are there differences between hospitals? How could such differences affect transmission?
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.4 - Spatial distribution of cases
+The line list contains the coordinates of each case (`lon`, `lat`). Plot the cases as points, coloured by month of onset (hint: `geom_point()` and `coord_quickmap()`). Describe how the outbreak spread geographically.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 2.5 - Cumulative cases and growth factor
+1. Plot the cumulative number of cases over time (hint: `cumsum()`).
+2. Plot the weekly growth factor over time with a horizontal line at 1 (`geom_hline(yintercept = 1)`). From which week does the epidemic stop growing?
+3. Plot the weekly counts on a logarithmic scale (`scale_y_log10()`). Over which period does growth appear exponential?
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 2.1–2.5, selected)
+
+```{r}
+#| fig-height: 3.2
+# Exercise 2.1
+linelist |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1),
+         outcome = replace_na(as.character(outcome), "Unknown")) |>
+  count(week, outcome) |>
+  ggplot(aes(week, n, fill = outcome)) +
+  geom_col() +
+  labs(x = "Week of onset", y = "Cases", fill = "Outcome")
+
+# Exercise 2.3
+ggplot(delays, aes(onset_to_hosp, hospital)) +
+  geom_boxplot() +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(x = "Days from onset to hospitalisation", y = NULL)
+delays |>
+  group_by(hospital) |>
+  summarise(median_delay = median(onset_to_hosp, na.rm = TRUE))
+
+# Exercise 2.4
+linelist |>
+  mutate(month = floor_date(date_of_onset, "month")) |>
+  ggplot(aes(lon, lat, colour = month)) +
+  geom_point(size = 0.8, alpha = 0.7) +
+  coord_quickmap() +
+  labs(x = "Longitude", y = "Latitude", colour = "Month of onset")
+
+# Exercise 2.5
+ggplot(weekly, aes(week, growth_factor)) +
+  geom_line() +
+  geom_hline(yintercept = 1, linetype = 2) +
+  labs(x = "Week of onset", y = "Growth factor")
+```
+:::
+
+::: {.session-marker}
+Bonus topic
+:::
+
+## Bonus: cleaning a raw line list {#sec-ob-clean-bonus}
+
+The line list used above, `ebola_sim_clean$linelist`, was already clean. Real line lists typically are not: hospital names may be misspelled, dates may be inconsistent, and values may be missing. This optional exercise works through that cleaning process on the raw version of the same simulated outbreak, `ebola_sim$linelist`, for those who want to practise it.
 
 ```{r}
 raw <- ebola_sim$linelist
@@ -270,119 +422,18 @@ linelist_clean <- linelist_clean |>
                                    as.Date(NA), date_of_outcome))
 ```
 
-### Epidemic curve
-
-```{r}
-epicurve <- linelist_clean |>
-  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
-  count(week, hospital)
-
-ggplot(epicurve, aes(week, n, fill = hospital)) +
-  geom_col() +
-  labs(x = "Week of symptom onset", y = "Cases", fill = "Hospital") +
-  guides(fill = guide_legend(nrow = 2))
-```
-
-### Outcome by hospital
-
-```{r}
-linelist_clean |>
-  count(hospital, outcome) |>
-  pivot_wider(names_from = outcome, values_from = n, values_fill = 0) |>
-  mutate(cfr_known_outcome = round(Death / (Death + Recover), 2)) |>
-  arrange(desc(Death + Recover + Unknown))
-```
-
-### Delay from onset to hospitalisation
-
-The interval from symptom onset to hospitalisation determines the duration of community transmission, and is an indicator of the performance of case finding.
-
-```{r}
-delays <- linelist_clean |>
-  mutate(onset_to_hosp = as.numeric(date_of_hospitalisation - date_of_onset),
-         month = floor_date(date_of_onset, "month"))
-
-delays |>
-  group_by(month) |>
-  summarise(cases = n(),
-            median = median(onset_to_hosp, na.rm = TRUE),
-            q25 = quantile(onset_to_hosp, 0.25, na.rm = TRUE),
-            q75 = quantile(onset_to_hosp, 0.75, na.rm = TRUE)) |>
-  filter(cases >= 20)
-
-ggplot(delays, aes(onset_to_hosp)) +
-  geom_histogram(binwidth = 1, fill = "steelblue", colour = "white") +
-  coord_cartesian(xlim = c(0, 25)) +
-  labs(x = "Days from onset to hospitalisation", y = "Cases")
-```
-
-### Time series
-
-Most analyses and models use complete time series, in which days without cases are represented by zeros. A 7-day rolling mean smooths day-to-day variation.
-
-```{r}
-daily <- linelist_clean |>
-  count(date = date_of_onset, name = "cases") |>
-  complete(date = seq(min(date), max(date), by = "day"), fill = list(cases = 0)) |>
-  mutate(rolling_7 = as.numeric(stats::filter(cases, rep(1 / 7, 7), sides = 1)))
-
-ggplot(daily, aes(date)) +
-  geom_col(aes(y = cases), fill = "grey75") +
-  geom_line(aes(y = rolling_7), colour = "#D55E00", linewidth = 1) +
-  labs(x = "Date of onset", y = "Daily cases", caption = "Line: 7-day rolling mean")
-```
-
-The weekly growth factor (@sec-early-growth) is calculated from weekly counts:
-
-```{r}
-weekly <- daily |>
-  mutate(week = floor_date(date, "week", week_start = 1)) |>
-  group_by(week) |>
-  summarise(cases = sum(cases)) |>
-  mutate(growth_factor = cases / lag(cases))
-weekly |> slice(6:12)
-```
-
 ::: {.callout-tip icon="false"}
-## Exercise 2.1 - Missing data
+## Exercise 2.6 (bonus) - Missing data
 1. Calculate the number and proportion of missing values for each variable of the raw line list `raw` (hint: `summarise(across(everything(), function(x) mean(is.na(x))))`). Which variables are most often missing?
 2. Calculate the proportion of cases with a missing hospital by month of onset, and plot it. Is missingness constant over time?
 3. Are the missing values likely to be missing completely at random? Discuss how the exclusion of cases with missing values (e.g. an unknown outcome) could bias the analyses that follow, such as the estimation of the case fatality ratio.
 :::
 
-::: {.callout-tip icon="false"}
-## Exercise 2.2 - Epidemic curve by outcome
-Construct the weekly epidemic curve by date of onset with the bars coloured by `outcome` (Death, Recover, Unknown). How does the proportion of cases with an unknown outcome change over time? What does this imply for the estimation of the CFR?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 2.3 - Epidemic curves by hospital
-Display the weekly epidemic curves in separate panels for each hospital (hint: `facet_wrap(~ hospital)`). In which hospitals were the first cases admitted? Do all hospitals show the same epidemic pattern?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 2.4 - Delays by hospital
-Display the distribution of the delay from onset to hospitalisation for each hospital as box plots (hint: `geom_boxplot()`), and calculate the median delay per hospital. Are there differences between hospitals? How could such differences affect transmission?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 2.5 - Spatial distribution of cases
-The line list contains the coordinates of each case (`lon`, `lat`). Plot the cases as points, coloured by month of onset (hint: `geom_point()` and `coord_quickmap()`). Describe how the outbreak spread geographically.
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 2.6 - Cumulative cases and growth factor
-1. Plot the cumulative number of cases over time (hint: `cumsum()`).
-2. Plot the weekly growth factor over time with a horizontal line at 1 (`geom_hline(yintercept = 1)`). From which week does the epidemic stop growing?
-3. Plot the weekly counts on a logarithmic scale (`scale_y_log10()`). Over which period does growth appear exponential?
-:::
-
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.1–2.6, selected)
+## Solution (Exercise 2.6, bonus)
 
 ```{r}
 #| fig-height: 3.2
-# Exercise 2.1
 raw |>
   summarise(across(everything(), function(x) mean(is.na(x)))) |>
   pivot_longer(everything(), names_to = "variable", values_to = "prop_missing") |>
@@ -397,39 +448,8 @@ ggplot(missing_hospital, aes(month, prop_missing_hospital)) +
   geom_line() + geom_point(aes(size = cases)) +
   scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
   labs(x = "Month of onset", y = "Missing hospital", size = "Cases")
-
-# Exercise 2.2
-linelist_clean |>
-  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
-  count(week, outcome) |>
-  ggplot(aes(week, n, fill = outcome)) +
-  geom_col() +
-  labs(x = "Week of onset", y = "Cases", fill = "Outcome")
-
-# Exercise 2.4
-ggplot(delays, aes(onset_to_hosp, hospital)) +
-  geom_boxplot() +
-  coord_cartesian(xlim = c(0, 20)) +
-  labs(x = "Days from onset to hospitalisation", y = NULL)
-delays |>
-  group_by(hospital) |>
-  summarise(median_delay = median(onset_to_hosp, na.rm = TRUE))
-
-# Exercise 2.5
-linelist_clean |>
-  mutate(month = floor_date(date_of_onset, "month")) |>
-  ggplot(aes(lon, lat, colour = month)) +
-  geom_point(size = 0.8, alpha = 0.7) +
-  coord_quickmap() +
-  labs(x = "Longitude", y = "Latitude", colour = "Month of onset")
-
-# Exercise 2.6
-ggplot(weekly, aes(week, growth_factor)) +
-  geom_line() +
-  geom_hline(yintercept = 1, linetype = 2) +
-  labs(x = "Week of onset", y = "Growth factor")
 ```
-Exercise 2.1: about a quarter of the cases have no hospital recorded in every month; the fluctuations between months are compatible with chance (the early months contain few cases). In this simulated line list, missingness therefore does not appear to depend on time. In real outbreaks it often does (for instance at the peak, when data entry falls behind), and analyses restricted to complete records (e.g. cases with a known outcome) are biased if the probability of a missing value depends on the date, the place or the outcome itself.
+About a quarter of the cases have no hospital recorded in every month; the fluctuations between months are compatible with chance (the early months contain few cases). In this simulated line list, missingness therefore does not appear to depend on time. In real outbreaks it often does (for instance at the peak, when data entry falls behind), and analyses restricted to complete records (e.g. cases with a known outcome) are biased if the probability of a missing value depends on the date, the place or the outcome itself.
 :::
 
 ::: {.session-marker}
@@ -737,7 +757,7 @@ With a shorter serial interval the estimates of $R_t$ move closer to 1: the same
 ## Summary
 
 - The early phase of an outbreak requires estimates of delay distributions, growth and severity, which depend on a well-maintained line list.
-- Line lists require harmonisation of categories, checks of date consistency and explicit handling of missing values before analysis.
+- Line lists typically require harmonisation of categories, checks of date consistency and explicit handling of missing values before analysis (bonus exercise).
 - Delay distributions are estimated by fitting parametric distributions; interval censoring and right truncation must be considered.
 - Early growth is summarised by the growth rate, the doubling time and the growth factor, and must be interpreted in the light of changes in testing and reporting.
 - Naive estimates of the case fatality ratio are biased downwards during an outbreak; delay-adjusted estimators correct this bias.

@@ -2,12 +2,15 @@
 -- (Module 2 and case studies) by plain text, so that no broken links appear.
 -- Remove this filter from _quarto.yml when the chapters are included again.
 
+-- Plain "Module 2" is used throughout, without naming or linking to a specific
+-- sub-chapter, since these chapters are not part of the book yet and their
+-- content/structure may still change before Module 2 is written.
 local hidden = {
-  ["sec-interventions"] = "Module 2: control interventions",
-  ["sec-stochastic"]    = "Module 2: stochastic models",
-  ["sec-sensitivity"]   = "Module 2: sensitivity and uncertainty analysis",
-  ["sec-bayesian"]      = "Module 2: Bayesian model fitting",
-  ["sec-policy"]        = "Module 2: from models to policy"
+  ["sec-interventions"] = "Module 2",
+  ["sec-stochastic"]    = "Module 2",
+  ["sec-sensitivity"]   = "Module 2",
+  ["sec-bayesian"]      = "Module 2",
+  ["sec-policy"]        = "Module 2"
 }
 
 -- The preliminary chapters are unnumbered (P1–P3); Quarto cannot cross-reference

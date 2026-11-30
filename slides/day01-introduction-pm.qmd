@@ -25,15 +25,13 @@ Course book: Chapter "Introduction to infectious disease modelling"
 
 By the end of this chapter, participants should be able to:
 
-1. Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.
-2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
+1. **Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.**
+2. **Give examples of public health questions that have been addressed with transmission models, including in African settings.**
 3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
 4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
 5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
 6. Describe the modelling cycle and the principal limitations of models.
 7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
-
-[This afternoon covers objectives 3–7; objectives 1–2 were covered this morning.]{.small}
 
 # Lecture 2 - Key quantities and types of models
 

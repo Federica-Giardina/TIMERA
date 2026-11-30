@@ -56,12 +56,10 @@ Course book: Chapter "Vector-borne and environmental transmission"
 
 By the end of this chapter, participants should be able to:
 
-1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
+1. **Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.**
 2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
-3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
+3. Implement and compare interventions in a vector-borne disease model (begun this morning) and in an environmental transmission model for cholera.
 4. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
-
-[This afternoon covers objective 2, objective 4, and the cholera half of objective 3; vector-borne diseases were this morning.]{.small}
 
 # Lecture 2 - Environmental transmission: cholera
 

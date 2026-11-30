@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 9 · [Slides: morning](slides/day09-project-am.html) · [afternoon](slides/day09-project-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | The TIMERA project; formulation of the question; choice of the model structure (@sec-pd-project – @sec-pd-structure) |
+| Lecture 1 | The TIMERA project; formulation of the question; choice of the model structure (@sec-pd-project – @sec-pd-structure) |
 | Practical 1 | Project work: question, flow diagram and exploration of the data (@sec-pd-p1) |
-| Lecture 2 (1 h) | Data sources, parameters, analysis plan, presentation of project proposals, the mentoring scheme (@sec-pd-data – @sec-pd-mentoring) |
+| Lecture 2 | Data sources, parameters, analysis plan, presentation of project proposals, the mentoring scheme (@sec-pd-data – @sec-pd-mentoring) |
 | Practical 2 | Project work: parameter table, first implementation and preparation of the presentation (@sec-pd-p2) |
 :::
 

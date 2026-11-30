@@ -48,13 +48,11 @@ Course book: Chapter "Own data and programming models in R"
 
 By the end of this chapter, participants should be able to:
 
-1. Import, clean and describe their own outbreak or surveillance data in R.
+1. **Import, clean and describe their own outbreak or surveillance data in R.**
 2. Write functions with arguments, default values and checks, and explain what happens inside a function.
 3. Translate a simple model into an R function and run it for different parameter values.
 4. Simulate the observation process, including under-ascertainment and reporting delays, that links infections to surveillance data.
 5. Locate and correct errors in R code.
-
-[This afternoon covers objectives 2–5; objective 1 was this morning.]{.small}
 
 # Lecture - Functions and models
 

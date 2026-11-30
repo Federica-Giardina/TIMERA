@@ -19,10 +19,10 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 | Session | Content |
 |---|---|
 | Lecture 1 (morning) | Delays, growth and severity |
-| Practical 1 (morning) | Cleaning and describing an outbreak line list |
+| Practical 1 (morning) | Describing an outbreak line list |
 | **Lecture 2** | Reporting delays and nowcasting |
 | **Practical 2** | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Real-time $R_t$ and projections* |
+| *Bonus* | *Cleaning a raw line list (morning); real-time $R_t$ and projections* |
 
 Course book: Chapter "Outbreak data: delays, growth and severity"
 
@@ -30,14 +30,11 @@ Course book: Chapter "Outbreak data: delays, growth and severity"
 
 By the end of this chapter, participants should be able to:
 
-1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
-2. Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.
-3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
-4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
-5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
-6. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
-
-[This afternoon focuses on objective 6; objectives 1–5 were covered this morning.]{.small}
+1. **Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.**
+2. **Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.**
+3. **Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.**
+4. **Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.**
+5. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
 
 # Lecture 2 - Reporting delays and nowcasting
 

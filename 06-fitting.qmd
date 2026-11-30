@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h, morning) | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
+| Lecture 1 (morning) | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
 | Practical 1 (morning) | Fitting the SIR model and incidence data (@sec-fit-p1) |
-| Lecture 2 (1 h, afternoon) | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
+| Lecture 2 (afternoon) | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
 | Practical 2 (afternoon) | Age-structured and seasonal models (@sec-fit-p2) |
 :::
 

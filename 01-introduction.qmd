@@ -12,9 +12,9 @@ library(tidyverse)   # loaded here for the hidden figures of this chapter; shown
 ## Teaching plan - Day 1 · [Slides: morning](slides/day01-introduction-am.html) · [afternoon](slides/day01-introduction-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
+| Lecture 1 | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
 | Introductions | Round of introductions: each participant presents themselves and a preliminary modelling question (@sec-intro-intros) |
-| Lecture 2 (1 h) | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
+| Lecture 2 | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
 | Practical (afternoon) | Historical outbreaks and the reproduction number (@sec-intro-p1) |
 :::
 
@@ -55,7 +55,7 @@ Statistical models describe patterns in observed data. Mathematical models - als
 | Principal strength | estimation of associations | exploration of scenarios, counterfactuals and indirect effects |
 | Principal limitation | limited extrapolation beyond observed conditions | results depend on structural assumptions |
 
-The two approaches are complementary: statistical methods are used to estimate the parameters of transmission models from data (@sec-fitting, @sec-bayesian).
+The two approaches are complementary: statistical methods are used to estimate the parameters of transmission models from data.
 
 ## Historical development
 
@@ -81,7 +81,7 @@ Modelling questions in public health generally belong to one of four categories:
 A modelling study should start from the **public health question**, not from the model. The question determines the appropriate model structure, the data required and the form of output that is useful to the decision-maker.
 :::
 
-## Examples from African public health {#sec-intro-examples}
+## Examples from public health in Africa {#sec-intro-examples}
 
 The following studies illustrate the four purposes of modelling in African settings. They are discussed in Lecture 1 and can be consulted for further reading.
 
@@ -195,7 +195,7 @@ Two further distinctions are used throughout the course when interventions are e
 - **Direct versus indirect effects.** An intervention protects not only the individuals who receive it but, by reducing transmission, others as well (**herd protection**, @sec-intro-distinctive). The population-level impact is therefore generally larger than the sum of the individual effects, and depends on **coverage**: the critical coverage needed to interrupt transmission is developed in @sec-ext-vacc.
 - **Control, elimination and eradication.** *Control* reduces incidence or mortality to an acceptable level without necessarily stopping transmission; *elimination* reduces incidence to zero in a defined area, though transmission may resume if the intervention is relaxed; *eradication* is the permanent, worldwide interruption of transmission (achieved only for smallpox in humans, and for rinderpest in livestock). Which of these is achievable depends on whether $R_t$ can be brought, and held, below 1.
 
-Interventions are evaluated throughout the course by comparing a scenario with the intervention to a **counterfactual** without it, as in the Ebola treatment-bed example above (@sec-intro-examples) and in the TIMERA project (@sec-project-design).
+Interventions are evaluated throughout the course by comparing a scenario with the intervention to a **counterfactual** without it, as in the Ebola treatment-bed example above (@sec-intro-examples).
 
 ### Generations of infection
 

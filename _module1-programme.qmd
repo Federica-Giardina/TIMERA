@@ -4,9 +4,9 @@ Module 1 introduces the principles of infectious disease modelling, the implemen
 
 | Time (indicative) | Session |
 |---|---|
-| 09:00–10:00 | **Lecture 1** (1 hour) |
+| 09:00–10:00 | **Lecture 1** |
 | 10:15–12:30 | **Practical session 1** in R, in small groups |
-| 14:00–15:00 | **Lecture 2** (1 hour) |
+| 14:00–15:00 | **Lecture 2** |
 | 15:15–17:00 | **Practical session 2** in R, in small groups, followed by a short plenary discussion |
 
 The lectures concentrate on concepts and theory; the practical sessions apply them in R, using the code and exercises of the corresponding chapter. The slides of each lecture are linked below and at the start of each chapter.
@@ -17,17 +17,17 @@ The lectures concentrate on concepts and theory; the practical sessions apply th
 
 | Day | Chapter | Morning: lecture 1 and practical 1 | Afternoon: lecture 2 and practical 2 | Slides |
 |---|---|---|---|---|
-| 1 | @sec-intro | *L:* Why model infectious diseases?<br>Round of introductions | *L:* Key quantities and types of models<br>*P:* Historical outbreaks and the reproduction number | [Day 1](slides/day01-introduction-am.html) · [pm](slides/day01-introduction-pm.html) |
-| 2 | @sec-outbreaks | *L:* Delays, growth and severity<br>*P:* Cleaning and describing a line list | *L:* Reporting delays and nowcasting<br>*P:* Delay distributions, CFR and nowcasting | [Day 2](slides/day02-outbreaks-am.html) · [pm](slides/day02-outbreaks-pm.html) |
-| 3 | @sec-r-epi | *L:* From description to a modelling question (short)<br>*P:* Guided analysis of own data | *L:* Functions in R (short)<br>*P:* Programming and simulating models | [Day 3](slides/day03-functions-am.html) · [pm](slides/day03-functions-pm.html) |
-| 4 | @sec-sir | *L:* Compartments, equations, numerical solution<br>*P:* Implementing the SIR model | *L:* Threshold, final size, herd immunity<br>*P:* Final size and the boarding school outbreak | [Day 4](slides/day04-sir-am.html) · [pm](slides/day04-sir-pm.html) |
-| 5 | @sec-extending | *L:* Latency, an external reservoir, demography<br>*P:* SEIR, SEIRD and endemic dynamics | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes and age shifts | [Day 5](slides/day05-extending-am.html) · [pm](slides/day05-extending-pm.html) |
-| 6 | @sec-fitting | *L:* Data, likelihood and identifiability<br>*P:* Fitting the SIR model and incidence data | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | [Day 6](slides/day06-fitting-am.html) · [pm](slides/day06-fitting-pm.html) |
-| 7 | @sec-adding-realism | *L:* Vector-borne diseases (malaria, dengue)<br>*P:* A vector-borne disease model | *L:* Environmental transmission (cholera)<br>*P:* A cholera model and a case study | [Day 7](slides/day07-realism-am.html) · [pm](slides/day07-realism-pm.html) |
+| 1 | @sec-intro | *L:* Why model infectious diseases?<br>Round of introductions | *L:* Key quantities and types of models<br>*P:* Historical outbreaks and the reproduction number | [am](slides/day01-introduction-am.html) · [pm](slides/day01-introduction-pm.html) |
+| 2 | @sec-outbreaks | *L:* Delays, growth and severity<br>*P:* Describing an outbreak line list | *L:* Reporting delays and nowcasting<br>*P:* Delay distributions, CFR and nowcasting | [am](slides/day02-outbreaks-am.html) · [pm](slides/day02-outbreaks-pm.html) |
+| 3 | @sec-r-epi | *L:* From description to a modelling question<br>*P:* Guided analysis of own data | *L:* Functions in R<br>*P:* Programming and simulating models | [am](slides/day03-functions-am.html) · [pm](slides/day03-functions-pm.html) |
+| 4 | @sec-sir | *L:* Compartments, equations, numerical solution<br>*P:* Implementing the SIR model | *L:* Threshold, final size, herd immunity<br>*P:* Final size and the boarding school outbreak | [am](slides/day04-sir-am.html) · [pm](slides/day04-sir-pm.html) |
+| 5 | @sec-extending | *L:* Latency, an external reservoir, demography<br>*P:* SEIR, SEIRD and endemic dynamics | *L:* Waning immunity and vaccination<br>*P:* Vaccination programmes and age shifts | [am](slides/day05-extending-am.html) · [pm](slides/day05-extending-pm.html) |
+| 6 | @sec-fitting | *L:* Data, likelihood and identifiability<br>*P:* Fitting the SIR model and incidence data | *L:* Age structure and seasonality<br>*P:* Age-structured and seasonal models | [am](slides/day06-fitting-am.html) · [pm](slides/day06-fitting-pm.html) |
+| 7 | @sec-adding-realism | *L:* Vector-borne diseases (malaria, dengue)<br>*P:* A vector-borne disease model | *L:* Environmental transmission (cholera)<br>*P:* A cholera model and a case study | [am](slides/day07-realism-am.html) · [pm](slides/day07-realism-pm.html) |
 | 8 | @sec-kncv-tb | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | *Tuberculosis case study (KNCV Tuberculosis Foundation)* | - |
-| 9 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan, mentoring scheme<br>*P:* Project work: parameters and first model | [Day 9](slides/day09-project-am.html) · [pm](slides/day09-project-pm.html) |
+| 9 | @sec-project-design | *L:* The question and the model structure<br>*P:* Project work: question and diagram | *L:* Data, parameters, analysis plan, mentoring scheme<br>*P:* Project work: parameters and first model | [am](slides/day09-project-am.html) · [pm](slides/day09-project-pm.html) |
 | 10 | @sec-presentations | *P:* Presentation of project proposals | *P:* Recapitulation and preparation of the inter-module period | - |
 
-: *L*: lecture (1 hour); *P*: practical session. Bonus topics at the end of the chapters for Days 2, 3 and 7 are optional. {tbl-colwidths="[8,19,30,30,13]"}
+: *L*: lecture; *P*: practical session. Bonus topics at the end of the chapters for Days 2, 3 and 7 are optional. {tbl-colwidths="[8,10,30,30,22]"}
 
 :::

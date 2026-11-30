@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 4 · [Slides: morning](slides/day04-sir-am.html) · [afternoon](slides/day04-sir-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | Compartments, force of infection, model equations, numerical solution (@sec-sir-compartments – @sec-sir-ode) |
+| Lecture 1 | Compartments, force of infection, model equations, numerical solution (@sec-sir-compartments – @sec-sir-ode) |
 | Practical 1 | Implementing the SIR model in R (@sec-sir-p1) |
-| Lecture 2 (1 h) | Epidemic threshold, influence of $R_0$, final size, herd immunity (@sec-sir-threshold – @sec-sir-herd) |
+| Lecture 2 | Epidemic threshold, influence of $R_0$, final size, herd immunity (@sec-sir-threshold – @sec-sir-herd) |
 | Practical 2 | Final size, herd immunity and the boarding school outbreak (@sec-sir-p2) |
 :::
 

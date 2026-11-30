@@ -167,6 +167,10 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -180,7 +184,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="even">
 <td><strong>Practical 1</strong></td>
-<td>Cleaning and describing an outbreak line list</td>
+<td>Describing an outbreak line list</td>
 </tr>
 <tr class="odd">
 <td>Lecture 2 (afternoon)</td>
@@ -191,8 +195,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <td>Delay distributions, CFR and nowcasting</td>
 </tr>
 <tr class="odd">
-<td><em>Bonus</em> (afternoon)</td>
-<td><em>Real-time <span class="math inline">\(R_t\)</span> and projections</em></td>
+<td><em>Bonus</em></td>
+<td><em>Cleaning a raw line list; real-time <span class="math inline">\(R_t\)</span> and projections (afternoon)</em></td>
 </tr>
 </tbody>
 </table>
@@ -203,13 +207,12 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>By the end of this chapter, participants should be able to:</p>
 <ol type="1">
 <li>Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.</li>
-<li>Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.</li>
 <li>Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.</li>
 <li>Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.</li>
 <li>Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.</li>
 <li>Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.</li>
 </ol>
-<p><span class="small">This morning covers objectives 1–5; objective 6 (nowcasting) is this afternoon.</span></p>
+<p><span class="small">This morning covers objectives 1–4; objective 5 (nowcasting) is this afternoon.</span></p>
 </section>
 <section>
 <section id="lecture-1---delays-growth-and-severity" class="title-slide slide level1 center">
@@ -271,7 +274,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li>One row per case: identifiers, demographics, <strong>dates</strong> (exposure, onset, hospitalisation, report, outcome), outcome, location, contacts</li>
 <li>Standardise early: data dictionary, date formats, case definitions</li>
-<li>Data quality checks: duplicates, impossible date sequences, missing values (this morning’s practical)</li>
+<li>Data quality checks: duplicates, impossible date sequences, missing values (bonus practical)</li>
 </ul>
 <div class="key">
 <p>A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.</p>
@@ -371,17 +374,17 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Interpret early growth with caution: small counts, changing ascertainment, date type</li>
 </ul>
 </section>
-<section id="practical-cleaning-and-describing-an-outbreak-line-list" class="slide level2 practical-slide">
-<h2>Practical: cleaning and describing an outbreak line list</h2>
+<section id="practical-describing-an-outbreak-line-list" class="slide level2 practical-slide">
+<h2>Practical: describing an outbreak line list</h2>
 <div class="practical">
-<p><strong><code>ebola_sim</code>: a simulated line list with realistic data problems</strong></p>
+<p><strong><code>ebola_sim_clean</code>: an already-cleaned simulated line list</strong></p>
 <ul>
-<li>Harmonising categories, checking the consistency of dates, missing data (Exercise 2.1)</li>
 <li>Epidemic curve, outcome by hospital, delay from onset to hospitalisation</li>
 <li>Weekly time series and growth factor</li>
-<li>Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases (Exercises 2.2–2.6)</li>
+<li>Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases (Exercises 2.1–2.5)</li>
+<li><em>Bonus</em> (Exercise 2.6): cleaning the raw, uncleaned version of the same line list (<code>ebola_sim</code>), harmonising categories and checking the consistency of dates</li>
 </ul>
-<p>Course book: Practical “Cleaning and describing an outbreak line list” (Exercises 2.1–2.6)</p>
+<p>Course book: Practical “Describing an outbreak line list” (Exercises 2.1–2.5, bonus 2.6)</p>
 </div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">

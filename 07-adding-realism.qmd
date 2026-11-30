@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 7 · [Slides: morning](slides/day07-realism-am.html) · [afternoon](slides/day07-realism-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | Vector-borne diseases: malaria and dengue (@sec-ar-vector) |
+| Lecture 1 | Vector-borne diseases: malaria and dengue (@sec-ar-vector) |
 | Practical 1 | Interventions in a vector-borne disease model (@sec-ar-p1) |
-| Lecture 2 (1 h) | Environmental transmission: cholera (@sec-ar-cholera) |
+| Lecture 2 | Environmental transmission: cholera (@sec-ar-cholera) |
 | Practical 2 | Cholera model: interventions, and a case study of the 2026 Bundibugyo virus outbreak (@sec-ar-p2, @sec-ar-case-bvd) |
 :::
 

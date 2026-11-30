@@ -11,9 +11,9 @@ source("_common.R")
 ## Teaching plan - Day 5 · [Slides: morning](slides/day05-extending-am.html) · [afternoon](slides/day05-extending-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (1 h) | Construction of compartmental models, the SEIR model, births and deaths, endemic equilibrium, mean age at infection (@sec-ext-recipe – @sec-ext-age) |
+| Lecture 1 | Construction of compartmental models, the SEIR model, births and deaths, endemic equilibrium, mean age at infection (@sec-ext-recipe – @sec-ext-age) |
 | Practical 1 | SEIR, SEIRD and endemic dynamics (@sec-ext-p1) |
-| Lecture 2 (1 h) | Waning immunity, routine vaccination, the honeymoon period and the shift in the age at infection (@sec-ext-waning – @sec-ext-vacc) |
+| Lecture 2 | Waning immunity, routine vaccination, the honeymoon period and the shift in the age at infection (@sec-ext-waning – @sec-ext-vacc) |
 | Practical 2 | Vaccination programmes and age shifts (@sec-ext-p2) |
 :::
 

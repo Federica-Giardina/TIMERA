@@ -19,10 +19,10 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 | Session | Content |
 |---|---|
 | **Lecture 1** | Delays, growth and severity |
-| **Practical 1** | Cleaning and describing an outbreak line list |
+| **Practical 1** | Describing an outbreak line list |
 | Lecture 2 (afternoon) | Reporting delays and nowcasting |
 | Practical 2 (afternoon) | Delay distributions, CFR and nowcasting |
-| *Bonus* (afternoon) | *Real-time $R_t$ and projections* |
+| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections (afternoon)* |
 
 Course book: Chapter "Outbreak data: delays, growth and severity"
 
@@ -31,13 +31,12 @@ Course book: Chapter "Outbreak data: delays, growth and severity"
 By the end of this chapter, participants should be able to:
 
 1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
-2. Clean an outbreak line list: harmonise categories, check the consistency of dates and handle missing values.
-3. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
-4. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
-5. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
-6. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
+2. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
+3. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
+4. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+5. Explain why recent counts by date of onset are incomplete, and produce a simple nowcast that corrects for reporting delay.
 
-[This morning covers objectives 1–5; objective 6 (nowcasting) is this afternoon.]{.small}
+[This morning covers objectives 1–4; objective 5 (nowcasting) is this afternoon.]{.small}
 
 # Lecture 1 - Delays, growth and severity
 
@@ -69,7 +68,7 @@ These questions are answered with a small set of quantities estimated from a **l
 
 - One row per case: identifiers, demographics, **dates** (exposure, onset, hospitalisation, report, outcome), outcome, location, contacts
 - Standardise early: data dictionary, date formats, case definitions
-- Data quality checks: duplicates, impossible date sequences, missing values (this morning's practical)
+- Data quality checks: duplicates, impossible date sequences, missing values (bonus practical)
 
 ::: key
 A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.
@@ -183,17 +182,17 @@ map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks"
 - Naive CFR is biased downwards during an outbreak; resolved-case and delay-adjusted estimators correct this
 - Interpret early growth with caution: small counts, changing ascertainment, date type
 
-## Practical: cleaning and describing an outbreak line list {.practical-slide}
+## Practical: describing an outbreak line list {.practical-slide}
 
 ::: {.practical}
-**`ebola_sim`: a simulated line list with realistic data problems**
+**`ebola_sim_clean`: an already-cleaned simulated line list**
 
-- Harmonising categories, checking the consistency of dates, missing data (Exercise 2.1)
 - Epidemic curve, outcome by hospital, delay from onset to hospitalisation
 - Weekly time series and growth factor
-- Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases (Exercises 2.2–2.6)
+- Epicurves by outcome and hospital, delays by hospital, map of cases, cumulative cases (Exercises 2.1–2.5)
+- *Bonus* (Exercise 2.6): cleaning the raw, uncleaned version of the same line list (`ebola_sim`), harmonising categories and checking the consistency of dates
 
-Course book: Practical "Cleaning and describing an outbreak line list" (Exercises 2.1–2.6)
+Course book: Practical "Describing an outbreak line list" (Exercises 2.1–2.5, bonus 2.6)
 :::
 
 ## References {.smaller}
