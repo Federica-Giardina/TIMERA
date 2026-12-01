@@ -128,11 +128,9 @@ timeline_strip <- function(active) {
 | Session | Content |
 |---|---|
 | **Lecture 1** | Why model infectious diseases? |
-| **Introductions** | Each participant introduces themselves (morning) |
-| Lecture 2 | Key quantities and types of models (afternoon) |
-| Practical | Historical outbreaks and the reproduction number (afternoon) |
-
-Course book: Chapter "Introduction to infectious disease modelling"
+| **Introductions** | Each participant introduces themselves |
+| Lecture 2 | Key quantities and types of models |
+| Practical | Historical outbreaks and the reproduction number |
 
 ## Learning objectives
 

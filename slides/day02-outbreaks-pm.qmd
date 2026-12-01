@@ -18,13 +18,11 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Delays, growth and severity |
-| Practical 1 (morning) | Describing an outbreak line list |
+| Lecture 1 | Delays, growth and severity |
+| Practical 1 | Describing an outbreak line list |
 | **Lecture 2** | Reporting delays and nowcasting |
 | **Practical 2** | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list (morning); real-time $R_t$ and projections* |
-
-Course book: Chapter "Outbreak data: delays, growth and severity"
+| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections* |
 
 ## Learning objectives
 

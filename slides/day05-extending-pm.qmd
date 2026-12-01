@@ -138,12 +138,10 @@ endemic <- ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, p
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Latency, an external reservoir, demography and seasonality |
-| Practical 1 (morning) | SEIR, SEIRD and endemic dynamics |
+| Lecture 1 | Latency, an external reservoir, demography and seasonality |
+| Practical 1 | SEIR, SEIRD and endemic dynamics |
 | **Lecture 2** | Waning immunity and vaccination |
 | **Practical 2** | Vaccination programmes and age shifts |
-
-Course book: Chapter "Extending simple models"
 
 ## Learning objectives
 

@@ -141,10 +141,8 @@ euler_sir <- function(h, beta = 0.4, gamma = 0.2, N = 1000, tmax = 100) {
 |---|---|
 | **Lecture 1** | Compartments, equations and numerical solution |
 | **Practical 1** | Implementing the SIR model in R |
-| Lecture 2 (afternoon) | Threshold, final size and herd immunity |
-| Practical 2 (afternoon) | Final size, herd immunity and the boarding school outbreak |
-
-Course book: Chapter "The SIR model"
+| Lecture 2 | Threshold, final size and herd immunity |
+| Practical 2 | Final size, herd immunity and the boarding school outbreak |
 
 ## Learning objectives
 

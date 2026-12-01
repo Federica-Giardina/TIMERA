@@ -140,10 +140,8 @@ measles_flow <- function(size = 7) {
 |---|---|
 | **Lecture 1** | The question and the model structure |
 | **Practical 1** | Project work: question, flow diagram and data |
-| Lecture 2 (afternoon) | Data, parameters, analysis plan and the mentoring scheme |
-| Practical 2 (afternoon) | Project work: parameter table and first implementation |
-
-Course book: Chapter "Designing a modelling project"
+| Lecture 2 | Data, parameters, analysis plan and the mentoring scheme |
+| Practical 2 | Project work: parameter table and first implementation |
 
 ## Learning objectives
 

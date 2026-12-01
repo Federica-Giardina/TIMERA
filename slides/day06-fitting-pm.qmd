@@ -250,12 +250,10 @@ dots_plot <- function(k) {
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Data, likelihood, identifiability and growth rates |
-| Practical 1 (morning) | Fitting the SIR model and incidence data |
+| Lecture 1 | Data, likelihood, identifiability and growth rates |
+| Practical 1 | Fitting the SIR model and incidence data |
 | **Lecture 2** | Age structure, contact matrices and seasonality |
 | **Practical 2** | Age-structured and seasonal models |
-
-Course book: Chapter "Linking models to data; age-structured and seasonal models"
 
 ## Learning objectives
 

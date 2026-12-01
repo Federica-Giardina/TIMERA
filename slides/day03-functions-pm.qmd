@@ -36,13 +36,11 @@ reed_frost <- function(R0, N = 1000, I0 = 1, n_gen = 60) {
 
 | Session | Content |
 |---|---|
-| Lecture (morning, short) | From description to a modelling question |
-| Practical 1 (morning) | Guided analysis of own outbreak or surveillance data |
+| Lecture | From description to a modelling question |
+| Practical 1 | Guided analysis of own outbreak or surveillance data |
 | **Lecture** | Functions in R; from model equations to code |
 | **Practical 2** | Programming and simulating models |
 | *Bonus* | *Reproducible reports with Quarto* |
-
-Course book: Chapter "Own data and programming models in R"
 
 ## Learning objectives
 

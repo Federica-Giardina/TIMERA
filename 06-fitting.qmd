@@ -11,10 +11,10 @@ source("_common.R")
 ## Teaching plan - Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
-| Practical 1 (morning) | Fitting the SIR model and incidence data (@sec-fit-p1) |
-| Lecture 2 (afternoon) | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
-| Practical 2 (afternoon) | Age-structured and seasonal models (@sec-fit-p2) |
+| Lecture 1 | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
+| Practical 1 | Fitting the SIR model and incidence data (@sec-fit-p1) |
+| Lecture 2 | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
+| Practical 2 | Age-structured and seasonal models (@sec-fit-p2) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -210,7 +210,7 @@ Tg <- 15.3; s <- 9.3
 - **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
 
 ::: {.session-marker}
-Practical 1 (morning)
+Practical 1
 :::
 
 ## Practical: fitting the SIR model and incidence data {#sec-fit-p1}
@@ -535,7 +535,7 @@ ggplot(seas, aes(time / 365, I, colour = seasonality)) +
 In the absence of seasonality, the epidemic settles into a stable endemic equilibrium after damped oscillations; with seasonal forcing, annual epidemics persist (@fig-seasonal).
 
 ::: {.session-marker}
-Practical 2 (afternoon)
+Practical 2
 :::
 
 ## Practical: age-structured and seasonal models {#sec-fit-p2}

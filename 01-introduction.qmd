@@ -15,7 +15,7 @@ library(tidyverse)   # loaded here for the hidden figures of this chapter; shown
 | Lecture 1 | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
 | Introductions | Round of introductions: each participant presents themselves and a preliminary modelling question (@sec-intro-intros) |
 | Lecture 2 | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
-| Practical (afternoon) | Historical outbreaks and the reproduction number (@sec-intro-p1) |
+| Practical | Historical outbreaks and the reproduction number (@sec-intro-p1) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -236,7 +236,7 @@ The validity of model results depends on the underlying assumptions and data. Co
 - **Structural uncertainty**: alternative plausible model structures may yield different conclusions. Assumptions should be stated explicitly and, where possible, alternative structures should be compared.
 
 ::: {.session-marker}
-Practical (afternoon)
+Practical
 :::
 
 ## Practical: historical outbreaks and the reproduction number {#sec-intro-p1}

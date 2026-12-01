@@ -73,13 +73,11 @@ curve <- round(2.5 * exp(0.085 * days))
 
 | Session | Content |
 |---|---|
-| **Lecture** (short) | Getting started with real data |
+| **Lecture** | Getting started with real data |
 | **Practical 1** | Guided analysis of own outbreak or surveillance data |
-| Lecture (afternoon, short) | Functions in R; from model equations to code |
-| Practical 2 (afternoon) | Programming and simulating models |
-| *Bonus* (afternoon) | *Reproducible reports with Quarto* |
-
-Course book: Chapter "Own data and programming models in R"
+| Lecture | Functions in R; from model equations to code |
+| Practical 2 | Programming and simulating models |
+| *Bonus* | *Reproducible reports with Quarto* |
 
 ## Learning objectives
 

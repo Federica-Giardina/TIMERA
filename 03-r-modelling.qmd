@@ -11,10 +11,10 @@ source("_common.R")
 ## Teaching plan - Day 3 · [Slides: morning](slides/day03-functions-am.html) · [afternoon](slides/day03-functions-pm.html)
 | Session | Content |
 |---|---|
-| Lecture (morning, short) | From description to a modelling question (@sec-r-l1) |
-| Practical 1 (morning) | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
-| Lecture (afternoon, short) | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
-| Practical 2 (afternoon) | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
+| Lecture | From description to a modelling question (@sec-r-l1) |
+| Practical 1 | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
+| Lecture | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
+| Practical 2 | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
 | Bonus | Reproducible reports with Quarto (@sec-r-bonus) |
 :::
 

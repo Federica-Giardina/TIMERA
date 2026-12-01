@@ -14,12 +14,10 @@ library(outbreaks)
 
 | Session | Content |
 |---|---|
-| Lecture 1 | Why model infectious diseases? (morning) |
-| Introductions | Each participant presents themselves (morning) |
+| Lecture 1 | Why model infectious diseases? |
+| Introductions | Each participant presents themselves |
 | **Lecture 2** | Key quantities and types of models |
 | **Practical** | Historical outbreaks and the reproduction number |
-
-Course book: Chapter "Introduction to infectious disease modelling"
 
 ## Learning objectives
 

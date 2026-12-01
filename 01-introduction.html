@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Introduction to infectious disease modelling – Infectious Disease Modelling for Epidemic Response</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02-outbreak-data.html" rel="next">
+<link href="./module1.html" rel="prev">
+<link href="./images/timera-icon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./01-introduction.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Infectious Disease Modelling for Epidemic Response</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Federica-Giardina/TIMERA" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use this book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./00-prelim.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminary learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00a-prelim-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P1 Introduction to R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00b-prelim-stats-epi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P2 Statistical and epidemiological concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00c-prelim-maths.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P3 Mathematical background</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./module1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 1 - Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-outbreak-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Outbreak data: delays, growth and severity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-modelling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Own data and programming models in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-sir-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The SIR model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-extending-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-fitting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Linking models to data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-adding-realism.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Vector-borne and environmental transmission</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-kncv-tb-case-study.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-project-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Designing a modelling project</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-project-presentations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Project presentations and recapitulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation of R, RStudio and the course materials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-project-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Project guide and templates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-intro-distinctive" id="toc-sec-intro-distinctive" class="nav-link active" data-scroll-target="#sec-intro-distinctive"><span class="header-section-number">1.1</span> The distinctive nature of infectious diseases</a></li>
+  <li><a href="#historical-development" id="toc-historical-development" class="nav-link" data-scroll-target="#historical-development"><span class="header-section-number">1.2</span> Historical development</a></li>
+  <li><a href="#applications-of-models-in-public-health" id="toc-applications-of-models-in-public-health" class="nav-link" data-scroll-target="#applications-of-models-in-public-health"><span class="header-section-number">1.3</span> Applications of models in public health</a></li>
+  <li><a href="#sec-intro-examples" id="toc-sec-intro-examples" class="nav-link" data-scroll-target="#sec-intro-examples"><span class="header-section-number">1.4</span> Examples from public health in Africa</a></li>
+  <li><a href="#sec-intro-intros" id="toc-sec-intro-intros" class="nav-link" data-scroll-target="#sec-intro-intros"><span class="header-section-number">1.5</span> Round of introductions</a></li>
+  <li><a href="#sec-intro-quantities" id="toc-sec-intro-quantities" class="nav-link" data-scroll-target="#sec-intro-quantities"><span class="header-section-number">1.6</span> Key epidemiological quantities</a>
+  <ul class="collapse">
+  <li><a href="#the-reproduction-number" id="toc-the-reproduction-number" class="nav-link" data-scroll-target="#the-reproduction-number">The reproduction number</a></li>
+  <li><a href="#generations-of-infection" id="toc-generations-of-infection" class="nav-link" data-scroll-target="#generations-of-infection">Generations of infection</a></li>
+  <li><a href="#sec-intro-interventions" id="toc-sec-intro-interventions" class="nav-link" data-scroll-target="#sec-intro-interventions">Interventions and control</a></li>
+  </ul></li>
+  <li><a href="#classification-of-models" id="toc-classification-of-models" class="nav-link" data-scroll-target="#classification-of-models"><span class="header-section-number">1.7</span> Classification of models</a></li>
+  <li><a href="#the-modelling-cycle" id="toc-the-modelling-cycle" class="nav-link" data-scroll-target="#the-modelling-cycle"><span class="header-section-number">1.8</span> The modelling cycle</a></li>
+  <li><a href="#sec-intro-limitations" id="toc-sec-intro-limitations" class="nav-link" data-scroll-target="#sec-intro-limitations"><span class="header-section-number">1.9</span> Limitations</a></li>
+  <li><a href="#sec-intro-p1" id="toc-sec-intro-p1" class="nav-link" data-scroll-target="#sec-intro-p1"><span class="header-section-number">1.10</span> Practical: historical outbreaks and the reproduction number</a>
+  <ul class="collapse">
+  <li><a href="#setting-up-an-r-project-for-the-course" id="toc-setting-up-an-r-project-for-the-course" class="nav-link" data-scroll-target="#setting-up-an-r-project-for-the-course">Setting up an R project for the course</a></li>
+  <li><a href="#historical-outbreak-datasets" id="toc-historical-outbreak-datasets" class="nav-link" data-scroll-target="#historical-outbreak-datasets">Historical outbreak datasets</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">1.11</span> Summary</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">1.12</span> Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/01-introduction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./01-introduction.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-intro" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Module 1, Day 1 - Orientation and modelling overview</em></p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Teaching plan - Day 1 · <a href="slides/day01-introduction-am.html">Slides: morning</a> · <a href="slides/day01-introduction-pm.html">afternoon</a>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Session</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lecture 1</td>
+<td>Why model infectious diseases? Distinctive features, history, applications and examples from Africa (<a href="#sec-intro-distinctive" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-distinctive</span></a> – <a href="#sec-intro-examples" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-examples</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Introductions</td>
+<td>Round of introductions: each participant presents themselves and a preliminary modelling question (<a href="#sec-intro-intros" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-intros</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Lecture 2</td>
+<td>Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (<a href="#sec-intro-quantities" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-quantities</span></a> – <a href="#sec-intro-limitations" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-limitations</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Practical</td>
+<td>Historical outbreaks and the reproduction number (<a href="#sec-intro-p1" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-p1</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, participants should be able to:</p>
+<ol type="1">
+<li>Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.</li>
+<li>Give examples of public health questions that have been addressed with transmission models, including in African settings.</li>
+<li>Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.</li>
+<li>Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.</li>
+<li>Distinguish between deterministic and stochastic, and between compartmental and individual-based models.</li>
+<li>Describe the modelling cycle and the principal limitations of models.</li>
+<li>Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.</li>
+</ol>
+</div>
+</div>
+<div class="session-marker">
+<p>Lecture 1 - Why model infectious diseases?</p>
+</div>
+<section id="sec-intro-distinctive" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-intro-distinctive"><span class="header-section-number">1.1</span> The distinctive nature of infectious diseases</h2>
+<p>In most areas of epidemiology, the outcome of one individual is assumed to be independent of the outcomes of others: the risk of diabetes in one person does not depend on whether a neighbour has diabetes. For infectious diseases this assumption does not hold, because <strong>cases generate further cases</strong>. The risk of measles infection for a given individual depends on the number of infectious persons encountered, which in turn depends on the number of infections that occurred in the preceding days and on the proportion of the population that is immune.</p>
+<p>This <strong>dependence between events</strong> has three important consequences:</p>
+<ol type="1">
+<li><strong>Non-linear dynamics.</strong> Incidence may increase exponentially, reach a peak and decline in the absence of any intervention, as a result of the depletion of susceptible individuals.</li>
+<li><strong>Indirect effects.</strong> Vaccination of one individual also protects those whom that individual would otherwise have infected (herd protection). The population-level effect of an intervention can therefore exceed the sum of its effects on the individuals who receive it.</li>
+<li><strong>Thresholds.</strong> Below a critical level of transmission an infection cannot persist. A modest change in the coverage of an intervention may determine whether transmission is interrupted or sustained.</li>
+</ol>
+<p>Statistical models describe patterns in observed data. Mathematical models - also referred to as <em>mechanistic</em> or <em>transmission</em> models - describe the process by which transmission occurs, and can therefore be used to explore what <em>would</em> happen under conditions that have not been observed, such as a different vaccination coverage, the closure of schools or a faster case-finding strategy.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Statistical model</th>
+<th>Mathematical (transmission) model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Point of departure</td>
+<td>observed data</td>
+<td>biological and transmission process</td>
+</tr>
+<tr class="even">
+<td>Typical question</td>
+<td>Is X associated with Y? What is the trend?</td>
+<td>What would happen if X were changed?</td>
+</tr>
+<tr class="odd">
+<td>Independence of cases</td>
+<td>usually assumed</td>
+<td>not assumed: infection risk depends on the number of infectious individuals</td>
+</tr>
+<tr class="even">
+<td>Principal strength</td>
+<td>estimation of associations</td>
+<td>exploration of scenarios, counterfactuals and indirect effects</td>
+</tr>
+<tr class="odd">
+<td>Principal limitation</td>
+<td>limited extrapolation beyond observed conditions</td>
+<td>results depend on structural assumptions</td>
+</tr>
+</tbody>
+</table>
+<p>The two approaches are complementary: statistical methods are used to estimate the parameters of transmission models from data.</p>
+</section>
+<section id="historical-development" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="historical-development"><span class="header-section-number">1.2</span> Historical development</h2>
+<ul>
+<li><strong>1760 - Daniel Bernoulli</strong> used a mathematical model to demonstrate that variolation against smallpox, despite its risks, would increase life expectancy by approximately three years <span class="citation" data-cites="bernoulli1766">(<a href="#ref-bernoulli1766" role="doc-biblioref">Bernoulli 1766</a>)</span>. This is the earliest known use of a model to evaluate a public health intervention.</li>
+<li><strong>1911 - Ronald Ross</strong> showed that malaria transmission could be interrupted without eliminating all mosquitoes, provided that the mosquito population was reduced below a <em>threshold</em> density <span class="citation" data-cites="ross1911">(<a href="#ref-ross1911" role="doc-biblioref">Ross 1911</a>)</span>. George Macdonald subsequently extended this work into the Ross–Macdonald model, which continues to underpin malaria control policy (<a href="#sec-adding-realism" class="quarto-xref"><span class="quarto-unresolved-ref">sec-adding-realism</span></a>).</li>
+<li><strong>1927 - Kermack and McKendrick</strong> formulated the SIR model and showed that an epidemic terminates before all susceptible individuals have been infected <span class="citation" data-cites="kermack1927">(<a href="#ref-kermack1927" role="doc-biblioref">Kermack and McKendrick 1927</a>)</span> (<a href="#sec-sir" class="quarto-xref"><span class="quarto-unresolved-ref">sec-sir</span></a>).</li>
+<li><strong>1970s–1990s - Anderson and May</strong> established the use of models in public health, including vaccination programmes, HIV and helminth infections <span class="citation" data-cites="anderson1991">(<a href="#ref-anderson1991" role="doc-biblioref">Anderson and May 1991</a>)</span>.</li>
+<li><strong>2000s to present</strong> - models have informed the response to SARS, pandemic influenza, Ebola virus disease in West Africa <span class="citation" data-cites="who2014ebola">(<a href="#ref-who2014ebola" role="doc-biblioref">WHO Ebola Response Team 2014</a>)</span>, cholera, COVID-19 and mpox, and are used routinely in the planning of vaccination, malaria and tuberculosis programmes.</li>
+</ul>
+</section>
+<section id="applications-of-models-in-public-health" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="applications-of-models-in-public-health"><span class="header-section-number">1.3</span> Applications of models in public health</h2>
+<p>Modelling questions in public health generally belong to one of four categories:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Purpose</th>
+<th>Example question</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Understanding</strong></td>
+<td>Why do measles epidemics recur every two to three years? Why did a cholera outbreak end?</td>
+<td><a href="#sec-sir" class="quarto-xref"><span class="quarto-unresolved-ref">sec-sir</span></a>, <a href="#sec-extending" class="quarto-xref"><span class="quarto-unresolved-ref">sec-extending</span></a></td>
+</tr>
+<tr class="even">
+<td><strong>Estimation</strong></td>
+<td>What is <span class="math inline">\(R_0\)</span> of a newly emerged pathogen? Is the outbreak still growing?</td>
+<td><a href="#sec-fitting" class="quarto-xref"><span class="quarto-unresolved-ref">sec-fitting</span></a>, <a href="#sec-outbreaks" class="quarto-xref"><span class="quarto-unresolved-ref">sec-outbreaks</span></a></td>
+</tr>
+<tr class="odd">
+<td><strong>Projection and forecasting</strong></td>
+<td>How many hospital beds will be required in four weeks?</td>
+<td><a href="#sec-outbreaks" class="quarto-xref"><span class="quarto-unresolved-ref">sec-outbreaks</span></a></td>
+</tr>
+<tr class="even">
+<td><strong>Evaluation of interventions</strong></td>
+<td>Which vaccination strategy averts the most deaths? What is the combined effect of insecticide-treated nets and seasonal malaria chemoprevention?</td>
+<td><em>Module 2</em>, case studies</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key point
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A modelling study should start from the <strong>public health question</strong>, not from the model. The question determines the appropriate model structure, the data required and the form of output that is useful to the decision-maker.</p>
+</div>
+</div>
+</section>
+<section id="sec-intro-examples" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-intro-examples"><span class="header-section-number">1.4</span> Examples from public health in Africa</h2>
+<p>The following studies illustrate the four purposes of modelling in African settings. They are discussed in Lecture 1 and can be consulted for further reading.</p>
+<ul>
+<li><strong>Ebola virus disease, Sierra Leone, 2014–2015 (evaluation of interventions).</strong> <span class="citation" data-cites="kucharski2015">Kucharski et al. (<a href="#ref-kucharski2015" role="doc-biblioref">2015</a>)</span> fitted a transmission model to case data from the 12 districts of Sierra Leone and estimated how transmission changed over time. The additional treatment beds introduced during the response were estimated to have averted approximately 56,600 cases (95% credible interval 48,300–84,500) by February 2015, and a further 12,500 cases could have been averted had the beds been available one month earlier. The study illustrates the use of a counterfactual and the importance of the timing of interventions.</li>
+<li><strong>Ebola virus disease, West Africa, 2014 (estimation and projection).</strong> The WHO Ebola Response Team estimated the reproduction number, the serial interval and the case fatality ratio in the first nine months of the epidemic, and projected the number of cases expected in the absence of improved control <span class="citation" data-cites="who2014ebola">(<a href="#ref-who2014ebola" role="doc-biblioref">WHO Ebola Response Team 2014</a>)</span>. These projections contributed to the scale-up of the international response.</li>
+<li><strong>Meningococcal A disease, African meningitis belt (evaluation of vaccination strategies).</strong> After mass campaigns with the conjugate vaccine MenAfriVac, <span class="citation" data-cites="karachaliou2015">Karachaliou et al. (<a href="#ref-karachaliou2015" role="doc-biblioref">2015</a>)</span> used an age-structured, seasonal transmission model to compare long-term strategies. The model predicted a resurgence of disease about 15 years after the campaigns in the absence of further vaccination, and identified routine immunisation at 9 months, combined with a catch-up campaign, as the most effective strategy. The results informed WHO recommendations.</li>
+<li><strong>Cholera (understanding and evaluation).</strong> <span class="citation" data-cites="fung2014">Fung (<a href="#ref-fung2014" role="doc-biblioref">2014</a>)</span> reviewed cholera transmission models for public health practitioners, showing how a basic model with an environmental reservoir <span class="citation" data-cites="codeco2001">(<a href="#ref-codeco2001" role="doc-biblioref">Codeço 2001</a>)</span> can be extended to examine asymptomatic infection, human-to-human transmission and water, sanitation and hygiene interventions (<a href="#sec-adding-realism" class="quarto-xref"><span class="quarto-unresolved-ref">sec-adding-realism</span></a>).</li>
+<li><strong>Malaria (evaluation of interventions).</strong> <span class="citation" data-cites="griffin2010"><span class="nocase">Griffin et al.</span> (<a href="#ref-griffin2010" role="doc-biblioref">2010</a>)</span> used a detailed transmission model to evaluate combinations of insecticide-treated nets, indoor residual spraying, mass treatment and other interventions across African transmission settings (<a href="#sec-adding-realism" class="quarto-xref"><span class="quarto-unresolved-ref">sec-adding-realism</span></a>).</li>
+</ul>
+<div class="session-marker">
+<p>Introductions</p>
+</div>
+</section>
+<section id="sec-intro-intros" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-intro-intros"><span class="header-section-number">1.5</span> Round of introductions</h2>
+<p>Before the first lecture on quantities and models, each participant presents themselves briefly to the group.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Instructions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Please plan to provide a short introduction (maximum of 5 minutes, or 3 slides). Tell the group your name, where you are from, where you work, and what type of modelling question you are interested in exploring after the workshop. A preliminary idea is fine, and it may change as the workshop progresses.</p>
+</div>
+</div>
+<p>This preliminary idea is a first, informal step towards the project question formulated on Day 9 (<a href="#sec-project-design" class="quarto-xref"><span class="quarto-unresolved-ref">sec-project-design</span></a>); it is not a commitment.</p>
+<div class="session-marker">
+<p>Lecture 2 - Key quantities and types of models</p>
+</div>
+</section>
+<section id="sec-intro-quantities" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="sec-intro-quantities"><span class="header-section-number">1.6</span> Key epidemiological quantities</h2>
+<p>The natural history of an infection comprises two parallel timelines, one concerning <strong>infectiousness</strong> and the other concerning <strong>symptoms</strong> (<a href="#fig-natural-history" class="quarto-xref">Figure&nbsp;<span class="quarto-unresolved-ref">fig-natural-history</span></a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-natural-history" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-natural-history-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-introduction_files/figure-html/fig-natural-history-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-natural-history-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: Natural history of infection. The latent period ends when the infected person becomes infectious; the incubation period ends at symptom onset. For some infections (e.g.&nbsp;influenza, COVID-19) infectiousness begins before symptom onset; for others (e.g.&nbsp;Ebola virus disease, SARS) it begins at or after symptom onset. Durations are illustrative.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Latent period</strong>: the interval from infection to the onset of infectiousness.</li>
+<li><strong>Incubation period</strong>: the interval from infection to symptom onset. It is observable when the time of exposure is known.</li>
+<li><strong>Infectious period</strong>: the interval during which an infected person can transmit the pathogen.</li>
+<li><strong>Generation interval</strong>: the interval between the infection of a case and the infection of the persons whom that case infects. It determines the <em>speed</em> of epidemic growth.</li>
+<li><strong>Serial interval</strong>: the interval between symptom onset in a case and symptom onset in the persons whom that case infects. It is more readily observed than the generation interval and is frequently used as a proxy for it.</li>
+</ul>
+<p>When infectiousness precedes symptoms (latent period shorter than incubation period), a proportion of transmission occurs before cases can be detected and isolated, which limits the effectiveness of isolation and contact tracing.</p>
+<section id="the-reproduction-number" class="level3">
+<h3 class="anchored" data-anchor-id="the-reproduction-number">The reproduction number</h3>
+<p>The <strong>basic reproduction number</strong> <span class="math inline">\(R_0\)</span> is the average number of secondary infections generated by one typical infectious individual in a <em>fully susceptible</em> population. It can be expressed as the product of three quantities:</p>
+<p><span class="math display">\[
+R_0 = \underbrace{c}_{\text{contacts per day}} \times \underbrace{p}_{\text{probability of transmission per contact}} \times \underbrace{D}_{\text{duration of infectiousness (days)}}
+\]</span></p>
+<p>The <strong>effective reproduction number</strong> <span class="math inline">\(R_t\)</span> (also denoted <span class="math inline">\(R_e\)</span>) is the average number of secondary cases per case at time <span class="math inline">\(t\)</span>, when part of the population is immune and control measures may be in place. The epidemic grows if <span class="math inline">\(R_t &gt; 1\)</span> and declines if <span class="math inline">\(R_t &lt; 1\)</span>. If a proportion <span class="math inline">\(s\)</span> of the population is susceptible and mixing is random, <span class="math inline">\(R_t = R_0 \, s\)</span>.</p>
+<div id="tbl-R0" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-R0-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.1: Approximate basic reproduction numbers and generation times. Values vary between settings and studies <span class="citation" data-cites="anderson1991 vynnycky2010">(<a href="#ref-anderson1991" role="doc-biblioref">Anderson and May 1991</a>; <a href="#ref-vynnycky2010" role="doc-biblioref">Vynnycky and White 2010</a>)</span>.
+</figcaption>
+<div aria-describedby="tbl-R0-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Disease</th>
+<th><span class="math inline">\(R_0\)</span></th>
+<th>Generation time (days)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Measles</td>
+<td>12–18</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>Pertussis</td>
+<td>12–17</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>Varicella</td>
+<td>8–10</td>
+<td>15</td>
+</tr>
+<tr class="even">
+<td>Mumps</td>
+<td>4–7</td>
+<td>18</td>
+</tr>
+<tr class="odd">
+<td>Rubella</td>
+<td>5–7</td>
+<td>18</td>
+</tr>
+<tr class="even">
+<td>Smallpox</td>
+<td>4–6</td>
+<td>18</td>
+</tr>
+<tr class="odd">
+<td>COVID-19 (ancestral strain)</td>
+<td>2–3</td>
+<td>5–6</td>
+</tr>
+<tr class="even">
+<td>Ebola virus disease</td>
+<td>1.5–2.5</td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>Pandemic influenza</td>
+<td>1.4–2</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>Seasonal influenza</td>
+<td>1.2–1.5</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="generations-of-infection" class="level3">
+<h3 class="anchored" data-anchor-id="generations-of-infection">Generations of infection</h3>
+<p>If each case generates on average <span class="math inline">\(R\)</span> new cases, and the population is large and mostly susceptible, the expected number of cases in generation <span class="math inline">\(g\)</span> starting from one case is <span class="math inline">\(R^g\)</span>. With a generation time <span class="math inline">\(T_g\)</span>, generation <span class="math inline">\(g\)</span> occurs approximately at time <span class="math inline">\(g \times T_g\)</span>. The <strong>speed</strong> of an epidemic therefore depends on both <span class="math inline">\(R\)</span> and <span class="math inline">\(T_g\)</span>: influenza (<span class="math inline">\(R_0 \approx 1.5\)</span>, <span class="math inline">\(T_g \approx 3\)</span> days) and Ebola virus disease (<span class="math inline">\(R_0 \approx 1.8\)</span>, <span class="math inline">\(T_g \approx 15\)</span> days) have similar reproduction numbers, but influenza spreads approximately five times faster. This relationship is formalised in <a href="#sec-growth-rate" class="quarto-xref"><span class="quarto-unresolved-ref">sec-growth-rate</span></a>.</p>
+</section>
+<section id="sec-intro-interventions" class="level3">
+<h3 class="anchored" data-anchor-id="sec-intro-interventions">Interventions and control</h3>
+<p>A public health <strong>intervention</strong> acts on transmission by modifying one or more of the quantities that determine <span class="math inline">\(R_0\)</span> or <span class="math inline">\(R_t\)</span>, or by moving individuals directly between compartments. Classifying an intervention by the parameter or compartment it acts on clarifies which model structure is needed to evaluate it, and is used throughout this course to organise disease-specific interventions:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>Model effect</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reduce <strong>contacts</strong> <span class="math inline">\(c\)</span></td>
+<td>lowers the transmission rate <span class="math inline">\(\beta = cp\)</span> (<a href="#sec-sir" class="quarto-xref"><span class="quarto-unresolved-ref">sec-sir</span></a>)</td>
+<td>isolation, quarantine, school closure, safe burials</td>
+</tr>
+<tr class="even">
+<td>Reduce the <strong>probability of transmission per contact</strong> <span class="math inline">\(p\)</span></td>
+<td>lowers <span class="math inline">\(\beta\)</span></td>
+<td>condoms, face masks, insecticide-treated nets, hand hygiene, water treatment</td>
+</tr>
+<tr class="odd">
+<td>Reduce the <strong>duration of infectiousness</strong> <span class="math inline">\(D\)</span></td>
+<td>shortens time spent in I</td>
+<td>early diagnosis and treatment, active case finding</td>
+</tr>
+<tr class="even">
+<td>Move individuals from <strong>S directly to R</strong>, or reduce susceptibility</td>
+<td>shrinks the pool available to infect</td>
+<td>vaccination (<a href="#sec-ext-vacc" class="quarto-xref"><span class="quarto-unresolved-ref">sec-ext-vacc</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Reduce exposure to an <strong>external reservoir</strong></td>
+<td>lowers a reservoir-driven force of infection</td>
+<td>vector control, water, sanitation and hygiene (<a href="#sec-adding-realism" class="quarto-xref"><span class="quarto-unresolved-ref">sec-adding-realism</span></a>), rodent control (<a href="#sec-ext-lassa" class="quarto-xref"><span class="quarto-unresolved-ref">sec-ext-lassa</span></a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Two further distinctions are used throughout the course when interventions are evaluated with a model:</p>
+<ul>
+<li><strong>Direct versus indirect effects.</strong> An intervention protects not only the individuals who receive it but, by reducing transmission, others as well (<strong>herd protection</strong>, <a href="#sec-intro-distinctive" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-distinctive</span></a>). The population-level impact is therefore generally larger than the sum of the individual effects, and depends on <strong>coverage</strong>: the critical coverage needed to interrupt transmission is developed in <a href="#sec-ext-vacc" class="quarto-xref"><span class="quarto-unresolved-ref">sec-ext-vacc</span></a>.</li>
+<li><strong>Control, elimination and eradication.</strong> <em>Control</em> reduces incidence or mortality to an acceptable level without necessarily stopping transmission; <em>elimination</em> reduces incidence to zero in a defined area, though transmission may resume if the intervention is relaxed; <em>eradication</em> is the permanent, worldwide interruption of transmission (achieved only for smallpox in humans, and for rinderpest in livestock). Which of these is achievable depends on whether <span class="math inline">\(R_t\)</span> can be brought, and held, below 1.</li>
+</ul>
+<p>Interventions are evaluated throughout the course by comparing a scenario with the intervention to a <strong>counterfactual</strong> without it, as in the Ebola treatment-bed example above (<a href="#sec-intro-examples" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-examples</span></a>).</p>
+</section>
+</section>
+<section id="classification-of-models" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="classification-of-models"><span class="header-section-number">1.7</span> Classification of models</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Option A</th>
+<th>Option B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Randomness</td>
+<td><strong>Deterministic</strong>: identical inputs yield identical outputs; the model describes average behaviour</td>
+<td><strong>Stochastic</strong>: chance events are represented; each simulation differs. Required when numbers are small (introductions, elimination)</td>
+</tr>
+<tr class="even">
+<td>Unit of analysis</td>
+<td><strong>Compartmental</strong> (population-based): individuals are grouped by infection status (S, I, R)</td>
+<td><strong>Individual-based</strong> (agent-based): each individual is simulated separately</td>
+</tr>
+<tr class="odd">
+<td>Time</td>
+<td><strong>Continuous</strong> (differential equations)</td>
+<td><strong>Discrete</strong> (difference equations with daily, weekly or generation time steps)</td>
+</tr>
+<tr class="even">
+<td>Population structure</td>
+<td><strong>Homogeneous mixing</strong>: all individuals are equally likely to have contact with one another</td>
+<td><strong>Heterogeneous mixing</strong>: structure by age, space, risk group or contact network</td>
+</tr>
+</tbody>
+</table>
+<p>A general principle is to <strong>use the simplest model that is adequate for the question</strong>. Each additional parameter introduces additional uncertainty, and complex models are more difficult to interpret and to validate.</p>
+</section>
+<section id="the-modelling-cycle" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="the-modelling-cycle"><span class="header-section-number">1.8</span> The modelling cycle</h2>
+<p>Model development is an iterative process (<a href="#fig-cycle" class="quarto-xref">Figure&nbsp;<span class="quarto-unresolved-ref">fig-cycle</span></a>).</p>
+<div id="fig-cycle" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/modelling_cycle.svg" class="diagram img-fluid figure-img" style="width:75.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.2: The modelling cycle. Model development is iterative: if the model does not reproduce the observed data, its assumptions and structure are revised.
+</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><strong>Question</strong>: who will use the result, for which decision, and by when?</li>
+<li><strong>Assumptions and structure</strong>: which compartments, transmission routes and population groups are required?</li>
+<li><strong>Parameters</strong>: obtained from the literature or from local data, or estimated by fitting.</li>
+<li><strong>Implementation</strong>: in this course, in R.</li>
+<li><strong>Calibration and validation</strong>: does the model reproduce data that were not used for fitting? Does it behave plausibly?</li>
+<li><strong>Scenarios</strong>: interventions are compared with a counterfactual.</li>
+<li><strong>Communication</strong>: results, assumptions and uncertainty are presented in a form that is useful to the decision-maker (<em>Module 2</em>).</li>
+</ol>
+</section>
+<section id="sec-intro-limitations" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="sec-intro-limitations"><span class="header-section-number">1.9</span> Limitations</h2>
+<p>The validity of model results depends on the underlying assumptions and data. Common pitfalls include:</p>
+<ul>
+<li><strong>Biased input data</strong>: under-reporting, reporting delays and changes in testing practices lead to biased estimates.</li>
+<li><strong>Excessive complexity</strong>: models with many parameters that cannot be estimated from the available data.</li>
+<li><strong>Spurious precision</strong>: presentation of point estimates without measures of uncertainty.</li>
+<li><strong>Structural uncertainty</strong>: alternative plausible model structures may yield different conclusions. Assumptions should be stated explicitly and, where possible, alternative structures should be compared.</li>
+</ul>
+<div class="session-marker">
+<p>Practical</p>
+</div>
+</section>
+<section id="sec-intro-p1" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="sec-intro-p1"><span class="header-section-number">1.10</span> Practical: historical outbreaks and the reproduction number</h2>
+<p>This practical session, shortened to fit a single afternoon, combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.</p>
+<section id="setting-up-an-r-project-for-the-course" class="level3">
+<h3 class="anchored" data-anchor-id="setting-up-an-r-project-for-the-course">Setting up an R project for the course</h3>
+<p>All practical work of the course is organised in a single <strong>RStudio Project</strong>, so that scripts, data and results are stored together and file paths work on every computer:</p>
+<ol type="1">
+<li>In RStudio, choose <em>File → New Project → New Directory → New Project</em>, name the project (e.g.&nbsp;<code>TIMERA_module1</code>) and choose a location on the computer.</li>
+<li>Within the project folder, create three sub-folders: <code>data/</code> (data files, never modified by hand), <code>R/</code> (scripts) and <code>output/</code> (figures and tables).</li>
+<li>For each day, create a new script in <code>R/</code> (<em>File → New File → R Script</em>), e.g.&nbsp;<code>R/day1_historical_outbreaks.R</code>, and begin it with a short header stating its purpose, the author and the date.</li>
+<li>Open the project at the start of each session by double-clicking the <code>.Rproj</code> file, or with <em>File → Open Project</em>.</li>
+</ol>
+<p>Raw data are never modified: all cleaning steps are carried out in scripts, so that the analysis can be repeated by another person - or by the same person months later - with identical results.</p>
+</section>
+<section id="historical-outbreak-datasets" class="level3">
+<h3 class="anchored" data-anchor-id="historical-outbreak-datasets">Historical outbreak datasets</h3>
+<p>This practical uses three historical outbreak datasets that are used throughout Module 1, and relates their description to the concepts of the lecture. The datasets are provided by the <code>outbreaks</code> package:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dataset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>influenza_england_1978_school</code></td>
+<td>daily number of boys confined to bed during an influenza outbreak in a boarding school of 763 pupils, 1978</td>
+</tr>
+<tr class="even">
+<td><code>measles_hagelloch_1861</code></td>
+<td>line list of 188 measles cases in the village of Hagelloch, Germany, 1861, including the presumed infector of each case</td>
+</tr>
+<tr class="odd">
+<td><code>ebola_sierraleone_2014</code></td>
+<td>line list of Ebola virus disease cases in Sierra Leone, 2014</td>
+</tr>
+</tbody>
+</table>
+<p>These three datasets are provided by the <code>outbreaks</code> package, alongside the <code>tidyverse</code> used to manipulate them throughout this book. The Hagelloch dataset records, for each case, the case from whom the infection was most probably acquired (<code>infector</code>). The number of secondary cases generated by each case - its <strong>offspring</strong> - can therefore be counted directly:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(outbreaks)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="ot">&lt;-</span> measles_hagelloch_1861</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>offspring <span class="ot">&lt;-</span> hagelloch <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(case_ID) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">count</span>(hagelloch, infector, <span class="at">name =</span> <span class="st">"secondary_cases"</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"case_ID"</span> <span class="ot">=</span> <span class="st">"infector"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">secondary_cases =</span> <span class="fu">replace_na</span>(secondary_cases, <span class="dv">0</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(offspring<span class="sc">$</span>secondary_cases)                 <span class="co"># mean number of secondary cases per case</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.9787234</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(offspring<span class="sc">$</span>secondary_cases <span class="sc">==</span> <span class="dv">0</span>)            <span class="co"># proportion of cases that infected no one</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.6702128</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-offspring-hagelloch" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-offspring-hagelloch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-introduction_files/figure-html/fig-offspring-hagelloch-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-offspring-hagelloch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.3: Number of secondary cases attributed to each case in the measles outbreak of Hagelloch, 1861 (data from the R package <code>outbreaks</code>).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines; the reproduction number was higher at the start, when most children were susceptible, and lower at the end. The distribution is highly variable: most cases infected no one, whereas a few infected many - a phenomenon known as superspreading (<em>Module 2</em>).</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 1.1 - Influenza in a boarding school
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Load <code>influenza_england_1978_school</code> and calculate the attack rate (the maximum cumulative number of boys confined to bed is not directly available; use the 512 boys reported in the original publication).</li>
+<li>Plot the number of boys confined to bed by day. On which day was the peak?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 1.2 - Ebola virus disease in Sierra Leone
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using <code>ebola_sierraleone_2014</code>, construct the weekly epidemic curve by date of onset, displayed on a logarithmic scale (<code>scale_y_log10()</code>). Over which period does the epidemic appear to grow exponentially?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (Exercises 1.1–1.2)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>school <span class="ot">&lt;-</span> influenza_england_1978_school</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dv">512</span> <span class="sc">/</span> <span class="dv">763</span>                                           <span class="co"># attack rate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.6710354</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>school<span class="sc">$</span>date[<span class="fu">which.max</span>(school<span class="sc">$</span>in_bed)]               <span class="co"># day of the peak</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] "1978-01-27"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ebola_sierraleone_2014 <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">week =</span> <span class="fu">floor_date</span>(date_of_onset, <span class="st">"week"</span>, <span class="at">week_start =</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(week) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(week, n)) <span class="sc">+</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Week of onset"</span>, <span class="at">y =</span> <span class="st">"Cases (log scale)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="01-introduction_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The second half of the practical uses a simple <strong>generation-based model</strong> to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which eventually halts every epidemic, is added to this model on Day 3 (<a href="#sec-reed-frost" class="quarto-xref"><span class="quarto-unresolved-ref">sec-reed-frost</span></a>). In generation <span class="math inline">\(g\)</span>, the expected number of new cases is <span class="math inline">\(I_{g+1} = R \, I_g\)</span> in a fully susceptible population.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>generations <span class="ot">&lt;-</span> <span class="cf">function</span>(R, <span class="at">n_gen =</span> <span class="dv">10</span>, <span class="at">I0 =</span> <span class="dv">1</span>) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">generation =</span> <span class="dv">0</span><span class="sc">:</span>n_gen, <span class="at">cases =</span> I0 <span class="sc">*</span> R<span class="sc">^</span>(<span class="dv">0</span><span class="sc">:</span>n_gen))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(<span class="fu">lapply</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="dv">1</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span>), <span class="cf">function</span>(R) <span class="fu">generations</span>(R) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">R =</span> R))) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(generation <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">10</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> generation, <span class="at">values_from =</span> cases, <span class="at">names_prefix =</span> <span class="st">"generation_"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## # A tibble: 4 × 4
+##       R generation_0 generation_5 generation_10
+##   &lt;dbl&gt;        &lt;dbl&gt;        &lt;dbl&gt;         &lt;dbl&gt;
+## 1   0.8            1        0.328         0.107
+## 2   1              1        1             1    
+## 3   1.5            1        7.59         57.7  
+## 4   2.5            1       97.7        9537.</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 1.3 - The components of R0 and the speed of epidemics
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In a given population, each person has on average 10 contacts per day, the probability of transmission per contact is 2%, and infected persons remain infectious for 7 days.</p>
+<ol type="1">
+<li>Calculate <span class="math inline">\(R_0\)</span>.</li>
+<li>An intervention halves the number of contacts. Calculate the reproduction number under the intervention. Will the epidemic grow?</li>
+<li>With <span class="math inline">\(R\)</span> = 1.5, convert the number of generations needed to exceed 1,000 cases from a single case into days for influenza (<span class="math inline">\(T_g\)</span> = 3 days) and Ebola virus disease (<span class="math inline">\(T_g\)</span> = 15 days), using <code>generations()</code>.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (Exercise 1.3)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 1.3</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dv">10</span> <span class="sc">*</span> <span class="fl">0.02</span> <span class="sc">*</span> <span class="dv">7</span>; <span class="dv">5</span> <span class="sc">*</span> <span class="fl">0.02</span> <span class="sc">*</span> <span class="dv">7</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 1.4</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.7</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>n_gen <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fu">log</span>(<span class="dv">1000</span>) <span class="sc">/</span> <span class="fu">log</span>(<span class="fl">1.5</span>))</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>n_gen <span class="sc">*</span> <span class="fu">c</span>(<span class="at">influenza =</span> <span class="dv">3</span>, <span class="at">ebola =</span> <span class="dv">15</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## influenza     ebola 
+##        54       270</code></pre>
+</div>
+</div>
+<p>The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 1.4 (bonus) - Measles in Hagelloch
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Construct the daily epidemic curve by date of prodrome, and an epidemic curve stratified by school class (<code>class</code>).</li>
+<li>Calculate the median age of cases and the number of cases by age group (0–4, 5–9, 10–14 years).</li>
+<li>Calculate the interval between the onset of prodrome and the onset of rash (<code>date_of_rash</code>). What does this interval represent in terms of natural history?</li>
+<li>Calculate the mean number of secondary cases per case separately for cases with prodrome before and after 30 November 1861. Interpret the difference.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solution (Exercise 1.4, bonus)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(date_of_prodrome) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(date_of_prodrome, n)) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date of prodrome"</span>, <span class="at">y =</span> <span class="st">"Cases"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="01-introduction_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(date_of_prodrome, class) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(date_of_prodrome, n, <span class="at">fill =</span> class)) <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date of prodrome"</span>, <span class="at">y =</span> <span class="st">"Cases"</span>, <span class="at">fill =</span> <span class="st">"School class"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="01-introduction_files/figure-html/unnamed-chunk-6-2.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The two school classes peak a few days apart, consistent with the outbreak spreading from one class to the other rather than both being seeded independently at the same time.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_group =</span> <span class="fu">cut</span>(age, <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>), <span class="at">right =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0-4"</span>, <span class="st">"5-9"</span>, <span class="st">"10-14"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(age_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##   age_group  n
+## 1       0-4 69
+## 2       5-9 44
+## 3     10-14 74
+## 4      &lt;NA&gt;  1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">as.numeric</span>(hagelloch<span class="sc">$</span>date_of_rash <span class="sc">-</span> hagelloch<span class="sc">$</span>date_of_prodrome))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##   0.000   3.000   4.000   3.947   5.000  13.000</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>offspring <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(hagelloch, case_ID, date_of_prodrome), <span class="at">by =</span> <span class="st">"case_ID"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">early =</span> date_of_prodrome <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1861-11-30"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">cases =</span> <span class="fu">n</span>(), <span class="at">mean_secondary =</span> <span class="fu">mean</span>(secondary_cases))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## # A tibble: 2 × 3
+##   early cases mean_secondary
+##   &lt;lgl&gt; &lt;int&gt;          &lt;dbl&gt;
+## 1 FALSE   111          0.108
+## 2 TRUE     77          2.23</code></pre>
+</div>
+</div>
+<p>The interval from prodrome to rash (median 4 days) is part of the symptomatic period; measles cases are infectious from about four days before to four days after the onset of rash. Cases with an early onset infected on average more children than later cases, because the number of susceptible children declined during the outbreak.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="summary" class="level2" data-number="1.11">
+<h2 data-number="1.11" class="anchored" data-anchor-id="summary"><span class="header-section-number">1.11</span> Summary</h2>
+<ul>
+<li>Infectious diseases differ from non-communicable diseases because cases generate further cases, which gives rise to non-linear dynamics, indirect effects and thresholds.</li>
+<li>Transmission models describe the mechanism of spread and allow the exploration of counterfactual scenarios; they have informed the control of Ebola virus disease, meningitis, cholera and malaria in Africa.</li>
+<li>The decomposition <span class="math inline">\(R_0 = c \times p \times D\)</span> links transmission to interventions; <span class="math inline">\(R_t\)</span> indicates whether an outbreak is growing or declining.</li>
+<li>Interventions are classified by the parameter or compartment they act on (contacts, transmission probability, duration of infectiousness, susceptibility, an external reservoir); control, elimination and eradication are distinguished by whether <span class="math inline">\(R_t\)</span> is, and remains, below 1.</li>
+<li>The speed of an epidemic depends on both the reproduction number and the generation time.</li>
+<li>The simplest model adequate for the question should be preferred, and its assumptions should be stated explicitly.</li>
+</ul>
+</section>
+<section id="further-reading" class="level2" data-number="1.12">
+<h2 data-number="1.12" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">1.12</span> Further reading</h2>
+<ul>
+<li>Vynnycky and White, <em>An Introduction to Infectious Disease Modelling</em>, chapters 1–2 <span class="citation" data-cites="vynnycky2010">(<a href="#ref-vynnycky2010" role="doc-biblioref">Vynnycky and White 2010</a>)</span>.</li>
+<li>Bjørnstad et al., <em>Modeling infectious epidemics</em> <span class="citation" data-cites="bjornstad2020sir">(<a href="#ref-bjornstad2020sir" role="doc-biblioref">Bjørnstad et al. 2020</a>)</span>.</li>
+<li>Companion website of Vynnycky and White, with model files and exercises: <a href="https://anintroductiontoinfectiousdiseasemodelling.com" class="uri">https://anintroductiontoinfectiousdiseasemodelling.com</a>.</li>
+<li>The studies described in <a href="#sec-intro-examples" class="quarto-xref"><span class="quarto-unresolved-ref">sec-intro-examples</span></a>.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-anderson1991" class="csl-entry" role="listitem">
+Anderson, Roy M., and Robert M. May. 1991. <em>Infectious Diseases of Humans: Dynamics and Control</em>. Oxford University Press.
+</div>
+<div id="ref-bernoulli1766" class="csl-entry" role="listitem">
+Bernoulli, Daniel. 1766. <span>“Essai d’une Nouvelle Analyse de La Mortalit<span>é</span> Caus<span>é</span>e Par La Petite v<span>é</span>role Et Des Avantages de l’inoculation Pour La Pr<span>é</span>venir.”</span> <em>M<span>é</span>moires de Math<span>é</span>matique Et de Physique, Acad<span>é</span>mie Royale Des Sciences</em>, 1–45.
+</div>
+<div id="ref-bjornstad2020sir" class="csl-entry" role="listitem">
+Bjørnstad, Ottar N., Katriona Shea, Martin Krzywinski, and Naomi Altman. 2020. <span>“Modeling Infectious Epidemics.”</span> <em>Nature Methods</em> 17: 455–56.
+</div>
+<div id="ref-codeco2001" class="csl-entry" role="listitem">
+Codeço, Cláudia Torres. 2001. <span>“Endemic and Epidemic Dynamics of Cholera: The Role of the Aquatic Reservoir.”</span> <em>BMC Infectious Diseases</em> 1: 1.
+</div>
+<div id="ref-fung2014" class="csl-entry" role="listitem">
+Fung, Isaac Chun-Hai. 2014. <span>“Cholera Transmission Dynamic Models for Public Health Practitioners.”</span> <em>Emerging Themes in Epidemiology</em> 11: 1.
+</div>
+<div id="ref-griffin2010" class="csl-entry" role="listitem">
+<span class="nocase">Griffin, Jamie T. et al.</span> 2010. <span>“Reducing <em>Plasmodium Falciparum</em> Malaria Transmission in <span>A</span>frica: A Model-Based Evaluation of Intervention Strategies.”</span> <em>PLoS Medicine</em> 7 (8): e1000324.
+</div>
+<div id="ref-karachaliou2015" class="csl-entry" role="listitem">
+Karachaliou, Andromachi, Andrew J. K. Conlan, Marie-Pierre Preziosi, and Caroline L. Trotter. 2015. <span>“Modeling Long-Term Vaccination Strategies with <span>MenAfriVac</span> in the <span>A</span>frican Meningitis Belt.”</span> <em>Clinical Infectious Diseases</em> 61 (Suppl 5): S594–600.
+</div>
+<div id="ref-kermack1927" class="csl-entry" role="listitem">
+Kermack, W. O., and A. G. McKendrick. 1927. <span>“A Contribution to the Mathematical Theory of Epidemics.”</span> <em>Proceedings of the Royal Society of London A</em> 115: 700–721.
+</div>
+<div id="ref-kucharski2015" class="csl-entry" role="listitem">
+Kucharski, Adam J., Anton Camacho, Stefan Flasche, Rebecca E. Glover, W. John Edmunds, and Sebastian Funk. 2015. <span>“Measuring the Impact of <span>E</span>bola Control Measures in <span>S</span>ierra <span>L</span>eone.”</span> <em>Proceedings of the National Academy of Sciences</em> 112 (46): 14366–71.
+</div>
+<div id="ref-ross1911" class="csl-entry" role="listitem">
+Ross, Ronald. 1911. <em>The Prevention of Malaria</em>. 2nd ed. John Murray.
+</div>
+<div id="ref-vynnycky2010" class="csl-entry" role="listitem">
+Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
+</div>
+<div id="ref-who2014ebola" class="csl-entry" role="listitem">
+WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est <span>A</span>frica — the First 9 Months of the Epidemic and Forward Projections.”</span> <em>New England Journal of Medicine</em> 371: 1481–95.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./module1.html" class="pagination-link" aria-label="Module 1 - Foundations">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Module 1 - Foundations</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02-outbreak-data.html" class="pagination-link" aria-label="Outbreak data: delays, growth and severity">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Outbreak data: delays, growth and severity</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/01-introduction.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

@@ -42,7 +42,7 @@ Malaria is not transmitted directly between humans but through *Anopheles* mosqu
 **Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life); @fig-malaria-flow and Exercise 7.1 adapt the Ross–Macdonald structure accordingly. Two features distinguish dengue modelling from malaria: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
 
 ::: {.session-marker}
-Practical 1 (morning)
+Practical 1
 :::
 
 ## Practical: a vector-borne disease model {#sec-ar-p1}
@@ -158,7 +158,7 @@ ggplot(cholera, aes(time, I, colour = WASH)) +
 ```
 
 ::: {.session-marker}
-Practical 2 (afternoon)
+Practical 2
 :::
 
 ## Practical: a cholera model {#sec-ar-p2}
