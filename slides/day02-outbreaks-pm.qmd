@@ -48,6 +48,27 @@ By the end of this chapter, participants should be able to:
 Never interpret the last days of an epidemic curve without considering the reporting delay.
 :::
 
+## The reporting triangle, revisited
+
+```{r}
+#| fig-height: 3.6
+grid <- expand_grid(day = 0:11, delay = 0:11) |>
+  mutate(
+    day_label = factor(if_else(day == 11, "Today", paste0("T−", 11 - day)),
+                        levels = c("Today", paste0("T−", 1:11))),
+    status = if_else(day + delay <= 11, "Observed", "Not yet observed")
+  )
+ggplot(grid, aes(delay, day_label, fill = status)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = c("Observed" = "#4f7cac", "Not yet observed" = "grey88"), name = NULL) +
+  labs(x = "Delay since that day (days)", y = "Day of occurrence") +
+  theme(legend.position = "bottom")
+```
+
+::: key
+Nowcasting is exactly the problem of completing this triangle: estimating what the grey, not-yet-observed cells will eventually contain.
+:::
+
 ## A simple nowcast
 
 **Nowcasting** estimates the number of cases that have already occurred but have not yet been reported:
@@ -88,6 +109,16 @@ ggplot(nc, aes(date)) +
 
 ::: key
 A nowcast is only as good as the assumption that the delay distribution has not changed.
+:::
+
+## A spectrum of nowcasting methods
+
+- **Simple correction** (shown above): fast, transparent, assumes a fixed delay distribution
+- **Discrete-time survival model**: lets the delay distribution itself change over time; used in @hohle2014's own hierarchical analysis of this same STEC outbreak
+- **Bayesian hierarchical model** of the whole reporting triangle: full uncertainty interval at every date, not just a corrected number [@bastos2019, dengue surveillance in Brazil]
+
+::: key
+More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.
 :::
 
 ## Summary

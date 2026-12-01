@@ -96,43 +96,6 @@ This decomposition is not merely algebraic: each factor corresponds to something
 
 [Values vary between settings and studies [@anderson1991; @vynnycky2010].]{.small}
 
-## The effective reproduction number
-
-- $R_t$: average number of secondary cases per case **at time** $t$
-  - accounts for immunity accumulated so far, and any control measures in place
-- With a proportion $s$ of the population susceptible and random mixing: $R_t = R_0 \, s$
-- $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
-
-::: key
-Control is achieved by bringing $R_t$ below 1, and keeping it there.
-:::
-
-## Interventions: which lever does each one pull?
-
-| Mechanism | Examples |
-|---|---|
-| Reduce **contacts** $c$ | isolation, quarantine, school closure, safe burials |
-| Reduce **transmission probability** $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
-| Reduce **duration of infectiousness** $D$ | early diagnosis and treatment, active case finding |
-| Move **S directly to R** | vaccination (Day 5) |
-| Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
-
-::: key
-Classifying an intervention in this way indicates which model structure is required to evaluate it.
-:::
-
-## Control, elimination, eradication
-
-- **Control**: incidence or mortality reduced to an acceptable level; transmission may continue
-- **Elimination**: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed
-- **Eradication**: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)
-
-::: key
-Which of these is achievable depends on whether $R_t$ can be brought below 1, and **held** there.
-:::
-
-Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
-
 ## Generations of infection
 
 ```{r}
@@ -157,8 +120,62 @@ Expected cases in generation $g$, starting from one case in a large, mostly susc
 | Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
 
 ::: key
-Speed depends on **both** $R$ and the generation time: two diseases with the same $R_0$ can unfold at very different paces.
+Speed depends on **both** $R$ and the generation time: two diseases with the same $R_0$ can unfold at very different paces [@vynnycky2010].
 :::
+
+## The effective reproduction number
+
+- $R_t$: average number of secondary cases per case **at time** $t$
+  - accounts for immunity accumulated so far, and any control measures in place
+- With a proportion $s$ of the population susceptible and random mixing: $R_t = R_0 \, s$
+- $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
+
+::: key
+Control is achieved by bringing $R_t$ below 1, and keeping it there.
+:::
+
+## Interventions: which lever does each one pull?
+
+:::: columns
+::: {.column width="56%"}
+| Mechanism | Examples |
+|---|---|
+| Reduce **contacts** $c$ | isolation, quarantine, school closure, safe burials |
+| Reduce **transmission probability** $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
+| Reduce **duration of infectiousness** $D$ | early diagnosis and treatment, active case finding |
+| Move **S directly to R** | vaccination (Day 5) |
+| Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
+:::
+
+::: {.column width="44%"}
+![](../images/sir.svg){.diagram fig-align="center" width="100%"}
+
+[Contacts, probability and duration act on the $S \to I$ arrow ($\lambda = \beta I/N$) or the $I \to R$ arrow ($\gamma$); vaccination moves people directly between boxes.]{.small}
+:::
+::::
+
+## Two African examples
+
+- **Malaria, sub-Saharan Africa**: insecticide-treated nets and indoor residual spraying reduce **contacts** between humans and infectious mosquitoes, and shorten mosquito survival — the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes [@griffin2010] (Day 7)
+- **Meningitis A, African meningitis belt**: MenAfriVac moves individuals **directly from S to R**; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations [@karachaliou2015]
+
+::: key
+Classifying an intervention in this way indicates which model structure is required to evaluate it.
+:::
+
+## Control, elimination, eradication
+
+- **Control**: incidence or mortality reduced to an acceptable level; transmission may continue
+- **Elimination**: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed
+- **Eradication**: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)
+
+::: key
+Which of these is achievable depends on whether $R_t$ can be brought below 1, and **held** there.
+:::
+
+**Example**: the WHO African Region was certified free of wild poliovirus in August 2020 [@who2020polio] — regional **elimination**, 26 years after the Americas (1994); wild poliovirus still circulates in parts of Asia, so global **eradication** has not yet been achieved, and vaccine-derived outbreaks still occur even where wild virus is gone
+
+Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
 
 ## Classification of models
 
@@ -170,14 +187,42 @@ Speed depends on **both** $R$ and the generation time: two diseases with the sam
 | Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
 
 ::: key
-The **simplest** model adequate for the question is generally preferred.
+The **simplest** model adequate for the question is generally preferred [@keeling2008].
 :::
 
 ## When are stochastic models needed?
 
+:::: columns
+::: {.column width="50%"}
 - Small numbers: **introductions**, **elimination**, small populations
 - Questions about **probabilities**: will an imported case cause an outbreak?
 - Deterministic models describe the **average** of many possible epidemics, and say nothing about how variable the outcome could be
+:::
+
+::: {.column width="50%"}
+```{r}
+#| fig-height: 3.6
+set.seed(1)
+stoch_sir <- function(N = 50, I0 = 1, beta = 0.5, gamma = 0.2, days = 40) {
+  S <- N - I0; I <- I0; R <- 0
+  out <- data.frame(time = 0, I = I)
+  for (t in 1:days) {
+    new_inf <- rbinom(1, S, 1 - exp(-beta * I / N))
+    new_rec <- rbinom(1, I, 1 - exp(-gamma))
+    S <- S - new_inf; I <- I + new_inf - new_rec
+    out <- rbind(out, data.frame(time = t, I = I))
+  }
+  out
+}
+runs <- bind_rows(lapply(1:10, \(i) stoch_sir() |> mutate(run = factor(i))))
+ggplot(runs, aes(time, I, group = run)) +
+  geom_line(alpha = 0.6, colour = "#D55E00") +
+  labs(x = "Day", y = "Infectious (N = 50)")
+```
+
+[Ten simulations, identical parameters: some die out after the first few cases, others grow into an outbreak.]{.small}
+:::
+::::
 
 Stochastic models are treated in Module 2.
 

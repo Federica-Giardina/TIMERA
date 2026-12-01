@@ -312,72 +312,6 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </table>
 <p><span class="small">Values vary between settings and studies <span class="citation" data-cites="anderson1991 vynnycky2010">(<a href="#/references" role="doc-biblioref" onclick="">Anderson and May 1991</a>; <a href="#/references" role="doc-biblioref" onclick="">Vynnycky and White 2010</a>)</span>.</span></p>
 </section>
-<section id="the-effective-reproduction-number" class="slide level2">
-<h2>The effective reproduction number</h2>
-<ul>
-<li><span class="math inline">\(R_t\)</span>: average number of secondary cases per case <strong>at time</strong> <span class="math inline">\(t\)</span>
-<ul>
-<li>accounts for immunity accumulated so far, and any control measures in place</li>
-</ul></li>
-<li>With a proportion <span class="math inline">\(s\)</span> of the population susceptible and random mixing: <span class="math inline">\(R_t = R_0 \, s\)</span></li>
-<li><span class="math inline">\(R_t &gt; 1\)</span>: the epidemic grows · <span class="math inline">\(R_t &lt; 1\)</span>: the epidemic declines</li>
-</ul>
-<div class="key">
-<p>Control is achieved by bringing <span class="math inline">\(R_t\)</span> below 1, and keeping it there.</p>
-</div>
-</section>
-<section id="interventions-which-lever-does-each-one-pull" class="slide level2">
-<h2>Interventions: which lever does each one pull?</h2>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Mechanism</th>
-<th>Examples</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Reduce <strong>contacts</strong> <span class="math inline">\(c\)</span></td>
-<td>isolation, quarantine, school closure, safe burials</td>
-</tr>
-<tr class="even">
-<td>Reduce <strong>transmission probability</strong> <span class="math inline">\(p\)</span></td>
-<td>condoms, masks, bed nets, hand hygiene, water treatment</td>
-</tr>
-<tr class="odd">
-<td>Reduce <strong>duration of infectiousness</strong> <span class="math inline">\(D\)</span></td>
-<td>early diagnosis and treatment, active case finding</td>
-</tr>
-<tr class="even">
-<td>Move <strong>S directly to R</strong></td>
-<td>vaccination (Day 5)</td>
-</tr>
-<tr class="odd">
-<td>Reduce exposure to a <strong>reservoir</strong></td>
-<td>vector control, WASH, rodent control (Days 5, 7)</td>
-</tr>
-</tbody>
-</table>
-<div class="key">
-<p>Classifying an intervention in this way indicates which model structure is required to evaluate it.</p>
-</div>
-</section>
-<section id="control-elimination-eradication" class="slide level2">
-<h2>Control, elimination, eradication</h2>
-<ul>
-<li><strong>Control</strong>: incidence or mortality reduced to an acceptable level; transmission may continue</li>
-<li><strong>Elimination</strong>: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed</li>
-<li><strong>Eradication</strong>: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)</li>
-</ul>
-<div class="key">
-<p>Which of these is achievable depends on whether <span class="math inline">\(R_t\)</span> can be brought below 1, and <strong>held</strong> there.</p>
-</div>
-<p>Interventions are evaluated throughout this course against a <strong>counterfactual</strong>: the scenario without the intervention (recall the Sierra Leone Ebola example).</p>
-</section>
 <section id="generations-of-infection" class="slide level2">
 <h2>Generations of infection</h2>
 
@@ -414,8 +348,92 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tbody>
 </table>
 <div class="key">
-<p>Speed depends on <strong>both</strong> <span class="math inline">\(R\)</span> and the generation time: two diseases with the same <span class="math inline">\(R_0\)</span> can unfold at very different paces.</p>
+<p>Speed depends on <strong>both</strong> <span class="math inline">\(R\)</span> and the generation time: two diseases with the same <span class="math inline">\(R_0\)</span> can unfold at very different paces <span class="citation" data-cites="vynnycky2010">(<a href="#/references" role="doc-biblioref" onclick="">Vynnycky and White 2010</a>)</span>.</p>
 </div>
+</section>
+<section id="the-effective-reproduction-number" class="slide level2">
+<h2>The effective reproduction number</h2>
+<ul>
+<li><span class="math inline">\(R_t\)</span>: average number of secondary cases per case <strong>at time</strong> <span class="math inline">\(t\)</span>
+<ul>
+<li>accounts for immunity accumulated so far, and any control measures in place</li>
+</ul></li>
+<li>With a proportion <span class="math inline">\(s\)</span> of the population susceptible and random mixing: <span class="math inline">\(R_t = R_0 \, s\)</span></li>
+<li><span class="math inline">\(R_t &gt; 1\)</span>: the epidemic grows · <span class="math inline">\(R_t &lt; 1\)</span>: the epidemic declines</li>
+</ul>
+<div class="key">
+<p>Control is achieved by bringing <span class="math inline">\(R_t\)</span> below 1, and keeping it there.</p>
+</div>
+</section>
+<section id="interventions-which-lever-does-each-one-pull" class="slide level2">
+<h2>Interventions: which lever does each one pull?</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reduce <strong>contacts</strong> <span class="math inline">\(c\)</span></td>
+<td>isolation, quarantine, school closure, safe burials</td>
+</tr>
+<tr class="even">
+<td>Reduce <strong>transmission probability</strong> <span class="math inline">\(p\)</span></td>
+<td>condoms, masks, bed nets, hand hygiene, water treatment</td>
+</tr>
+<tr class="odd">
+<td>Reduce <strong>duration of infectiousness</strong> <span class="math inline">\(D\)</span></td>
+<td>early diagnosis and treatment, active case finding</td>
+</tr>
+<tr class="even">
+<td>Move <strong>S directly to R</strong></td>
+<td>vaccination (Day 5)</td>
+</tr>
+<tr class="odd">
+<td>Reduce exposure to a <strong>reservoir</strong></td>
+<td>vector control, WASH, rodent control (Days 5, 7)</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:44%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../images/sir.svg" class="diagram quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+<p><span class="small">Contacts, probability and duration act on the <span class="math inline">\(S \to I\)</span> arrow (<span class="math inline">\(\lambda = \beta I/N\)</span>) or the <span class="math inline">\(I \to R\)</span> arrow (<span class="math inline">\(\gamma\)</span>); vaccination moves people directly between boxes.</span></p>
+</div></div>
+</section>
+<section id="two-african-examples" class="slide level2">
+<h2>Two African examples</h2>
+<ul>
+<li><strong>Malaria, sub-Saharan Africa</strong>: insecticide-treated nets and indoor residual spraying reduce <strong>contacts</strong> between humans and infectious mosquitoes, and shorten mosquito survival — the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span> (Day 7)</li>
+<li><strong>Meningitis A, African meningitis belt</strong>: MenAfriVac moves individuals <strong>directly from S to R</strong>; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
+</ul>
+<div class="key">
+<p>Classifying an intervention in this way indicates which model structure is required to evaluate it.</p>
+</div>
+</section>
+<section id="control-elimination-eradication" class="slide level2">
+<h2>Control, elimination, eradication</h2>
+<ul>
+<li><strong>Control</strong>: incidence or mortality reduced to an acceptable level; transmission may continue</li>
+<li><strong>Elimination</strong>: incidence reduced to zero in a defined area; transmission may resume if the intervention is relaxed</li>
+<li><strong>Eradication</strong>: permanent, worldwide interruption of transmission, achieved to date only for smallpox (humans) and rinderpest (livestock)</li>
+</ul>
+<div class="key">
+<p>Which of these is achievable depends on whether <span class="math inline">\(R_t\)</span> can be brought below 1, and <strong>held</strong> there.</p>
+</div>
+<p><strong>Example</strong>: the WHO African Region was certified free of wild poliovirus in August 2020 <span class="citation" data-cites="who2020polio">(<a href="#/references" role="doc-biblioref" onclick="">WHO Regional Office for Africa 2020</a>)</span> — regional <strong>elimination</strong>, 26 years after the Americas (1994); wild poliovirus still circulates in parts of Asia, so global <strong>eradication</strong> has not yet been achieved, and vaccine-derived outbreaks still occur even where wild virus is gone</p>
+<p>Interventions are evaluated throughout this course against a <strong>counterfactual</strong>: the scenario without the intervention (recall the Sierra Leone Ebola example).</p>
 </section>
 <section id="classification-of-models" class="slide level2">
 <h2>Classification of models</h2>
@@ -456,16 +474,30 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tbody>
 </table>
 <div class="key">
-<p>The <strong>simplest</strong> model adequate for the question is generally preferred.</p>
+<p>The <strong>simplest</strong> model adequate for the question is generally preferred <span class="citation" data-cites="keeling2008">(<a href="#/references" role="doc-biblioref" onclick="">Keeling and Rohani 2008</a>)</span>.</p>
 </div>
 </section>
 <section id="when-are-stochastic-models-needed" class="slide level2">
 <h2>When are stochastic models needed?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <ul>
 <li>Small numbers: <strong>introductions</strong>, <strong>elimination</strong>, small populations</li>
 <li>Questions about <strong>probabilities</strong>: will an imported case cause an outbreak?</li>
 <li>Deterministic models describe the <strong>average</strong> of many possible epidemics, and say nothing about how variable the outcome could be</li>
 </ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day01-introduction-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="small">Ten simulations, identical parameters: some die out after the first few cases, others grow into an outbreak.</span></p>
+</div></div>
 <p>Stochastic models are treated in Module 2.</p>
 </section>
 <section id="the-modelling-cycle" class="slide level2">
@@ -516,8 +548,20 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <div id="ref-anderson1991" class="csl-entry" role="listitem">
 Anderson, Roy M., and Robert M. May. 1991. <em>Infectious Diseases of Humans: Dynamics and Control</em>. Oxford University Press.
 </div>
+<div id="ref-griffin2010" class="csl-entry" role="listitem">
+<span class="nocase">Griffin, Jamie T. et al.</span> 2010. <span>“Reducing <em>Plasmodium Falciparum</em> Malaria Transmission in <span>A</span>frica: A Model-Based Evaluation of Intervention Strategies.”</span> <em>PLoS Medicine</em> 7 (8): e1000324.
+</div>
+<div id="ref-karachaliou2015" class="csl-entry" role="listitem">
+Karachaliou, Andromachi, Andrew J. K. Conlan, Marie-Pierre Preziosi, and Caroline L. Trotter. 2015. <span>“Modeling Long-Term Vaccination Strategies with <span>MenAfriVac</span> in the <span>A</span>frican Meningitis Belt.”</span> <em>Clinical Infectious Diseases</em> 61 (Suppl 5): S594–600.
+</div>
+<div id="ref-keeling2008" class="csl-entry" role="listitem">
+Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
+</div>
 <div id="ref-vynnycky2010" class="csl-entry" role="listitem">
 Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
+</div>
+<div id="ref-who2020polio" class="csl-entry" role="listitem">
+WHO Regional Office for Africa. 2020. <em>Africa Eradicates Wild Poliovirus</em>. <a href="https://www.afro.who.int/news/africa-eradicates-wild-poliovirus">https://www.afro.who.int/news/africa-eradicates-wild-poliovirus</a>.
 </div>
 </div>
 

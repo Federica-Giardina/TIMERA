@@ -77,6 +77,33 @@ A well-maintained line list, established before any model is built, is one of th
 - Common choices: **gamma**, **lognormal**, **Weibull** (recall the P2 preliminary chapter)
 - Estimated by maximum likelihood (Day 6); distributions compared with the AIC (lower is better)
 
+## Why delay estimation is harder in real time
+
+- **Double interval censoring**: both the start (e.g. exposure) and end (e.g. onset) of a delay are usually known only to the day, not the exact time
+- **Right truncation**: cases with a long delay from a *recent* day have not yet had time to be observed → recent delays look **too short**
+- A simulated, retrospective dataset (like today's example) hides both problems [@charniga2024]
+
+## The reporting triangle
+
+```{r}
+#| fig-height: 3.6
+grid <- expand_grid(day = 0:11, delay = 0:11) |>
+  mutate(
+    day_label = factor(if_else(day == 11, "Today", paste0("T−", 11 - day)),
+                        levels = c("Today", paste0("T−", 1:11))),
+    status = if_else(day + delay <= 11, "Observed", "Not yet observed")
+  )
+ggplot(grid, aes(delay, day_label, fill = status)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = c("Observed" = "#4f7cac", "Not yet observed" = "grey88"), name = NULL) +
+  labs(x = "Delay since that day (days)", y = "Day of occurrence") +
+  theme(legend.position = "bottom")
+```
+
+::: key
+A case is observed only if day-of-occurrence + delay has already passed. Plotted this way, observed cells form a **triangle**, not a square: this afternoon's nowcasting is exactly the problem of completing it.
+:::
+
 ## Example: incubation period (simulated Ebola outbreak)
 
 ```{r}
@@ -91,12 +118,6 @@ ggplot(tibble(x = inc), aes(x)) +
 ```
 
 Mean ≈ `r round(fit_inc$estimate[1] / fit_inc$estimate[2], 1)` days · 95th percentile ≈ `r round(qgamma(0.95, fit_inc$estimate[1], fit_inc$estimate[2]))` days → basis for 21-day contact follow-up
-
-## Biases in delay estimation
-
-- **Interval censoring**: exposure known only within a window
-- **Right truncation**: during growth, long delays not yet observed → delays look **shorter** than they really are
-- **Selection**: cases with a known exposure date may differ from other cases
 
 ::: {.key}
 Early estimates of delays are typically **too short**; methods exist to correct this (e.g. `epidist`, `EpiNow2`).
@@ -142,6 +163,10 @@ $$
 $$
 
 $F$: distribution of the onset-to-death delay; the denominator counts cases that **would have died by now** if all were destined to die
+
+::: key
+Death and recovery are **competing outcomes**. An alternative approach, used in real time during the 2003 SARS epidemic, adapts the **Kaplan–Meier** survival method to two competing outcomes instead of correcting a fixed denominator [@ghani2005].
+:::
 
 ## CFR during an outbreak
 

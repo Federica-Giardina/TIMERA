@@ -178,6 +178,10 @@ The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average 
 | Pandemic influenza | 1.4–2 | 3 |
 | Seasonal influenza | 1.2–1.5 | 3 |
 
+### Generations of infection
+
+If each case generates on average $R$ new cases, and the population is large and mostly susceptible, the expected number of cases in generation $g$ starting from one case is $R^g$. With a generation time $T_g$, generation $g$ occurs approximately at time $g \times T_g$. The **speed** of an epidemic therefore depends on both $R$ and $T_g$: influenza ($R_0 \approx 1.5$, $T_g \approx 3$ days) and Ebola virus disease ($R_0 \approx 1.8$, $T_g \approx 15$ days) have similar reproduction numbers, but influenza spreads approximately five times faster. This relationship is formalised in @sec-growth-rate.
+
 ### Interventions and control {#sec-intro-interventions}
 
 A public health **intervention** acts on transmission by modifying one or more of the quantities that determine $R_0$ or $R_t$, or by moving individuals directly between compartments. Classifying an intervention by the parameter or compartment it acts on clarifies which model structure is needed to evaluate it, and is used throughout this course to organise disease-specific interventions:
@@ -196,10 +200,6 @@ Two further distinctions are used throughout the course when interventions are e
 - **Control, elimination and eradication.** *Control* reduces incidence or mortality to an acceptable level without necessarily stopping transmission; *elimination* reduces incidence to zero in a defined area, though transmission may resume if the intervention is relaxed; *eradication* is the permanent, worldwide interruption of transmission (achieved only for smallpox in humans, and for rinderpest in livestock). Which of these is achievable depends on whether $R_t$ can be brought, and held, below 1.
 
 Interventions are evaluated throughout the course by comparing a scenario with the intervention to a **counterfactual** without it, as in the Ebola treatment-bed example above (@sec-intro-examples).
-
-### Generations of infection
-
-If each case generates on average $R$ new cases, and the population is large and mostly susceptible, the expected number of cases in generation $g$ starting from one case is $R^g$. With a generation time $T_g$, generation $g$ occurs approximately at time $g \times T_g$. The **speed** of an epidemic therefore depends on both $R$ and $T_g$: influenza ($R_0 \approx 1.5$, $T_g \approx 3$ days) and Ebola virus disease ($R_0 \approx 1.8$, $T_g \approx 15$ days) have similar reproduction numbers, but influenza spreads approximately five times faster. This relationship is formalised in @sec-growth-rate.
 
 ## Classification of models
 

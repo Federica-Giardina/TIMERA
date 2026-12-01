@@ -229,6 +229,13 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>Never interpret the last days of an epidemic curve without considering the reporting delay.</p>
 </div>
 </section>
+<section id="the-reporting-triangle-revisited" class="slide level2">
+<h2>The reporting triangle, revisited</h2>
+
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<p>Nowcasting is exactly the problem of completing this triangle: estimating what the grey, not-yet-observed cells will eventually contain.</p>
+</div>
+</section>
 <section id="a-simple-nowcast" class="slide level2">
 <h2>A simple nowcast</h2>
 <p><strong>Nowcasting</strong> estimates the number of cases that have already occurred but have not yet been reported:</p>
@@ -243,7 +250,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="example-stec-o104h4-germany-2011" class="slide level2">
 <h2>Example: STEC O104:H4, Germany 2011</h2>
 
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Bars: reported by 30 May · line: nowcast · points: final counts, known only in retrospect. Data: <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span></span></p>
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Bars: reported by 30 May · line: nowcast · points: final counts, known only in retrospect. Data: <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span></span></p>
 </section>
 <section id="limitations-of-simple-nowcasts" class="slide level2">
 <h2>Limitations of simple nowcasts</h2>
@@ -257,6 +264,17 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </ul>
 <div class="key">
 <p>A nowcast is only as good as the assumption that the delay distribution has not changed.</p>
+</div>
+</section>
+<section id="a-spectrum-of-nowcasting-methods" class="slide level2">
+<h2>A spectrum of nowcasting methods</h2>
+<ul>
+<li><strong>Simple correction</strong> (shown above): fast, transparent, assumes a fixed delay distribution</li>
+<li><strong>Discrete-time survival model</strong>: lets the delay distribution itself change over time; used in <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span>’s own hierarchical analysis of this same STEC outbreak</li>
+<li><strong>Bayesian hierarchical model</strong> of the whole reporting triangle: full uncertainty interval at every date, not just a corrected number <span class="citation" data-cites="bastos2019">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Bastos et al.</span> 2019</a>, dengue surveillance in Brazil)</span></li>
+</ul>
+<div class="key">
+<p>More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.</p>
 </div>
 </section>
 <section id="summary" class="slide level2">
@@ -309,12 +327,12 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <section id="example-ebola-disease-bundibugyo-virus-drc-2026" class="slide level2">
 <h2>Example: Ebola disease (Bundibugyo virus), DRC 2026</h2>
 
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Source: INRB situation reports. Dates of <strong>report</strong>; reports were not published daily → batches. This outbreak returns in the Day 7 case study.</span></p>
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Source: INRB situation reports. Dates of <strong>report</strong>; reports were not published daily → batches. This outbreak returns in the Day 7 case study.</span></p>
 </section>
 <section id="estimated-rt" class="slide level2">
 <h2>Estimated R(t)</h2>
 
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="interpreting-rt-with-care" class="slide level2">
 <h2>Interpreting R(t) with care</h2>
 <ul>
@@ -332,7 +350,7 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <li>Simulate many trajectories, combining uncertainty in <span class="math inline">\(R\)</span> with Poisson variation</li>
 </ul>
 
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="projections-versus-forecasts" class="slide level2">
 <h2>Projections versus forecasts</h2>
 <ul>
@@ -365,6 +383,9 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bastos2019" class="csl-entry" role="listitem">
+<span class="nocase">Bastos, Leonardo S. et al.</span> 2019. <span>“A Modelling Approach for Correcting Reporting Delays in Disease Surveillance Data.”</span> <em>Statistics in Medicine</em> 38 (22): 4363–77. <a href="https://doi.org/10.1002/sim.8303">https://doi.org/10.1002/sim.8303</a>.
+</div>
 <div id="ref-cori2013" class="csl-entry" role="listitem">
 Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12.
 </div>

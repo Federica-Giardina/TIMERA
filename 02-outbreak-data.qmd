@@ -15,7 +15,6 @@ source("_common.R")
 | Practical 1 | Describing an outbreak line list in R (@sec-ob-p1); cleaning a raw line list, as a bonus exercise (@sec-ob-clean-bonus) |
 | Lecture 2 | Reporting delays and nowcasting (@sec-nowcasting) |
 | Practical 2 | Delay distributions, the case fatality ratio and nowcasting (@sec-ob-p2) |
-| Bonus | Real-time estimation of $R_t$ and short-term projections (@sec-ob-bonus) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -55,13 +54,19 @@ The stochastic aspects of the early phase of an outbreak - the probability that 
 
 Delays such as the incubation period vary between individuals and are therefore described by a probability **distribution** rather than by a single value. Three parametric distributions are commonly used for delays: the gamma, lognormal and Weibull distributions (@sec-prelim-stats).
 
+### Why delay estimation is harder in real time
+
+Three features of surveillance data complicate the estimation of any epidemiological delay, and are easy to overlook because a simulated or retrospective dataset, used for teaching, rarely exhibits them [@charniga2024]:
+
+- **Interval censoring of the primary event.** The date that starts the delay (e.g. exposure, or symptom onset for the serial interval) is itself often known only within a window, for example "sometime last week" rather than an exact date.
+- **Interval censoring of the secondary event.** The date that ends the delay (e.g. symptom onset, or report) may likewise be recorded only to the day, while the biological event occurred at some unobserved time within that day. When both ends of a delay are interval-censored, the delay is said to be **doubly censored**; accounting for censoring at only one end, as a quick analysis often does, biases the estimated distribution.
+- **Right truncation.** At the time of analysis, cases with a long delay from a recent primary event have, by definition, not yet had time to reach the secondary event, so they are missing from the data. Early in a growing outbreak this **dynamical bias** makes the delay look shorter than it really is, because the dataset over-represents the short delays that have already been observed.
+
+A convenient way to see why right truncation occurs is to arrange cases in a **reporting triangle**: a table with the date of the primary event in the rows and the delay (in days) to the secondary event in the columns. At any analysis date $T$, a case with primary event on day $t$ can only have been observed if its delay $d$ satisfies $t + d \le T$; cells with $t + d > T$ are not missing data in the usual sense, they simply have not happened yet. Plotted as a matrix, the observed cells form a triangle, not a complete square — the shorter the time since day $t$, the fewer of its delays can yet have been observed. This same triangle, and the problem of completing it, reappears this afternoon under **nowcasting** (@sec-nowcasting).
+
 ### Incubation period
 
-The incubation period determines the duration of follow-up of contacts and of quarantine, and is required to reconstruct the timing of infection. It is estimated from cases with a known (or narrowly bounded) date of exposure. For illustration, a simulated Ebola line list from the `outbreaks` package is used, in which the date of infection is recorded for each case.
-
-::: {.callout-note}
-In real outbreaks the date of infection is rarely known exactly; exposure is usually known only within a window (*interval censoring*), and during the growth phase long delays are under-represented because the corresponding cases have not yet been observed (*right truncation*). Methods that account for these biases are implemented, for example, in the R packages `epidist` and `EpiNow2`.
-:::
+The incubation period determines the duration of follow-up of contacts and of quarantine, and is required to reconstruct the timing of infection. It is estimated from cases with a known (or narrowly bounded) date of exposure. For illustration, a simulated Ebola line list from the `outbreaks` package is used, in which the date of infection is recorded for each case; being simulated, it does not itself exhibit the censoring and truncation just described, but the same `fitdist()` approach shown below is also the starting point for the more complete methods that do account for them, implemented for example in the R packages `epidist` and `EpiNow2`.
 
 ```{r}
 library(fitdistrplus)   # loaded before the tidyverse to avoid masking dplyr::select()
@@ -160,6 +165,8 @@ $$
 $$
 
 where $D_T$ is the cumulative number of deaths at time $T$, $c_t$ is the number of cases with onset on day $t$, and $F$ is the cumulative distribution function of the onset-to-death delay.
+
+Death and recovery are **competing outcomes**: every case eventually reaches one or the other, but at the analysis date $T$ some cases are still waiting. The delay-adjusted estimator above handles this by asking what the denominator *would have been* if every case were destined to die. An alternative, used in real time during the 2003 SARS epidemic in Hong Kong, adapts the **Kaplan–Meier** survival method to two competing outcomes instead of one, estimating the CFR directly from cases that have already resolved (died or recovered) while correctly accounting for those still under observation [@ghani2005]. The two approaches answer the same question from different directions, and tend to agree once enough cases have resolved; early in an outbreak, when few cases have resolved either way, both remain uncertain, which is itself a useful warning against reporting a single point estimate too early.
 
 ```{r}
 # cases with a known outcome and date of outcome
@@ -460,6 +467,26 @@ Lecture 2 - Nowcasting
 
 Cases are reported with a delay after symptom onset or hospitalisation. At any point in time, the counts for the most recent days are therefore incomplete (*right truncation*), and an epidemic curve by date of onset appears to decline even when incidence is still increasing. **Nowcasting** estimates the number of cases that have already occurred but have not yet been reported.
 
+Nowcasting is, in these terms, exactly the problem of **completing the reporting triangle** introduced in @sec-delays: of the cases that will eventually be reported for each recent day, only those with a short delay have had time to appear by the analysis date; the rest are missing not because of any data-quality problem, but because they have not yet happened in the data (@fig-triangle).
+
+```{r}
+#| label: fig-triangle
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "A reporting triangle. Each row is a day on which cases occurred (by date of onset or hospitalisation); each column is the delay, in days, until report. A case can only be observed by the analysis date if its day of occurrence plus its delay has already passed: the observed cells (blue) form a triangle, and nowcasting estimates what the remaining, not-yet-observed cells (grey) will eventually contain."
+grid <- expand_grid(day = 0:11, delay = 0:11) |>
+  mutate(
+    day_label = factor(if_else(day == 11, "Today", paste0("T−", 11 - day)),
+                        levels = c("Today", paste0("T−", 1:11))),
+    status = if_else(day + delay <= 11, "Observed", "Not yet observed")
+  )
+ggplot(grid, aes(delay, day_label, fill = status)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = c("Observed" = "#4f7cac", "Not yet observed" = "grey88"), name = NULL) +
+  labs(x = "Delay since that day (days)", y = "Day of occurrence") +
+  theme(legend.position = "bottom")
+```
+
 The method is illustrated with data from the outbreak of Shiga toxin-producing *E. coli* O104:H4 in Germany in 2011: 630 cases of haemolytic uraemic syndrome (HUS) with the date of hospitalisation and the date of report to the Robert Koch Institute [@hohle2014]. The analysis is performed as if on 30 May 2011.
 
 ```{r}
@@ -493,6 +520,8 @@ ggplot(nowcast, aes(date)) +
 ```
 
 The nowcast corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor $1/F$ is large. This simple approach also assumes that the delay distribution is constant; in this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts [@hohle2014]. Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages `surveillance`, `EpiNow2` and `baselinenowcast`.
+
+The division-by-$F$ approach above is the simplest member of a family of nowcasting methods, all of which work from the same reporting triangle but differ in how much structure they add to it. @hohle2014's own analysis of this same STEC outbreak went further, replacing the fixed delay distribution with a **discrete-time survival model** fitted jointly with a smooth curve for the underlying epidemic, in a Bayesian hierarchical model: this let the delay distribution itself change over the course of the outbreak, rather than being estimated once and held fixed. A further step, taken by @bastos2019 for dengue surveillance in Brazil, models the whole reporting triangle directly as a Bayesian hierarchical model estimated by fast approximate inference, producing a nowcast with a full uncertainty interval at every date rather than a single corrected number. The choice between these is again a question of parsimony (@sec-pd-structure): the simple correction is transparent and easy to compute by hand, which matters when a real-time decision cannot wait for a more elaborate model to be fitted; the hierarchical approaches are preferable once the delay distribution is known or suspected to be changing, as is common once control measures are introduced.
 
 ::: {.session-marker}
 Practical session 2
@@ -758,16 +787,17 @@ With a shorter serial interval the estimates of $R_t$ move closer to 1: the same
 
 - The early phase of an outbreak requires estimates of delay distributions, growth and severity, which depend on a well-maintained line list.
 - Line lists typically require harmonisation of categories, checks of date consistency and explicit handling of missing values before analysis (bonus exercise).
-- Delay distributions are estimated by fitting parametric distributions; interval censoring and right truncation must be considered.
+- Delay distributions are estimated by fitting parametric distributions; double interval censoring and right truncation, visualised as an incomplete reporting triangle, must be considered.
 - Early growth is summarised by the growth rate, the doubling time and the growth factor, and must be interpreted in the light of changes in testing and reporting.
-- Naive estimates of the case fatality ratio are biased downwards during an outbreak; delay-adjusted estimators correct this bias.
-- Recent counts by date of onset are incomplete because of reporting delay; nowcasting corrects for this right truncation, but is itself uncertain when the delay distribution is changing.
+- Naive estimates of the case fatality ratio are biased downwards during an outbreak; delay-adjusted and competing-risks estimators correct this bias from two different directions.
+- Recent counts by date of onset are incomplete because of reporting delay; nowcasting completes the same reporting triangle, with methods ranging from a simple correction factor to Bayesian hierarchical models, and is itself uncertain when the delay distribution is changing.
 
 ## Further reading
 
 - @cori2017: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.
-- @nishiura2009 on the estimation of the case fatality ratio during an outbreak.
-- @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak.
+- @charniga2024: a checklist and flowchart for estimating and reporting epidemiological delay distributions, covering censoring and right truncation in more depth than this chapter.
+- @nishiura2009 on the estimation of the case fatality ratio during an outbreak; @ghani2005 on an alternative, competing-risks approach, applied in real time during the 2003 SARS epidemic.
+- @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind @fig-nowcast; @bastos2019 on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil.
 - @cori2013 and @gostic2020 on $R_t$ (bonus topic).
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> - chapters on data cleaning, de-duplication, epidemic curves and time series.
 - Epiverse-TRACE tutorials (`epiparameter`, `cfr`, `EpiNow2`, `EpiEstim` and others): <https://epiverse-trace.github.io/tutorials/>.
