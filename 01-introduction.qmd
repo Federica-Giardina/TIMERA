@@ -305,7 +305,7 @@ Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of o
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 1.1–1.2)
 
 ```{r}
 school <- influenza_england_1978_school
@@ -343,7 +343,7 @@ In a given population, each person has on average 10 contacts per day, the proba
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercise 1.3)
 
 ```{r}
 # Exercise 1.3
@@ -365,6 +365,23 @@ The number of generations needed to reach 1,000 cases is the same for both infec
 
 ::: {.callout-note collapse="true"}
 ## Solution (Exercise 1.4, bonus)
+
+```{r}
+#| fig-height: 3.2
+hagelloch |>
+  count(date_of_prodrome) |>
+  ggplot(aes(date_of_prodrome, n)) +
+  geom_col() +
+  labs(x = "Date of prodrome", y = "Cases")
+
+hagelloch |>
+  count(date_of_prodrome, class) |>
+  ggplot(aes(date_of_prodrome, n, fill = class)) +
+  geom_col() +
+  labs(x = "Date of prodrome", y = "Cases", fill = "School class")
+```
+
+The two school classes peak a few days apart, consistent with the outbreak spreading from one class to the other rather than both being seeded independently at the same time.
 
 ```{r}
 hagelloch |>

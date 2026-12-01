@@ -392,6 +392,30 @@ Repeat the simulation of the observation process with `p_report = 0.1` and `p_re
 :::
 
 ::: {.callout-note collapse="true"}
+## Solution (Exercise 3.3)
+
+```{r}
+set.seed(123)
+compare_reporting <- function(p) {
+  observed_p <- true_infections |>
+    mutate(detected = rbinom(n(), size = new_infections, prob = p))
+  total <- replicate(1000, sum(rbinom(nrow(true_infections), true_infections$new_infections, p)))
+  list(curve = observed_p, total = quantile(total, c(0.025, 0.5, 0.975)))
+}
+low <- compare_reporting(0.1)
+high <- compare_reporting(0.8)
+low$total
+high$total
+
+bind_rows(low$curve |> mutate(p_report = "0.1"), high$curve |> mutate(p_report = "0.8")) |>
+  ggplot(aes(day, detected, colour = p_report)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Day", y = "Detected cases", colour = "Reporting proportion")
+```
+With `p_report = 0.1`, the detected curve is much smaller in absolute numbers and visibly noisier relative to its own size, because a small binomial count is proportionally more variable than a large one; the underlying shape of the epidemic is still recognisable, but a given day's count is a much less precise indicator of the true number of infections on that day. With `p_report = 0.8`, the detected curve closely tracks the shape of the true epidemic curve, and the 95% interval of the total detected is narrow relative to the mean.
+:::
+
+::: {.callout-note collapse="true"}
 ## Solution (Exercise 3.2)
 
 ```{r}

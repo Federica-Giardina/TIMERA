@@ -224,6 +224,12 @@ tibble(date = max(ebola$date) + 1:28, med = apply(sims, 1, median),
 - Reliability decreases quickly with the projection horizon
 - Present as **scenarios** (e.g. $R$ = 0.8, 1.0, 1.2), always with uncertainty, never as a single number
 
+## Discussion: does this projection make sense?
+
+::: key
+A response typically changes transmission as it scales up (isolation, contact tracing, vaccination; Day 1). A projection under "no change" can therefore overstate future cases once control measures take effect — useful alongside alternative scenarios, not on its own.
+:::
+
 ## Summary (bonus)
 
 - $R_t$ from the renewal equation depends on data quality, date type and the serial interval

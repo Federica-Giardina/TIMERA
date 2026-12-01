@@ -201,7 +201,7 @@ ggplot(filter(rf_runs, generation <= 25), aes(generation, I, colour = R0)) +
   labs(x = "Generation", y = "New cases", colour = expression(R[0]))
 ```
 
-As susceptibles are depleted, each case generates fewer new cases: the mechanism studied in full with the SIR model on Day 4 (@sec-sir)
+As susceptibles are depleted, each case generates fewer new cases: the mechanism studied in full with the SIR model on Day 4
 
 ## Summary
 

@@ -142,7 +142,7 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 - Small counts early on → **large statistical uncertainty**
 - An early rise in *confirmed* cases often reflects the **scale-up of testing**, not necessarily faster transmission
 - **Date of report** vs **date of onset**: report-based curves are shifted and smoothed by reporting delay
-- The relationship between the growth rate and $R$ is developed on Day 6 (@sec-growth-rate)
+- The relationship between the growth rate and $R$ is developed on Day 6
 
 ## Severity: the case fatality ratio
 
@@ -167,6 +167,10 @@ $F$: distribution of the onset-to-death delay; the denominator counts cases that
 ::: key
 Death and recovery are **competing outcomes**. An alternative approach, used in real time during the 2003 SARS epidemic, adapts the **Kaplan–Meier** survival method to two competing outcomes instead of correcting a fixed denominator [@ghani2005].
 :::
+
+## The same bias, in the original SARS data
+
+![Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width=55%}
 
 ## CFR during an outbreak
 

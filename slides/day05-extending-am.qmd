@@ -120,7 +120,7 @@ $$
 ## Implications of a reservoir term
 
 - Cases can continue through repeated spillover **even where** human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$)
-- A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (@sec-outbreaks)
+- A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (Day 2)
 
 ::: key
 Interventions that act only on human contacts (isolation, contact tracing) cannot eliminate a reservoir-sustained infection. Rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
@@ -169,7 +169,7 @@ Two mechanisms sustain recurrent epidemics in **real** populations, rather than 
 - **Stochastic effects**: chance variation in who infects whom, especially important when few people are infectious (Module 2)
 
 ::: key
-Seasonality is developed further, with a worked seasonally-forced model, on Day 6 (@sec-ar-seasonality).
+Seasonality is developed further, with a worked seasonally-forced model, on Day 6.
 :::
 
 ## The mean age at infection

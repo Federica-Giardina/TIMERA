@@ -246,12 +246,21 @@ seird_model <- function(time, state, parms) {
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 5.1–5.3)
 
 ```{r}
 # Exercise 5.1
 doubling <- function(o) log(2) / coef(lm(log(I) ~ time, data = filter(o, time <= 20)))[["time"]]
 c(SIR = doubling(sir), SEIR = doubling(seir))
+
+seir_latent <- function(sigma) {
+  ode(c(S = 9999, E = 0, I = 1, R = 0), times, seir_model,
+      c(beta = 0.6, sigma = sigma, gamma = 0.2)) |> as.data.frame()
+}
+seir_2 <- seir_latent(1 / 2); seir_10 <- seir_latent(1 / 10)
+c(latent_2d = doubling(seir_2), latent_5d = doubling(seir), latent_10d = doubling(seir_10))
+sapply(list(seir_2, seir, seir_10), function(o) c(peak_day = o$time[which.max(o$I)],
+                                                  peak = round(max(o$I)), final = round(tail(o$R, 1))))
 
 # Exercise 5.2
 deaths <- sapply(c(0.04, 0.02, 0.01), function(f) {
@@ -266,8 +275,22 @@ late <- filter(endemic, time > 15 * 365)
 peaks <- late$time[which(diff(sign(diff(late$I))) == -2) + 1]
 c(observed_interval_years = mean(diff(peaks)) / 365,
   theory_years = 2 * pi * sqrt((50 / (R0 - 1)) * (7 / 365)))
+
+endemic_run <- function(L) {
+  mu_L <- 1 / (L * 365)
+  p <- c(beta = R0 * (gamma + mu_L), gamma = gamma, mu = mu_L, iota = 0.1)
+  ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, p) |> as.data.frame()
+}
+interval_years <- function(o, L) {
+  late_o <- filter(o, time > 15 * 365)
+  pk <- late_o$time[which(diff(sign(diff(late_o$I))) == -2) + 1]
+  c(interval = mean(diff(pk)) / 365, theory = 2 * pi * sqrt((L / (R0 - 1)) * (7 / 365)),
+    mean_age_at_infection = L / (R0 - 1))
+}
+old_pop <- endemic_run(60); young_pop <- endemic_run(25)
+round(rbind(L60 = interval_years(old_pop, 60), L25 = interval_years(young_pop, 25)), 2)
 ```
-Halving the CFR halves the number of deaths. In this model the CFR hardly changes the number of infections, because deaths occur at the end of the infectious period and do not change the duration of infectiousness.
+Halving the CFR halves the number of deaths. In this model the CFR hardly changes the number of infections, because deaths occur at the end of the infectious period and do not change the duration of infectiousness. A younger population (shorter life expectancy, higher birth rate) replenishes susceptible individuals faster, which shortens both the inter-epidemic interval and the mean age at infection - consistent with $2\pi\sqrt{AD}$ and $A \approx L/(R_0-1)$ both scaling with $L$.
 :::
 
 ::: {.session-marker}
@@ -424,9 +447,21 @@ Assume $R_0 = 6$ for rubella and a life expectancy of 60 years.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 5.4–5.7)
 
 ```{r}
+# Exercise 5.4
+sirs_prevalence <- function(years) {
+  o <- ode(c(S = 1e5 - 10, I = 10, R = 0), seq(0, 30 * 365, 5), sirs_model,
+           c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (years * 365))) |> as.data.frame()
+  tail(o$I, 1) / 1e5
+}
+sapply(c(0.5, 1, 2, 5), sirs_prevalence)
+
+o5 <- ode(c(S = 1e5 - 10, I = 10, R = 0), seq(0, 30 * 365, 5), sirs_model,
+          c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (5 * 365))) |> as.data.frame()
+c(model_S_over_N = tail(o5$S, 1) / 1e5, one_over_R0 = 1 / 2.5)
+
 # Exercise 5.5
 post_vacc_max <- function(v) {
   o <- ode(init, seq(0, 60 * 365, 7), sir_vacc, c(parms, v = v, t_vacc = 20 * 365)) |>
@@ -449,7 +484,7 @@ c(with = mean(with_campaign[, "I"]), without = mean(without_campaign[, "I"]))  #
 A <- sapply(c(0, 0.5, 0.8) * 0.95, function(v) age_at_infection(6, v))
 round(rbind(mean_age = A, susceptible_at_20 = exp(-20 / A)), 2)
 ```
-The campaign interrupts transmission temporarily, but routine coverage below the critical level allows susceptible individuals to accumulate again, so that transmission resumes after some years. For rubella, 50% coverage increases the mean age at infection and the proportion of women still susceptible at reproductive age, which may increase the incidence of CRS.
+A shorter duration of immunity increases the endemic prevalence, because susceptible individuals are replenished faster; the equilibrium $S^*/N = 1/R_0$ holds regardless of the duration of immunity, since it depends only on how fast susceptibles must be used up to keep transmission exactly at replacement. The campaign interrupts transmission temporarily, but routine coverage below the critical level allows susceptible individuals to accumulate again, so that transmission resumes after some years. For rubella, 50% coverage increases the mean age at infection and the proportion of women still susceptible at reproductive age, which may increase the incidence of CRS.
 :::
 
 ## Summary

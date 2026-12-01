@@ -168,6 +168,10 @@ where $D_T$ is the cumulative number of deaths at time $T$, $c_t$ is the number 
 
 Death and recovery are **competing outcomes**: every case eventually reaches one or the other, but at the analysis date $T$ some cases are still waiting. The delay-adjusted estimator above handles this by asking what the denominator *would have been* if every case were destined to die. An alternative, used in real time during the 2003 SARS epidemic in Hong Kong, adapts the **Kaplan–Meier** survival method to two competing outcomes instead of one, estimating the CFR directly from cases that have already resolved (died or recovered) while correctly accounting for those still under observation [@ghani2005]. The two approaches answer the same question from different directions, and tend to agree once enough cases have resolved; early in an outbreak, when few cases have resolved either way, both remain uncertain, which is itself a useful warning against reporting a single point estimate too early.
 
+@fig-nishiura-sars shows this same bias in the original SARS data for which the delay-adjusted method was developed: the naive, cumulative-ratio estimate of the CFR (panel C) climbs steadily throughout the outbreak and only approaches the final value of 17.2% towards the end, whereas a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value within a wide but correctly centred confidence interval (panel D).
+
+![Early determination of the unbiased case fatality ratio of SARS in Hong Kong, 2003. (A, B) Cumulative cases and deaths. (C) The naive, cumulative-ratio CFR estimate (thick line) underestimates the eventual value (17.2%, horizontal grey line) throughout most of the outbreak. (D) Delay-adjusted predictions made from data available on each date (diamonds, with 95% confidence intervals), compared with the naive estimate on the same date ("crude measurement") and the eventual observed value: the delay-adjusted method is less biased from a much earlier stage. Reproduced from @nishiura2009, Figure 3, published under a Creative Commons Attribution (CC BY 4.0) licence.](images/nishiura2009_fig3.png){#fig-nishiura-sars width=65%}
+
 ```{r}
 # cases with a known outcome and date of outcome
 known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
@@ -334,7 +338,7 @@ The line list contains the coordinates of each case (`lon`, `lat`). Plot the cas
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.1–2.5, selected)
+## Solutions (Exercises 2.1–2.5)
 
 ```{r}
 #| fig-height: 3.2
@@ -346,6 +350,15 @@ linelist |>
   ggplot(aes(week, n, fill = outcome)) +
   geom_col() +
   labs(x = "Week of onset", y = "Cases", fill = "Outcome")
+
+# Exercise 2.2
+linelist |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, hospital) |>
+  ggplot(aes(week, n)) +
+  geom_col(fill = "#0072B2") +
+  facet_wrap(~ hospital) +
+  labs(x = "Week of onset", y = "Cases")
 
 # Exercise 2.3
 ggplot(delays, aes(onset_to_hosp, hospital)) +
@@ -370,6 +383,7 @@ ggplot(weekly, aes(week, growth_factor)) +
   geom_hline(yintercept = 1, linetype = 2) +
   labs(x = "Week of onset", y = "Growth factor")
 ```
+Exercise 2.1: the proportion of cases with an unknown outcome rises towards the most recent weeks, because recent cases have not yet had time to reach an outcome; estimates of the CFR restricted to known outcomes become less reliable, and more downward-biased if left uncorrected, as this proportion grows. Exercise 2.2: the hospitals do not all start reporting cases in the same week, and their peaks differ in timing and height - comparing the panels shows whether the outbreak reached each catchment area at a similar time or spread from one hospital to the others over the following weeks.
 :::
 
 ::: {.session-marker}
@@ -575,10 +589,12 @@ Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 20
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.8–2.10, selected)
+## Solutions (Exercises 2.8–2.11)
 
 ```{r}
 # Exercise 2.8
+plot(fits$gamma)
+gofstat(fits)
 sapply(fits, function(f) unlist(quantile(f, probs = c(0.95, 0.99))$quantiles)) |> round(1)
 
 # Exercise 2.9
@@ -599,16 +615,41 @@ known |>
          upper = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2]), 2))
 chisq.test(table(known$gender, known$outcome))
 
+known |>
+  mutate(period = if_else(date_of_onset < as.Date("2014-10-01"), "Before 1 Oct", "From 1 Oct")) |>
+  group_by(period) |>
+  summarise(deaths = sum(outcome == "Death"), cases = n()) |>
+  mutate(cfr = round(deaths / cases, 2),
+         lower = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[1]), 2),
+         upper = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2]), 2))
+
 # Exercise 2.10
 death_fit$estimate[["rate"]] <- 2 * death_fit$estimate[["rate"]]
 cfr_short <- map_dfr(as.list(analysis_dates), cfr_at)
 death_fit <- fitdist(onset_to_death, "gamma")          # restore the original fit
 cbind(date = format(cfr$date), original = round(cfr$delay_adjusted, 2),
       short_delay = round(cfr_short$delay_adjusted, 2))[1:6, ]
+
+# Exercise 2.11
+nowcast_at <- function(now) {
+  reported <- filter(ehec, date_report <= now)
+  F_delay <- ecdf(reported$delay)
+  tibble(date = seq(now - 20, now - 1, by = "day")) |>
+    mutate(observed = map_int(date, function(d) sum(reported$date_hospitalisation == d)),
+           nowcast = observed / F_delay(as.numeric(now - date)),
+           final = map_int(date, function(d) sum(ehec$date_hospitalisation == d)),
+           analysis_date = now)
+}
+nc_compare <- map_dfr(list(as.Date("2011-05-25"), as.Date("2011-06-05")), nowcast_at)
+nc_compare |>
+  group_by(analysis_date) |>
+  summarise(mean_abs_error = mean(abs(nowcast - final)))
 ```
-Exercise 2.9: in this simulated outbreak the CFR does not differ materially by gender. In real outbreaks, differences by gender may reflect exposure (e.g. caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility.
+Exercise 2.9: in this simulated outbreak the CFR does not differ materially by gender or by period. In real outbreaks, differences by gender may reflect exposure (e.g. caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility; a change over time may reflect improved case management, but could equally reflect a change in who is being tested and reported.
 
 Exercise 2.10: a shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
+
+Exercise 2.11: the nowcast as of 5 June, which uses more reporting experience and is applied to cases that are already somewhat older, tends to have a lower mean absolute error than the one as of 25 May. The reporting delay in this outbreak itself shortened after the outbreak was recognised (@sec-nowcasting), so a nowcast computed earlier, when the delay distribution was based on only the longest, earliest-reported delays, under-corrects more than one computed later, after the delay distribution has adjusted to the faster reporting.
 :::
 
 ::: {.session-marker}
@@ -732,6 +773,12 @@ ggplot() +
 
 Projections assume that current conditions persist. They are useful for planning resources (beds, staff, vaccine doses) over a few weeks, but their reliability decreases rapidly with the projection horizon. They should be presented as conditional statements (*"if current trends continue"*), together with their uncertainty.
 
+::: {.callout-note}
+## Discussion: does this projection make sense?
+
+@fig-projection assumes $R_t$ stays at its most recent estimated value for four weeks. Before using a projection like this to plan a response, it is worth asking: is that assumption plausible for *this* outbreak? An active response typically changes transmission as it scales up (case isolation, contact tracing, vaccination; @sec-intro-interventions), so a projection under "no change" may systematically overstate future cases once control measures take effect, and understate them if reporting itself is still improving. A projection is a statement about one scenario, not a forecast of what will happen, and is most useful alongside alternative scenarios (lower and higher $R_t$) rather than on its own.
+:::
+
 ### Bonus exercises
 
 ::: {.callout-tip icon="false"}
@@ -751,7 +798,7 @@ Using `project_cases()`, project the Ebola cases for four weeks under three scen
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (bonus exercises, selected)
+## Solutions (bonus exercises)
 
 ```{r}
 # Exercise 2.12
@@ -780,7 +827,11 @@ projections <- sapply(c(0.8, 1, 1.2), function(R) {
 colnames(projections) <- c("R = 0.8", "R = 1.0", "R = 1.2")
 projections
 ```
-With a shorter serial interval the estimates of $R_t$ move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case.
+With a shorter serial interval the estimates of $R_t$ move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case. With 7-day instead of 14-day windows, the credible intervals widen, because each window uses fewer cases.
+
+Exercise 2.13: `rt_measles$R` can be inspected to find the first window whose 97.5% credible limit for $R_t$ falls below 1 (`filter(rt_measles$R, Quantile.0.975.R. < 1) |> slice(1)`); this happens a few weeks after the peak, once susceptibles have been depleted. The mean $R_t$ over the first two weeks is close to, but not identical to, the mean number of secondary cases per case calculated directly from `offspring` in @sec-intro-p1: the two are estimates of the same quantity from different data (aggregated daily counts versus individual transmission pairs), so some disagreement, especially with few early cases, is expected.
+
+Exercise 2.14: the median and 90% interval of the four-week total rise steeply from $R$ = 0.8 to $R$ = 1.2; even over a modest planning horizon the choice between control scenarios corresponds to a very different number of beds or vaccine doses to plan for, which is the practical reason to present several scenarios rather than a single projection.
 :::
 
 ## Summary
