@@ -17,23 +17,21 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 ## Programme of the day
 
 | Session | Content |
-|---|---|
+|----|----|
 | **Lecture 1** | Delays, growth and severity |
 | **Practical 1** | Describing an outbreak line list |
 | Lecture 2 (afternoon) | Reporting delays and nowcasting |
 | Practical 2 (afternoon) | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections (afternoon)* |
-
-Course book: Chapter "Outbreak data: delays, growth and severity"
+| *Bonus* | *Cleaning a raw line list; real-time* $R_t$ and projections (afternoon) |
 
 ## Learning objectives
 
 By the end of this lecture, participants should be able to:
 
-1. Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
-2. Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
-3. Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
-4. Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
+1.  Identify the key epidemiological quantities that should be estimated at the beginning of an outbreak, and the data required for each.
+2.  Describe an outbreak with epidemic curves, outcome tables, delay distributions and time series.
+3.  Estimate the distributions of epidemiological delays (incubation period, serial interval) from line-list data.
+4.  Estimate the case fatality ratio during an outbreak and explain why naive estimates are biased.
 
 # Lecture 1 - Delays, growth and severity
 
@@ -46,20 +44,20 @@ At the start of an outbreak, decision-makers ask:
 - How long should **contacts** be followed up?
 - Are **control measures** working?
 
-::: {.key}
+::: key
 These questions are answered with a small set of quantities estimated from a **line list** [@cori2017].
 :::
 
 ## Key quantities and data
 
-| Quantity | Data needed |
-|---|---|
-| Incubation period | exposure and onset dates |
-| Serial interval | onset dates of infector–infectee pairs |
-| Growth rate, doubling time | incidence by onset date |
-| Case fatality ratio | onset, outcome, date of outcome |
-| Reporting delay | onset (or hospitalisation) and report dates |
-| $R_t$ | incidence + serial interval |
+| Quantity                   | Data needed                                 |
+|----------------------------|---------------------------------------------|
+| Incubation period          | exposure and onset dates                    |
+| Serial interval            | onset dates of infector–infectee pairs      |
+| Growth rate, doubling time | incidence by onset date                     |
+| Case fatality ratio        | onset, outcome, date of outcome             |
+| Reporting delay            | onset (or hospitalisation) and report dates |
+| $R_t$                      | incidence + serial interval                 |
 
 ## The line list
 
@@ -119,7 +117,7 @@ ggplot(tibble(x = inc), aes(x)) +
 
 Mean ≈ `r round(fit_inc$estimate[1] / fit_inc$estimate[2], 1)` days · 95th percentile ≈ `r round(qgamma(0.95, fit_inc$estimate[1], fit_inc$estimate[2]))` days → basis for 21-day contact follow-up
 
-::: {.key}
+::: key
 Early estimates of delays are typically **too short**; methods exist to correct this (e.g. `epidist`, `EpiNow2`).
 :::
 
@@ -134,7 +132,7 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 
 - Early phase: approximately **exponential** growth, $\text{cases}(t) \approx C e^{rt}$
 - **Doubling time** $T_d = \ln 2 / r$
-- Week-on-week **growth factor**: cases this week ÷ cases last week (> 1 growing, < 1 declining)
+- Week-on-week **growth factor**: cases this week ÷ cases last week (\> 1 growing, \< 1 declining)
 - On a **log scale**, exponential growth appears as a straight line, readily identified in the practical
 
 ## Early growth: read with caution
@@ -170,7 +168,7 @@ Death and recovery are **competing outcomes**. An alternative approach, used in 
 
 ## The same bias, in the original SARS data
 
-![Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width=55%}
+![Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="55%"}
 
 ## CFR during an outbreak
 
@@ -210,7 +208,7 @@ map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks"
 
 ## Practical: describing an outbreak line list {.practical-slide}
 
-::: {.practical}
+::: practical
 **`ebola_sim_clean`: an already-cleaned simulated line list**
 
 - Epidemic curve, outcome by hospital, delay from onset to hospitalisation
