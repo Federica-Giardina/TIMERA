@@ -144,6 +144,8 @@ ggplot(pairs, aes(serial_interval)) +
   labs(x = "Serial interval (days)", y = "Density")
 ```
 
+The serial interval is a *proxy* for a quantity that cannot itself be observed directly: the **generation interval**, the time from the infection of the infector to the infection of the infectee, which is what actually drives the growth of the epidemic (@sec-growth-rate, @sec-fitting). Under simple symmetry assumptions the two share the same mean, but the serial interval is more variable than the generation interval - it is, in effect, the generation interval plus the difference between the infectee's and the infector's incubation periods - and it can take **negative** values (if the infectee develops symptoms before the infector) where the generation interval, a time difference between two infection events, cannot [@britton2019]. In practice the serial interval is used because it is observable, but using it in place of the generation interval tends to bias estimates of $R$ obtained from the growth rate, because the two distributions differ in spread even when their means agree.
+
 ## Early growth {#sec-early-growth}
 
 During the early phase of an outbreak, while most of the population is still susceptible, incidence often grows approximately **exponentially**: $\text{cases}(t) \approx C e^{r t}$, where $r$ is the **growth rate** per unit of time (@sec-prelim-maths). Two simple summaries are:
@@ -850,6 +852,7 @@ Exercise 2.14: the median and 90% interval of the four-week total rise steeply f
 - @nishiura2009 on the estimation of the case fatality ratio during an outbreak; @ghani2005 on an alternative, competing-risks approach, applied in real time during the 2003 SARS epidemic.
 - @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind @fig-nowcast; @bastos2019 on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil.
 - @cori2013 and @gostic2020 on $R_t$ (bonus topic).
+- @britton2019 on the biases that follow from using the serial interval as a proxy for the generation interval.
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> - chapters on data cleaning, de-duplication, epidemic curves and time series.
 - Epiverse-TRACE tutorials (`epiparameter`, `cfr`, `EpiNow2`, `EpiEstim` and others): <https://epiverse-trace.github.io/tutorials/>.
 - PATH/MACEPA *Secondary Topics for Data Analysis in R* - exploratory analysis of routine malaria data: highlighting missing case data (<https://path-global-health.github.io/df_secondary-r/dv_missing-data-highlight.html>), visualising data completeness (<https://path-global-health.github.io/df_secondary-r/dv_data-completeness-viz.html>), time series plots (<https://path-global-health.github.io/df_secondary-r/dv_time-series.html>) and faceted and geofacet plots (<https://path-global-health.github.io/df_secondary-r/dv_geofacet.html>).

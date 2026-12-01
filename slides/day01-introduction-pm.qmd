@@ -12,24 +12,24 @@ library(outbreaks)
 
 ## Programme of the day
 
-| Session | Content |
-|---|---|
-| Lecture 1 | Why model infectious diseases? |
-| Introductions | Each participant presents themselves |
-| **Lecture 2** | Key quantities and types of models |
+| Session       | Content                                          |
+|---------------|--------------------------------------------------|
+| Lecture 1     | Why model infectious diseases?                   |
+| Introductions | Each participant presents themselves             |
+| **Lecture 2** | Key quantities and types of models               |
 | **Practical** | Historical outbreaks and the reproduction number |
 
 ## Learning objectives
 
 By the end of this chapter, participants should be able to:
 
-1. **Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.**
-2. **Give examples of public health questions that have been addressed with transmission models, including in African settings.**
-3. Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
-4. Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
-5. Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
-6. Describe the modelling cycle and the principal limitations of models.
-7. Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
+1.  **Explain what a mathematical model of an infectious disease is and how it differs from a statistical model.**
+2.  **Give examples of public health questions that have been addressed with transmission models, including in African settings.**
+3.  Define the key epidemiological quantities used in modelling: latent, incubation and infectious periods, generation and serial intervals, and the basic and effective reproduction numbers.
+4.  Classify an intervention by the parameter or compartment it acts on, and distinguish control, elimination and eradication.
+5.  Distinguish between deterministic and stochastic, and between compartmental and individual-based models.
+6.  Describe the modelling cycle and the principal limitations of models.
+7.  Describe a historical outbreak in R and relate the number of secondary cases per case to epidemic growth.
 
 # Lecture 2 - Key quantities and types of models
 
@@ -134,28 +134,20 @@ Control is achieved by bringing $R_t$ below 1, and keeping it there.
 
 ## Interventions: which lever does each one pull?
 
-:::: columns
-::: {.column width="56%"}
+
 | Mechanism | Examples |
-|---|---|
+|------------------------------------|------------------------------------|
 | Reduce **contacts** $c$ | isolation, quarantine, school closure, safe burials |
 | Reduce **transmission probability** $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
 | Reduce **duration of infectiousness** $D$ | early diagnosis and treatment, active case finding |
-| Move **S directly to R** | vaccination (Day 5) |
+| Move **Susceptible individuals directly to Recovered** | vaccination (Day 5) |
 | Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
-:::
 
-::: {.column width="44%"}
-![](../images/sir.svg){.diagram fig-align="center" width="100%"}
-
-[Contacts, probability and duration act on the $S \to I$ arrow ($\lambda = \beta I/N$) or the $I \to R$ arrow ($\gamma$); vaccination moves people directly between boxes.]{.small}
-:::
-::::
 
 ## Two African examples
 
-- **Malaria, sub-Saharan Africa**: insecticide-treated nets and indoor residual spraying reduce **contacts** between humans and infectious mosquitoes, and shorten mosquito survival — the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes [@griffin2010] (Day 7)
-- **Meningitis A, African meningitis belt**: MenAfriVac moves individuals **directly from S to R**; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations [@karachaliou2015]
+- **Malaria, sub-Saharan Africa**: insecticide-treated nets and indoor residual spraying reduce **contacts** between humans and infectious mosquitoes, and shorten mosquito survival: the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes [@griffin2010] (Day 7)
+- **Meningitis A, African meningitis belt**: MenAfriVac moves individuals **directly from Susceptibles to Recovered/immune**; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations [@karachaliou2015]
 
 ::: key
 Classifying an intervention in this way indicates which model structure is required to evaluate it.
@@ -190,7 +182,7 @@ The **simplest** model adequate for the question is generally preferred [@keelin
 
 ## When are stochastic models needed?
 
-:::: columns
+::::: columns
 ::: {.column width="50%"}
 - Small numbers: **introductions**, **elimination**, small populations
 - Questions about **probabilities**: will an imported case cause an outbreak?
@@ -220,7 +212,7 @@ ggplot(runs, aes(time, I, group = run)) +
 
 [Ten simulations, identical parameters: some die out after the first few cases, others grow into an outbreak.]{.small}
 :::
-::::
+:::::
 
 Stochastic models are treated in Module 2.
 
@@ -244,11 +236,11 @@ A model is a tool for structured reasoning, and is only as reliable as its assum
 ## Summary
 
 - Cases generate cases → non-linear dynamics, indirect effects, thresholds
-- Transmission models explore **what would happen if…**
 - $R_0 = c \times p \times D$ links transmission to interventions; $R_t$ indicates whether an outbreak is growing
 - Interventions are classified by what they act on; control, elimination and eradication differ in whether $R_t$ stays below 1
 - Speed depends on $R$ **and** the generation time
 - Choose the simplest adequate model; state assumptions explicitly
+- Transmission models explore **what would happen if…**
 
 ## Practical: historical outbreaks and the reproduction number {.practical-slide}
 

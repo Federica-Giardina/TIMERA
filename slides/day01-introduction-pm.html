@@ -366,8 +366,6 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </section>
 <section id="interventions-which-lever-does-each-one-pull" class="slide level2">
 <h2>Interventions: which lever does each one pull?</h2>
-<div class="columns">
-<div class="column" style="width:56%;">
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -393,7 +391,7 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <td>early diagnosis and treatment, active case finding</td>
 </tr>
 <tr class="even">
-<td>Move <strong>S directly to R</strong></td>
+<td>Move <strong>Susceptible individuals directly to Recovered</strong></td>
 <td>vaccination (Day 5)</td>
 </tr>
 <tr class="odd">
@@ -402,20 +400,12 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 </tr>
 </tbody>
 </table>
-</div><div class="column" style="width:44%;">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/sir.svg" class="diagram quarto-figure quarto-figure-center" style="width:100.0%"></p>
-</figure>
-</div>
-<p><span class="small">Contacts, probability and duration act on the <span class="math inline">\(S \to I\)</span> arrow (<span class="math inline">\(\lambda = \beta I/N\)</span>) or the <span class="math inline">\(I \to R\)</span> arrow (<span class="math inline">\(\gamma\)</span>); vaccination moves people directly between boxes.</span></p>
-</div></div>
 </section>
 <section id="two-african-examples" class="slide level2">
 <h2>Two African examples</h2>
 <ul>
-<li><strong>Malaria, sub-Saharan Africa</strong>: insecticide-treated nets and indoor residual spraying reduce <strong>contacts</strong> between humans and infectious mosquitoes, and shorten mosquito survival — the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span> (Day 7)</li>
-<li><strong>Meningitis A, African meningitis belt</strong>: MenAfriVac moves individuals <strong>directly from S to R</strong>; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
+<li><strong>Malaria, sub-Saharan Africa</strong>: insecticide-treated nets and indoor residual spraying reduce <strong>contacts</strong> between humans and infectious mosquitoes, and shorten mosquito survival: the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes <span class="citation" data-cites="griffin2010">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Griffin et al.</span> 2010</a>)</span> (Day 7)</li>
+<li><strong>Meningitis A, African meningitis belt</strong>: MenAfriVac moves individuals <strong>directly from Susceptibles to Recovered/immune</strong>; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations <span class="citation" data-cites="karachaliou2015">(<a href="#/references" role="doc-biblioref" onclick="">Karachaliou et al. 2015</a>)</span></li>
 </ul>
 <div class="key">
 <p>Classifying an intervention in this way indicates which model structure is required to evaluate it.</p>
@@ -520,11 +510,11 @@ R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transm
 <h2>Summary</h2>
 <ul>
 <li>Cases generate cases → non-linear dynamics, indirect effects, thresholds</li>
-<li>Transmission models explore <strong>what would happen if…</strong></li>
 <li><span class="math inline">\(R_0 = c \times p \times D\)</span> links transmission to interventions; <span class="math inline">\(R_t\)</span> indicates whether an outbreak is growing</li>
 <li>Interventions are classified by what they act on; control, elimination and eradication differ in whether <span class="math inline">\(R_t\)</span> stays below 1</li>
 <li>Speed depends on <span class="math inline">\(R\)</span> <strong>and</strong> the generation time</li>
 <li>Choose the simplest adequate model; state assumptions explicitly</li>
+<li>Transmission models explore <strong>what would happen if…</strong></li>
 </ul>
 </section>
 <section id="practical-historical-outbreaks-and-the-reproduction-number" class="slide level2 practical-slide">

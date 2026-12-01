@@ -17,12 +17,12 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 ## Programme of the day
 
 | Session | Content |
-|----|----|
+|------------------------------------|------------------------------------|
 | **Lecture 1** | Delays, growth and severity |
 | **Practical 1** | Describing an outbreak line list |
 | Lecture 2 | Reporting delays and nowcasting |
 | Practical 2 | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections* |
+| *Bonus* | *Cleaning a raw line list; real-time* $R_t$ and projections |
 
 ## Learning objectives
 
@@ -75,11 +75,57 @@ A well-maintained line list, established before any model is built, is one of th
 - Common choices: **gamma**, **lognormal**, **Weibull** (recall the P2 preliminary chapter)
 - Estimated by maximum likelihood (Day 6); distributions compared with the AIC (lower is better)
 
+```{r}
+#| fig-height: 3.2
+delay_x <- seq(0.1, 30, by = 0.1)
+tibble(x = delay_x,
+       Gamma = dgamma(delay_x, shape = 4, rate = 0.5),
+       Lognormal = dlnorm(delay_x, meanlog = 1.9, sdlog = 0.5),
+       Weibull = dweibull(delay_x, shape = 2, scale = 9)) |>
+  pivot_longer(-x, names_to = "distribution", values_to = "density") |>
+  ggplot(aes(x, density, colour = distribution)) +
+  geom_line(linewidth = 1.1) +
+  labs(x = "Delay (days)", y = "Density", colour = NULL)
+```
+
+[Illustrative only: same approximate mean, different shapes - all right-skewed, no negative values, differing tail weight]{.small}
+
 ## Why delay estimation is harder in real time
 
 - **Double interval censoring**: both the start (e.g. exposure) and end (e.g. onset) of a delay are usually known only to the day, not the exact time
 - **Right truncation**: cases with a long delay from a *recent* day have not yet had time to be observed → recent delays look **too short**
 - A simulated, retrospective dataset (like today's example) hides both problems [@charniga2024]
+
+```{r}
+#| fig-height: 3.4
+set.seed(1)
+cens_demo <- tibble(
+  case = factor(paste("Case", 1:6), levels = paste("Case", 6:1)),
+  exposure = c(2, 5, 9, 13, 16, 22),
+  true_delay = c(6.3, 4.6, 7.9, 5.2, 6.8, 7.4)
+) |>
+  mutate(onset = exposure + true_delay, observed = onset <= 24, idx = as.numeric(case))
+
+analysis_date <- 24
+ggplot(cens_demo) +
+  geom_rect(aes(xmin = floor(exposure), xmax = floor(exposure) + 1, ymin = idx - 0.3, ymax = idx + 0.3),
+            fill = "#4f7cac", alpha = 0.35) +
+  geom_rect(data = filter(cens_demo, observed),
+            aes(xmin = floor(onset), xmax = floor(onset) + 1, ymin = idx - 0.3, ymax = idx + 0.3),
+            fill = "#D55E00", alpha = 0.35) +
+  geom_segment(aes(x = exposure, xend = pmin(onset, analysis_date + 0.5), y = case, yend = case), linetype = 3) +
+  geom_point(aes(x = exposure, y = case), size = 2) +
+  geom_point(data = filter(cens_demo, observed), aes(x = onset, y = case), size = 2, shape = 17) +
+  geom_segment(data = filter(cens_demo, !observed),
+               aes(x = exposure, xend = analysis_date + 0.6, y = case, yend = case),
+               arrow = arrow(length = unit(0.1, "inches")), colour = "grey50") +
+  geom_vline(xintercept = analysis_date, linetype = 2) +
+  labs(x = "Day", y = NULL)
+```
+
+::: key
+Dot = true exposure instant · triangle = true onset instant · coloured bars = the day-level window actually recorded (**censoring**) · grey arrow = a case whose onset has not yet happened by the analysis date (**truncation**), conceptually similar to @charniga2024's illustration of the same two problems
+:::
 
 ## The reporting triangle
 
@@ -128,6 +174,30 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 - Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days [@who2014ebola]
 - Can be **negative** if infectiousness precedes symptoms (the infectee's symptoms appear before the infector's)
 
+## Serial interval versus generation interval
+
+- **Generation interval**: time from *infection* of the infector to *infection* of the infectee - the quantity that actually drives transmission, but infection times are rarely observed
+- **Serial interval**: time from *symptom onset* of the infector to *symptom onset* of the infectee - observable by contact tracing, used as a proxy
+- Under simple symmetry assumptions the two share the same **mean**, but the serial interval is **more variable** (it is the generation interval plus the difference of two incubation periods) and can take **negative** values where the generation interval cannot [@britton2019]
+
+```{r}
+#| fig-height: 3.2
+set.seed(2)
+n_sim <- 5000
+incubation_pair <- function(n) rgamma(n, shape = 6, rate = 1)   # illustrative, mean 6 days
+gen_interval <- rgamma(n_sim, shape = 9, rate = 1)              # illustrative "true" generation interval
+serial_interval_sim <- gen_interval + incubation_pair(n_sim) - incubation_pair(n_sim)
+
+tibble(value = c(gen_interval, serial_interval_sim),
+       type = rep(c("Generation interval (unobservable)", "Serial interval (observable)"), each = n_sim)) |>
+  ggplot(aes(value, fill = type)) +
+  geom_density(alpha = 0.45) +
+  geom_vline(xintercept = 0, linetype = 3) +
+  labs(x = "Days", y = "Density", fill = NULL)
+```
+
+[Simulated illustration, not real data: same mean, wider and partly negative serial-interval distribution]{.small}
+
 ## Early growth
 
 - Early phase: approximately **exponential** growth, $\text{cases}(t) \approx C e^{rt}$
@@ -168,7 +238,10 @@ Death and recovery are **competing outcomes**. An alternative approach, used in 
 
 ## The same bias, in the original SARS data
 
-![Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="55%"}
+- Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. 
+
+- Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value.
+![ Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="35%"}
 
 ## CFR during an outbreak
 

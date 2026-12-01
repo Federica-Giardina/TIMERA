@@ -196,7 +196,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="odd">
 <td><em>Bonus</em></td>
-<td><em>Cleaning a raw line list; real-time <span class="math inline">\(R_t\)</span> and projections</em></td>
+<td><em>Cleaning a raw line list; real-time</em> <span class="math inline">\(R_t\)</span> and projections</td>
 </tr>
 </tbody>
 </table>
@@ -288,6 +288,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Common choices: <strong>gamma</strong>, <strong>lognormal</strong>, <strong>Weibull</strong> (recall the P2 preliminary chapter)</li>
 <li>Estimated by maximum likelihood (Day 6); distributions compared with the AIC (lower is better)</li>
 </ul>
+
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Illustrative only: same approximate mean, different shapes - all right-skewed, no negative values, differing tail weight</span></p>
 </section>
 <section id="why-delay-estimation-is-harder-in-real-time" class="slide level2">
 <h2>Why delay estimation is harder in real time</h2>
@@ -296,18 +298,22 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Right truncation</strong>: cases with a long delay from a <em>recent</em> day have not yet had time to be observed → recent delays look <strong>too short</strong></li>
 <li>A simulated, retrospective dataset (like today’s example) hides both problems <span class="citation" data-cites="charniga2024">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Charniga et al.</span> 2024</a>)</span></li>
 </ul>
+
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<p>Dot = true exposure instant · triangle = true onset instant · coloured bars = the day-level window actually recorded (<strong>censoring</strong>) · grey arrow = a case whose onset has not yet happened by the analysis date (<strong>truncation</strong>), conceptually similar to <span class="citation" data-cites="charniga2024"><span class="nocase">Charniga et al.</span> (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span>’s illustration of the same two problems</p>
+</div>
 </section>
 <section id="the-reporting-triangle" class="slide level2">
 <h2>The reporting triangle</h2>
 
-<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
 <p>A case is observed only if day-of-occurrence + delay has already passed. Plotted this way, observed cells form a <strong>triangle</strong>, not a square: this afternoon’s nowcasting is exactly the problem of completing it.</p>
 </div>
 </section>
 <section id="example-incubation-period-simulated-ebola-outbreak" class="slide level2">
 <h2>Example: incubation period (simulated Ebola outbreak)</h2>
 
-<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Mean ≈ 10.1 days · 95th percentile ≈ 25 days → basis for 21-day contact follow-up</p>
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Mean ≈ 10.1 days · 95th percentile ≈ 25 days → basis for 21-day contact follow-up</p>
 <div class="key">
 <p>Early estimates of delays are typically <strong>too short</strong>; methods exist to correct this (e.g.&nbsp;<code>epidist</code>, <code>EpiNow2</code>).</p>
 </div>
@@ -320,6 +326,16 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days <span class="citation" data-cites="who2014ebola">(<a href="#/references" role="doc-biblioref" onclick="">WHO Ebola Response Team 2014</a>)</span></li>
 <li>Can be <strong>negative</strong> if infectiousness precedes symptoms (the infectee’s symptoms appear before the infector’s)</li>
 </ul>
+</section>
+<section id="serial-interval-versus-generation-interval" class="slide level2">
+<h2>Serial interval versus generation interval</h2>
+<ul>
+<li><strong>Generation interval</strong>: time from <em>infection</em> of the infector to <em>infection</em> of the infectee - the quantity that actually drives transmission, but infection times are rarely observed</li>
+<li><strong>Serial interval</strong>: time from <em>symptom onset</em> of the infector to <em>symptom onset</em> of the infectee - observable by contact tracing, used as a proxy</li>
+<li>Under simple symmetry assumptions the two share the same <strong>mean</strong>, but the serial interval is <strong>more variable</strong> (it is the generation interval plus the difference of two incubation periods) and can take <strong>negative</strong> values where the generation interval cannot <span class="citation" data-cites="britton2019">(<a href="#/references" role="doc-biblioref" onclick="">Britton and Scalia Tomba 2019</a>)</span></li>
+</ul>
+
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Simulated illustration, not real data: same mean, wider and partly negative serial-interval distribution</span></p>
 </section>
 <section id="early-growth" class="slide level2">
 <h2>Early growth</h2>
@@ -365,12 +381,15 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="the-same-bias-in-the-original-sars-data" class="slide level2">
 <h2>The same bias, in the original SARS data</h2>
-
-<img data-src="../images/nishiura2009_fig3.png" style="width:55.0%" class="r-stretch quarto-figure-center"><p class="caption">Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. Reproduced from <span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="#/references" role="doc-biblioref" onclick="">2009</a>)</span>, Figure 3, CC BY 4.0.</p></section>
+<ul>
+<li><p>Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak.</p></li>
+<li><p>Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. <img data-src="../images/nishiura2009_fig3.png" style="width:35.0%" alt="Reproduced from Nishiura et al. (2009), Figure 3, CC BY 4.0."></p></li>
+</ul>
+</section>
 <section id="cfr-during-an-outbreak" class="slide level2">
 <h2>CFR during an outbreak</h2>
 
-<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="cfr-versus-ifr" class="slide level2">
 <h2>CFR versus IFR</h2>
 <ul>
@@ -405,6 +424,9 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-britton2019" class="csl-entry" role="listitem">
+Britton, Tom, and Gianpaolo Scalia Tomba. 2019. <span>“Estimation in Emerging Epidemics: Biases and Remedies.”</span> <em>Journal of the Royal Society Interface</em> 16 (150): 20180670. <a href="https://doi.org/10.1098/rsif.2018.0670">https://doi.org/10.1098/rsif.2018.0670</a>.
+</div>
 <div id="ref-charniga2024" class="csl-entry" role="listitem">
 <span class="nocase">Charniga, Kelly et al.</span> 2024. <span>“Best Practices for Estimating and Reporting Epidemiological Delay Distributions of Infectious Diseases.”</span> <em>PLOS Computational Biology</em> 20 (10): e1012520. <a href="https://doi.org/10.1371/journal.pcbi.1012520">https://doi.org/10.1371/journal.pcbi.1012520</a>.
 </div>
