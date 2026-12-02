@@ -283,6 +283,8 @@ z = s_0\left(1 - e^{-R_0 z}\right)
 <img data-src="day04-sir-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="herd-immunity" class="slide level2">
 <h2>Herd immunity</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
 <ul>
 <li>With a proportion <span class="math inline">\(p\)</span> immune: initial <span class="math inline">\(R_t = R_0 (1 - p)\)</span></li>
 <li>No sustained transmission if <span class="math inline">\(R_0(1-p) &lt; 1\)</span>:</li>
@@ -294,6 +296,25 @@ p &gt; p_c = 1 - \frac{1}{R_0}
 <li>With vaccine effectiveness <span class="math inline">\(VE\)</span>: <strong>critical coverage</strong> <span class="math inline">\(V_c = p_c / VE\)</span></li>
 <li>This formalises the “<strong>Interventions: control, elimination, eradication</strong>” classification from Day 1</li>
 </ul>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="small">The threshold rises steeply with <span class="math inline">\(R_0\)</span>: highly transmissible infections (measles, right) need near-complete coverage; less transmissible ones (influenza, left) need much less</span></p>
+</div></div>
+</section>
+<section id="why-vaccinating-some-protects-others" class="slide level2">
+<h2>Why vaccinating some protects others</h2>
+
+<img data-src="day04-sir-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<p>Orange = infected · blue = vaccinated · white = <strong>not vaccinated, but never exposed</strong>. The <em>same two extra contacts</em> vaccinated in the right-hand panel block both onward branches, so four further people are protected indirectly - without having been vaccinated themselves. <em>Who</em> is vaccinated, not only <em>how many</em>, matters <span class="citation" data-cites="brittonball2020">(<a href="#/references" role="doc-biblioref" onclick="">Britton et al. 2020</a>)</span>.</p>
+</div>
 </section>
 <section id="critical-vaccination-coverage" class="slide level2">
 <h2>Critical vaccination coverage</h2>
@@ -342,10 +363,21 @@ p &gt; p_c = 1 - \frac{1}{R_0}
 <p>Measles requires ≥ 95% coverage with <strong>two doses</strong>; outbreaks follow quickly when coverage falls below this level. Vaccination is developed further on Day 5.</p>
 </div>
 </section>
+<section id="when-coverage-falls-below-the-threshold-samoa-2019" class="slide level2">
+<h2>When coverage falls below the threshold: Samoa, 2019</h2>
+<ul>
+<li>Measles vaccination coverage fell from ≈ 58% (2017) to ≈ 31% (2018), after two infant deaths were wrongly attributed to the vaccine</li>
+<li>Far below the ≈ 93–96% threshold in the table - the outbreak that followed in 2019 caused <strong>over 5,700 cases and 83 deaths</strong>, in a population of about 200,000</li>
+<li>Brought under control only by an emergency mass-vaccination campaign (&gt; 77,000 doses in two weeks)</li>
+</ul>
+<div class="key">
+<p>The formula <span class="math inline">\(p_c = 1-1/R_0\)</span> is not just theoretical: Samoa shows what happens on the wrong side of it. The simple formula also assumes <strong>homogeneous mixing</strong>; with realistic variation in contacts and susceptibility the true threshold can be lower, and <em>who</em> is immune matters as well as how many <span class="citation" data-cites="brittonball2020 fine2011">(<a href="#/references" role="doc-biblioref" onclick="">Britton et al. 2020</a>; <a href="#/references" role="doc-biblioref" onclick="">Fine et al. 2011</a>)</span>.</p>
+</div>
+</section>
 <section id="application-influenza-in-a-boarding-school-1978" class="slide level2">
 <h2>Application: influenza in a boarding school, 1978</h2>
 
-<img data-src="day04-sir-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>763 boys, 512 confined to bed · SIR with <span class="math inline">\(R_0 \approx 3.8\)</span>, infectious period ≈ 2.2 days</p>
+<img data-src="day04-sir-pm_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>763 boys, 512 confined to bed · SIR with <span class="math inline">\(R_0 \approx 3.8\)</span>, infectious period ≈ 2.2 days</p>
 </section>
 <section id="what-does-the-model-tell-us" class="slide level2">
 <h2>What does the model tell us?</h2>
@@ -385,6 +417,12 @@ p &gt; p_c = 1 - \frac{1}{R_0}
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-brittonball2020" class="csl-entry" role="listitem">
+Britton, Tom, Frank Ball, and Pieter Trapman. 2020. <span>“A Mathematical Model Reveals the Influence of Population Heterogeneity on Herd Immunity to <span>SARS-CoV-2</span>.”</span> <em>Science</em> 369 (6505): 846–49. <a href="https://doi.org/10.1126/science.abc6810">https://doi.org/10.1126/science.abc6810</a>.
+</div>
+<div id="ref-fine2011" class="csl-entry" role="listitem">
+Fine, Paul, Ken Eames, and David L. Heymann. 2011. <span>“"Herd Immunity": A Rough Guide.”</span> <em>Clinical Infectious Diseases</em> 52 (7): 911–16. <a href="https://doi.org/10.1093/cid/cir007">https://doi.org/10.1093/cid/cir007</a>.
+</div>
 <div id="ref-kermack1927" class="csl-entry" role="listitem">
 Kermack, W. O., and A. G. McKendrick. 1927. <span>“A Contribution to the Mathematical Theory of Epidemics.”</span> <em>Proceedings of the Royal Society of London A</em> 115: 700–721.
 </div>
