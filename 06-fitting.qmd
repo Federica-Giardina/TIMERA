@@ -544,7 +544,6 @@ Practical 2
 ## Exercise 6.8 - Age-structured measles model
 1. Which age groups contribute most cases in each scenario? Explain the result using the contact matrix (@fig-contacts).
 2. Compare the total number of daily contacts by age group in Mozambique (`data/contacts_prem2017_mozambique.csv`) with those in Ethiopia. Then repeat the measles analysis using the Mozambican contact matrix and population (`data/population_wpp2017_2015.csv`). Do the results differ?
-3. The `finalsize` package calculates the final size of age-structured epidemics directly, without solving the differential equations. Consult its documentation and compare its results with those of `sir_age()`.
 :::
 
 ::: {.callout-tip icon="false"}
@@ -584,13 +583,6 @@ scen_moz <- bind_rows(`60% immune` = run_measles(0.6), `90% immune` = run_measle
 scen_moz |> group_by(children) |> summarise(total_cases = round(sum(cases)))
 C <- C_eth; N_age <- N_age_eth; q <- 15 / R0_from_q(1, D)   # restore Ethiopia
 
-# Exercise 6.8, question 3 (see ?finalsize::final_size for the package's exact arguments)
-# library(finalsize)
-# p_susc <- matrix(1, nrow = n, ncol = 1)            # fully susceptible, one susceptibility group
-# susc   <- matrix(1, nrow = n, ncol = 1)
-# finalsize::final_size(r0 = 15, contact_matrix = C, demography_vector = N_age,
-#                       p_susceptibility = p_susc, susceptibility = susc)
-
 # Exercise 6.9
 C_original <- C
 C[2:4, 2:4] <- 0.5 * C[2:4, 2:4]
@@ -626,7 +618,7 @@ ggplot(seasons_phi180, aes(time / 365, I, colour = amplitude)) +
   geom_line() +
   labs(x = "Years", y = "Infectious persons", colour = "Amplitude a")
 ```
-Exercise 6.8: cases concentrate in the age groups with the most contacts among themselves and with the seeded age group, consistent with row/column 2 (5–9 years) of the contact matrix; with lower childhood immunity, school-age groups dominate even more clearly. The Mozambican contact matrix has a similar overall structure (concentrated among children and young adults) but different absolute numbers, reflecting its younger population; the resulting attack rates and total cases differ accordingly, illustrating why contact matrices should, where possible, be country-specific rather than borrowed from elsewhere. The `finalsize` package solves for the final size algebraically from the next-generation matrix, without simulating the epidemic over time, and should agree closely with the large-time limit of `sir_age()`, which it computes much faster.
+Exercise 6.8: cases concentrate in the age groups with the most contacts among themselves and with the seeded age group, consistent with row/column 2 (5–9 years) of the contact matrix; with lower childhood immunity, school-age groups dominate even more clearly. The Mozambican contact matrix has a similar overall structure (concentrated among children and young adults) but different absolute numbers, reflecting its younger population; the resulting attack rates and total cases differ accordingly, illustrating why contact matrices should, where possible, be country-specific rather than borrowed from elsewhere.
 
 Exercise 6.9: halving contacts among school-age children reduces $R_0$ and the total number of cases, with the largest reduction concentrated in the school-age groups themselves; younger and older age groups benefit indirectly, through reduced transmission from school-age children, but less than the school-age groups do directly.
 

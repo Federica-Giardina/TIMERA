@@ -39,7 +39,37 @@ Malaria is not transmitted directly between humans but through *Anopheles* mosqu
 
 ![Flow diagram of the Ross–Macdonald model for malaria. Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows indicate that infection of mosquitoes depends on the proportion of infected humans, and infection of humans on the proportion of infectious mosquitoes.](images/malaria.svg){#fig-malaria-flow .diagram width=85%}
 
-**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life); @fig-malaria-flow and Exercise 7.1 adapt the Ross–Macdonald structure accordingly. Two features distinguish dengue modelling from malaria: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
+In the notation of @fig-malaria-flow, with $x$, $e$ and $z$ as *proportions* of the human and mosquito populations, the model is
+
+$$
+\frac{dx}{dt} = abz(1-x) - rx, \qquad
+\frac{de}{dt} = acx(1-e-z) - (\sigma+\mu)e, \qquad
+\frac{dz}{dt} = \sigma e - \mu z,
+$$
+
+where $a$ is the number of bites a mosquito makes on humans per day, $b$ and $c$ are the probabilities of transmission per bite from an infectious mosquito to a human and from an infectious human to a mosquito respectively, $r$ is the human recovery rate, $\mu$ is the daily mosquito death rate, and $\sigma = 1/n$ is the rate of progression through the $n$-day extrinsic incubation period. Humans here follow an SIS pattern (infection does not confer lasting immunity in this simplest version), while mosquitoes never recover: once infectious, they remain so for the rest of their (short) life. With $m$ mosquitoes per human, the basic reproduction number is
+
+$$
+R_0 = \frac{ma^2bc}{r\mu} \cdot \frac{\sigma}{\sigma+\mu}.
+$$
+
+The factor $\sigma/(\sigma+\mu)$ is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as $\mu$ increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate $a$ alone - is such an effective lever for malaria control.
+
+**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, but usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days, and lasting immunity to that serotype) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life):
+
+$$
+\begin{aligned}
+\frac{dS_h}{dt} &= -\lambda_h S_h, &
+\frac{dE_h}{dt} &= \lambda_h S_h - \sigma_h E_h, &
+\frac{dI_h}{dt} &= \sigma_h E_h - \gamma_h I_h, &
+\frac{dR_h}{dt} &= \gamma_h I_h, \\[4pt]
+\frac{dS_m}{dt} &= \mu_m N_m - \lambda_m S_m - \mu_m S_m, &
+\frac{dE_m}{dt} &= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, &
+\frac{dI_m}{dt} &= \sigma_m E_m - \mu_m I_m,
+\end{aligned}
+$$
+
+with $\lambda_h = ab\,I_m/N_m$ (humans infected by biting mosquitoes) and $\lambda_m = ac\,I_h/N_h$ (mosquitoes infected by biting humans) - the same cross-species structure as malaria, now written in counts rather than proportions, and with an extra human compartment ($E_h$, $R_h$) because dengue has both a human latent period and lasting immunity. Two features distinguish dengue modelling from malaria in practice, beyond these equations: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
 
 ::: {.session-marker}
 Practical 1
@@ -52,9 +82,11 @@ Practical 1
 Dengue is transmitted by *Aedes* mosquitoes; infected humans have a latent period of about 5 days and are infectious for about 5 days, and mosquitoes become infectious after an extrinsic incubation period of about 10 days and remain infectious for life.
 
 1. Draw the flow diagram of a model with SEIR compartments for humans and SEI compartments for mosquitoes, indicating the cross-species transmission (compare with @fig-malaria-flow).
-2. Write the equations, following the structure of the Ross–Macdonald model above, and implement the model with `ode()`.
+2. Using the dengue equations given above (or your own, if you prefer to derive them from the flow diagram yourself), implement the model with `ode()`.
 3. Which interventions (e.g. larval source reduction, insecticide spraying, repellents and bed nets, vaccination) act on which parameters or compartments of the model?
 :::
+
+Those who finish early can start reading ahead into the case study at the end of this chapter (@sec-ar-case-bvd), or go back to finish Day 6's practicals (@sec-fit-p1, @sec-fit-p2) if time ran short then.
 
 ::: {.callout-note collapse="true"}
 ## Solution (Exercise 7.1)

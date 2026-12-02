@@ -83,7 +83,7 @@ A modelling study should start from the **public health question**, not from the
 
 ## Examples from public health in Africa {#sec-intro-examples}
 
-The following studies illustrate the four purposes of modelling in African settings. They are discussed in Lecture 1 and can be consulted for further reading.
+The following studies illustrate the four purposes of modelling in African settings. Additional examples are discussed in Lecture 1, and these can be consulted for further reading.
 
 - **Ebola virus disease, Sierra Leone, 2014–2015 (evaluation of interventions).** @kucharski2015 fitted a transmission model to case data from the 12 districts of Sierra Leone and estimated how transmission changed over time. The additional treatment beds introduced during the response were estimated to have averted approximately 56,600 cases (95% credible interval 48,300–84,500) by February 2015, and a further 12,500 cases could have been averted had the beds been available one month earlier. The study illustrates the use of a counterfactual and the importance of the timing of interventions.
 - **Ebola virus disease, West Africa, 2014 (estimation and projection).** The WHO Ebola Response Team estimated the reproduction number, the serial interval and the case fatality ratio in the first nine months of the epidemic, and projected the number of cases expected in the absence of improved control [@who2014ebola]. These projections contributed to the scale-up of the international response.
@@ -349,7 +349,8 @@ In a given population, each person has on average 10 contacts per day, the proba
 # Exercise 1.3
 10 * 0.02 * 7; 5 * 0.02 * 7
 
-n_gen <- ceiling(log(1000) / log(1.5))
+gen_tbl <- generations(R = 1.5, n_gen = 20)
+n_gen <- min(gen_tbl$generation[gen_tbl$cases > 1000])
 n_gen * c(influenza = 3, ebola = 15)
 ```
 The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
