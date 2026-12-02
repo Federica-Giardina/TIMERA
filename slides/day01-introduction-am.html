@@ -185,6 +185,24 @@
   .reveal .fig-key .sw  { display: inline-block; width: 1.8em; height: 0.28em; vertical-align: middle; margin-right: 0.5em; }
   .reveal .fig-key .dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: #000; vertical-align: middle; margin: 0 1.1em 0 0.6em; }
 
+  /* susceptible depletion slide */
+  .reveal .turn-text ul { font-size: 0.9em; padding-top: 0.6em; }
+  .reveal .turn-text li { margin-bottom: 0.9em; }
+
+  /* statistical vs transmission table with measles example */
+  .reveal section.stat-trans table { font-size: 0.74em; margin-top: 0.6em; }
+  .reveal section.stat-trans .ex { color: #0072B2; font-style: italic; }
+
+  /* welcome slide: two module boxes joined by the project */
+  .reveal section.welcome p { font-size: 0.95em; }
+  .reveal .mod-boxes { display: flex; gap: 1.2em; margin-top: 1.2em; }
+  .reveal .mod-box { flex: 1; background: #eaf3fb; border-radius: 10px; overflow: hidden; }
+  .reveal .mod-box p { margin: 0.9em 0.9em; font-size: 0.85em; }
+  .reveal .mod-box p:first-child { margin: 0; }
+  .reveal .mod-head { display: block; background: #0072B2; color: #fff; font-weight: 700; padding: 0.4em 0.8em; }
+  .reveal .mod-brace { display: block; width: 100%; height: 40px; margin: 0.3em 0 0 0; }
+  .reveal .mod-project { display: block; text-align: center; color: #1f3b57; margin-bottom: 1.6em; }
+
   /* three consequences */
   .reveal .conseq h3 { font-size: 0.95em; color: #1f3b57; margin-bottom: 0.1em; text-align: center; }
   .reveal .conseq p  { font-size: 0.82em; }
@@ -217,6 +235,25 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 
+</section>
+<section id="welcome-to-timera" class="slide level2 welcome">
+<h2>Welcome to TIMERA</h2>
+<p>Ten days, one goal: build the skills to <strong>formulate, implement and interpret</strong> infectious disease transmission models for public health decisions</p>
+<div class="mod-boxes">
+<div class="mod-box">
+<p><span class="mod-head">Module 1 · this course</span></p>
+<p>Foundations, the R programming language, core model structures</p>
+</div>
+<div class="mod-box">
+<p><span class="mod-head">Module 2 · later</span></p>
+<p>Advanced methods, policy translation</p>
+</div>
+</div>
+<svg class="mod-brace" viewbox="0 0 1000 40" preserveaspectratio="none" aria-hidden="true">
+  <path d="M4,2 Q4,20 30,20 L474,20 Q500,20 500,38 Q500,20 526,20 L970,20 Q996,20 996,2" fill="none" stroke="#1f3b57" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+</svg>
+<p><span class="mod-project">Your <strong>modelling project</strong> runs through the whole programme</span></p>
+<p>Throughout: <strong>small groups</strong> and <strong>your own data where possible</strong></p>
 </section>
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
@@ -264,15 +301,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="lecture-1---why-model-infectious-diseases" class="title-slide slide level1 center">
 <h1>Lecture 1 - Why model infectious diseases?</h1>
 
-</section>
-<section id="welcome-to-timera" class="slide level2">
-<h2>Welcome to TIMERA</h2>
-<ul>
-<li>Ten days, one goal: build the skills to <strong>formulate, implement and interpret</strong> infectious disease transmission models for public health decisions</li>
-<li>Module 1 (this course): foundations, the R programming language, core model structures, a modelling project</li>
-<li>Module 2 (later): advanced methods, policy translation</li>
-<li>Throughout: <strong>small groups</strong>, <strong>your own data where possible</strong>, a <strong>project</strong> that runs through the whole programme</li>
-</ul>
 </section>
 <section id="your-turn-wooclap" class="slide level2 woo">
 <h2>Your turn: Wooclap</h2>
@@ -355,20 +383,33 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="why-does-an-epidemic-turn-around-on-its-own" class="slide level2">
 <h2>Why does an epidemic turn around on its own?</h2>
+<div class="columns">
+<div class="column turn-text" style="width:45%;">
 <ul>
 <li>Early on, almost everyone a case meets is <strong>susceptible</strong>, so each case infects several others</li>
 <li>As the epidemic progresses, more contacts are already infected or immune, so fewer <strong>new</strong> infections occur per case</li>
 <li>The epidemic peaks when, on average, each case infects <strong>exactly one</strong> other person, and declines once that number falls below one</li>
 <li>This single idea, the changing number of susceptible contacts, underlies every model built in this course</li>
 </ul>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="statistical-and-transmission-models" class="slide level2">
+<section id="statistical-and-transmission-models" class="slide level2 stat-trans">
 <h2>Statistical and transmission models</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 15%">
+<col style="width: 42%">
+<col style="width: 42%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -380,28 +421,28 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <tbody>
 <tr class="odd">
 <td>Starting point</td>
-<td>observed data</td>
-<td>biological process</td>
+<td>observed data<br><span class="ex">records of which children were vaccinated and which got measles</span></td>
+<td>biological process<br><span class="ex">how measles spreads through the population, from infectious to susceptible people</span></td>
 </tr>
 <tr class="even">
 <td>Typical question</td>
-<td>Is X associated with Y?</td>
-<td>What happens if X changes?</td>
+<td>Is X associated with Y?<br><span class="ex">Are vaccinated children less likely to get measles?</span></td>
+<td>What happens if X changes?<br><span class="ex">What happens to outbreaks if coverage falls from 85% to 70%?</span></td>
 </tr>
 <tr class="odd">
 <td>Independence of cases</td>
-<td>usually assumed</td>
-<td>not assumed</td>
+<td>usually assumed<br><span class="ex">each child’s risk is treated as unrelated to other children’s</span></td>
+<td>not assumed<br><span class="ex">an unvaccinated child is protected when those around them are vaccinated</span></td>
 </tr>
 <tr class="even">
 <td>Strength</td>
-<td>associations, trends</td>
-<td>scenarios, counterfactuals, indirect effects</td>
+<td>associations, trends<br><span class="ex">how well the vaccine protects the individual (vaccine effectiveness)</span></td>
+<td>scenarios, counterfactuals, indirect effects<br><span class="ex">the coverage needed to stop outbreaks (herd immunity)</span></td>
 </tr>
 <tr class="odd">
 <td>Limitation</td>
-<td>extrapolation</td>
-<td>structural assumptions</td>
+<td>extrapolation<br><span class="ex">a trend in past case counts cannot predict when the next outbreak will happen</span></td>
+<td>structural assumptions<br><span class="ex">results depend on assumptions such as who mixes with whom</span></td>
 </tr>
 </tbody>
 </table>
@@ -418,7 +459,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Estimated a gain of about <strong>three years</strong> in life expectancy at birth <span class="citation" data-cites="bernoulli1766">(<a href="#/references" role="doc-biblioref" onclick="">Bernoulli 1766</a>)</span></li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="a-short-history-of-infectious-disease-modelling-1" class="slide level2 history">
 <h2>A short history of infectious disease modelling</h2>
 <p><span class="hist-year">1840</span></p>
@@ -429,7 +470,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Described how mortality <strong>rose, peaked and declined</strong> over successive quarters <span class="citation" data-cites="martin1934">(<a href="#/references" role="doc-biblioref" onclick="">Martin 1934</a>)</span></li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="a-short-history-of-infectious-disease-modelling-2" class="slide level2 history">
 <h2>A short history of infectious disease modelling</h2>
 <p><span class="hist-year">1911</span></p>
@@ -441,7 +482,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>The origin of the Ross–Macdonald model (Day 7)</li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="a-short-history-of-infectious-disease-modelling-3" class="slide level2 history">
 <h2>A short history of infectious disease modelling</h2>
 <p><span class="hist-year">1927</span></p>
@@ -452,7 +493,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Showed that an epidemic can <strong>decline while some people are still susceptible</strong> <span class="citation" data-cites="kermack1927">(<a href="#/references" role="doc-biblioref" onclick="">Kermack and McKendrick 1927</a>)</span></li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="a-short-history-of-infectious-disease-modelling-4" class="slide level2 history">
 <h2>A short history of infectious disease modelling</h2>
 <p><span class="hist-year">1970s–1990s</span></p>
@@ -463,7 +504,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Extended the framework to other infections, including HIV and parasitic worms <span class="citation" data-cites="may1979 anderson1991">(<a href="#/references" role="doc-biblioref" onclick="">May and Anderson 1979</a>; <a href="#/references" role="doc-biblioref" onclick="">Anderson and May 1991</a>)</span></li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-11-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="a-short-history-of-infectious-disease-modelling-5" class="slide level2 history">
 <h2>A short history of infectious disease modelling</h2>
 <p><span class="hist-year">2000s–today</span></p>
@@ -474,7 +515,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Routine planning</strong> for vaccination, malaria control and tuberculosis programmes across Africa</li>
 </ul>
 
-<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="four-goals-of-modelling" class="slide level2">
 <h2>Four goals of modelling</h2>
 <p><span class="goal-intro">Every model starts from a public health question. Most questions fall into one of four types.</span></p>
@@ -545,7 +586,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-14-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day01-introduction-am_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -582,8 +623,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div></div>
 </section>
-<section id="what-difference-did-somalias-20192020-measles-campaigns-make" class="slide level2 case-slide">
-<h2>What difference did Somalia’s 2019–2020 measles campaigns make?</h2>
+<section id="what-difference-did-somalias-20192020-measles-vaccination-campaigns-make" class="slide level2 case-slide">
+<h2>What difference did Somalia’s 2019–2020 measles vaccination campaigns make?</h2>
 <div class="goal-track">
 <p><span class="off"><strong>1 · Understanding</strong><br>Why does a pattern occur?</span> <span class="off"><strong>2 · Estimation</strong><br>What are the key quantities?</span> <span class="off"><strong>3 · Projection</strong><br>What will happen next?</span> <span class="on"><strong>4 · Evaluation</strong><br>What difference did it make?</span></p>
 </div>
