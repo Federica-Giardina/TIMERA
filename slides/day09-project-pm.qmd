@@ -2,6 +2,8 @@
 title: "Designing a modelling project"
 subtitle: "Module 1 · Day 9 · Afternoon"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+# Day 1 references (including the Nigeria malaria paper) are kept in a separate file so the book's references.bib is unchanged
+bibliography: [../references.bib, day01-references.bib]
 format:
   revealjs:
     # styles used only in this deck (kept in the header so they do not create an empty slide)
@@ -44,7 +46,6 @@ format:
         .reveal .fig-cap { display: block; font-size: 0.5em; color: #555; margin-top: 0.3em; line-height: 1.3; }
         .reveal section.checks3 ul { font-size: 0.95em; }
         .reveal section.checks3 li { margin-bottom: 0.5em; }
-        .reveal section.mentor-ph .mentor-box { margin: 3em auto 0; width: 60%; text-align: center; background: #eaf3fb; border-radius: 10px; padding: 1.5em; font-size: 1.1em; color: #1f3b57; }
         </style>
 ---
 
@@ -210,7 +211,7 @@ Where to find the data for each parameter:
 ::: {.column width="70%"}
 ![](day09-figures/malaria-ozodiegwu2023-fig1.png){width="100%"}
 
-[Example workflow: malaria intervention planning in Nigeria. Ozodiegwu et al. (2023), *Malaria Journal* 22:137, Figure 1. Licensed under CC BY 4.0.]{.fig-cap}
+[Example workflow: malaria intervention planning in Nigeria. @ozodiegwu2023, Figure 1. Licensed under CC BY 4.0.]{.fig-cap}
 :::
 ::::
 
@@ -302,12 +303,6 @@ Compare the model with what you already know:
 
 ::: key
 If the model is implausible, check the code and parameter units first; then calibrate to data (Day 6).
-:::
-
-## The mentoring scheme {.mentor-ph}
-
-::: mentor-box
-**Presented by Dr. Degu Dare**<br>KNCV Tuberculosis Foundation
 :::
 
 ## Summary
