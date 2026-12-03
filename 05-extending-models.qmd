@@ -126,6 +126,22 @@ $$
 
 with the remaining SEIR equations unchanged. Two consequences follow. First, cases can continue to occur through repeated spillover even where secondary human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$); an apparent increase in a surveillance signal may therefore reflect a change in reservoir exposure (for example, a rise in the rodent population after the harvest season) rather than a change in person-to-person transmission - a distinction that matters for the outbreak-detection questions of @sec-outbreaks. Second, interventions that act only on human-to-human contact, such as isolation of cases, cannot eliminate the infection: rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
 
+This reservoir term is itself usually seasonal, $\lambda_{res}(t)$, and Lassa fever is a particularly well-documented real example. Confirmed cases reported to the Nigeria Centre for Disease Control rise sharply from December, peak around February-March, and decline through the rainy season, a cycle repeated every year; statistical and mechanistic models fitted to this national surveillance data attribute the pattern to seasonal breeding and movement of *Mastomys* rodents, which drives a corresponding seasonal pulse in spillover to humans around the dry-season harvest [@mckendrick2023; @akhmetzhanov2019].
+
+```{r}
+#| label: fig-lassa-seasonal
+#| echo: false
+#| fig-height: 2.8
+#| fig-cap: "Illustrative seasonal pattern of confirmed Lassa fever cases in Nigeria, redrawn schematically from the shape reported by national surveillance and seasonal transmission models (not the original data) [@mckendrick2023; @akhmetzhanov2019]: a sharp rise from December, a peak around February-March, and a decline through the rainy season (April-November)."
+tibble(month = factor(month.abb, levels = month.abb),
+       relative_cases = c(2.6, 3.4, 3.0, 1.1, 0.5, 0.3, 0.3, 0.3, 0.3, 0.4, 0.7, 1.7)) |>
+  ggplot(aes(month, relative_cases)) +
+  geom_col(fill = "#8B4513") +
+  labs(x = NULL, y = "Cases (relative to annual mean)")
+```
+
+This is exactly the seasonally forced $\lambda_{res}(t)$ anticipated above, driven by an ecological rather than a human-behavioural cycle - unlike measles (school terms) or influenza (cold season), where the forcing acts on **contact rates**, here it acts on the **rate of spillover itself**.
+
 ## Births and deaths: endemic infections {#sec-ext-demog}
 
 Over longer time periods, new susceptible individuals enter the population through births. Assuming births and deaths at the same per capita rate $\mu$ (so that $N$ is constant and life expectancy is $L = 1/\mu$), the flows of the SIR model are complemented by births into S and deaths from every compartment (@fig-sir-demog-diagram):
@@ -186,7 +202,7 @@ Two mechanisms sustain recurrent epidemics in real populations, rather than the 
 - **Seasonality**: the transmission rate itself varies systematically over the year rather than being constant - with school terms for measles and influenza, with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, or with cold or rainy seasons for RSV. A transmission rate that is periodically higher and lower acts as a repeated perturbation, which prevents the oscillations from settling into equilibrium and instead sustains annual (or other periodic) epidemics.
 - **Stochastic effects**: chance variation in who infects whom, particularly important when the number of infectious individuals is small (@sec-stochastic).
 
-Seasonality is developed further, with a worked model, on Day 6 (@sec-ar-seasonality).
+**A documented example: meningococcal meningitis in the African meningitis belt.** Across the Sahel, from Senegal to Ethiopia, incidence of meningitis due to *Neisseria meningitidis* rises 10- to 100-fold during the late dry season (roughly January to May) and falls sharply once the rains begin in June, a pattern repeated year after year. Analysis of weekly WHO surveillance data from Mali linked the timing of this rise to the Harmattan, a dry, dusty wind from the Sahara: epidemic onset tracked an atmospheric circulation index more closely than temperature or humidity alone, consistent with airborne dust damaging the nasopharyngeal mucosa and facilitating transmission and invasive disease [@sultan2005]. This is exactly the mechanism behind $\beta(t)$ in the seasonally forced model developed on Day 6 (@sec-ar-seasonality): a transmission rate that rises and falls with an external driver, here a climate variable rather than the school calendar.
 
 ## The mean age at infection {#sec-ext-age}
 
@@ -197,6 +213,8 @@ A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1},
 $$
 
 where $L$ is life expectancy. Infections with high $R_0$ are therefore acquired early in life: with $L = 60$ years, measles ($R_0 = 15$) is acquired on average at about 4 years and rubella ($R_0 = 6$) at about 12 years. Conversely, $R_0$ can be estimated from **serological data**, which indicate the age at which individuals acquire antibodies, as $R_0 \approx 1 + L/A$. The interval between epidemics in the endemic SIR model is approximately $2\pi\sqrt{A D}$, where $D$ is the generation time [@anderson1991].
+
+A single value of $R_0 = 15$ for measles, as used in the table below, is itself a simplification: a systematic review of 58 published estimates found measles $R_0$ ranging from under 4 to over 200 depending on the population's density and contact structure, and recommended using locally derived estimates rather than a single textbook value wherever possible [@guerra2017]. The formula above still holds in each setting - it simply means $L/(R_0-1)$, and therefore the mean age at infection, can differ sharply between a sparsely populated rural area and a crowded urban settlement with the same vaccination coverage.
 
 ```{r}
 L <- 60
@@ -241,17 +259,26 @@ seird_model <- function(time, state, parms) {
 
 ::: {.callout-tip icon="false"}
 ## Exercise 5.3 - Endemic measles
-1. Using `sir_demog()`, calculate the interval between successive epidemic peaks during years 15–30 of the simulation, and compare it with $2\pi\sqrt{AD}$.
-2. Repeat the simulation with life expectancy of 60 years and with a birth rate twice as high (life expectancy 25 years, representing a young population with high fertility). How do the inter-epidemic interval and the mean age at infection change?
+1. Using `sir_demog()` with the life expectancy of 50 years used in the worked example above, calculate the interval between successive epidemic peaks during years 15–30 of the simulation, and compare it with $2\pi\sqrt{AD}$.
+2. Repeat the simulation twice more: once with a life expectancy of 60 years, and once with a birth rate twice as high as in the 50-year example above (i.e. a life expectancy of 25 years, representing a young population with high fertility). How do the inter-epidemic interval and the mean age at infection change in each case?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 5.1–5.3)
 
 ```{r}
 # Exercise 5.1
 doubling <- function(o) log(2) / coef(lm(log(I) ~ time, data = filter(o, time <= 20)))[["time"]]
 c(SIR = doubling(sir), SEIR = doubling(seir))
+
+seir_latent <- function(sigma) {
+  ode(c(S = 9999, E = 0, I = 1, R = 0), times, seir_model,
+      c(beta = 0.6, sigma = sigma, gamma = 0.2)) |> as.data.frame()
+}
+seir_2 <- seir_latent(1 / 2); seir_10 <- seir_latent(1 / 10)
+c(latent_2d = doubling(seir_2), latent_5d = doubling(seir), latent_10d = doubling(seir_10))
+sapply(list(seir_2, seir, seir_10), function(o) c(peak_day = o$time[which.max(o$I)],
+                                                  peak = round(max(o$I)), final = round(tail(o$R, 1))))
 
 # Exercise 5.2
 deaths <- sapply(c(0.04, 0.02, 0.01), function(f) {
@@ -266,8 +293,22 @@ late <- filter(endemic, time > 15 * 365)
 peaks <- late$time[which(diff(sign(diff(late$I))) == -2) + 1]
 c(observed_interval_years = mean(diff(peaks)) / 365,
   theory_years = 2 * pi * sqrt((50 / (R0 - 1)) * (7 / 365)))
+
+endemic_run <- function(L) {
+  mu_L <- 1 / (L * 365)
+  p <- c(beta = R0 * (gamma + mu_L), gamma = gamma, mu = mu_L, iota = 0.1)
+  ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, p) |> as.data.frame()
+}
+interval_years <- function(o, L) {
+  late_o <- filter(o, time > 15 * 365)
+  pk <- late_o$time[which(diff(sign(diff(late_o$I))) == -2) + 1]
+  c(interval = mean(diff(pk)) / 365, theory = 2 * pi * sqrt((L / (R0 - 1)) * (7 / 365)),
+    mean_age_at_infection = L / (R0 - 1))
+}
+old_pop <- endemic_run(60); young_pop <- endemic_run(25)
+round(rbind(L60 = interval_years(old_pop, 60), L25 = interval_years(young_pop, 25)), 2)
 ```
-Halving the CFR halves the number of deaths. In this model the CFR hardly changes the number of infections, because deaths occur at the end of the infectious period and do not change the duration of infectiousness.
+Halving the CFR halves the number of deaths. In this model the CFR hardly changes the number of infections, because deaths occur at the end of the infectious period and do not change the duration of infectiousness. A younger population (shorter life expectancy, higher birth rate) replenishes susceptible individuals faster, which shortens both the inter-epidemic interval and the mean age at infection - consistent with $2\pi\sqrt{AD}$ and $A \approx L/(R_0-1)$ both scaling with $L$.
 :::
 
 ::: {.session-marker}
@@ -355,12 +396,20 @@ vacc <- map_dfr(c(0.8, 0.95), function(v) {
 ```{r}
 #| label: fig-vaccination
 #| echo: false
-#| fig-height: 3.2
-#| fig-cap: "Introduction of routine measles vaccination in year 20 ($R_0$ = 15) with an effective coverage of 80% or 95%. Vaccination is followed by a 'honeymoon period' with very few cases; if coverage is below the critical level, transmission resumes once sufficient susceptible individuals have accumulated."
+#| fig-height: 3.4
+#| fig-cap: "Introduction of routine measles vaccination in year 20 ($R_0$ = 15) with an effective coverage of 80% or 95%. Vaccination is followed by a 'honeymoon period' with very few cases; if coverage is below the critical level (here 80%), susceptible individuals accumulate during an 'immunity gap' until transmission resumes."
+vacc_prop_S <- vacc |> mutate(prop_S = S / (S + I + R + V), year = time / 365)
+resurgence_year <- vacc_prop_S |>
+  filter(coverage == "80%", year > 20, prop_S > 1 / R0) |>
+  slice_min(year) |> pull(year)
 ggplot(vacc, aes(time / 365, pmax(I, 1e-1), colour = coverage)) +
+  annotate("rect", xmin = 20, xmax = resurgence_year, ymin = 1e-1, ymax = Inf, fill = "grey88", alpha = 0.6) +
   geom_line() +
-  scale_y_log10(labels = scales::label_number(drop0trailing = TRUE)) +
   geom_vline(xintercept = 20, linetype = 2) +
+  annotate("text", x = (20 + resurgence_year) / 2, y = 2000, label = "Honeymoon\n(immunity gap builds up)",
+           size = 3.2, colour = "grey30", lineheight = 0.9) +
+  annotate("text", x = resurgence_year + 2, y = 300, label = "Resurgence", size = 3.2, colour = "#0072B2", hjust = 0) +
+  scale_y_log10(labels = scales::label_number(drop0trailing = TRUE)) +
   labs(x = "Years", y = "Infectious persons (log scale)", colour = "Effective coverage")
 ```
 
@@ -424,9 +473,21 @@ Assume $R_0 = 6$ for rubella and a life expectancy of 60 years.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 5.4–5.7)
 
 ```{r}
+# Exercise 5.4
+sirs_prevalence <- function(years) {
+  o <- ode(c(S = 1e5 - 10, I = 10, R = 0), seq(0, 30 * 365, 5), sirs_model,
+           c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (years * 365))) |> as.data.frame()
+  tail(o$I, 1) / 1e5
+}
+sapply(c(0.5, 1, 2, 5), sirs_prevalence)
+
+o5 <- ode(c(S = 1e5 - 10, I = 10, R = 0), seq(0, 30 * 365, 5), sirs_model,
+          c(beta = 2.5 / 7, gamma = 1 / 7, omega = 1 / (5 * 365))) |> as.data.frame()
+c(model_S_over_N = tail(o5$S, 1) / 1e5, one_over_R0 = 1 / 2.5)
+
 # Exercise 5.5
 post_vacc_max <- function(v) {
   o <- ode(init, seq(0, 60 * 365, 7), sir_vacc, c(parms, v = v, t_vacc = 20 * 365)) |>
@@ -449,7 +510,7 @@ c(with = mean(with_campaign[, "I"]), without = mean(without_campaign[, "I"]))  #
 A <- sapply(c(0, 0.5, 0.8) * 0.95, function(v) age_at_infection(6, v))
 round(rbind(mean_age = A, susceptible_at_20 = exp(-20 / A)), 2)
 ```
-The campaign interrupts transmission temporarily, but routine coverage below the critical level allows susceptible individuals to accumulate again, so that transmission resumes after some years. For rubella, 50% coverage increases the mean age at infection and the proportion of women still susceptible at reproductive age, which may increase the incidence of CRS.
+A shorter duration of immunity increases the endemic prevalence, because susceptible individuals are replenished faster; the equilibrium $S^*/N = 1/R_0$ holds regardless of the duration of immunity, since it depends only on how fast susceptibles must be used up to keep transmission exactly at replacement. The campaign interrupts transmission temporarily, but routine coverage below the critical level allows susceptible individuals to accumulate again, so that transmission resumes after some years. For rubella, 50% coverage increases the mean age at infection and the proportion of women still susceptible at reproductive age, which may increase the incidence of CRS.
 :::
 
 ## Summary
@@ -466,6 +527,7 @@ The campaign interrupts transmission temporarily, but routine coverage below the
 
 - @bjornstad2020seirs: a concise introduction to SEIRS models.
 - @vynnycky2010, chapters 4–5.
-- @anderson1991, chapters on vaccination and the age at infection.
+- @anderson1991, chapters on vaccination and the age at infection; @guerra2017 on the real-world range of measles $R_0$ estimates.
 - @keeling2008, chapters 2–3.
-- @loiacono2015 on modelling zoonotic versus human-to-human transmission of Lassa fever.
+- @loiacono2015 on modelling zoonotic versus human-to-human transmission of Lassa fever; @mckendrick2023 and @akhmetzhanov2019 on its seasonal drivers in Nigeria.
+- @sultan2005 on the climate-driven seasonality of meningococcal meningitis in the African meningitis belt.

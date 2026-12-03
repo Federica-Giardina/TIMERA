@@ -55,6 +55,7 @@ book:
     - A-setup.qmd
     - B-project-guide.qmd
     - C-glossary.qmd
+    - D-day2-mers-alternative.qmd
     - references.qmd
 
 bibliography: references.bib
@@ -72,6 +73,8 @@ format:
     css: styles.css
     code-copy: true
     code-link: true
+    code-fold: true
+    code-summary: "Show the code"
     number-depth: 2
   # Word version of the whole book, for sharing (a download button appears in the HTML version)
   docx:

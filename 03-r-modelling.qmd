@@ -11,10 +11,10 @@ source("_common.R")
 ## Teaching plan - Day 3 · [Slides: morning](slides/day03-functions-am.html) · [afternoon](slides/day03-functions-pm.html)
 | Session | Content |
 |---|---|
-| Lecture (morning, short) | From description to a modelling question (@sec-r-l1) |
-| Practical 1 (morning) | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
-| Lecture (afternoon, short) | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
-| Practical 2 (afternoon) | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
+| Lecture | From description to a modelling question (@sec-r-l1) |
+| Practical 1 | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
+| Lecture | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
+| Practical 2 | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
 | Bonus | Reproducible reports with Quarto (@sec-r-bonus) |
 :::
 
@@ -375,7 +375,7 @@ sir_immune(R0 = 2, p_immune = 0)
 ```
 
 1. Calculate the proportion infected for $R_0 = 2$ and `p_immune` = 0, 0.2, 0.4 and 0.6.
-2. Repeat for $R_0 = 3$. At which level of immunity does the outbreak (almost) no longer occur? Compare with the herd immunity threshold $1 - 1/R_0$.
+2. Repeat for $R_0 = 3$. At which level of immunity does the outbreak (almost) no longer occur? This level is called the **herd immunity threshold**; compare your answer with the formula $1 - 1/R_0$, which is derived properly on Day 4.
 3. Use a `for` loop to calculate the proportion infected for `p_immune` from 0 to 0.8 in steps of 0.05, and plot the result.
 :::
 
@@ -389,6 +389,30 @@ Repeat the simulation of the observation process with `p_report = 0.1` and `p_re
 1. Run `reed_frost()` for $R_0$ = 1.2, 1.5, 2, 3 and 5 and calculate, for each, the proportion of the population eventually infected. Does everyone become infected?
 2. For $R_0 = 3$, calculate the effective reproduction number $R_0 S_g/N$ in each generation. In which generation does it fall below 1? Does transmission stop at that point? Compare the final proportion susceptible with $1/R_0$.
 3. Modify `reed_frost()` so that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`), and run it with $R_0 = 2$. Interpret the result in terms of the effective reproduction number, and compare it with the result of `sir_immune()` in Exercise 3.2.
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 3.3)
+
+```{r}
+set.seed(123)
+compare_reporting <- function(p) {
+  observed_p <- true_infections |>
+    mutate(detected = rbinom(n(), size = new_infections, prob = p))
+  total <- replicate(1000, sum(rbinom(nrow(true_infections), true_infections$new_infections, p)))
+  list(curve = observed_p, total = quantile(total, c(0.025, 0.5, 0.975)))
+}
+low <- compare_reporting(0.1)
+high <- compare_reporting(0.8)
+low$total
+high$total
+
+bind_rows(low$curve |> mutate(p_report = "0.1"), high$curve |> mutate(p_report = "0.8")) |>
+  ggplot(aes(day, detected, colour = p_report)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Day", y = "Detected cases", colour = "Reporting proportion")
+```
+With `p_report = 0.1`, the detected curve is much smaller in absolute numbers and visibly noisier relative to its own size, because a small binomial count is proportionally more variable than a large one; the underlying shape of the epidemic is still recognisable, but a given day's count is a much less precise indicator of the true number of infections on that day. With `p_report = 0.8`, the detected curve closely tracks the shape of the true epidemic curve, and the 95% interval of the total detected is narrow relative to the mean.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -423,7 +447,7 @@ rf3 <- reed_frost(3) |> mutate(R_eff = 3 * S / 1000)
 rf3 |> filter(generation <= 9) |> mutate(across(c(S, I, R_eff), function(x) round(x, 2)))
 c(final_S_over_N = round(last(rf3$S) / 1000, 3), one_over_R0 = round(1 / 3, 3))
 ```
-Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 	imes 0.6 = 1.2$, and the epidemic is much smaller, in agreement with Exercise 3.2. These results are derived formally in @sec-sir.
+Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 \times 0.6 = 1.2$, and the epidemic is much smaller, in agreement with Exercise 3.2. These results are derived formally in @sec-sir.
 :::
 
 ::: {.session-marker}

@@ -191,11 +191,11 @@ sis_model <- function(time, state, parms) {
 
 1. Draw the flow diagram of the SIS model and write its equations, using the function above.
 2. Solve the model with `ode()` for 200 days with $\beta = 0.3$ and $\gamma = 0.1$ per day ($N$ = 1,000, one initial case), and plot the number infected over time.
-3. Compare the number infected at the end of the simulation with the endemic equilibrium $N(1 - 1/R_0)$. Repeat with $\beta$ = 0.15 and 0.5.
+3. Because recovered individuals return to the susceptible state, this model settles at a steady, **endemic** level rather than dying out (this is developed properly on Day 5); compare the number infected at the end of the simulation with that level, $N(1 - 1/R_0)$. Repeat with $\beta$ = 0.15 and 0.5 - for $\beta$ = 0.15, note that 200 days is not quite long enough to fully reach it, since $R_0$ is close to 1.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 4.1–4.4)
 
 ```{r}
 # Exercise 4.1
@@ -205,16 +205,67 @@ sapply(c(0.3, 0.4, 0.6), function(b) {
 })
 range(rowSums(out[, c("S", "I", "R")]))
 
+# Keeping R0 = 2, infectious period of 10 instead of 5 days
+out_10 <- as.data.frame(ode(init, times, sir_model, c(beta = 0.2, gamma = 0.1)))
+c(peak_day_D5 = out$time[which.max(out$I)], peak_day_D10 = out_10$time[which.max(out_10$I)])
+c(peak_D5 = round(max(out$I)), peak_D10 = round(max(out_10$I)))
+round(tail(out$R, 1)); round(tail(out_10$R, 1))        # final size
+
 # Exercise 4.2
 incidence <- tibble(time = out$time[-1], incidence = -diff(out$S), prevalence = out$I[-1])
 incidence$time[which.max(incidence$incidence)]     # day of peak incidence
 incidence$time[which.max(incidence$prevalence)]    # day of peak prevalence
+incidence |>
+  pivot_longer(c(incidence, prevalence)) |>
+  ggplot(aes(time, value, colour = name)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Number of persons", colour = NULL)
+
+# Exercise 4.3 (sir_discrete() from @sec-r-model-function, repeated here)
+sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
+  beta <- R0 / D; gamma <- 1 / D; n_steps <- days / dt
+  S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1)
+  S[1] <- N - I0; I[1] <- I0
+  for (k in 1:n_steps) {
+    new_infections <- beta * S[k] * I[k] / N * dt
+    new_recoveries <- gamma * I[k] * dt
+    S[k + 1] <- S[k] - new_infections
+    I[k + 1] <- I[k] + new_infections - new_recoveries
+    R[k + 1] <- R[k] + new_recoveries
+  }
+  tibble(time = (0:n_steps) * dt, S = S, I = I, R = R)
+}
+disc_dt1 <- sir_discrete(R0 = 2, D = 5, N = 1000, I0 = 1, days = 100, dt = 1)
+ggplot() +
+  geom_line(data = out, aes(time, I), colour = "black") +
+  geom_line(data = disc_dt1, aes(time, I), colour = "#D55E00", linetype = 2) +
+  coord_cartesian(xlim = c(0, 100)) +
+  labs(x = "Day", y = "Infectious persons",
+       caption = "Black: ode(); dashed: sir_discrete(), dt = 1")
+
+disc_dt <- bind_rows(lapply(c(0.1, 1, 2), function(d) {
+  sir_discrete(R0 = 2, D = 5, N = 1000, I0 = 1, days = 100, dt = d) |> mutate(dt = factor(d))
+}))
+ggplot(disc_dt, aes(time, I, colour = dt)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 100)) +
+  labs(x = "Day", y = "Infectious persons", colour = "Time step (days)")
 
 # Exercise 4.4
 sis <- ode(c(S = 999, I = 1), 0:200, sis_model, c(beta = 0.3, gamma = 0.1))
 c(model = tail(sis[, "I"], 1), theory = 1000 * (1 - 0.1 / 0.3))
+ggplot(as.data.frame(sis), aes(time, I)) +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  geom_hline(yintercept = 1000 * (1 - 0.1 / 0.3), linetype = 2) +
+  labs(x = "Day", y = "Number infected")
+
+sapply(c(0.15, 0.3, 0.5), function(b) {
+  o <- ode(c(S = 999, I = 1), 0:200, sis_model, c(beta = b, gamma = 0.1))
+  c(beta = b, R0 = b / 0.1, model = round(tail(o[, "I"], 1)),
+    equilibrium = round(1000 * (1 - 0.1 / b)))
+})
 ```
-Incidence peaks slightly before prevalence: prevalence continues to increase as long as new infections exceed recoveries.
+A longer infectious period (same $R_0$) produces a slower, lower, more spread-out epidemic that peaks later but reaches almost the same final size, in the same way that a longer latent period does (Day 5): $R_0$ alone determines the final size, while the generation time determines the timescale. Incidence peaks slightly before prevalence: prevalence continues to increase as long as new infections exceed recoveries. With `dt = 1`, `sir_discrete()` tracks `ode()` closely; with `dt = 2` the discrete curve visibly departs from the continuous-time solution (a different, usually earlier and sharper, peak), because Euler's method takes larger, less accurate steps and each step's rate is applied as if it stayed constant over a longer interval, while `dt = 0.1` is indistinguishable from `ode()`. In the SIS model, the number infected converges to the endemic equilibrium $N(1-1/R_0)$ in every case shown (all have $R_0 > 1$); a lower $\beta$ gives a lower equilibrium, and the equilibrium is reached directly, without the overshoot seen in the SIR epidemic, because susceptibles are continuously replenished by recovery rather than by births. For $\beta = 0.15$ the model has not quite caught up with the theoretical value by day 200 (328 versus 333): because $R_0 = 1.5$ is close to the threshold, the pull back towards equilibrium is weak, and convergence is correspondingly slow - the same slowing-down that occurs near any threshold.
 :::
 
 ::: {.session-marker}
@@ -398,13 +449,13 @@ ggplot() +
 
 ::: {.callout-tip icon="false"}
 ## Exercise 4.6 - Pre-existing immunity
-1. Solve the SIR model with $R_0 = 2.5$ ($N$ = 10,000) for initial immunity of 0%, 20%, 40% and 60% (place the immune individuals in R at time 0). Compare the final sizes with the values given by `final_size(R0, s0)`.
+1. Solve the SIR model with $R_0 = 2.5$ and a mean infectious period of 5 days ($\gamma$ = 0.2 per day; $N$ = 10,000) for initial immunity of 0%, 20%, 40% and 60% (place the immune individuals in R at time 0). Compare the final sizes with the values given by `final_size(R0, s0)`.
 2. At which level of initial immunity does the outbreak no longer occur? Compare with the herd immunity threshold.
 :::
 
 ::: {.callout-tip icon="false"}
 ## Exercise 4.7 - Measles in a school
-A measles case ($R_0 = 15$) is introduced into a school of 800 children in which 85% have been vaccinated with an effectiveness of 95%.
+A measles case ($R_0 = 15$, mean infectious period 8 days, so $\gamma$ = 1/8 per day) is introduced into a school of 800 children in which 85% have been vaccinated with an effectiveness of 95%.
 
 1. Calculate the effective reproduction number at the time of introduction.
 2. Calculate the expected final size of the outbreak (number of children) with the SIR model and with `final_size()`.
@@ -417,24 +468,32 @@ Ebola virus disease in West Africa had an estimated $R_0$ of approximately 1.8 a
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 4.5–4.8)
 
 ```{r}
 # Exercise 4.5
+c(R0 = 1.7 / 0.45, mean_infectious_period = 1 / 0.45)
 final_size(1.7 / 0.45)
 (1 - 0.45 / 1.7) / 0.7
 
 # Exercise 4.6
-sapply(c(0, 0.2, 0.4, 0.6), function(p) {
+immunity <- sapply(c(0, 0.2, 0.4, 0.6), function(p) {
   o <- ode(c(S = (1e4 - 1) * (1 - p), I = 1, R = (1e4 - 1) * p), 0:1000, sir_model,
            c(beta = 0.5, gamma = 0.2))
   c(immune = p, model = (tail(o[, "R"], 1) - (1e4 - 1) * p) / 1e4,
     equation = final_size(2.5, 1 - p))
 })
+immunity
+1 - 1 / 2.5                                    # herd immunity threshold
 
 # Exercise 4.7
 s0 <- 1 - 0.85 * 0.95
-c(R_eff = 15 * s0, final_size_children = 800 * final_size(15, s0),
+gamma_measles <- 1 / 8
+school_measles <- ode(c(S = 800 * s0 - 1, I = 1, R = 800 * (1 - s0)), 0:365, sir_model,
+                      c(beta = 15 * gamma_measles, gamma = gamma_measles)) |> as.data.frame()
+c(R_eff = 15 * s0,
+  final_size_model = tail(school_measles$R, 1) - 800 * (1 - s0),
+  final_size_formula = 800 * final_size(15, s0),
   critical_coverage = (1 - 1 / 15) / 0.95)
 
 # Exercise 4.8
@@ -443,7 +502,7 @@ ebola <- ode(y = c(S = 1e5 - 5, I = 5, R = 0), times = 0:500,
   as.data.frame()
 c(peak_day = ebola$time[which.max(ebola$I)], infections = round(tail(ebola$R, 1)))
 ```
-In the boarding school, the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, and no outbreak occurs once immunity exceeds $1 - 1/R_0 = 60\%$. In the measles example the effective reproduction number remains above 1 despite 85% coverage. In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and the model ignores the latent period, deaths and heterogeneity of contacts.
+In the boarding school, $\beta = 1.7$ and $\gamma = 0.45$ per day correspond to $R_0 \approx 3.8$ and a mean infectious period of about 2.2 days, and the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, matching `final_size()` closely; the model final size reaches (almost) zero once immunity exceeds the herd immunity threshold $1 - 1/R_0 = 60\%$ for $R_0 = 2.5$. In the measles example the effective reproduction number remains above 1 despite 85% coverage. In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and the model ignores the latent period, deaths and heterogeneity of contacts.
 :::
 
 ## Summary

@@ -1,0 +1,204 @@
+# Alternative Day 2 materials: MERS-CoV, South Korea 2015 {#sec-day2-mers}
+
+```{r}
+#| include: false
+source("_common.R")
+```
+
+::: {.callout-important}
+## For the teaching team, not the students
+This appendix is a **comparison draft**, not published course material: it reworks the Day 2 lecture and practical using a real outbreak line list, the 2015 Middle East respiratory syndrome (MERS-CoV) outbreak in South Korea, instead of the simulated Ebola line list (`ebola_sim_clean`) and the historical Hagelloch measles data used in the current chapter (@sec-outbreaks). It is meant to be read side by side with that chapter to decide whether to switch datasets in a future cohort. A short assessment is given at the end.
+:::
+
+## The line list
+
+```{r}
+library(fitdistrplus)   # loaded before the tidyverse to avoid masking dplyr::select()
+library(tidyverse)
+library(outbreaks)
+ll <- mers_korea_2015$linelist
+contacts <- mers_korea_2015$contacts
+glimpse(ll)
+```
+
+162 confirmed cases, almost all infected within South Korea following a single imported case (`place_infect`). Unlike the simulated Ebola line list, **this is the real, originally reported data** (compiled by the European Centre for Disease Prevention and Control from public sources at the time, and distributed via the `outbreaks` R package [@outbreaksrpkg]), with the missingness and loose ends that come with it: the date of symptom onset is missing for 27 of the 162 cases, and no separate recovery date is recorded for survivors (only the date of death, for those who died).
+
+```{r}
+known_onset <- ll |> filter(!is.na(dt_onset))
+nrow(known_onset)   # cases with a usable date of onset
+```
+
+## Delay distributions {#sec-mers-delays}
+
+### Onset-to-report delay
+
+```{r}
+rep_delay <- as.numeric(known_onset$dt_report - known_onset$dt_onset)
+rep_delay <- rep_delay[rep_delay >= 0]
+fit_rep <- fitdist(rep_delay, "gamma")
+c(mean = fit_rep$estimate[["shape"]] / fit_rep$estimate[["rate"]])
+```
+
+```{r}
+#| label: fig-mers-report-delay
+#| fig-cap: "Delay from symptom onset to report to health authorities, MERS-CoV, South Korea 2015 (histogram), with the fitted gamma distribution (line)."
+ggplot(tibble(x = rep_delay), aes(x)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(fit_rep$estimate), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Onset-to-report delay (days)", y = "Density")
+```
+
+### Incubation period, estimated from a real exposure window
+
+Unlike the simulated line list, this dataset does not give an exact date of infection - only a **window** of possible exposure (`dt_start_exp`, `dt_end_exp`), typically the period of contact with a known case or facility. This is precisely the **interval censoring** discussed in @sec-delays: the simplest way to use it is to take the midpoint of the window as a point estimate of the exposure date, which is adequate for teaching but, as the real literature stresses, understates the true uncertainty [@charniga2024]; `epidist` or `EpiNow2` implement the fully interval-censored version.
+
+```{r}
+exp_window <- ll |>
+  filter(!is.na(dt_onset), !is.na(dt_start_exp), !is.na(dt_end_exp)) |>
+  mutate(exp_mid = dt_start_exp + (dt_end_exp - dt_start_exp) / 2,
+         incubation_approx = as.numeric(dt_onset - exp_mid)) |>
+  filter(incubation_approx >= 0)
+nrow(exp_window)
+fit_inc_mers <- fitdist(exp_window$incubation_approx, "gamma")
+c(mean = fit_inc_mers$estimate[["shape"]] / fit_inc_mers$estimate[["rate"]])
+```
+
+```{r}
+#| label: fig-mers-incubation
+#| fig-cap: "Incubation period of MERS-CoV, South Korea 2015, approximated from the midpoint of each case's reported exposure window (histogram), with the fitted gamma distribution (line)."
+ggplot(exp_window, aes(incubation_approx)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 1, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(fit_inc_mers$estimate), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Incubation period, midpoint approximation (days)", y = "Density")
+```
+
+## Serial interval: real transmission pairs {#sec-mers-si}
+
+The `contacts` table lists 98 real infector-infectee pairs identified by contact tracing, each labelled with the setting of exposure (emergency room, inpatient ward, household, and so on) - no simulation needed, and no substitute historical dataset (such as Hagelloch) required either.
+
+```{r}
+fit_si_mers <- fitdist(contacts$diff_dt_onset, "gamma")
+c(mean = fit_si_mers$estimate[["shape"]] / fit_si_mers$estimate[["rate"]])
+count(contacts, exposure, sort = TRUE)
+```
+
+```{r}
+#| label: fig-mers-si
+#| fig-cap: "Serial interval of MERS-CoV (days between symptom onset in 98 real infector-infectee pairs), South Korea 2015 (histogram), with the fitted gamma distribution (line)."
+ggplot(contacts, aes(diff_dt_onset)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 2, fill = "grey75", colour = "white") +
+  stat_function(fun = dgamma, args = as.list(fit_si_mers$estimate), colour = "#D55E00", linewidth = 1) +
+  labs(x = "Serial interval (days)", y = "Density")
+```
+
+The `exposure` counts also make a point the simulated data cannot: most pairs are linked through **emergency rooms and inpatient wards**, not households - this outbreak was overwhelmingly nosocomial, driven by exposure within specific hospitals rather than the community [@parkmers2015], a feature of real MERS-CoV outbreaks that a generic simulated line list has no reason to reproduce.
+
+## Severity: the case fatality ratio {#sec-mers-cfr}
+
+19 of 162 cases died. There is no recorded recovery date for survivors, so - unlike the Ebola example - the **resolved-cases** estimator (deaths over deaths-plus-recoveries, by date) cannot be computed here; only the naive and delay-adjusted estimators can.
+
+```{r}
+death_delay <- ll |>
+  filter(outcome == "Dead") |>
+  mutate(d = as.numeric(dt_death - dt_onset)) |>
+  filter(d > 0)
+nrow(death_delay)
+fit_fatal_mers <- fitdist(death_delay$d, "gamma")
+
+cfr_at_mers <- function(T) {
+  onset_T <- filter(known_onset, dt_onset <= T)
+  n_cases <- nrow(onset_T)
+  deaths_T <- sum(onset_T$outcome == "Dead" & onset_T$dt_death <= T, na.rm = TRUE)
+  expected <- sum(pgamma(as.numeric(T - onset_T$dt_onset),
+                        fit_fatal_mers$estimate[["shape"]], fit_fatal_mers$estimate[["rate"]]))
+  tibble(date = T, cases = n_cases, naive = deaths_T / n_cases, delay_adjusted = deaths_T / expected)
+}
+analysis_dates_mers <- seq(as.Date("2015-05-25"), as.Date("2015-06-16"), by = "2 days")
+cfr_mers <- map_dfr(analysis_dates_mers, cfr_at_mers)
+final_cfr_mers <- mean(known_onset$outcome == "Dead")
+final_cfr_mers
+```
+
+```{r}
+#| label: fig-mers-cfr
+#| fig-cap: "Naive and delay-adjusted estimates of the case fatality ratio over the course of the real MERS-CoV outbreak, South Korea 2015. The dashed line is the final value."
+cfr_mers |>
+  pivot_longer(c(naive, delay_adjusted)) |>
+  mutate(name = factor(name, levels = c("naive", "delay_adjusted"), labels = c("Naive", "Delay-adjusted"))) |>
+  ggplot(aes(date, value, colour = name)) +
+  geom_line(linewidth = 1) + geom_point() +
+  geom_hline(yintercept = final_cfr_mers, linetype = 2) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.3)) +
+  labs(x = "Date of analysis", y = "Estimated CFR", colour = NULL)
+```
+
+The real data are noisier than the simulated Ebola example - the naive series does not decline as smoothly - but the direction and the lesson (naive estimates understate severity while the outbreak is ongoing) still come through clearly.
+
+## Reporting delays and nowcasting {#sec-mers-nowcast}
+
+The same real reporting delay used in @sec-mers-delays can be used to nowcast recent counts, exactly as for the STEC O104:H4 example in @sec-nowcasting, but now within the same outbreak and dataset used for delays, severity and the serial interval - one storyline instead of three.
+
+```{r}
+now_mers <- as.Date("2015-06-05")
+reported_by_now <- filter(known_onset, dt_report <= now_mers)
+F_delay_mers <- ecdf(as.numeric(reported_by_now$dt_report - reported_by_now$dt_onset))
+
+nowcast_mers <- tibble(date = seq(now_mers - 14, now_mers - 1, by = "day")) |>
+  mutate(
+    observed = map_int(date, function(d) sum(reported_by_now$dt_onset == d)),
+    p_reported = pmax(F_delay_mers(as.numeric(now_mers - date)), 0.05),
+    nowcast = observed / p_reported,
+    final = map_int(date, function(d) sum(known_onset$dt_onset == d))
+  )
+```
+
+```{r}
+#| label: fig-mers-nowcast
+#| fig-cap: "Nowcast of MERS-CoV cases by date of onset, South Korea 2015, as of 5 June 2015. Bars: cases reported by that date; red line: nowcast; points: final counts, known only in retrospect."
+ggplot(nowcast_mers, aes(date)) +
+  geom_col(aes(y = observed), fill = "grey75") +
+  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
+  geom_point(aes(y = final), size = 1.8) +
+  labs(x = "Date of onset", y = "Cases")
+```
+
+## Early growth
+
+```{r}
+#| label: fig-mers-growth
+#| fig-cap: "Weekly number of MERS-CoV cases by date of onset, South Korea 2015 (log scale)."
+known_onset |>
+  count(week = floor_date(dt_onset, "week", week_start = 1)) |>
+  ggplot(aes(week, n)) +
+  geom_col(fill = "grey70") +
+  scale_y_log10() +
+  labs(x = "Week of onset", y = "Cases (log scale)")
+```
+
+## Summary
+
+- MERS-CoV, South Korea 2015 is a real, nosocomial outbreak: real transmission pairs, a real (if incomplete) exposure window, and real missing data - at the cost of a smaller sample (162 cases, 98 pairs) and noisier estimates than the simulated Ebola example.
+- It supports the same delay, serial-interval, CFR and nowcasting exercises as the current Day 2 material, from a single coherent dataset, but cannot support the resolved-cases CFR estimator (no recovery date) and needs an explicit decision about the 27 cases with no onset date.
+
+## Comparison notes for Day 2 {#sec-mers-assessment}
+
+::: {.callout-note}
+## Strengths
+- One real dataset carries the whole lecture (delays, serial interval, CFR, nowcasting), replacing three different sources (simulated Ebola, Hagelloch, STEC Germany) with one continuous narrative.
+- Real double interval censoring is directly available (the exposure window), rather than only discussed in the abstract (@sec-delays).
+- Real, moderate missingness (27/162 missing onset dates) is a natural prompt for the missing-data discussion already in the bonus practical (@sec-ob-clean-bonus), instead of needing a separately constructed "raw" dataset.
+- The nosocomial transmission pattern (mostly emergency rooms and wards) is a genuine, discussable feature that a simulated dataset would not have a reason to show.
+:::
+
+::: {.callout-warning}
+## Limitations
+- No recovery date: the resolved-cases CFR estimator cannot be taught from this dataset alone.
+- Smaller sample than the simulated Ebola line list (162 vs several thousand), so fitted curves (@fig-mers-report-delay, @fig-mers-incubation) are visibly rougher; this may be a feature (realistic) or a drawback (harder for a first exercise), depending on how it is used.
+- The incubation period here is only a midpoint approximation of an interval-censored quantity, not an exact value as in the simulated data - a deliberately real limitation, but it means Exercise 2.8-style questions about exact percentiles are slightly less clean to ask.
+- Needs its own exercise set and solutions to replace Exercises 2.1-2.14 if adopted; none are drafted here yet, since the point of this appendix is to decide on the dataset first.
+:::
+
+## Further reading
+
+- @outbreaksrpkg for the original source and caveats of `mers_korea_2015`; @parkmers2015 on the nosocomial transmission pattern within this outbreak.
+- @charniga2024 on interval censoring, directly illustrated here by the exposure-window incubation period.

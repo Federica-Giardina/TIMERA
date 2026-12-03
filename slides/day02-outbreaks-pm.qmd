@@ -18,13 +18,11 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Delays, growth and severity |
-| Practical 1 (morning) | Describing an outbreak line list |
+| Lecture 1 | Delays, growth and severity |
+| Practical 1 | Describing an outbreak line list |
 | **Lecture 2** | Reporting delays and nowcasting |
 | **Practical 2** | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list (morning); real-time $R_t$ and projections* |
-
-Course book: Chapter "Outbreak data: delays, growth and severity"
+| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections* |
 
 ## Learning objectives
 
@@ -198,23 +196,28 @@ res$R |> transmute(date = ebola$date[t_end], m = `Mean(R)`, lo = `Quantile.0.025
 
 ## Short-term projections
 
-- Run the renewal equation **forward**, assuming $R_t$ stays at its most recent value
-- Simulate many trajectories, combining uncertainty in $R$ with Poisson variation
+- Run the renewal equation **forward** - but freezing $R_t$ at one value invites reading the result as *the* forecast
+- A single point projection degrades quickly beyond 1-2 weeks, even when well calibrated at short horizons [@funk2019]
+- Better: simulate **several named scenarios** for $R_t$, each with its own uncertainty [@pollett2021]
 
 ```{r}
 #| fig-height: 3.3
 si <- res$si_distr
 proj <- function(inc, R, h = 28) { for (k in 1:h) { p <- rev(tail(inc, length(si) - 1))
   inc <- c(inc, rpois(1, R * sum(si[2:(length(p) + 1)] * p))) }; tail(inc, h) }
-set.seed(4); lastR <- tail(res$R$`Mean(R)`, 1)
-sims <- replicate(300, proj(ebola$cases, lastR))
-tibble(date = max(ebola$date) + 1:28, med = apply(sims, 1, median),
-       lo = apply(sims, 1, quantile, 0.05), hi = apply(sims, 1, quantile, 0.95)) |>
-  ggplot(aes(date)) +
-  geom_col(data = filter(ebola, date > max(date) - 45), aes(date, cases), fill = "grey65") +
-  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#D55E00", alpha = 0.25) +
-  geom_line(aes(y = med), colour = "#D55E00", linewidth = 1.2) +
-  labs(x = "Date", y = "Daily cases")
+scenario_R <- c("R falling (0.8)" = 0.8, "R level (1.0)" = 1.0, "R rising (1.2)" = 1.2)
+set.seed(4)
+proj_scn <- map_dfr(names(scenario_R), function(nm) {
+  sims <- replicate(300, proj(ebola$cases, scenario_R[[nm]]))
+  tibble(date = max(ebola$date) + 1:28, scenario = nm,
+         med = apply(sims, 1, median),
+         lo = apply(sims, 1, quantile, 0.25), hi = apply(sims, 1, quantile, 0.75))
+})
+ggplot() +
+  geom_line(data = filter(ebola, date > max(date) - 45), aes(date, cases), colour = "grey45", linewidth = 0.8) +
+  geom_ribbon(data = proj_scn, aes(date, ymin = lo, ymax = hi, fill = scenario), alpha = 0.3) +
+  geom_line(data = proj_scn, aes(date, med, colour = scenario), linewidth = 1.1) +
+  labs(x = "Date", y = "Daily cases", colour = NULL, fill = NULL)
 ```
 
 ## Projections versus forecasts
@@ -222,7 +225,13 @@ tibble(date = max(ebola$date) + 1:28, med = apply(sims, 1, median),
 - Projections are **conditional**: *if current trends continue*
 - Useful for planning beds, staff, vaccine doses over a **few weeks**
 - Reliability decreases quickly with the projection horizon
-- Present as **scenarios** (e.g. $R$ = 0.8, 1.0, 1.2), always with uncertainty, never as a single number
+- Present as **scenarios** (shown above: $R$ = 0.8, 1.0, 1.2), always with uncertainty, never as a single number [@borchering2021]
+
+## Discussion: does this projection make sense?
+
+::: key
+A response typically changes transmission as it scales up (isolation, contact tracing, vaccination; Day 1), so the "R level" or "R rising" scenario may matter more for planning than the "most likely" one. A set of scenarios describes *possible* futures under stated assumptions - not a forecast of what will happen.
+:::
 
 ## Summary (bonus)
 

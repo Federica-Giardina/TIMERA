@@ -179,11 +179,11 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </thead>
 <tbody>
 <tr class="odd">
-<td>Lecture 1 (morning)</td>
+<td>Lecture 1</td>
 <td>Delays, growth and severity</td>
 </tr>
 <tr class="even">
-<td>Practical 1 (morning)</td>
+<td>Practical 1</td>
 <td>Describing an outbreak line list</td>
 </tr>
 <tr class="odd">
@@ -196,11 +196,10 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="odd">
 <td><em>Bonus</em></td>
-<td><em>Cleaning a raw line list (morning); real-time <span class="math inline">\(R_t\)</span> and projections</em></td>
+<td><em>Cleaning a raw line list; real-time <span class="math inline">\(R_t\)</span> and projections</em></td>
 </tr>
 </tbody>
 </table>
-<p>Course book: Chapter “Outbreak data: delays, growth and severity”</p>
 </section>
 <section id="learning-objectives" class="slide level2">
 <h2>Learning objectives</h2>
@@ -346,8 +345,9 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <section id="short-term-projections" class="slide level2">
 <h2>Short-term projections</h2>
 <ul>
-<li>Run the renewal equation <strong>forward</strong>, assuming <span class="math inline">\(R_t\)</span> stays at its most recent value</li>
-<li>Simulate many trajectories, combining uncertainty in <span class="math inline">\(R\)</span> with Poisson variation</li>
+<li>Run the renewal equation <strong>forward</strong> - but freezing <span class="math inline">\(R_t\)</span> at one value invites reading the result as <em>the</em> forecast</li>
+<li>A single point projection degrades quickly beyond 1-2 weeks, even when well calibrated at short horizons <span class="citation" data-cites="funk2019">(<a href="#/references" role="doc-biblioref" onclick="">Funk et al. 2019</a>)</span></li>
+<li>Better: simulate <strong>several named scenarios</strong> for <span class="math inline">\(R_t\)</span>, each with its own uncertainty <span class="citation" data-cites="pollett2021">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Pollett et al.</span> 2021</a>)</span></li>
 </ul>
 
 <img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
@@ -357,8 +357,14 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <li>Projections are <strong>conditional</strong>: <em>if current trends continue</em></li>
 <li>Useful for planning beds, staff, vaccine doses over a <strong>few weeks</strong></li>
 <li>Reliability decreases quickly with the projection horizon</li>
-<li>Present as <strong>scenarios</strong> (e.g.&nbsp;<span class="math inline">\(R\)</span> = 0.8, 1.0, 1.2), always with uncertainty, never as a single number</li>
+<li>Present as <strong>scenarios</strong> (shown above: <span class="math inline">\(R\)</span> = 0.8, 1.0, 1.2), always with uncertainty, never as a single number <span class="citation" data-cites="borchering2021">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Borchering et al.</span> 2021</a>)</span></li>
 </ul>
+</section>
+<section id="discussion-does-this-projection-make-sense" class="slide level2">
+<h2>Discussion: does this projection make sense?</h2>
+<div class="key">
+<p>A response typically changes transmission as it scales up (isolation, contact tracing, vaccination; Day 1), so the “R level” or “R rising” scenario may matter more for planning than the “most likely” one. A set of scenarios describes <em>possible</em> futures under stated assumptions - not a forecast of what will happen.</p>
+</div>
 </section>
 <section id="summary-bonus" class="slide level2">
 <h2>Summary (bonus)</h2>
@@ -386,14 +392,23 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <div id="ref-bastos2019" class="csl-entry" role="listitem">
 <span class="nocase">Bastos, Leonardo S. et al.</span> 2019. <span>“A Modelling Approach for Correcting Reporting Delays in Disease Surveillance Data.”</span> <em>Statistics in Medicine</em> 38 (22): 4363–77. <a href="https://doi.org/10.1002/sim.8303">https://doi.org/10.1002/sim.8303</a>.
 </div>
+<div id="ref-borchering2021" class="csl-entry" role="listitem">
+<span class="nocase">Borchering, Rebecca K. et al.</span> 2021. <span>“Modeling of Future <span>COVID-19</span> Cases, Hospitalizations, and Deaths, by Vaccination Rates and Nonpharmaceutical Intervention Scenarios - United States, April-September 2021.”</span> <em>MMWR Morbidity and Mortality Weekly Report</em> 70 (19): 719–24. <a href="https://doi.org/10.15585/mmwr.mm7019e3">https://doi.org/10.15585/mmwr.mm7019e3</a>.
+</div>
 <div id="ref-cori2013" class="csl-entry" role="listitem">
 Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12.
+</div>
+<div id="ref-funk2019" class="csl-entry" role="listitem">
+Funk, Sebastian, Anton Camacho, Adam J. Kucharski, Rachel Lowe, Rosalind M. Eggo, and W. John Edmunds. 2019. <span>“Assessing the Performance of Real-Time Epidemic Forecasts: A Case Study of <span>Ebola</span> in the <span>Western</span> <span>Area</span> Region of <span>Sierra</span> <span>Leone</span>, 2014-15.”</span> <em>PLOS Computational Biology</em> 15 (2): e1006785. <a href="https://doi.org/10.1371/journal.pcbi.1006785">https://doi.org/10.1371/journal.pcbi.1006785</a>.
 </div>
 <div id="ref-gostic2020" class="csl-entry" role="listitem">
 <span class="nocase">Gostic, Katelyn M. et al.</span> 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span>R</span>t.”</span> <em>PLoS Computational Biology</em> 16 (12): e1008409.
 </div>
 <div id="ref-hohle2014" class="csl-entry" role="listitem">
 Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting During the <span>STEC</span> <span>O104:H4</span> Outbreak in <span>G</span>ermany, 2011.”</span> <em>Biometrics</em> 70 (4): 993–1002.
+</div>
+<div id="ref-pollett2021" class="csl-entry" role="listitem">
+<span class="nocase">Pollett, Simon et al.</span> 2021. <span>“Recommended Reporting Items for Epidemic Forecasting and Prediction Research: The <span>EPIFORGE</span> 2020 Guidelines.”</span> <em>PLoS Medicine</em> 18 (10): e1003793.
 </div>
 </div>
 

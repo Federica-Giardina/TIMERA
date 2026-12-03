@@ -15,7 +15,7 @@ library(tidyverse)   # loaded here for the hidden figures of this chapter; shown
 | Lecture 1 | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
 | Introductions | Round of introductions: each participant presents themselves and a preliminary modelling question (@sec-intro-intros) |
 | Lecture 2 | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
-| Practical (afternoon) | Historical outbreaks and the reproduction number (@sec-intro-p1) |
+| Practical | Historical outbreaks and the reproduction number (@sec-intro-p1) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -83,7 +83,7 @@ A modelling study should start from the **public health question**, not from the
 
 ## Examples from public health in Africa {#sec-intro-examples}
 
-The following studies illustrate the four purposes of modelling in African settings. They are discussed in Lecture 1 and can be consulted for further reading.
+The following studies illustrate the four purposes of modelling in African settings. Additional examples are discussed in Lecture 1, and these can be consulted for further reading.
 
 - **Ebola virus disease, Sierra Leone, 2014–2015 (evaluation of interventions).** @kucharski2015 fitted a transmission model to case data from the 12 districts of Sierra Leone and estimated how transmission changed over time. The additional treatment beds introduced during the response were estimated to have averted approximately 56,600 cases (95% credible interval 48,300–84,500) by February 2015, and a further 12,500 cases could have been averted had the beds been available one month earlier. The study illustrates the use of a counterfactual and the importance of the timing of interventions.
 - **Ebola virus disease, West Africa, 2014 (estimation and projection).** The WHO Ebola Response Team estimated the reproduction number, the serial interval and the case fatality ratio in the first nine months of the epidemic, and projected the number of cases expected in the absence of improved control [@who2014ebola]. These projections contributed to the scale-up of the international response.
@@ -236,7 +236,7 @@ The validity of model results depends on the underlying assumptions and data. Co
 - **Structural uncertainty**: alternative plausible model structures may yield different conclusions. Assumptions should be stated explicitly and, where possible, alternative structures should be compared.
 
 ::: {.session-marker}
-Practical (afternoon)
+Practical
 :::
 
 ## Practical: historical outbreaks and the reproduction number {#sec-intro-p1}
@@ -305,7 +305,7 @@ Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of o
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercises 1.1–1.2)
 
 ```{r}
 school <- influenza_england_1978_school
@@ -343,13 +343,14 @@ In a given population, each person has on average 10 contacts per day, the proba
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (selected)
+## Solutions (Exercise 1.3)
 
 ```{r}
 # Exercise 1.3
 10 * 0.02 * 7; 5 * 0.02 * 7
 
-n_gen <- ceiling(log(1000) / log(1.5))
+gen_tbl <- generations(R = 1.5, n_gen = 20)
+n_gen <- min(gen_tbl$generation[gen_tbl$cases > 1000])
 n_gen * c(influenza = 3, ebola = 15)
 ```
 The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
@@ -365,6 +366,23 @@ The number of generations needed to reach 1,000 cases is the same for both infec
 
 ::: {.callout-note collapse="true"}
 ## Solution (Exercise 1.4, bonus)
+
+```{r}
+#| fig-height: 3.2
+hagelloch |>
+  count(date_of_prodrome) |>
+  ggplot(aes(date_of_prodrome, n)) +
+  geom_col() +
+  labs(x = "Date of prodrome", y = "Cases")
+
+hagelloch |>
+  count(date_of_prodrome, class) |>
+  ggplot(aes(date_of_prodrome, n, fill = class)) +
+  geom_col() +
+  labs(x = "Date of prodrome", y = "Cases", fill = "School class")
+```
+
+The two school classes peak a few days apart, consistent with the outbreak spreading from one class to the other rather than both being seeded independently at the same time.
 
 ```{r}
 hagelloch |>

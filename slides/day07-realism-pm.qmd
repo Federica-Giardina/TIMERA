@@ -44,13 +44,11 @@ parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5, latent = 9, onset_e
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Vector-borne diseases: malaria and dengue |
-| Practical 1 (morning) | A vector-borne disease model (dengue) |
+| Lecture 1 | Vector-borne diseases: malaria and dengue |
+| Practical 1 | A vector-borne disease model (dengue) |
 | **Lecture 2** | Environmental transmission: cholera |
 | **Practical 2** | A cholera model and a case study |
 | *Bonus* | *Ebola and viral haemorrhagic fevers* |
-
-Course book: Chapter "Vector-borne and environmental transmission"
 
 ## Learning objectives
 

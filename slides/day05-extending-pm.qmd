@@ -138,26 +138,22 @@ endemic <- ode(c(S = 1e6 - 10, I = 10, R = 0), seq(0, 30 * 365, 7), sir_demog, p
 
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Latency, an external reservoir, demography and seasonality |
-| Practical 1 (morning) | SEIR, SEIRD and endemic dynamics |
+| Lecture 1 | Latency, an external reservoir, demography and seasonality |
+| Practical 1 | SEIR, SEIRD and endemic dynamics |
 | **Lecture 2** | Waning immunity and vaccination |
 | **Practical 2** | Vaccination programmes and age shifts |
-
-Course book: Chapter "Extending simple models"
 
 ## Learning objectives
 
 By the end of this chapter, participants should be able to:
 
-1. Translate a verbal description of a disease into a flow diagram and a system of equations.
-2. Add a latent (exposed) compartment to a model and explain its effect on epidemic dynamics.
-3. Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).
-4. Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.
+1. **Translate a verbal description of a disease into a flow diagram and a system of equations.**
+2. **Add a latent (exposed) compartment to a model and explain its effect on epidemic dynamics.**
+3. **Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).**
+4. **Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.**
 5. Add waning immunity (SIRS model) and describe its consequences.
 6. Model routine vaccination of newborns and explain the "honeymoon period" that follows the introduction of vaccination.
 7. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
-
-[This afternoon covers objectives 5–7; objectives 1–4 were this morning.]{.small}
 
 # Lecture 2 - Waning immunity and vaccination
 

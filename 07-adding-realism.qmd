@@ -39,10 +39,40 @@ Malaria is not transmitted directly between humans but through *Anopheles* mosqu
 
 ![Flow diagram of the Ross–Macdonald model for malaria. Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows indicate that infection of mosquitoes depends on the proportion of infected humans, and infection of humans on the proportion of infectious mosquitoes.](images/malaria.svg){#fig-malaria-flow .diagram width=85%}
 
-**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life); @fig-malaria-flow and Exercise 7.1 adapt the Ross–Macdonald structure accordingly. Two features distinguish dengue modelling from malaria: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
+In the notation of @fig-malaria-flow, with $x$, $e$ and $z$ as *proportions* of the human and mosquito populations, the model is
+
+$$
+\frac{dx}{dt} = abz(1-x) - rx, \qquad
+\frac{de}{dt} = acx(1-e-z) - (\sigma+\mu)e, \qquad
+\frac{dz}{dt} = \sigma e - \mu z,
+$$
+
+where $a$ is the number of bites a mosquito makes on humans per day, $b$ and $c$ are the probabilities of transmission per bite from an infectious mosquito to a human and from an infectious human to a mosquito respectively, $r$ is the human recovery rate, $\mu$ is the daily mosquito death rate, and $\sigma = 1/n$ is the rate of progression through the $n$-day extrinsic incubation period. Humans here follow an SIS pattern (infection does not confer lasting immunity in this simplest version), while mosquitoes never recover: once infectious, they remain so for the rest of their (short) life. With $m$ mosquitoes per human, the basic reproduction number is
+
+$$
+R_0 = \frac{ma^2bc}{r\mu} \cdot \frac{\sigma}{\sigma+\mu}.
+$$
+
+The factor $\sigma/(\sigma+\mu)$ is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as $\mu$ increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate $a$ alone - is such an effective lever for malaria control.
+
+**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, but usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days, and lasting immunity to that serotype) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life):
+
+$$
+\begin{aligned}
+\frac{dS_h}{dt} &= -\lambda_h S_h, &
+\frac{dE_h}{dt} &= \lambda_h S_h - \sigma_h E_h, &
+\frac{dI_h}{dt} &= \sigma_h E_h - \gamma_h I_h, &
+\frac{dR_h}{dt} &= \gamma_h I_h, \\[4pt]
+\frac{dS_m}{dt} &= \mu_m N_m - \lambda_m S_m - \mu_m S_m, &
+\frac{dE_m}{dt} &= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, &
+\frac{dI_m}{dt} &= \sigma_m E_m - \mu_m I_m,
+\end{aligned}
+$$
+
+with $\lambda_h = ab\,I_m/N_m$ (humans infected by biting mosquitoes) and $\lambda_m = ac\,I_h/N_h$ (mosquitoes infected by biting humans) - the same cross-species structure as malaria, now written in counts rather than proportions, and with an extra human compartment ($E_h$, $R_h$) because dengue has both a human latent period and lasting immunity. Two features distinguish dengue modelling from malaria in practice, beyond these equations: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
 
 ::: {.session-marker}
-Practical 1 (morning)
+Practical 1
 :::
 
 ## Practical: a vector-borne disease model {#sec-ar-p1}
@@ -52,8 +82,46 @@ Practical 1 (morning)
 Dengue is transmitted by *Aedes* mosquitoes; infected humans have a latent period of about 5 days and are infectious for about 5 days, and mosquitoes become infectious after an extrinsic incubation period of about 10 days and remain infectious for life.
 
 1. Draw the flow diagram of a model with SEIR compartments for humans and SEI compartments for mosquitoes, indicating the cross-species transmission (compare with @fig-malaria-flow).
-2. Write the equations, following the structure of the Ross–Macdonald model above, and implement the model with `ode()`.
+2. Using the dengue equations given above (or your own, if you prefer to derive them from the flow diagram yourself), implement the model with `ode()`.
 3. Which interventions (e.g. larval source reduction, insecticide spraying, repellents and bed nets, vaccination) act on which parameters or compartments of the model?
+:::
+
+Those who finish early can start reading ahead into the case study at the end of this chapter (@sec-ar-case-bvd), or go back to finish Day 6's practicals (@sec-fit-p1, @sec-fit-p2) if time ran short then.
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 7.1)
+
+Flow diagram (question 1): as in @fig-malaria-flow, with two linked sub-diagrams. Humans move S → E → I → R (latent period 5 days, infectious period 5 days); mosquitoes move S → E → I, with no removal from I other than death (extrinsic incubation period 10 days, infectious for life). A dashed arrow runs from the human I compartment to the mosquito S → E transition (susceptible mosquitoes are infected by biting infectious humans), and a second dashed arrow runs from the mosquito I compartment to the human S → E transition (susceptible humans are infected by bites from infectious mosquitoes).
+
+```{r}
+library(deSolve)
+library(tidyverse)
+seir_sei_dengue <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    Nh <- Sh + Eh + Ih + Rh
+    Nm <- Sm + Em + Im
+    lambda_h <- b * beta_mh * Im / Nm     # force of infection on humans, from infectious mosquitoes
+    lambda_m <- b * beta_hm * Ih / Nh     # force of infection on mosquitoes, from infectious humans
+    dSh <- -lambda_h * Sh
+    dEh <-  lambda_h * Sh - Eh / latent_h
+    dIh <-  Eh / latent_h - Ih / infectious_h
+    dRh <-  Ih / infectious_h
+    dSm <-  mu_m * Nm - lambda_m * Sm - mu_m * Sm
+    dEm <-  lambda_m * Sm - Em / eip - mu_m * Em
+    dIm <-  Em / eip - mu_m * Im          # no recovery; mosquitoes remain infectious until death
+    list(c(dSh, dEh, dIh, dRh, dSm, dEm, dIm))
+  })
+}
+parms_dengue <- c(b = 0.5, beta_mh = 0.3, beta_hm = 0.3,
+                  latent_h = 5, infectious_h = 5, eip = 10, mu_m = 1 / 14)
+dengue_sim <- ode(c(Sh = 9999, Eh = 0, Ih = 1, Rh = 0, Sm = 49990, Em = 0, Im = 10),
+                  0:200, seir_sei_dengue, parms_dengue) |> as.data.frame()
+ggplot(dengue_sim, aes(time)) +
+  geom_line(aes(y = Ih, colour = "Infectious humans")) +
+  geom_line(aes(y = Im / 5, colour = "Infectious mosquitoes / 5")) +
+  labs(x = "Day", y = "Number", colour = NULL)
+```
+Question 3: **larval source reduction** and **indoor residual spraying/adulticiding** reduce the mosquito population and shorten mosquito survival, i.e. increase `mu_m`, which lowers $R_0$ strongly because mosquito survival enters the force of infection both directly and through the probability of surviving the extrinsic incubation period `eip`. **Repellents and bed nets** reduce the effective biting rate `b`. **Vaccination** moves susceptible humans directly into `Rh` (or reduces their susceptibility), analogous to the reactive vaccination used for cholera below.
 :::
 
 ::: {.session-marker}
@@ -122,7 +190,7 @@ ggplot(cholera, aes(time, I, colour = WASH)) +
 ```
 
 ::: {.session-marker}
-Practical 2 (afternoon)
+Practical 2
 :::
 
 ## Practical: a cholera model {#sec-ar-p2}
@@ -136,7 +204,9 @@ Practical 2 (afternoon)
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercise 7.2, questions 2 and 4)
+## Solutions (Exercise 7.2)
+
+Question 3: on @fig-siwr, **oral cholera vaccination** acts on the arrow from S out of the compartment (removing susceptible individuals directly, independently of either transmission route); **WASH** acts on the dashed arrow from $W$ into S (the waterborne exposure arrow, by reducing $\beta_W$); **case management** acts on the dashed arrow from I into $W$ (the shedding arrow), by reducing the rate at which treated cases contaminate the water.
 
 ```{r}
 timing <- map_dfr(c(10, 30, 60), function(day) {
@@ -248,16 +318,50 @@ ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution (Exercise 7.3, question 2, bonus)
+## Solution (Exercise 7.3, bonus)
 
 ```{r}
+# Question 1
+R0_parts
+names(R0_parts)[which.max(R0_parts)]
+
+# Question 2
 with(as.list(parms_ebola), c(
   community = beta_I * onset_end,
   hospital  = p_hosp * beta_H * (1 - 0.8) * hosp_end,
   funeral   = cfr * beta_F * (1 - 0.8) * funeral
 )) |> sum()
+
+# Question 4
+ebola_model3 <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + E + I + H + R
+    bF <- ifelse(time >= t_int, beta_F * (1 - safe_burial), beta_F)
+    bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
+    oe <- ifelse(time >= t_int, onset_end_fast, onset_end)  # faster isolation from t_int
+    lambda <- (beta_I * I + bH * H + bF * F) / N
+    dS <- -lambda * S
+    dE <-  lambda * S - E / latent
+    dI <-  E / latent - I / oe
+    dH <-  p_hosp * I / oe - H / hosp_end
+    dF <-  cfr * ((1 - p_hosp) * I / oe + H / hosp_end) - F / funeral
+    dR <-  (1 - cfr) * ((1 - p_hosp) * I / oe + H / hosp_end)
+    dB <-  F / funeral
+    list(c(dS, dE, dI, dH, dF, dR, dB))
+  })
+}
+parms_ebola3 <- c(parms_ebola, safe_burial = 0.8, ipc = 0.8, onset_end_fast = 3)
+ebola3 <- ode(init_ebola, 0:600, ebola_model3, parms_ebola3) |> as.data.frame()
+c(deaths = round(last(ebola3$B) + last(ebola3$F)))
+
+R0_all_three <- with(as.list(parms_ebola3), c(
+  community = beta_I * onset_end_fast,
+  hospital  = p_hosp * beta_H * (1 - ipc) * hosp_end,
+  funeral   = cfr * beta_F * (1 - safe_burial) * funeral
+))
+R0_all_three; sum(R0_all_three)
 ```
-The reproduction number remains slightly above 1, since community transmission alone contributes $R = 0.9$. Safe burials and infection control are therefore insufficient on their own; contact tracing and early isolation (which shorten `onset_end`) and, for Zaire ebolavirus, ring vaccination (which reduces the number of susceptible contacts) are also required.
+Question 1: community transmission contributes most to $R_0$ in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes $R = 0.9$. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e. reduces `onset_end` (equivalently, reduces `beta_I` if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases `safe_burial`, the parameter already used for the intervention above. Question 4: adding faster isolation (`onset_end` from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.
 :::
 
 ## Case study: the 2026 Bundibugyo virus disease outbreak {#sec-ar-case-bvd}

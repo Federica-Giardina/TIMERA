@@ -15,11 +15,9 @@ source("_setup.R")
 |---|---|
 | **Lecture 1** | Vector-borne diseases: malaria and dengue |
 | **Practical 1** | A vector-borne disease model (dengue) |
-| Lecture 2 (afternoon) | Environmental transmission: cholera |
-| Practical 2 (afternoon) | A cholera model and a case study |
-| *Bonus* (afternoon) | *Ebola and viral haemorrhagic fevers* |
-
-Course book: Chapter "Vector-borne and environmental transmission"
+| Lecture 2 | Environmental transmission: cholera |
+| Practical 2 | A cholera model and a case study |
+| *Bonus* | *Ebola and viral haemorrhagic fevers* |
 
 ## Learning objectives
 

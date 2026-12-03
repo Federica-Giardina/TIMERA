@@ -7,7 +7,7 @@
 | Session | Content |
 |---|---|
 | Morning | Presentation of project proposals (@sec-pres-schedule) |
-| Afternoon | Recapitulation of Module 1 and preparation of the inter-module period (@sec-pres-recap) |
+| Afternoon | Presentations continue, followed by recapitulation of Module 1 and preparation of the inter-module period (@sec-pres-recap) |
 :::
 
 Each group presents its project proposal in **5 minutes** using **5 slides**, followed by 10 minutes of discussion. The structure of the presentation and the questions used for peer feedback are described in @sec-pd-presenting.

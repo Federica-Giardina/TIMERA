@@ -11,10 +11,10 @@ source("_common.R")
 ## Teaching plan - Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 (morning) | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
-| Practical 1 (morning) | Fitting the SIR model and incidence data (@sec-fit-p1) |
-| Lecture 2 (afternoon) | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
-| Practical 2 (afternoon) | Age-structured and seasonal models (@sec-fit-p2) |
+| Lecture 1 | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
+| Practical 1 | Fitting the SIR model and incidence data (@sec-fit-p1) |
+| Lecture 2 | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
+| Practical 2 | Age-structured and seasonal models (@sec-fit-p2) |
 :::
 
 ::: {.callout-tip icon="false"}
@@ -210,7 +210,7 @@ Tg <- 15.3; s <- 9.3
 - **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
 
 ::: {.session-marker}
-Practical 1 (morning)
+Practical 1
 :::
 
 ## Practical: fitting the SIR model and incidence data {#sec-fit-p1}
@@ -237,9 +237,23 @@ Fit the model with a negative binomial likelihood, estimating $\log \beta$, $\lo
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 6.1–6.4, selected)
+## Solutions (Exercises 6.1–6.4)
 
 ```{r}
+# Exercise 6.1
+rbind(least_squares = est_ls, maximum_likelihood = est_ml)
+c(R0_ls = est_ls[["beta"]] / est_ls[["gamma"]], R0_ml = est_ml[["beta"]] / est_ml[["gamma"]])
+
+fit_curve_ml <- tibble(time = fine, I = predict_I(est_ml[["beta"]], est_ml[["gamma"]], fine))
+ggplot() +
+  geom_point(data = school, aes(time, in_bed), size = 2) +
+  geom_line(data = fit_curve, aes(time, I, colour = "Least squares"), linewidth = 1) +
+  geom_line(data = fit_curve_ml, aes(time, I, colour = "Maximum likelihood"), linewidth = 1) +
+  labs(x = "Day", y = "Boys confined to bed", colour = NULL)
+
+residuals_ml <- school$in_bed - predict_I(est_ml[["beta"]], est_ml[["gamma"]])
+tibble(time = school$time, residual = residuals_ml)
+
 # Exercise 6.2
 starts <- list(c(0.5, 0.1), c(1, 0.3), c(2, 1), c(5, 2), c(3, 0.5))
 t(sapply(starts, function(s) {
@@ -263,6 +277,8 @@ nll_nb <- function(log_par) {
 fit_nb <- optim(c(log(1.5), log(0.5), log(10)), nll_nb)
 c(R0 = exp(fit_nb$par[1] - fit_nb$par[2]), k = exp(fit_nb$par[3]))
 ```
+Exercise 6.1: the two estimates of $R_0$ are close but not identical, since least squares and maximum likelihood weight the deviations at different points of the curve differently (Poisson variance increases with the mean, so maximum likelihood effectively down-weights the peak relative to least squares). The residuals are larger in absolute value around the peak than at the beginning or end of the outbreak: this is expected under a Poisson (or any count) observation model, where the variance of the counts themselves increases with their mean, so a larger prevalence mechanically allows a larger absolute deviation even if the *relative* fit is no worse.
+
 Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days. In Exercise 6.4, a large value of $k$ indicates little overdispersion: the Poisson model is then adequate.
 :::
 
@@ -303,7 +319,7 @@ Using the weekly data `data/ebola_bdbv_2026_drc_weekly.csv` (confirmed cases by 
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 6.5–6.7, selected)
+## Solutions (Exercises 6.5–6.7)
 
 ```{r}
 # Exercise 6.5, question 1
@@ -519,7 +535,7 @@ ggplot(seas, aes(time / 365, I, colour = seasonality)) +
 In the absence of seasonality, the epidemic settles into a stable endemic equilibrium after damped oscillations; with seasonal forcing, annual epidemics persist (@fig-seasonal).
 
 ::: {.session-marker}
-Practical 2 (afternoon)
+Practical 2
 :::
 
 ## Practical: age-structured and seasonal models {#sec-fit-p2}
@@ -528,7 +544,6 @@ Practical 2 (afternoon)
 ## Exercise 6.8 - Age-structured measles model
 1. Which age groups contribute most cases in each scenario? Explain the result using the contact matrix (@fig-contacts).
 2. Compare the total number of daily contacts by age group in Mozambique (`data/contacts_prem2017_mozambique.csv`) with those in Ethiopia. Then repeat the measles analysis using the Mozambican contact matrix and population (`data/population_wpp2017_2015.csv`). Do the results differ?
-3. The `finalsize` package calculates the final size of age-structured epidemics directly, without solving the differential equations. Consult its documentation and compare its results with those of `sir_age()`.
 :::
 
 ::: {.callout-tip icon="false"}
@@ -545,22 +560,69 @@ Using `sirs_seasonal()`, simulate the model with seasonal amplitudes $a$ = 0, 0.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 6.8–6.9, selected)
+## Solutions (Exercises 6.8–6.10)
 
 ```{r}
+# Exercise 6.8, question 1
+scen |> group_by(children) |> slice_max(cases, n = 3) |> select(children, age, cases)
+
 # Exercise 6.8, question 2
 contacts_moz <- read_csv("data/contacts_prem2017_mozambique.csv", show_col_types = FALSE)
 round(rowSums(as.matrix(contacts_moz[, -1]))[1:6], 1)
+round(rowSums(C)[1:6], 1)                          # Ethiopia, for comparison
+
+pop_moz <- read_csv("data/population_wpp2017_2015.csv", show_col_types = FALSE) |>
+  filter(country == "Mozambique")
+C_eth <- C; N_age_eth <- N_age                     # keep the Ethiopian versions
+C <- as.matrix(contacts_moz[, -1]); dimnames(C) <- list(age_groups, age_groups)
+N_age <- pop_moz$population / sum(pop_moz$population) * 1e6
+q_moz <- 15 / R0_from_q(1, D)
+q <- q_moz
+scen_moz <- bind_rows(`60% immune` = run_measles(0.6), `90% immune` = run_measles(0.9),
+                      .id = "children")
+scen_moz |> group_by(children) |> summarise(total_cases = round(sum(cases)))
+C <- C_eth; N_age <- N_age_eth; q <- 15 / R0_from_q(1, D)   # restore Ethiopia
 
 # Exercise 6.9
 C_original <- C
 C[2:4, 2:4] <- 0.5 * C[2:4, 2:4]
 R0_closure <- R0_from_q(q, D)
 closure <- run_measles(0.6)
+no_closure <- run_measles(0.6)
 C <- C_original                                   # restore the original matrix
 c(R0_without = R0_from_q(q, D), R0_with_closure = R0_closure)
-c(cases_without = round(sum(run_measles(0.6)$cases)), cases_with_closure = round(sum(closure$cases)))
+c(cases_without = round(sum(no_closure$cases)), cases_with_closure = round(sum(closure$cases)))
+bind_rows(without_closure = no_closure, with_closure = closure, .id = "scenario") |>
+  group_by(scenario, age) |>
+  summarise(cases = round(sum(cases)), .groups = "drop") |>
+  pivot_wider(names_from = scenario, values_from = cases)
+
+# Exercise 6.10
+seasons <- map_dfr(c(0, 0.1, 0.3, 0.5), function(a) {
+  ode(c(S = 99990, I = 10, R = 0), seq(0, 20 * 365, 2), sirs_seasonal,
+      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 0)) |>
+    as.data.frame() |>
+    mutate(amplitude = factor(a))
+})
+ggplot(seasons, aes(time / 365, I, colour = amplitude)) +
+  geom_line() +
+  labs(x = "Years", y = "Infectious persons", colour = "Amplitude a")
+
+seasons_phi180 <- map_dfr(c(0, 0.1, 0.3, 0.5), function(a) {
+  ode(c(S = 99990, I = 10, R = 0), seq(0, 20 * 365, 2), sirs_seasonal,
+      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 180)) |>
+    as.data.frame() |>
+    mutate(amplitude = factor(a))
+})
+ggplot(seasons_phi180, aes(time / 365, I, colour = amplitude)) +
+  geom_line() +
+  labs(x = "Years", y = "Infectious persons", colour = "Amplitude a")
 ```
+Exercise 6.8: cases concentrate in the age groups with the most contacts among themselves and with the seeded age group, consistent with row/column 2 (5–9 years) of the contact matrix; with lower childhood immunity, school-age groups dominate even more clearly. The Mozambican contact matrix has a similar overall structure (concentrated among children and young adults) but different absolute numbers, reflecting its younger population; the resulting attack rates and total cases differ accordingly, illustrating why contact matrices should, where possible, be country-specific rather than borrowed from elsewhere.
+
+Exercise 6.9: halving contacts among school-age children reduces $R_0$ and the total number of cases, with the largest reduction concentrated in the school-age groups themselves; younger and older age groups benefit indirectly, through reduced transmission from school-age children, but less than the school-age groups do directly.
+
+Exercise 6.10: larger amplitudes produce epidemics that are larger in peak size and more sharply annual (more clearly entrained to the yearly cycle); at $a = 0$ the epidemic instead settles into a damped approach to a constant endemic level. Moving the peak of transmission ($\phi$) to day 180 shifts the timing of the annual epidemics by about six months, but leaves their overall size and regularity for a given amplitude essentially unchanged, since $\phi$ only sets *when* in the year transmission peaks, not how strongly it is forced.
 :::
 
 ## Summary

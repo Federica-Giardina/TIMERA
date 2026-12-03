@@ -28,10 +28,8 @@ sir_demog <- function(time, state, parms) {
 |---|---|
 | **Lecture 1** | Latency, an external reservoir, demography and seasonality |
 | **Practical 1** | SEIR, SEIRD and endemic dynamics |
-| Lecture 2 (afternoon) | Waning immunity and vaccination |
-| Practical 2 (afternoon) | Vaccination programmes and age shifts |
-
-Course book: Chapter "Extending simple models"
+| Lecture 2 | Waning immunity and vaccination |
+| Practical 2 | Vaccination programmes and age shifts |
 
 ## Learning objectives
 
@@ -120,7 +118,7 @@ $$
 ## Implications of a reservoir term
 
 - Cases can continue through repeated spillover **even where** human-to-human transmission alone would not sustain the infection ($\beta/\gamma < 1$)
-- A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (@sec-outbreaks)
+- A rise in the surveillance signal may reflect **more reservoir exposure** (e.g. more rodents after harvest), not more person-to-person transmission (Day 2)
 
 ::: key
 Interventions that act only on human contacts (isolation, contact tracing) cannot eliminate a reservoir-sustained infection. Rodent control and household hygiene, which reduce $\lambda_{res}$, are also required.
@@ -169,7 +167,7 @@ Two mechanisms sustain recurrent epidemics in **real** populations, rather than 
 - **Stochastic effects**: chance variation in who infects whom, especially important when few people are infectious (Module 2)
 
 ::: key
-Seasonality is developed further, with a worked seasonally-forced model, on Day 6 (@sec-ar-seasonality).
+Seasonality is developed further, with a worked seasonally-forced model, on Day 6.
 :::
 
 ## The mean age at infection
