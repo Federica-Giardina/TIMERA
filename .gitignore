@@ -8,3 +8,7 @@
 /_book-short-tmp/
 /_internal/
 __pycache__/
+
+# Day 8 KNCV materials: large binaries provided separately to participants
+# by the facilitators, not tracked in this repository (see 08-kncv-tb-case-study.qmd)
+/slides/day08-tuberculosis_files/
