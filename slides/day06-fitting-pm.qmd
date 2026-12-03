@@ -56,6 +56,10 @@ format:
         .reveal section.inputs .card img { display: block; margin: 0 auto; }
         .reveal section.gen .lab-g { margin-top: 1em; margin-bottom: 1.6em; }
         .reveal section.gen .side p { margin-bottom: 0.9em; }
+        .reveal section.gen-r0 table { font-size: 0.78em; margin-top: 1.4em; }
+        .reveal section.gen-r0 td, .reveal section.gen-r0 th { padding: 0.45em 0.5em; }
+        .reveal section.gen-r0 .side { font-size: 0.9em; padding-top: 1.4em; }
+        .reveal section.gen-r0 .lab-g { margin-bottom: 1.4em; }
         .reveal section.trans p { margin-bottom: 1.1em; }
         /* Wooclap */
         .reveal .woo-text { padding-top: 0.3em; }
@@ -71,6 +75,11 @@ format:
         .reveal section.inr .code-col pre { font-size: 0.5em; }
         .reveal section.c2k .math.display { font-size: 0.8em; }
         .reveal section.foi .foi-mat { display: flex; align-items: center; margin-top: -0.4em; }
+        .reveal section.foi .foi-boxes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6em; margin-top: 0.5em; }
+        .reveal section.foi .foi-box { background: #eaf3fb; border-radius: 8px; padding: 0.4em 0.7em; font-size: 0.85em; }
+        .reveal section.foi .foi-bh { display: block; font-weight: 700; color: #1f3b57; margin-bottom: 0.3em; }
+        .reveal section.foi .foi-big { display: block; font-size: 1.2em; line-height: 1.35; margin-top: 0.4em; }
+        .reveal section.foi .foi-center { display: block; text-align: center; }
         .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
         .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
         .reveal section.c2k ul { margin-top: 2em !important; }
@@ -79,6 +88,16 @@ format:
         .reveal section.inr.spaced .inr-h { margin-bottom: 0.6em; }
         .reveal section.inr.spaced pre { font-size: 0.7em; }
         .reveal section.inr.spaced .key { margin-top: 2.2em !important; }
+        .reveal section.inr.three pre { font-size: 0.6em !important; }
+        .reveal section.inr.three pre, .reveal section.inr.three pre code, .reveal section.inr.three .sourceCode { overflow: hidden !important; }
+        .reveal section.inr.three .columns { gap: 0.4em; }
+        .reveal section.inr.three .key { margin-top: 1em !important; font-size: 0.85em; }
+        .reveal section.inr.three .inr-h { font-size: 0.75em; }
+        .reveal section.inr.three .out-note { display: block; font-size: 0.7em; color: #555; margin-top: 0.3em; }
+        .reveal section.inr.four > p:first-of-type { margin: 0.2em 0 0.4em; font-size: 0.8em; }
+        .reveal section.inr.four pre { font-size: 0.64em !important; margin: 0.1em 0 0.2em; }
+        .reveal section.inr.four .inr-h { font-size: 0.78em; margin-bottom: 0; }
+        .reveal section.inr.four .inr-point { display: block; font-size: 0.75em; background: #eaf3fb; border-left: 6px solid #0072B2; padding: 0.35em 0.6em; margin: 0.4em 0 0.6em; font-size: 0.8em; }
         .reveal section.inr .side { font-size: 0.85em; }
         .reveal section.inr .side li { margin-bottom: 0.6em; }
         .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
@@ -400,20 +419,20 @@ $$
 
 where $\beta = q \times {c}$: the **probability of transmission per contact** ($q$) times the number of **contacts per day** (${c}$).
 
-With age groups, contacts depend on **who meets whom**, so the single contact rate ${c}$ becomes the contact matrix ${C}$:
+:::: {.foi-boxes}
+::: foi-box
+[From $c$ to $C$]{.foi-bh}
 
-:::: {.columns .foi-mat}
-::: {.column width="50%"}
-$$
-\lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
-$$
+[With age groups, contacts depend on **who meets whom**, so the single contact rate $c$ becomes the **contact matrix** $C$]{.foi-big}
 :::
 
-::: {.column width="50%"}
+::: foi-box
+[Our example matrix $C$]{.foi-bh}
+
 ```{r}
 #| fig-width: 4.4
 #| fig-height: 2.8
-#| out-width: "76%"
+#| out-width: "100%"
 #| fig-align: center
 expand_grid(i = 1:3, j = 1:3) |>
   mutate(contacts = C3[cbind(i, j)]) |>
@@ -424,12 +443,22 @@ expand_grid(i = 1:3, j = 1:3) |>
   scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = navy), guide = "none") +
   scale_x_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
   scale_y_continuous(breaks = 1:3, labels = groups3, expand = c(0, 0)) +
-  labs(x = NULL, y = NULL, title = "Our example matrix C") +
+  labs(x = NULL, y = NULL) +
   coord_fixed() +
   theme(panel.grid = element_blank(), axis.text = element_text(colour = navy, size = 14),
         axis.text.x = element_text(size = 13),
         plot.title = element_text(colour = navy, size = 15, face = "bold", hjust = 0.5))
 ```
+:::
+
+::: foi-box
+[The new force of infection]{.foi-bh}
+
+$$
+\lambda_i = q \sum_j C_{ij} \, \frac{I_j}{N_j}
+$$
+
+[A separate force of infection for **each age group** $i$]{.foi-center}
 :::
 ::::
 
@@ -775,16 +804,57 @@ A large outbreak, peaking about three weeks after the first cases.
 
 The curve shows **how big** the outbreak is, but this isn't the full story: **who is infected?**
 
-## Measles in Ethiopia: who is infected?
+## Measles in Ethiopia: who is infected? {.who}
 
+:::: columns
+::: {.column width="56%"}
 ```{r}
-#| fig-height: 3.4
-run_measles(0.6) |>
-  ggplot(aes(age, cases / 1000)) +
-  geom_col(fill = col_I) +
-  labs(x = "Age group (years)", y = "Cases\n(thousands)") +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+#| fig-width: 6.2
+#| fig-height: 3.6
+run_measles_age_ts <- function(immune_children, immune_adults = 0.95) {
+  immune <- ifelse(seq_len(n) <= 3, immune_children, immune_adults)
+  S0 <- N_age * (1 - immune)
+  I0 <- c(0, 10, rep(0, n - 2))
+  out <- ode(c(S0, I0, N_age * immune), 0:365, sir_age, list(q = q, C = C, N = N_age, D = D))
+  I_age <- out[, (n + 2):(2 * n + 1)]
+  colnames(I_age) <- age_groups
+  as_tibble(I_age) |>
+    mutate(day = out[, 1]) |>
+    pivot_longer(-day, names_to = "age", values_to = "I") |>
+    mutate(age = factor(age, levels = age_groups))
+}
+# children (0-14): three distinct colours; adults (15+): a blue gradient
+age_cols <- setNames(c("#E69F00", "#D55E00", "#CC79A7",
+                       colorRampPalette(c("#08306B", "#C6DBEF"))(n - 3)), age_groups)
+run_measles_age_ts(0.6) |>
+  ggplot(aes(day, I / 1000, colour = age)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = age_cols) +
+  coord_cartesian(xlim = c(0, 80)) +
+  guides(colour = guide_legend(ncol = 2, keyheight = unit(0.35, "cm"))) +
+  labs(x = "Days", y = "Infectious\n(thousands)", colour = "Age group", title = "Epidemic curve by age group") +
+  theme(plot.title = element_text(colour = navy, size = 15, face = "bold", margin = margin(b = 10)),
+        plot.title.position = "panel", legend.position = "right",
+        legend.text = element_text(size = 9), legend.title = element_text(size = 10))
 ```
+:::
+
+::: {.column width="44%"}
+```{r}
+#| fig-width: 4.8
+#| fig-height: 3.6
+run_measles(0.6) |>
+  mutate(share = 100 * cases / sum(cases)) |>
+  ggplot(aes(age, share, fill = age)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = age_cols) +
+  labs(x = "Age group (years)", y = "% of all cases", title = "Cases by age group") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5),
+        plot.title = element_text(colour = navy, size = 15, face = "bold", margin = margin(b = 10)),
+        plot.title.position = "panel")
+```
+:::
+::::
 
 ::: key
 Children are **42%** of the population, **`r round(100 * sum(N_age[1:3] * 0.4) / sum(N_age * ifelse(seq_len(n) <= 3, 0.4, 0.05)))`%** of the susceptibles, and **89%** of cases: they are the least immune **and** have the most contacts.
@@ -845,7 +915,7 @@ New infections caused by one infectious child or adult
 
 [Illustrative numbers, two age groups of equal size]{.note}
 
-## Why $R_0$ needs a matrix {.whyk}
+## Who infects whom: building the next-generation matrix {.whyk}
 
 :::: columns
 ::: {.column width="50%"}
@@ -956,7 +1026,7 @@ The growth per generation and the share of children are **settling down**.
 :::
 ::::
 
-## $R_0$ and the next-generation matrix {.gen}
+## $R_0$ and the next-generation matrix {.gen .gen-r0}
 
 :::: columns
 ::: {.column width="62%"}
@@ -966,8 +1036,6 @@ show_gen_table(5, boxed = TRUE)
 :::
 
 ::: {.column .side width="38%"}
-After a few generations, two things settle: the growth per generation, and the **share of cases in each age group**:
-
 [$R_0$ = **dominant eigenvalue** of $K$: the growth per generation (here 3.41)]{.lab-g}
 
 [**Eigenvector** of $K$: the share of cases in each age group (here 71% children, 29% adults)]{.lab-v}
@@ -1011,13 +1079,13 @@ v / sum(v)
 :::
 ::::
 
-## In R: a different pathogen {.inr .spaced}
+## In R: different pathogens {.inr .spaced .three}
 
-Same contact matrix, but a pathogen with a **longer infectious period**:
+Same contact matrix, three pathogens:
 
 :::: columns
-::: {.column width="50%"}
-[Pathogen A: $q$ = 0.25, $D$ = 2 days]{.inr-h}
+::: {.column width="32%"}
+[A: $q$ = 0.25 (our example)]{.inr-h}
 
 ```{r}
 #| echo: true
@@ -1029,22 +1097,38 @@ v_A / sum(v_A)
 ```
 :::
 
-::: {.column width="50%"}
-[Pathogen B: $q$ = 0.25, $D$ = 6 days]{.inr-h}
+::: {.column width="32%"}
+[B: higher $q$ = 0.5, all ages]{.inr-h}
 
 ```{r}
 #| echo: true
 #| collapse: true
-K_B <- 0.25 * 6 * C
+K_B <- 0.5 * 2 * C
 eigen(K_B)$values[1]
 v_B <- eigen(K_B)$vectors[, 1]
 v_B / sum(v_B)
 ```
 :::
+
+::: {.column width="36%"}
+[C: $q$ by age: 0.4 children, 0.15 adults]{.inr-h}
+
+```{r}
+#| echo: true
+#| collapse: true
+q_age <- c(0.4, 0.15)
+K_C <- diag(q_age) %*% C * 2
+eigen(K_C)$values[1]
+v_C <- eigen(K_C)$vectors[, 1]
+v_C / sum(v_C)
+```
+:::
 ::::
 
+[All three: $D$ = 2 days]{.out-note}
+
 ::: key
-$q$ and $D$ change $R_0$, but **not** who gets infected first: that depends on the contact matrix.
+If $q$ changes **for every age group** (B), $R_0$ changes but **not** who gets infected: that depends on the contact matrix. If $q$ **differs by age** (C), the share of cases changes too: 88% children instead of 71%.
 :::
 
 ## Your turn: Wooclap {.woo}

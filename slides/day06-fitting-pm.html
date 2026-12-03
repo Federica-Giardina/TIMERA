@@ -261,6 +261,10 @@
   .reveal section.inputs .card img { display: block; margin: 0 auto; }
   .reveal section.gen .lab-g { margin-top: 1em; margin-bottom: 1.6em; }
   .reveal section.gen .side p { margin-bottom: 0.9em; }
+  .reveal section.gen-r0 table { font-size: 0.78em; margin-top: 1.4em; }
+  .reveal section.gen-r0 td, .reveal section.gen-r0 th { padding: 0.45em 0.5em; }
+  .reveal section.gen-r0 .side { font-size: 0.9em; padding-top: 1.4em; }
+  .reveal section.gen-r0 .lab-g { margin-bottom: 1.4em; }
   .reveal section.trans p { margin-bottom: 1.1em; }
   /* Wooclap */
   .reveal .woo-text { padding-top: 0.3em; }
@@ -276,6 +280,11 @@
   .reveal section.inr .code-col pre { font-size: 0.5em; }
   .reveal section.c2k .math.display { font-size: 0.8em; }
   .reveal section.foi .foi-mat { display: flex; align-items: center; margin-top: -0.4em; }
+  .reveal section.foi .foi-boxes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6em; margin-top: 0.5em; }
+  .reveal section.foi .foi-box { background: #eaf3fb; border-radius: 8px; padding: 0.4em 0.7em; font-size: 0.85em; }
+  .reveal section.foi .foi-bh { display: block; font-weight: 700; color: #1f3b57; margin-bottom: 0.3em; }
+  .reveal section.foi .foi-big { display: block; font-size: 1.2em; line-height: 1.35; margin-top: 0.4em; }
+  .reveal section.foi .foi-center { display: block; text-align: center; }
   .reveal section.c2k > p:first-of-type { margin: 1.2em 0 1.6em !important; }
   .reveal section.c2k .c2k-grid { margin-top: 0 !important; }
   .reveal section.c2k ul { margin-top: 2em !important; }
@@ -284,6 +293,16 @@
   .reveal section.inr.spaced .inr-h { margin-bottom: 0.6em; }
   .reveal section.inr.spaced pre { font-size: 0.7em; }
   .reveal section.inr.spaced .key { margin-top: 2.2em !important; }
+  .reveal section.inr.three pre { font-size: 0.6em !important; }
+  .reveal section.inr.three pre, .reveal section.inr.three pre code, .reveal section.inr.three .sourceCode { overflow: hidden !important; }
+  .reveal section.inr.three .columns { gap: 0.4em; }
+  .reveal section.inr.three .key { margin-top: 1em !important; font-size: 0.85em; }
+  .reveal section.inr.three .inr-h { font-size: 0.75em; }
+  .reveal section.inr.three .out-note { display: block; font-size: 0.7em; color: #555; margin-top: 0.3em; }
+  .reveal section.inr.four > p:first-of-type { margin: 0.2em 0 0.4em; font-size: 0.8em; }
+  .reveal section.inr.four pre { font-size: 0.64em !important; margin: 0.1em 0 0.2em; }
+  .reveal section.inr.four .inr-h { font-size: 0.78em; margin-bottom: 0; }
+  .reveal section.inr.four .inr-point { display: block; font-size: 0.75em; background: #eaf3fb; border-left: 6px solid #0072B2; padding: 0.35em 0.6em; margin: 0.4em 0 0.6em; font-size: 0.8em; }
   .reveal section.inr .side { font-size: 0.85em; }
   .reveal section.inr .side li { margin-bottom: 0.6em; }
   .reveal section.inr .inr-h { display: block; font-weight: 700; color: #0072B2; font-size: 0.85em; margin-bottom: 0.2em; }
@@ -434,23 +453,31 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 {\frac{I}{N}} = \text{prevalence: the proportion of the population that is infectious}
 \]</span></p>
 <p>where <span class="math inline">\(\beta = q \times {c}\)</span>: the <strong>probability of transmission per contact</strong> (<span class="math inline">\(q\)</span>) times the number of <strong>contacts per day</strong> (<span class="math inline">\({c}\)</span>).</p>
-<p>With age groups, contacts depend on <strong>who meets whom</strong>, so the single contact rate <span class="math inline">\({c}\)</span> becomes the contact matrix <span class="math inline">\({C}\)</span>:</p>
-<div class="columns foi-mat">
-<div class="column" style="width:50%;">
-<p><span class="math display">\[
-\lambda_i = q \sum_j {C_{ij}} \, {\frac{I_j}{N_j}}
-\]</span></p>
-</div><div class="column" style="width:50%;">
+<div class="foi-boxes">
+<div class="foi-box">
+<p><span class="foi-bh">From <span class="math inline">\(c\)</span> to <span class="math inline">\(C\)</span></span></p>
+<p><span class="foi-big">With age groups, contacts depend on <strong>who meets whom</strong>, so the single contact rate <span class="math inline">\(c\)</span> becomes the <strong>contact matrix</strong> <span class="math inline">\(C\)</span></span></p>
+</div>
+<div class="foi-box">
+<p><span class="foi-bh">Our example matrix <span class="math inline">\(C\)</span></span></p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:76.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
 </div>
-</div></div>
+</div>
+<div class="foi-box">
+<p><span class="foi-bh">The new force of infection</span></p>
+<p><span class="math display">\[
+\lambda_i = q \sum_j C_{ij} \, \frac{I_j}{N_j}
+\]</span></p>
+<p><span class="foi-center">A separate force of infection for <strong>each age group</strong> <span class="math inline">\(i\)</span></span></p>
+</div>
+</div>
 </section>
 <section id="three-age-groups-one-matrix-multiplication" class="slide level2 foi">
 <h2>Three age groups: one matrix multiplication</h2>
@@ -676,10 +703,31 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>A large outbreak, peaking about three weeks after the first cases.</p>
 <p>The curve shows <strong>how big</strong> the outbreak is, but this isn’t the full story: <strong>who is infected?</strong></p>
 </section>
-<section id="measles-in-ethiopia-who-is-infected" class="slide level2">
+<section id="measles-in-ethiopia-who-is-infected" class="slide level2 who">
 <h2>Measles in Ethiopia: who is infected?</h2>
-
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-18-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="key">
 <p>Children are <strong>42%</strong> of the population, <strong>85%</strong> of the susceptibles, and <strong>89%</strong> of cases: they are the least immune <strong>and</strong> have the most contacts.</p>
 </div>
 </section>
@@ -733,15 +781,15 @@ R_0 = \underbrace{q}_{\text{P(transmission/contact)}} \times \underbrace{{c}}_{\
 </ul>
 <p><span class="note">Illustrative numbers, two age groups of equal size</span></p>
 </section>
-<section id="why-r_0-needs-a-matrix" class="slide level2 whyk">
-<h2>Why <span class="math inline">\(R_0\)</span> needs a matrix</h2>
+<section id="who-infects-whom-building-the-next-generation-matrix" class="slide level2 whyk">
+<h2>Who infects whom: building the next-generation matrix</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -772,7 +820,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-20-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -840,7 +888,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-22-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-23-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -918,7 +966,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-24-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-25-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -996,7 +1044,7 @@ K \; = \;
 <p>The growth per generation and the share of children are <strong>settling down</strong>.</p>
 </div></div>
 </section>
-<section id="r_0-and-the-next-generation-matrix" class="slide level2 gen">
+<section id="r_0-and-the-next-generation-matrix" class="slide level2 gen gen-r0">
 <h2><span class="math inline">\(R_0\)</span> and the next-generation matrix</h2>
 <div class="columns">
 <div class="column" style="width:62%;">
@@ -1083,7 +1131,6 @@ K \; = \;
 </div>
 </div>
 </div><div class="column side" style="width:38%;">
-<p>After a few generations, two things settle: the growth per generation, and the <strong>share of cases in each age group</strong>:</p>
 <p><span class="lab-g"><span class="math inline">\(R_0\)</span> = <strong>dominant eigenvalue</strong> of <span class="math inline">\(K\)</span>: the growth per generation (here 3.41)</span></p>
 <p><span class="lab-v"><strong>Eigenvector</strong> of <span class="math inline">\(K\)</span>: the share of cases in each age group (here 71% children, 29% adults)</span></p>
 <p><span class="note"><span class="citation" data-cites="diekmann2010">Diekmann et al. (<a href="#/references" role="doc-biblioref" onclick="">2010</a>)</span></span></p>
@@ -1128,12 +1175,12 @@ K \; = \;
 <p><span class="note"><code>eigen()</code> scales the eigenvector so that its squares add to 1; dividing by its sum turns it into proportions. More detail in the course book.</span></p>
 </div></div>
 </section>
-<section id="in-r-a-different-pathogen" class="slide level2 inr spaced">
-<h2>In R: a different pathogen</h2>
-<p>Same contact matrix, but a pathogen with a <strong>longer infectious period</strong>:</p>
+<section id="in-r-different-pathogens" class="slide level2 inr spaced three">
+<h2>In R: different pathogens</h2>
+<p>Same contact matrix, three pathogens:</p>
 <div class="columns">
-<div class="column" style="width:50%;">
-<p><span class="inr-h">Pathogen A: <span class="math inline">\(q\)</span> = 0.25, <span class="math inline">\(D\)</span> = 2 days</span></p>
+<div class="column" style="width:32%;">
+<p><span class="inr-h">A: <span class="math inline">\(q\)</span> = 0.25 (our example)</span></p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="" aria-label="1"></a>K_A <span class="ot">&lt;-</span> <span class="fl">0.25</span> <span class="sc">*</span> <span class="dv">2</span> <span class="sc">*</span> C</span>
 <span id="cb7-2"><a href="" aria-label="2"></a><span class="fu">eigen</span>(K_A)<span class="sc">$</span>values[<span class="dv">1</span>]</span>
@@ -1142,19 +1189,31 @@ K \; = \;
 <span id="cb7-5"><a href="" aria-label="5"></a>v_A <span class="sc">/</span> <span class="fu">sum</span>(v_A)</span>
 <span id="cb7-6"><a href="" aria-label="6"></a><span class="do">## [1] 0.7071068 0.2928932</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div><div class="column" style="width:50%;">
-<p><span class="inr-h">Pathogen B: <span class="math inline">\(q\)</span> = 0.25, <span class="math inline">\(D\)</span> = 6 days</span></p>
+</div><div class="column" style="width:32%;">
+<p><span class="inr-h">B: higher <span class="math inline">\(q\)</span> = 0.5, all ages</span></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="" aria-label="1"></a>K_B <span class="ot">&lt;-</span> <span class="fl">0.25</span> <span class="sc">*</span> <span class="dv">6</span> <span class="sc">*</span> C</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="" aria-label="1"></a>K_B <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="dv">2</span> <span class="sc">*</span> C</span>
 <span id="cb8-2"><a href="" aria-label="2"></a><span class="fu">eigen</span>(K_B)<span class="sc">$</span>values[<span class="dv">1</span>]</span>
-<span id="cb8-3"><a href="" aria-label="3"></a><span class="do">## [1] 10.24264</span></span>
+<span id="cb8-3"><a href="" aria-label="3"></a><span class="do">## [1] 6.828427</span></span>
 <span id="cb8-4"><a href="" aria-label="4"></a>v_B <span class="ot">&lt;-</span> <span class="fu">eigen</span>(K_B)<span class="sc">$</span>vectors[, <span class="dv">1</span>]</span>
 <span id="cb8-5"><a href="" aria-label="5"></a>v_B <span class="sc">/</span> <span class="fu">sum</span>(v_B)</span>
 <span id="cb8-6"><a href="" aria-label="6"></a><span class="do">## [1] 0.7071068 0.2928932</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div><div class="column" style="width:36%;">
+<p><span class="inr-h">C: <span class="math inline">\(q\)</span> by age: 0.4 children, 0.15 adults</span></p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="" aria-label="1"></a>q_age <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.15</span>)</span>
+<span id="cb9-2"><a href="" aria-label="2"></a>K_C <span class="ot">&lt;-</span> <span class="fu">diag</span>(q_age) <span class="sc">%*%</span> C <span class="sc">*</span> <span class="dv">2</span></span>
+<span id="cb9-3"><a href="" aria-label="3"></a><span class="fu">eigen</span>(K_C)<span class="sc">$</span>values[<span class="dv">1</span>]</span>
+<span id="cb9-4"><a href="" aria-label="4"></a><span class="do">## [1] 5.017326</span></span>
+<span id="cb9-5"><a href="" aria-label="5"></a>v_C <span class="ot">&lt;-</span> <span class="fu">eigen</span>(K_C)<span class="sc">$</span>vectors[, <span class="dv">1</span>]</span>
+<span id="cb9-6"><a href="" aria-label="6"></a>v_C <span class="sc">/</span> <span class="fu">sum</span>(v_C)</span>
+<span id="cb9-7"><a href="" aria-label="7"></a><span class="do">## [1] 0.8804144 0.1195856</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div></div>
+<p><span class="out-note">All three: <span class="math inline">\(D\)</span> = 2 days</span></p>
 <div class="key">
-<p><span class="math inline">\(q\)</span> and <span class="math inline">\(D\)</span> change <span class="math inline">\(R_0\)</span>, but <strong>not</strong> who gets infected first: that depends on the contact matrix.</p>
+<p>If <span class="math inline">\(q\)</span> changes <strong>for every age group</strong> (B), <span class="math inline">\(R_0\)</span> changes but <strong>not</strong> who gets infected: that depends on the contact matrix. If <span class="math inline">\(q\)</span> <strong>differs by age</strong> (C), the share of cases changes too: 88% children instead of 71%.</p>
 </div>
 </section>
 <section id="your-turn-wooclap-1" class="slide level2 woo">
@@ -1192,7 +1251,7 @@ K \; = \;
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-31-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-33-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -1235,37 +1294,11 @@ K \; = \;
 <section id="seasonal-forcing-sustains-annual-epidemics" class="slide level2 seas">
 <h2>Seasonal forcing sustains annual epidemics</h2>
 
-<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-33-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Without forcing (<span class="math inline">\(a=0\)</span>): damped oscillations to equilibrium (Day 5). With forcing (<span class="math inline">\(a=0.3\)</span>): <strong>persistent</strong> annual epidemics</p>
+<img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Without forcing (<span class="math inline">\(a=0\)</span>): damped oscillations to equilibrium (Day 5). With forcing (<span class="math inline">\(a=0.3\)</span>): <strong>persistent</strong> annual epidemics</p>
 <p><span class="note">Grey bands: high-transmission season, when <span class="math inline">\(\beta(t) &gt; \beta_0\)</span></span></p>
 </section>
 <section id="changing-the-amplitude-a-same-timing" class="slide level2 seas">
 <h2>Changing the amplitude <span class="math inline">\(a\)</span> (same timing)</h2>
-<div class="columns">
-<div class="column" style="width:38%;">
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-34-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-</div><div class="column" style="width:62%;">
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-35-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-</div></div>
-<p>Stronger seasonality → <strong>larger, sharper</strong> epidemics, with deeper troughs in between</p>
-</section>
-<section id="changing-the-timing-phi-same-amplitude" class="slide level2 seas">
-<h2>Changing the timing <span class="math inline">\(\phi\)</span> (same amplitude)</h2>
 <div class="columns">
 <div class="column" style="width:38%;">
 <div class="cell" data-layout-align="center">
@@ -1283,6 +1316,32 @@ K \; = \;
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-37-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<p>Stronger seasonality → <strong>larger, sharper</strong> epidemics, with deeper troughs in between</p>
+</section>
+<section id="changing-the-timing-phi-same-amplitude" class="slide level2 seas">
+<h2>Changing the timing <span class="math inline">\(\phi\)</span> (same amplitude)</h2>
+<div class="columns">
+<div class="column" style="width:38%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-38-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:62%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day06-fitting-pm_files/figure-revealjs/unnamed-chunk-39-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>

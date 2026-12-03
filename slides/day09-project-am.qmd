@@ -222,7 +222,7 @@ Long latency and reactivation
 #| fig-height: 3.2
 ms <- tibble(x = 1:5,
              when = c("Module 1\nDay 9", "Module 1\nDay 10", "Between\nmodules", "Module 2", "After\nModule 2"),
-             what = c("Question, flow diagram,\ndata and parameter\nexploration", "Presentation of the\nproject proposal",
+             what = c("Project\nformulation", "Presentation of the\nproject proposal",
                       "First analyses,\nremote mentoring", "Advanced\nanalysis",
                       "Final report, policy brief,\npublications"),
              now = c(TRUE, FALSE, FALSE, FALSE, FALSE))

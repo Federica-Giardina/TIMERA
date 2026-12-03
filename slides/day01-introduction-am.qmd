@@ -48,6 +48,24 @@ format:
         .reveal .fig-key .sw  { display: inline-block; width: 1.8em; height: 0.28em; vertical-align: middle; margin-right: 0.5em; }
         .reveal .fig-key .dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: #000; vertical-align: middle; margin: 0 1.1em 0 0.6em; }
 
+        /* susceptible depletion slide */
+        .reveal .turn-text ul { font-size: 0.9em; padding-top: 0.6em; }
+        .reveal .turn-text li { margin-bottom: 0.9em; }
+
+        /* statistical vs transmission table with measles example */
+        .reveal section.stat-trans table { font-size: 0.74em; margin-top: 0.6em; }
+        .reveal section.stat-trans .ex { color: #0072B2; font-style: italic; }
+
+        /* welcome slide: two module boxes joined by the project */
+        .reveal section.welcome p { font-size: 0.95em; }
+        .reveal .mod-boxes { display: flex; gap: 1.2em; margin-top: 1.2em; }
+        .reveal .mod-box { flex: 1; background: #eaf3fb; border-radius: 10px; overflow: hidden; }
+        .reveal .mod-box p { margin: 0.9em 0.9em; font-size: 0.85em; }
+        .reveal .mod-box p:first-child { margin: 0; }
+        .reveal .mod-head { display: block; background: #0072B2; color: #fff; font-weight: 700; padding: 0.4em 0.8em; }
+        .reveal .mod-brace { display: block; width: 100%; height: 40px; margin: 0.3em 0 0 0; }
+        .reveal .mod-project { display: block; text-align: center; color: #1f3b57; margin-bottom: 1.6em; }
+
         /* three consequences */
         .reveal .conseq h3 { font-size: 0.95em; color: #1f3b57; margin-bottom: 0.1em; text-align: center; }
         .reveal .conseq p  { font-size: 0.82em; }
@@ -123,6 +141,35 @@ timeline_strip <- function(active) {
 }
 ```
 
+## Welcome to TIMERA {.welcome}
+
+Ten days, one goal: build the skills to **formulate, implement and interpret** infectious disease transmission models for public health decisions
+
+:::: mod-boxes
+::: mod-box
+[Module 1 · this course]{.mod-head}
+
+Foundations, the R programming language, core model structures
+:::
+
+::: mod-box
+[Module 2 · later]{.mod-head}
+
+Advanced methods, policy translation
+:::
+::::
+
+```{=html}
+<svg class="mod-brace" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M4,2 Q4,20 30,20 L474,20 Q500,20 500,38 Q500,20 526,20 L970,20 Q996,20 996,2"
+        fill="none" stroke="#1f3b57" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+</svg>
+```
+
+[Your **modelling project** runs through the whole programme]{.mod-project}
+
+Throughout: **small groups** and **your own data where possible**
+
 ## Programme of the day
 
 | Session | Content |
@@ -140,13 +187,6 @@ By the end of this lecture, participants should be able to:
 2. Give examples of public health questions that have been addressed with transmission models, including in African settings.
 
 # Lecture 1 - Why model infectious diseases?
-
-## Welcome to TIMERA
-
-- Ten days, one goal: build the skills to **formulate, implement and interpret** infectious disease transmission models for public health decisions
-- Module 1 (this course): foundations, the R programming language, core model structures, a modelling project
-- Module 2 (later): advanced methods, policy translation
-- Throughout: **small groups**, **your own data where possible**, a **project** that runs through the whole programme
 
 ## Your turn: Wooclap {.woo}
 
@@ -276,20 +316,91 @@ Below a critical level, transmission **cannot be sustained**. This threshold is 
 
 ## Why does an epidemic turn around on its own?
 
+::::: columns
+::: {.column .turn-text width="45%"}
 - Early on, almost everyone a case meets is **susceptible**, so each case infects several others
 - As the epidemic progresses, more contacts are already infected or immune, so fewer **new** infections occur per case
 - The epidemic peaks when, on average, each case infects **exactly one** other person, and declines once that number falls below one
 - This single idea, the changing number of susceptible contacts, underlies every model built in this course
+:::
 
-## Statistical and transmission models
+::: {.column width="55%"}
+```{r}
+#| fig-width: 6.2
+#| fig-height: 5.6
+# Epidemic curve (top) with the share still susceptible, and a transmission
+# chain under each phase (bottom): growing, at the peak, declining
+sir_out <- ode(c(S = 9999, I = 1, R = 0), seq(0, 120, 0.5), sir_model,
+               c(beta = 0.3, gamma = 0.1)) |>
+  as.data.frame() |>
+  mutate(inc = 0.3 * S * I / 10000)
+y_top <- 6; y_base <- 2.2                     # curve occupies y from 2.2 to 6
+sir_out <- sir_out |>
+  mutate(inc_y = y_base + (y_top - y_base) * inc / max(inc),
+         s_y   = y_base + (y_top - y_base) * S / 10000)
+t_peak <- sir_out$time[which.max(sir_out$inc)]
+# rising phase where incidence is about a quarter of the peak; falling phase the same distance after the peak
+d <- t_peak - sir_out$time[which(sir_out$inc >= 0.25 * max(sir_out$inc))[1]]
+x_lim <- c(t_peak - 1.55 * d, t_peak + 1.55 * d)
+phases <- tibble(t = c(t_peak - d, t_peak, t_peak + d),
+                 lab = c("Each case infects\nmore than 1", "Each case infects\nabout 1",
+                         "Each case infects\nfewer than 1"),
+                 out = c("Growth", "Peak", "Decline"))
+phases$y_curve <- approx(sir_out$time, sir_out$inc_y, phases$t)$y
+sir_out <- filter(sir_out, time >= x_lim[1], time <= x_lim[2])
+
+# small trees, generations from top to bottom, centred under each phase
+gy <- c(1.15, 0.4, -0.35)
+tree <- function(cx, xs) {
+  tibble(gen = rep(seq_along(xs), lengths(xs)), x = cx + unlist(xs) * d, y = gy[gen])
+}
+n1 <- tree(phases$t[1], list(0, c(-0.2, 0.2), c(-0.3, -0.1, 0.1, 0.3)))
+n2 <- tree(phases$t[2], list(0, 0, 0))
+n3 <- tree(phases$t[3], list(0, 0))
+seg <- function(n, from, to) {
+  tibble(x0 = n$x[from], y0 = n$y[from], x1 = n$x[to], y1 = n$y[to])
+}
+edges <- bind_rows(seg(n1, c(1, 1, 2, 2, 3, 3), c(2, 3, 4, 5, 6, 7)),
+                   seg(n2, c(1, 2), c(2, 3)),
+                   seg(n3, 1, 2)) |>
+  mutate(xs = x0 + 0.24 * (x1 - x0), ys = y0 + 0.24 * (y1 - y0),
+         xe = x1 - 0.24 * (x1 - x0), ye = y1 - 0.24 * (y1 - y0))
+nodes <- bind_rows(n1, n2, n3)
+
+ggplot() +
+  geom_segment(data = phases, aes(x = t, xend = t, y = y_curve, yend = 1.95),
+               colour = "grey70", linetype = "dotted", linewidth = 0.6) +
+  geom_line(data = sir_out, aes(time, s_y), colour = col_vacc, linewidth = 1, linetype = "22") +
+  geom_ribbon(data = sir_out, aes(time, ymin = y_base, ymax = inc_y), fill = col_case, alpha = 0.3) +
+  geom_line(data = sir_out, aes(time, inc_y), colour = col_case, linewidth = 1.2) +
+  geom_point(data = phases, aes(t, y_curve), colour = col_case, size = 3) +
+  annotate("text", x = x_lim[1], y = y_top + 0.12, label = "Share still\nsusceptible", colour = col_vacc,
+           hjust = 0, vjust = 0, size = 4.3, fontface = "bold", lineheight = 0.85) +
+  annotate("text", x = t_peak + 0.12 * d, y = y_top + 0.12, label = "New infections\nper day", colour = col_case,
+           hjust = 0, vjust = 0, size = 4.3, fontface = "bold", lineheight = 0.85) +
+  geom_segment(data = edges, aes(x = xs, y = ys, xend = xe, yend = ye), colour = col_line,
+               linewidth = 0.7, arrow = arrow(length = unit(0.16, "cm"), type = "closed")) +
+  geom_point(data = nodes, aes(x, y), shape = 21, fill = col_case, colour = "white", size = 4.6, stroke = 1.2) +
+  geom_text(data = phases, aes(t, -0.95, label = out), size = 4.6, colour = "#1f3b57", fontface = "bold") +
+  geom_text(data = phases, aes(t, 1.95, label = lab), size = 4.1, colour = "grey30",
+            lineheight = 0.85, vjust = 1) +
+  annotate("segment", x = x_lim[1], xend = x_lim[2], y = y_base, yend = y_base, colour = "grey40") +
+  annotate("text", x = x_lim[2], y = y_base + 0.08, label = "Time", hjust = 1, vjust = 0, size = 4, colour = "grey40") +
+  coord_cartesian(xlim = x_lim, ylim = c(-1.1, 6.7), clip = "off") +
+  theme_void()
+```
+:::
+:::::
+
+## Statistical and transmission models {.stat-trans}
 
 |   | Statistical model | Transmission model |
-|------------------------|------------------------|------------------------|
-| Starting point | observed data | biological process |
-| Typical question | Is X associated with Y? | What happens if X changes? |
-| Independence of cases | usually assumed | not assumed |
-| Strength | associations, trends | scenarios, counterfactuals, indirect effects |
-| Limitation | extrapolation | structural assumptions |
+|--------------|-------------------------------------|-------------------------------------|
+| Starting point | observed data<br>[records of which children were vaccinated and which got measles]{.ex} | biological process<br>[how measles spreads through the population, from infectious to susceptible people]{.ex} |
+| Typical question | Is X associated with Y?<br>[Are vaccinated children less likely to get measles?]{.ex} | What happens if X changes?<br>[What happens to outbreaks if coverage falls from 85% to 70%?]{.ex} |
+| Independence of cases | usually assumed<br>[each child's risk is treated as unrelated to other children's]{.ex} | not assumed<br>[an unvaccinated child is protected when those around them are vaccinated]{.ex} |
+| Strength | associations, trends<br>[how well the vaccine protects the individual (vaccine effectiveness)]{.ex} | scenarios, counterfactuals, indirect effects<br>[the coverage needed to stop outbreaks (herd immunity)]{.ex} |
+| Limitation | extrapolation<br>[a trend in past case counts cannot predict when the next outbreak will happen]{.ex} | structural assumptions<br>[results depend on assumptions such as who mixes with whom]{.ex} |
 
 The two are **complementary**: statistics are used to estimate model parameters (Day 6).
 
@@ -578,7 +689,7 @@ img64("day01-figures/malaria-ozodiegwu2023-fig7c.png", "height:430px; width:auto
 :::
 ::::
 
-## What difference did Somalia's 2019–2020 measles campaigns make? {.case-slide}
+## What difference did Somalia's 2019–2020 measles vaccination campaigns make? {.case-slide}
 
 ::: goal-track
 [**1 · Understanding**<br>Why does a pattern occur?]{.off} [**2 · Estimation**<br>What are the key quantities?]{.off} [**3 · Projection**<br>What will happen next?]{.off} [**4 · Evaluation**<br>What difference did it make?]{.on}
