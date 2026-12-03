@@ -220,15 +220,20 @@
   .reveal section.foi .key { margin-top: 0; margin-bottom: 0.5em; font-size: 0.85em; }
   .reveal section.nonlin ul { font-size: 0.85em; }
   .reveal section.numsol .columns { align-items: center; }
+  .reveal section.numsol figure, .reveal section.numsol figure p { margin: 0; }
+  .reveal section.euler .columns { align-items: flex-start; }
+  .reveal section.euler .ex-h2 { display: block; margin-top: 2em; }
   .reveal section.numsol ul, .reveal section.numsol p, .reveal section.numsol ol { font-size: 0.85em; }
-  .reveal section.numsol ol { font-size: 0.8em; }
-  .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.2em; }
-  .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.5em 0.8em; }
-  .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.7em; margin: 0.15em 0; }
-  .reveal section.numsol .ex li { margin-bottom: 0.4em; }
+  .reveal section.numsol ol { font-size: 0.88em; }
+  .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0; }
+  .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.7em 0.9em; }
+  .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.78em; margin: 0.15em 0; }
+  .reveal section.euler .ex { padding: 1em 1em; margin-top: 0.4em; }
+  .reveal section.euler .ex li { margin-bottom: 0.8em; }
+  .reveal section.numsol .ex li { margin-bottom: 0.45em; }
   .reveal section.numsol .ex ul { padding-left: 1.1em; }
   .reveal section.numsol .ex-h { font-weight: 700; color: #1f3b57; }
-  .reveal section.numsol ol li { margin-bottom: 0.9em; }
+  .reveal section.numsol ol li { margin-bottom: 0.7em; }
   .reveal section.numsol .pars { color: #666; font-size: 0.85em; }
   .reveal section.numsol .eq { display: block; margin: 0.5em 0 0.2em 0.8em; font-size: 1.15em; }
   .reveal section.numsol table { font-size: 0.68em; margin-top: 0.6em; }
@@ -241,6 +246,17 @@
   .reveal section.eqs ul { margin-top: 0.9em; }
   .reveal section.eqs ul { font-size: 0.9em; }
   .reveal .out-caption { display: block; font-size: 0.55em; color: #555; margin-top: 0.3em; }
+  .reveal section.recall3 table { font-size: 0.92em; margin: 0.8em 0 1.2em; }
+  .reveal section.recall3 td { vertical-align: middle; padding: 0.6em 0.5em; }
+  .reveal section.recall3 td code { font-size: 0.72em; white-space: nowrap; }
+  .reveal section.recall3 td:first-child { width: 12%; }
+  .reveal .recall-line { display: block; text-align: center; font-size: 0.95em; margin-bottom: 1.2em; }
+  .reveal .recall-next { display: block; font-size: 1em; margin-bottom: 0.7em; }
+  .reveal section.params table { font-size: 0.84em; margin-bottom: 0.8em; }
+  .reveal section.params td { padding: 0.4em 0.5em; }
+  .reveal section.inc-prev table { font-size: 0.72em; }
+  .reveal section.inc-prev pre code { font-size: 1.1em !important; }
+  .reveal section.inc-prev ul { font-size: 0.8em; margin-top: 0; }
   .reveal .times-note { font-size: 0.75em; margin-top: 0.6em; }
 
   /* Wooclap */
@@ -396,14 +412,21 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div></div>
 </section>
-<section id="interpretation-of-the-parameters" class="slide level2">
+<section id="interpretation-of-the-parameters" class="slide level2 params">
 <h2>Interpretation of the parameters</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 37%">
+<col style="width: 10%">
+<col style="width: 37%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Parameter</th>
 <th>Meaning</th>
 <th>Unit</th>
+<th>Example: influenza in a boarding school</th>
 </tr>
 </thead>
 <tbody>
@@ -411,32 +434,42 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <td><span class="math inline">\(\beta\)</span></td>
 <td>effective contacts per infectious person per day</td>
 <td>per day</td>
+<td>1.7 per day</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(\lambda = \beta I/N\)</span></td>
 <td>force of infection</td>
 <td>per day</td>
+<td>0.22 per day (100 of 763 pupils infectious)</td>
 </tr>
 <tr class="odd">
 <td><span class="math inline">\(\gamma\)</span></td>
 <td>recovery rate</td>
 <td>per day</td>
+<td>0.45 per day</td>
 </tr>
 <tr class="even">
 <td><span class="math inline">\(1/\gamma\)</span></td>
 <td>mean infectious period <span class="math inline">\(D\)</span></td>
 <td>days</td>
+<td>1/0.45 ≈ 2.2 days</td>
 </tr>
 <tr class="odd">
-<td><span class="math inline">\(R_0 = \beta/\gamma = \beta D\)</span></td>
+<td><span class="math inline">\(R_0 = \beta/\gamma\)</span></td>
 <td>secondary infections per case</td>
 <td>-</td>
+<td>1.7/0.45 ≈ 3.8</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(R_0 = \beta D\)</span></td>
+<td>secondary infections per case</td>
+<td>-</td>
+<td>1.7 × 2.22 ≈ 3.8</td>
 </tr>
 </tbody>
 </table>
-<p>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span>; the <strong>same</strong> <span class="math inline">\(\beta = c\,p\)</span> reappears here (sometimes written <span class="math inline">\(\beta = c\,q\)</span>)</p>
+<p>Recall Day 1: <span class="math inline">\(R_0 = c\,p\,D\)</span>; here <span class="math inline">\(c\,p\)</span> is written as <span class="math inline">\(\beta\)</span></p>
 <p><span class="small"><span class="math inline">\(\beta\)</span> is also called the <em>transmission rate</em>, <em>transmission parameter</em>, <em>transmission coefficient</em> or <em>effective contact rate</em> in the literature.</span></p>
-<p><strong>Example</strong>: influenza in a boarding school, <span class="math inline">\(\beta \approx 1.7\)</span>/day, <span class="math inline">\(D \approx 2.2\)</span> days → <span class="math inline">\(R_0 \approx 3.8\)</span></p>
 </section>
 <section id="your-turn-wooclap" class="slide level2 woo">
 <h2>Your turn: Wooclap</h2>
@@ -541,9 +574,9 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 \]</span></p>
 </div><div class="column" style="width:50%;">
 <ul>
-<li><span class="math inline">\(dS/dt\)</span>: change in <span class="math inline">\(S\)</span> per day</li>
-<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong>; this is what produces a peak and a decline</li>
+<li><span class="math inline">\(dS/dt\)</span>: the <strong>instantaneous rate of change</strong> of <span class="math inline">\(S\)</span> (persons per day)</li>
 <li><span class="math inline">\(S + I + R = N\)</span> remains constant (closed population)</li>
+<li>The <span class="math inline">\(SI\)</span> product makes the system <strong>non-linear</strong>; this is what produces a peak and a decline</li>
 </ul>
 </div></div>
 </section>
@@ -568,18 +601,57 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div></div>
 </section>
-<section id="how-are-the-equations-solved-eulers-method" class="slide level2 numsol">
+<section id="recall-day-3-from-steps-to-rates" class="slide level2 recall3">
+<h2>Recall Day 3: from steps to rates</h2>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 41%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Day 3: discrete time</th>
+<th>Day 4: continuous time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type</td>
+<td><strong>difference</strong> equation</td>
+<td><strong>differential</strong> equation</td>
+</tr>
+<tr class="even">
+<td>Meaning</td>
+<td>change in <span class="math inline">\(S\)</span> over <strong>one step</strong> of length <span class="math inline">\(\Delta t\)</span></td>
+<td><strong>instantaneous</strong> rate of change of <span class="math inline">\(S\)</span></td>
+</tr>
+<tr class="odd">
+<td>Equation</td>
+<td><span class="math inline">\(S_{t+\Delta t} = S_t - \beta \dfrac{S_t\, I_t}{N}\,\Delta t\)</span></td>
+<td><span class="math inline">\(\dfrac{dS}{dt} = -\beta \dfrac{S\, I}{N}\)</span></td>
+</tr>
+<tr class="even">
+<td>In R</td>
+<td><code>S[k + 1] &lt;- S[k] - beta * S[k] * I[k] / N * dt</code></td>
+<td><code>dS &lt;- -beta * S * I / N</code></td>
+</tr>
+</tbody>
+</table>
+<p><span class="recall-next">The equations give the <strong>rate of change</strong> (<span class="math inline">\(dS/dt\)</span>, …), not <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> themselves, so we work them out <strong>step by step</strong>.</span></p>
+<p><span class="recall-next">As the steps become smaller (<span class="math inline">\(\Delta t \rightarrow 0\)</span>), the difference equation approximates the differential equation <strong>more closely</strong>.</span></p>
+</section>
+<section id="how-are-the-equations-solved-eulers-method" class="slide level2 numsol euler">
 <h2>How are the equations solved? Euler’s method</h2>
 <div class="columns">
-<div class="column" style="width:52%;">
-<p>The equations give the <strong>rate of change</strong> (<span class="math inline">\(dS/dt\)</span>, …), not <span class="math inline">\(S(t)\)</span>, <span class="math inline">\(I(t)\)</span>, <span class="math inline">\(R(t)\)</span> themselves, so we work them out <strong>step by step</strong>:</p>
+<div class="column" style="width:46%;">
 <ol type="1">
 <li><strong>Start</strong> at the initial values</li>
 <li>Use the equations to get the <strong>slope</strong>, e.g.&nbsp;<span class="math inline">\(dI/dt\)</span></li>
 <li><strong>Move forward</strong> one time step <span class="math inline">\(\Delta t\)</span> along that slope: <span class="eq"><span class="math inline">\(I(t + \Delta t) \approx I(t) + \Delta t \, \frac{dI}{dt}(t)\)</span></span></li>
 <li><strong>Repeat</strong> from the new point</li>
 </ol>
-</div><div class="column" style="width:48%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -589,8 +661,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 </div>
-</div></div>
-<div class="ex-grid">
+</div><div class="column ex-stack" style="width:54%;">
 <div class="ex">
 <p><span class="ex-h">Step 1: day 0 → 7</span> <span class="pars">(<span class="math inline">\(\beta\)</span> = 0.4, <span class="math inline">\(\gamma\)</span> = 0.2, <span class="math inline">\(N\)</span> = 1,000)</span></p>
 <ul>
@@ -598,24 +669,21 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{999 \times 1}{1000} - 0.2 \times 1 \approx 0.2\)</span> per day</li>
 <li>Move forward: <span class="math inline">\(I(7) \approx 1 + 7 \times 0.2 = 2.4\)</span></li>
 </ul>
-</div>
-<div class="ex">
-<p><span class="ex-h">Step 2: day 7 → 14</span></p>
+<p><span class="ex-h ex-h2">Step 2: day 7 → 14</span></p>
 <ul>
 <li>Start: <span class="math inline">\(S \approx 996.2\)</span>, <span class="math inline">\(I \approx 2.4\)</span></li>
 <li>Slope: <span class="math inline">\(\frac{dI}{dt} = 0.4 \times \frac{996.2 \times 2.4}{1000} - 0.2 \times 2.4 \approx 0.476\)</span> per day</li>
 <li>Move forward: <span class="math inline">\(I(14) \approx 2.4 + 7 \times 0.476 \approx 5.7\)</span></li>
 </ul>
 </div>
-</div>
+</div></div>
 </section>
 <section id="step-size-matters-eulers-method-vs.-ode" class="slide level2 numsol">
 <h2>Step size matters: Euler’s method vs.&nbsp;<code>ode()</code></h2>
 <div class="columns">
 <div class="column" style="width:48%;">
 <ul>
-<li>Smaller steps → more accurate, but slower</li>
-<li>As the steps get smaller, Euler’s method approaches the <strong>continuous-time</strong> solution (<strong>black line</strong>)</li>
+<li>As the steps get smaller, Euler’s method approaches the <strong>continuous-time</strong> solution (<strong>black line</strong>), but needs more steps, so it takes <strong>longer</strong> to compute</li>
 <li><code>ode()</code> (R package <code>deSolve</code>) computes it numerically with <strong>adaptive time steps</strong>: small where the curve changes quickly, larger where it is flat</li>
 <li>Other methods check the slope at <strong>several points within each step</strong>, so they follow the curve more closely; choose with <code>method =</code>:</li>
 </ul>
@@ -747,10 +815,85 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 <p><span class="math inline">\(R_0 = 2\)</span>, mean infectious period 5 days, <span class="math inline">\(N\)</span> = 1,000</p>
 </section>
-<section id="incidence-and-prevalence" class="slide level2">
+<section id="incidence-and-prevalence" class="slide level2 inc-prev">
 <h2>Incidence and prevalence</h2>
-
-<img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
+<div class="columns">
+<div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="day04-sir-am_files/figure-revealjs/unnamed-chunk-17-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="" aria-label="1"></a>out<span class="sc">$</span>incidence <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="sc">-</span><span class="fu">diff</span>(out<span class="sc">$</span>S))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">time</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">I</th>
+<th style="text-align: right;">R</th>
+<th style="text-align: right;">incidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">999.0</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">998.6</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">998.0</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">997.4</td>
+<td style="text-align: right;">1.8</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">996.6</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">995.6</td>
+<td style="text-align: right;">2.7</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><span class="out-caption">New infections since the previous day: the drop in <span class="math inline">\(S\)</span></span></p>
+</div></div>
+<ul>
 <li><strong>Prevalence</strong> <span class="math inline">\(I(t)\)</span>: persons currently infectious</li>
 <li><strong>Incidence</strong> <span class="math inline">\(\beta S I/N\)</span>: new infections per day, usually what surveillance reports (recall Day 2)</li>
 <li>Prevalence is higher because each person stays infectious for several days (5 on average), so cases accumulate</li>

@@ -54,8 +54,8 @@ format:
         .reveal section.strat2 .g2 { grid-column: 2 / span 3; }
         .reveal section.strat2 .strat p { margin: 0.3em 0; }
         .reveal section.strat2 .strat-h { display: block; font-weight: 700; color: #1f3b57; font-size: 1.15em; min-height: 2.6em; }
-        .reveal section.strat2 table { width: 100%; font-size: 0.78em; margin: 0.4em 0 0.9em; }
-        .reveal section.strat2 td { vertical-align: middle; padding: 0.35em 0.6em; }
+        .reveal section.strat2 table { width: 100%; font-size: 0.82em; margin: 1em 0 1.6em; }
+        .reveal section.strat2 td { vertical-align: middle; padding: 0.55em 0.6em; }
         .reveal section.strat2 .strat-arrow { display: inline-block; padding: 0.15em 0.7em; border-radius: 6px; font-weight: 700; font-size: 1.15em; color: white; }
         .reveal section.strat2 .birth { background: #6b6b6b; }
         .reveal section.strat2 .sv { background: #1DB954; }
@@ -64,6 +64,26 @@ format:
         .reveal section.gap .columns { display: flex; align-items: flex-start; }
         .reveal section.gap .column:first-child { padding-top: 1.6em; }
         .reveal section.gap .key { margin-bottom: 0.2em; }
+        /* all-or-nothing versus leaky */
+        .reveal .aon-lead { display: block; text-align: center; color: #1f3b57; font-size: 1.05em; margin: 0.2em 0 0.4em 0; }
+        .reveal .aon-h { display: block; text-align: center; font-weight: 700; color: #1f3b57; font-size: 1.05em; }
+        .reveal .aon-col p { text-align: center; font-size: 0.8em; margin: 0.2em 0.6em; }
+        .reveal section.aon .sw { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; vertical-align: middle; margin: 0 0.3em 0 1em; }
+        .reveal section.aon > p { text-align: center; font-size: 0.75em; margin: 0.4em 0; }
+        .reveal section.aon .key { font-size: 0.85em; }
+        .reveal .leaky-lead { display: block; font-size: 0.8em; margin-bottom: 0.2em; }
+        .reveal section.leaky .math.display { font-size: 0.95em; margin: 0.5em 0 0.2em; }
+        .reveal .leaky-note { display: block; text-align: center; font-size: 0.72em; color: #444; margin: 0.1em 0; }
+        .reveal section.leaky .leaky-top { display: flex; align-items: center; margin-top: 0.6em; }
+        .reveal section.leaky .leaky-foi { background: #eaf3fb; border-radius: 8px; padding: 0.4em 0.7em; }
+        .reveal section.leaky .leaky-foi p { font-size: 0.68em; margin: 0.3em 0; }
+        .reveal section.leaky .leaky-foi .math.display { font-size: 1.15em; }
+        .reveal .leaky-h { display: block; font-weight: 700; color: #1f3b57; font-size: 1.1em; }
+        .reveal section.strat2 .strat-q { display: block; font-size: 0.85em; margin: 0 0 0.1em 0; }
+        .reveal section.strat2 .strat-qs ul { font-size: 0.78em; margin: 0 0 0.5em 1.2em; }
+        .reveal section.strat2 .strat-qs li { margin-bottom: 0; }
+        .reveal section.strat2 .key { font-size: 0.85em; margin-top: 0.4em; }
+        .reveal section.strat2 .strat-bottom { display: flex; gap: 1.5em; align-items: flex-start; }
         </style>
 ---
 
@@ -152,7 +172,7 @@ By the end of this chapter, participants should be able to:
 3. **Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).**
 4. **Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.**
 5. Add waning immunity (SIRS model) and describe its consequences.
-6. Model routine vaccination of newborns and explain the "honeymoon period" that follows the introduction of vaccination.
+6. Model routine vaccination of newborns and vaccination campaigns, and explain the "honeymoon period" that follows the introduction of vaccination.
 7. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
 
 # Lecture 2 - Waning immunity and vaccination
@@ -232,74 +252,6 @@ $$
 [Elimination requires $R_0(1 - v) < 1$.]{.link-line}
 
 [The effective vaccine coverage $v$ must exceed the herd immunity threshold $p_c = 1 - 1/R_0$ from Day 4 (measles: 93%).]{.link-line}
-
-## Your turn: Wooclap {.woo}
-
-:::: columns
-::: {.column .woo-text width="66%"}
-[A new vaccine is introduced through **routine vaccination of newborns**. It protects for about 5 years on average, not for life. How would you include this in the model?]{.woo-q}
-
-::: woo-list
-1. Keep the model as it is: vaccinated newborns flow into V and remain there
-2. Add a flow from V back to S
-3. Add a flow from V to R
-4. Add a flow out of V, in the same way as deaths
-5. Lower the vaccine coverage $v$ instead
-:::
-:::
-
-::: {.column .woo-join width="34%"}
-```{r}
-#| output: asis
-img64("day05-figures/wooclap-qr.png", "width:220px;")
-```
-
-**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
-:::
-::::
-
-[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
-
-## Adding waning vaccine immunity {.wane-eq}
-
-```{r}
-#| fig-width: 10
-#| fig-height: 2.7
-#| fig-align: center
-#| out-width: "76%"
-wane_col <- wane_hl
-ggplot() +
-  rbox(1, 1, "S", "Susceptible", "#dbe9f6", "#4f7cac") +
-  rbox(3, 1, "I", "Infectious", "#f8d3cf", "#c0504d") +
-  rbox(5, 1, "R", "Recovered", "#d8eed8", "#4d8f4d") +
-  rbox(1, -0.45, "V", "Vaccinated", "#d8eed8", "#4d8f4d") +
-  arrow_poly(-0.6, 1, 0.48, 1, colour = dia_arrow, lw = 1.1) +
-  arrow_poly(-0.6, -0.45, 0.48, -0.45, colour = dia_arrow, lw = 1.1) +
-  arrow_poly(1.52, 1, 2.48, 1, colour = dia_arrow, lw = 1.1) +
-  arrow_poly(3.52, 1, 4.48, 1, colour = dia_arrow, lw = 1.1) +
-  arrow_poly(1, -0.11, 1, 0.66, colour = wane_col, lw = 1.8, len = 0.13, width = 0.09) +
-  annotate("text", x = -0.05, y = 1.18, label = "(1-v)*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
-  annotate("text", x = -0.05, y = -0.27, label = "v*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
-  annotate("text", x = 2, y = 1.18, label = "beta*S*I/N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
-  annotate("text", x = 4, y = 1.18, label = "gamma*I", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
-  annotate("text", x = 1.12, y = 0.28, label = "omega*V", parse = TRUE, size = 6, colour = wane_col,
-           family = "serif", hjust = 0) +
-  annotate("text", x = 1.75, y = 0.28, label = "waning vaccine immunity", size = 4.2, colour = wane_col, hjust = 0) +
-  annotate("text", x = 5.6, y = -0.45, label = "Deaths (rate μ)\nnot shown", size = 3.6,
-           colour = "#777777", hjust = 1, lineheight = 0.95) +
-  coord_cartesian(xlim = c(-0.7, 5.6), ylim = c(-0.8, 1.35)) +
-  theme_void()
-```
-
-$$
-\frac{dS}{dt} = (1 - v)\,\mu N - \beta \frac{S I}{N} \; \boxed{\color{#1AA7EC}{+\,\omega V}}
-\qquad\qquad
-\frac{dV}{dt} = v \mu N \; \boxed{\color{#1AA7EC}{-\,\omega V}}
-$$
-
-::: key
-Every new arrow appears **twice** in the equations: **out** of $V$ ($-\omega V$) and **into** $S$ ($+\omega V$).<br>Mean duration of protection: $1/\omega$.
-:::
 
 ## The honeymoon period {.nostretch}
 
@@ -508,6 +460,213 @@ $$
 - A **proportion of susceptibles** moves from S to V
 - For a campaign, $\nu(t)$ is non-zero only while the campaign runs
 
+## Your turn: Wooclap {.woo}
+
+:::: columns
+::: {.column .woo-text width="66%"}
+[A new vaccine is introduced through **routine vaccination of newborns**. It protects for about 5 years on average, not for life. How would you include this in the model?]{.woo-q}
+
+::: woo-list
+1. Keep the model as it is: vaccinated newborns flow into V and remain there
+2. Add a flow from V back to S
+3. Add a flow from V to R
+4. Add a flow out of V, in the same way as deaths
+5. Lower the vaccine coverage $v$ instead
+:::
+:::
+
+::: {.column .woo-join width="34%"}
+```{r}
+#| output: asis
+img64("day05-figures/wooclap-qr.png", "width:220px;")
+```
+
+**app.wooclap.com/OZSLNTX**<br>or go to wooclap.com and enter **OZSLNTX**
+:::
+::::
+
+[Show results in Wooclap ↗](https://app.wooclap.com/events/OZSLNTX){.woo-results target="_blank" data-preview-link="false"}
+
+## Adding waning vaccine immunity {.wane-eq}
+
+```{r}
+#| fig-width: 10
+#| fig-height: 2.7
+#| fig-align: center
+#| out-width: "76%"
+wane_col <- wane_hl
+ggplot() +
+  rbox(1, 1, "S", "Susceptible", "#dbe9f6", "#4f7cac") +
+  rbox(3, 1, "I", "Infectious", "#f8d3cf", "#c0504d") +
+  rbox(5, 1, "R", "Recovered", "#d8eed8", "#4d8f4d") +
+  rbox(1, -0.45, "V", "Vaccinated", "#d8eed8", "#4d8f4d") +
+  arrow_poly(-0.6, 1, 0.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(-0.6, -0.45, 0.48, -0.45, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1.52, 1, 2.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(3.52, 1, 4.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1, -0.11, 1, 0.66, colour = wane_col, lw = 1.8, len = 0.13, width = 0.09) +
+  annotate("text", x = -0.05, y = 1.18, label = "(1-v)*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = -0.05, y = -0.27, label = "v*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 2, y = 1.18, label = "beta*S*I/N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 4, y = 1.18, label = "gamma*I", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 1.12, y = 0.28, label = "omega*V", parse = TRUE, size = 6, colour = wane_col,
+           family = "serif", hjust = 0) +
+  annotate("text", x = 1.75, y = 0.28, label = "waning vaccine immunity", size = 4.2, colour = wane_col, hjust = 0) +
+  annotate("text", x = 5.6, y = -0.45, label = "Deaths (rate μ)\nnot shown", size = 3.6,
+           colour = "#777777", hjust = 1, lineheight = 0.95) +
+  coord_cartesian(xlim = c(-0.7, 5.6), ylim = c(-0.8, 1.35)) +
+  theme_void()
+```
+
+$$
+\frac{dS}{dt} = (1 - v)\,\mu N - \beta \frac{S I}{N} \; \boxed{\color{#1AA7EC}{+\,\omega V}}
+\qquad\qquad
+\frac{dV}{dt} = v \mu N \; \boxed{\color{#1AA7EC}{-\,\omega V}}
+$$
+
+[Mean duration of protection: $1/\omega$]{.link-line}
+
+## All-or-nothing versus leaky protection {.aon}
+
+[Both vaccines are **80% effective**]{.aon-lead}
+
+```{r}
+#| include: false
+# Person silhouettes: body and head as polygons, filled green (protected) up to
+# a chosen height and blue (susceptible) above it
+prot_col <- "#7AC943"; susc_col <- "#4A90E2"
+circle_poly <- function(x0, y0, r, n = 60) {
+  a <- seq(0, 2 * pi, length.out = n)
+  tibble(px = x0 + r * cos(a), py = y0 + r * sin(a))
+}
+# keep the part of a polygon below (or above) a horizontal line
+clip_y <- function(p, yc, below = TRUE) {
+  inside <- function(y) if (below) y <= yc else y >= yc
+  n <- nrow(p); out_x <- c(); out_y <- c()
+  for (i in seq_len(n)) {
+    j <- if (i == n) 1 else i + 1
+    x1 <- p$px[i]; y1 <- p$py[i]; x2 <- p$px[j]; y2 <- p$py[j]
+    if (inside(y1)) { out_x <- c(out_x, x1); out_y <- c(out_y, y1) }
+    if (inside(y1) != inside(y2)) {
+      t <- (yc - y1) / (y2 - y1)
+      out_x <- c(out_x, x1 + t * (x2 - x1)); out_y <- c(out_y, yc)
+    }
+  }
+  tibble(px = out_x, py = out_y)
+}
+person_layers <- function(x0, protected_share) {
+  parts <- list(round_rect(x0, 0.75, 0.48, 0.75, 0.28, 0.28), circle_poly(x0, 1.95, 0.36))
+  top <- 2.31; yc <- top * protected_share
+  out <- list()
+  for (p in parts) {
+    g <- clip_y(p, yc, below = TRUE); b <- clip_y(p, yc, below = FALSE)
+    if (nrow(g) > 2) out <- c(out, list(annotate("polygon", x = g$px, y = g$py, fill = prot_col, colour = NA)))
+    if (nrow(b) > 2) out <- c(out, list(annotate("polygon", x = b$px, y = b$py, fill = susc_col, colour = NA)))
+    out <- c(out, list(annotate("polygon", x = p$px, y = p$py, fill = NA, colour = "white", linewidth = 0.6)))
+  }
+  out
+}
+people_plot <- function(shares) {
+  ggplot() +
+    lapply(seq_along(shares), \(k) person_layers((k - 1) * 1.25, shares[k])) +
+    coord_fixed(xlim = c(-0.6, 5.6), ylim = c(-0.1, 2.4)) +
+    theme_void()
+}
+```
+
+:::: columns
+::: {.column .aon-col width="50%"}
+[All-or-nothing]{.aon-h}
+
+```{r}
+#| fig-width: 5
+#| fig-height: 2.2
+people_plot(c(1, 1, 1, 1, 0))
+```
+
+80% of vaccinated people are **fully protected**<br>20% are **not protected at all**
+:::
+
+::: {.column .aon-col width="50%"}
+[Leaky]{.aon-h}
+
+```{r}
+#| fig-width: 5
+#| fig-height: 2.2
+people_plot(rep(0.8, 5))
+```
+
+Every vaccinated person's risk of infection is **reduced by 80%** at each exposure
+:::
+::::
+
+[]{.sw style="background:#7AC943"} Protected [ ]{.gap-sp} []{.sw style="background:#4A90E2"} Susceptible
+
+## Modelling leaky protection {.leaky .nostretch}
+
+:::: {.columns .leaky-top}
+::: {.column width="64%"}
+```{r}
+#| fig-width: 7.4
+#| fig-height: 3.3
+#| out-width: "100%"
+leaky_hl <- "#A3195B"
+rbox_p <- function(x, y, letter, name, fill, line, w = 0.5, h = 0.32, rx = 0.08, ry = 0.08,
+                   dy = 0.1, name_size = 3.6) {
+  r <- round_rect(x, y, w, h, rx, ry)
+  list(annotate("polygon", x = r$px, y = r$py, fill = fill, colour = line, linewidth = 0.9),
+       annotate("text", x = x, y = y + dy, label = letter, parse = TRUE, colour = dia_text, size = 8,
+                family = "serif"),
+       annotate("text", x = x, y = y - 0.15, label = name, colour = "#555555", size = name_size))
+}
+ggplot() +
+  rbox_p(1, 1, "italic(S)", "Susceptible", "#dbe9f6", "#4f7cac") +
+  rbox_p(3, 1, "italic(I)", "Infectious", "#f8d3cf", "#c0504d") +
+  rbox_p(5, 0.275, "italic(R)", "Recovered", "#d8eed8", "#4d8f4d") +
+  rbox_p(1, -0.45, "italic(V)", "Vaccinated", "#d8eed8", "#4d8f4d") +
+  rbox_p(3, -0.45, "italic(I)[v]", "Infectious\n(vaccinated)", "#F6D5E3", "#A3195B", h = 0.36,
+         dy = 0.16, name_size = 3.2) +
+  arrow_poly(-0.6, 1, 0.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(-0.6, -0.45, 0.48, -0.45, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1.52, 1, 2.48, 1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(3.52, 0.9, 4.48, 0.45, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(3.52, -0.35, 4.48, 0.1, colour = dia_arrow, lw = 1.1) +
+  arrow_poly(1.52, -0.45, 2.48, -0.45, colour = leaky_hl, lw = 1.8, len = 0.13, width = 0.09) +
+  annotate("text", x = -0.05, y = 1.18, label = "(1-v)*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = -0.05, y = -0.27, label = "v*mu*N", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 2, y = 1.18, label = "lambda*S", parse = TRUE, size = 5, colour = dia_text, family = "serif") +
+  annotate("text", x = 4.05, y = 0.92, label = "gamma*I", parse = TRUE, size = 5, colour = dia_text, family = "serif", hjust = 0) +
+  annotate("text", x = 4.05, y = -0.35, label = "gamma*I[v]", parse = TRUE, size = 5, colour = dia_text, family = "serif", hjust = 0) +
+  annotate("text", x = 2, y = -0.25, label = "(1-VE)*lambda*V", parse = TRUE, size = 4.3, colour = leaky_hl, family = "serif") +
+  annotate("text", x = 2, y = -0.66, label = "reduced risk", size = 3.6, colour = leaky_hl) +
+  coord_cartesian(xlim = c(-0.7, 5.6), ylim = c(-0.9, 1.35)) +
+  theme_void()
+```
+:::
+
+::: {.column .leaky-foi width="36%"}
+[Force of infection]{.leaky-h}
+
+$$
+\lambda = \frac{\beta}{N}\Big(\underbrace{I}_{\text{unvaccinated}} + \underbrace{\eta\, I_v}_{\text{vaccinated}}\Big)
+$$
+
+Vaccinated cases also infect others.
+
+$\eta$: their relative infectiousness
+
+$\eta < 1$: breakthrough cases are less infectious<br>$\eta = 1$: breakthrough cases are equally infectious
+:::
+::::
+
+$$
+\frac{dV}{dt} = v \mu N \; \boxed{\color{#A3195B}{-\,(1-\text{VE})\,\lambda V}}
+\qquad\qquad
+\frac{dI_v}{dt} = \boxed{\color{#A3195B}{(1-\text{VE})\,\lambda V}} - \gamma I_v
+$$
+
+[VE: vaccine efficacy against infection (80% effective: $1 - \text{VE} = 0.2$)]{.leaky-note}
+
 ## Vaccination strategies {.strat2}
 
 | Strategy | Example | In the model |
@@ -517,9 +676,23 @@ $$
 | **Catch-up campaign** | measles follow-up campaigns for under-5s every few years; MenAfriVac catch-up of 1–4-year-olds | S → V |
 | **Outbreak response** | reactive measles or cholera vaccination; Ebola ring vaccination (Module 2) | S → V |
 
+:::: {.columns .strat-bottom}
+::: {.column width="50%"}
+[**Questions for any vaccine:**]{.strat-q}
+
+::: strat-qs
+- Does protection wane?
+- Is it all-or-nothing or leaky?
+- If leaky, does it make breakthrough cases less infectious?
+:::
+:::
+
+::: {.column width="50%"}
 ::: key
 Timing campaigns relative to the accumulation of susceptibles is a key modelling question [@karachaliou2015].
 :::
+:::
+::::
 
 
 ## How can the impact of MenAfriVac be sustained after the mass campaigns? {.case-slide .nostretch}
@@ -531,6 +704,8 @@ Timing campaigns relative to the accumulation of susceptibles is a key modelling
 [Background]{.case-h}
 
 From 2010, mass campaigns with MenAfriVac (1–29-year-olds) sharply reduced group A meningitis in the meningitis belt.
+
+The model assumed vaccine protection wanes after about 10 years on average, and that vaccination protects against both disease and transmission.
 
 [Findings]{.case-h}
 

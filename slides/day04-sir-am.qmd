@@ -18,15 +18,20 @@ format:
         .reveal section.foi .key { margin-top: 0; margin-bottom: 0.5em; font-size: 0.85em; }
         .reveal section.nonlin ul { font-size: 0.85em; }
         .reveal section.numsol .columns { align-items: center; }
+        .reveal section.numsol figure, .reveal section.numsol figure p { margin: 0; }
+        .reveal section.euler .columns { align-items: flex-start; }
+        .reveal section.euler .ex-h2 { display: block; margin-top: 2em; }
         .reveal section.numsol ul, .reveal section.numsol p, .reveal section.numsol ol { font-size: 0.85em; }
-        .reveal section.numsol ol { font-size: 0.8em; }
-        .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.2em; }
-        .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.5em 0.8em; }
-        .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.7em; margin: 0.15em 0; }
-        .reveal section.numsol .ex li { margin-bottom: 0.4em; }
+        .reveal section.numsol ol { font-size: 0.88em; }
+        .reveal section.numsol .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0; }
+        .reveal section.numsol .ex { background: #f4f6f8; border-radius: 6px; padding: 0.7em 0.9em; }
+        .reveal section.numsol .ex p, .reveal section.numsol .ex ul { font-size: 0.78em; margin: 0.15em 0; }
+        .reveal section.euler .ex { padding: 1em 1em; margin-top: 0.4em; }
+        .reveal section.euler .ex li { margin-bottom: 0.8em; }
+        .reveal section.numsol .ex li { margin-bottom: 0.45em; }
         .reveal section.numsol .ex ul { padding-left: 1.1em; }
         .reveal section.numsol .ex-h { font-weight: 700; color: #1f3b57; }
-        .reveal section.numsol ol li { margin-bottom: 0.9em; }
+        .reveal section.numsol ol li { margin-bottom: 0.7em; }
         .reveal section.numsol .pars { color: #666; font-size: 0.85em; }
         .reveal section.numsol .eq { display: block; margin: 0.5em 0 0.2em 0.8em; font-size: 1.15em; }
         .reveal section.numsol table { font-size: 0.68em; margin-top: 0.6em; }
@@ -39,6 +44,17 @@ format:
         .reveal section.eqs ul { margin-top: 0.9em; }
         .reveal section.eqs ul { font-size: 0.9em; }
         .reveal .out-caption { display: block; font-size: 0.55em; color: #555; margin-top: 0.3em; }
+        .reveal section.recall3 table { font-size: 0.92em; margin: 0.8em 0 1.2em; }
+        .reveal section.recall3 td { vertical-align: middle; padding: 0.6em 0.5em; }
+        .reveal section.recall3 td code { font-size: 0.72em; white-space: nowrap; }
+        .reveal section.recall3 td:first-child { width: 12%; }
+        .reveal .recall-line { display: block; text-align: center; font-size: 0.95em; margin-bottom: 1.2em; }
+        .reveal .recall-next { display: block; font-size: 1em; margin-bottom: 0.7em; }
+        .reveal section.params table { font-size: 0.84em; margin-bottom: 0.8em; }
+        .reveal section.params td { padding: 0.4em 0.5em; }
+        .reveal section.inc-prev table { font-size: 0.72em; }
+        .reveal section.inc-prev pre code { font-size: 1.1em !important; }
+        .reveal section.inc-prev ul { font-size: 0.8em; margin-top: 0; }
         .reveal .times-note { font-size: 0.75em; margin-top: 0.6em; }
 
         /* Wooclap */
@@ -267,21 +283,21 @@ ggplot() +
 :::
 ::::
 
-## Interpretation of the parameters
+## Interpretation of the parameters {.params}
 
-| Parameter | Meaning | Unit |
-|---|---|---|
-| $\beta$ | effective contacts per infectious person per day | per day |
-| $\lambda = \beta I/N$ | force of infection | per day |
-| $\gamma$ | recovery rate | per day |
-| $1/\gamma$ | mean infectious period $D$ | days |
-| $R_0 = \beta/\gamma = \beta D$ | secondary infections per case | - |
+| Parameter | Meaning | Unit | Example: influenza in a boarding school |
+|-----------|----------------------------|--------|----------------------------|
+| $\beta$ | effective contacts per infectious person per day | per day | 1.7 per day |
+| $\lambda = \beta I/N$ | force of infection | per day | 0.22 per day (100 of 763 pupils infectious) |
+| $\gamma$ | recovery rate | per day | 0.45 per day |
+| $1/\gamma$ | mean infectious period $D$ | days | 1/0.45 ≈ 2.2 days |
+| $R_0 = \beta/\gamma$ | secondary infections per case | - | 1.7/0.45 ≈ 3.8 |
+| $R_0 = \beta D$ | secondary infections per case | - | 1.7 × 2.22 ≈ 3.8 |
 
-Recall Day 1: $R_0 = c\,p\,D$; the **same** $\beta = c\,p$ reappears here (sometimes written $\beta = c\,q$)
+Recall Day 1: $R_0 = c\,p\,D$; here $c\,p$ is written as $\beta$
 
 [$\beta$ is also called the *transmission rate*, *transmission parameter*, *transmission coefficient* or *effective contact rate* in the literature.]{.small}
 
-**Example**: influenza in a boarding school, $\beta \approx 1.7$/day, $D \approx 2.2$ days → $R_0 \approx 3.8$
 
 ## Your turn: Wooclap {.woo}
 
@@ -416,9 +432,9 @@ $$
 :::
 
 ::: {.column width="50%"}
-- $dS/dt$: change in $S$ per day
-- The $SI$ product makes the system **non-linear**; this is what produces a peak and a decline
+- $dS/dt$: the **instantaneous rate of change** of $S$ (persons per day)
 - $S + I + R = N$ remains constant (closed population)
+- The $SI$ product makes the system **non-linear**; this is what produces a peak and a decline
 :::
 ::::
 
@@ -453,23 +469,32 @@ tibble(x = seq(0, 1, 0.01)) |>
 :::
 ::::
 
-## How are the equations solved? Euler's method {.numsol}
+## Recall Day 3: from steps to rates {.recall3}
+
+|   | Day 3: discrete time | Day 4: continuous time |
+|-------------|------------------------------|------------------------------|
+| Type | **difference** equation | **differential** equation |
+| Meaning | change in $S$ over **one step** of length $\Delta t$ | **instantaneous** rate of change of $S$ |
+| Equation | $S_{t+\Delta t} = S_t - \beta \dfrac{S_t\, I_t}{N}\,\Delta t$ | $\dfrac{dS}{dt} = -\beta \dfrac{S\, I}{N}$ |
+| In R | `S[k + 1] <- S[k] - beta * S[k] * I[k] / N * dt` | `dS <- -beta * S * I / N` |
+
+[The equations give the **rate of change** ($dS/dt$, …), not $S(t)$, $I(t)$, $R(t)$ themselves, so we work them out **step by step**.]{.recall-next}
+
+[As the steps become smaller ($\Delta t \rightarrow 0$), the difference equation approximates the differential equation **more closely**.]{.recall-next}
+
+## How are the equations solved? Euler's method {.numsol .euler}
 
 :::: columns
-::: {.column width="52%"}
-The equations give the **rate of change** ($dS/dt$, …), not $S(t)$, $I(t)$, $R(t)$ themselves, so we work them out **step by step**:
-
+::: {.column width="46%"}
 1. **Start** at the initial values
 2. Use the equations to get the **slope**, e.g. $dI/dt$
 3. **Move forward** one time step $\Delta t$ along that slope:
    <span class="eq">$I(t + \Delta t) \approx I(t) + \Delta t \, \frac{dI}{dt}(t)$</span>
 4. **Repeat** from the new point
-:::
 
-::: {.column width="48%"}
 ```{r}
 #| fig-width: 5.6
-#| fig-height: 3.4
+#| fig-height: 3
 h <- 7
 eu <- euler_sir(h, tmax = 21)
 truth <- ode(c(S = 999, I = 1, R = 0), seq(0, 21, 0.2), sir_model, c(beta = 0.4, gamma = 0.2)) |>
@@ -489,23 +514,21 @@ ggplot() +
   labs(x = "Day", y = "Infectious, I(t)")
 ```
 :::
-::::
 
-:::: {.ex-grid}
+::: {.column .ex-stack width="54%"}
 ::: ex
 [Step 1: day 0 → 7]{.ex-h} <span class="pars">($\beta$ = 0.4, $\gamma$ = 0.2, $N$ = 1,000)</span>
 
 - Start: $S = 999$, $I = 1$
 - Slope: $\frac{dI}{dt} = 0.4 \times \frac{999 \times 1}{1000} - 0.2 \times 1 \approx 0.2$ per day
 - Move forward: $I(7) \approx 1 + 7 \times 0.2 = 2.4$
-:::
 
-::: ex
-[Step 2: day 7 → 14]{.ex-h}
+[Step 2: day 7 → 14]{.ex-h .ex-h2}
 
 - Start: $S \approx 996.2$, $I \approx 2.4$
 - Slope: $\frac{dI}{dt} = 0.4 \times \frac{996.2 \times 2.4}{1000} - 0.2 \times 2.4 \approx 0.476$ per day
 - Move forward: $I(14) \approx 2.4 + 7 \times 0.476 \approx 5.7$
+:::
 :::
 ::::
 
@@ -514,8 +537,7 @@ ggplot() +
 
 :::: columns
 ::: {.column width="48%"}
-- Smaller steps → more accurate, but slower
-- As the steps get smaller, Euler's method approaches the **continuous-time** solution (**black line**)
+- As the steps get smaller, Euler's method approaches the **continuous-time** solution (**black line**), but needs more steps, so it takes **longer** to compute
 - `ode()` (R package `deSolve`) computes it numerically with **adaptive time steps**: small where the curve changes quickly, larger where it is flat
 - Other methods check the slope at **several points within each step**, so they follow the curve more closely; choose with `method =`:
 
@@ -614,10 +636,13 @@ out |>
 
 $R_0 = 2$, mean infectious period 5 days, $N$ = 1,000
 
-## Incidence and prevalence
+## Incidence and prevalence {.inc-prev}
 
+:::: columns
+::: {.column width="60%"}
 ```{r}
-#| fig-height: 3.1
+#| fig-width: 6.4
+#| fig-height: 3.2
 tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
   pivot_longer(-time) |>
   ggplot(aes(time, value, colour = name)) +
@@ -625,6 +650,24 @@ tibble(time = out$time[-1], Incidence = -diff(out$S), Prevalence = out$I[-1]) |>
   scale_colour_manual(values = c(Incidence = "#F4A259", Prevalence = "#B34700")) +
   labs(x = "Day", y = "Persons", colour = NULL)
 ```
+:::
+
+::: {.column width="40%"}
+```{r}
+#| echo: true
+#| eval: false
+out$incidence <- c(NA, -diff(out$S))
+```
+
+```{r}
+out_inc <- out |> mutate(incidence = c(NA, -diff(S)))
+options(knitr.kable.NA = "\u2013")
+knitr::kable(head(round(out_inc, 1), 6), align = "r")
+```
+
+[New infections since the previous day: the drop in $S$]{.out-caption}
+:::
+::::
 
 - **Prevalence** $I(t)$: persons currently infectious
 - **Incidence** $\beta S I/N$: new infections per day, usually what surveillance reports (recall Day 2)
