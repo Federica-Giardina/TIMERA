@@ -8,7 +8,7 @@ source("_common.R")
 ```
 
 ::: {.callout-note icon="false"}
-## Teaching plan - Day 9 · [Slides: morning](slides/day09-project-am.html) · [afternoon](slides/day09-project-pm.html)
+## Teaching plan - Day 9 · [Slides: morning](slides/day09-project-am.html) · [afternoon](slides/day09-project-pm.html)/[mentoring](https://docs.google.com/presentation/d/1FVlYs-IXYnB87YviELXWu0HrL7CexTNd/edit?usp=drive_link&ouid=105046466056761938934&rtpof=true&sd=true)
 | Session | Content |
 |---|---|
 | Lecture 1 | The TIMERA project; formulation of the question; choice of the model structure (@sec-pd-project – @sec-pd-structure) |

@@ -5,15 +5,17 @@
 ```{r}
 #| include: false
 source("_common.R")
+library(deSolve)
+library(tidyverse)
 ```
 
 ::: {.callout-note icon="false"}
 ## Teaching plan - Day 7 · [Slides: morning](slides/day07-realism-am.html) · [afternoon](slides/day07-realism-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 | Vector-borne diseases: malaria and dengue (@sec-ar-vector) |
+| Lecture 1 | Vector-borne diseases: epidemiology and transmission dynamics of malaria and dengue, and the impact of control interventions (@sec-ar-vector-epi, @sec-ar-vector-control) |
 | Practical 1 | Interventions in a vector-borne disease model (@sec-ar-p1) |
-| Lecture 2 | Environmental transmission: cholera (@sec-ar-cholera) |
+| Lecture 2 | Environmental transmission: epidemiology and transmission dynamics of cholera, and the impact of control interventions (@sec-ar-cholera-epi, @sec-ar-cholera-control) |
 | Practical 2 | Cholera model: interventions, and a case study of the 2026 Bundibugyo virus outbreak (@sec-ar-p2, @sec-ar-case-bvd) |
 :::
 
@@ -23,11 +25,13 @@ By the end of this chapter, participants should be able to:
 
 1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
 2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
-3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
-4. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
+3. Distinguish an outbreak that depletes susceptibles and dies out from a disease that persists at a stable endemic equilibrium, and identify which structural features of a model (demography, waning immunity, multiple serotypes) are needed for the latter.
+4. Describe the main classes of control intervention for vector-borne and environmentally transmitted diseases, which parameter or compartment each acts on, and summarise the evidence for their real-world impact.
+5. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
+6. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
 :::
 
-Real infections differ from the SIR model in ways that are relevant to their control. This chapter treats two groups of diseases that spread beyond direct human-to-human contact: **vector-borne diseases**, transmitted by mosquitoes, and diseases transmitted through an **environmental reservoir**, such as contaminated water. Tuberculosis is covered in depth in the KNCV case study on Day 8 (@sec-kncv-tb); age structure, the next-generation matrix and seasonality were introduced on Day 6 (@sec-ar-age - @sec-ar-seasonality), which also apply to the diseases of this chapter. Ebola virus disease and other zoonotic viral haemorrhagic fevers, with their community, hospital and funeral settings of transmission, are treated as a bonus topic (@sec-ar-ebola) and in the case study of this chapter (@sec-ar-case-bvd).
+Real infections differ from the SIR model in ways that are relevant to their control. This chapter treats two groups of diseases that spread beyond direct human-to-human contact: **vector-borne diseases**, transmitted by mosquitoes, and diseases transmitted through an **environmental reservoir**, such as contaminated water. Tuberculosis is covered in depth in the KNCV case study on Day 8 (@sec-kncv-tb); age structure, heterogeneous mixing and the next-generation matrix were introduced on Day 6 (@sec-ar-age - @sec-ar-ngm), which also apply to the diseases of this chapter. Ebola virus disease and other zoonotic viral haemorrhagic fevers, with their community, hospital and funeral settings of transmission, are treated as a bonus topic (@sec-ar-ebola) and in the case study of this chapter (@sec-ar-case-bvd).
 
 ::: {.session-marker}
 Lecture 1 - Vector-borne diseases
@@ -35,41 +39,170 @@ Lecture 1 - Vector-borne diseases
 
 ## Vector-borne diseases (malaria, dengue) {#sec-ar-vector}
 
-Malaria is not transmitted directly between humans but through *Anopheles* mosquitoes. A model must therefore include both a **human** and a **vector** population, with transmission in both directions. A central insight of Ross and Macdonald is that the **daily survival** of the mosquito enters the expression for $R_0$ *exponentially*, because the mosquito must survive the extrinsic incubation period of 10–12 days before it can transmit. This explains the effectiveness of interventions that kill adult mosquitoes, such as insecticide-treated nets and indoor residual spraying (@fig-malaria-flow).
+Malaria and dengue are not transmitted directly between humans but through mosquitoes. A model must therefore include both a **human** and a **vector** population, with transmission in both directions. This section first sets out the model structures and what distinguishes an outbreak that burns out from a disease that settles into a stable endemic equilibrium (@sec-ar-vector-epi), then turns to the interventions used to control these diseases and the evidence for their impact (@sec-ar-vector-control).
+
+### Epidemiology and transmission dynamics {#sec-ar-vector-epi}
+
+A central insight of Ross and Macdonald is that the **daily survival** of the mosquito enters the expression for $R_0$ *exponentially*, because the mosquito must survive the extrinsic incubation period of 10–12 days before it can transmit. This explains the effectiveness of interventions that kill adult mosquitoes, such as insecticide-treated nets and indoor residual spraying (@fig-malaria-flow).
 
 ![Flow diagram of the Ross–Macdonald model for malaria. Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows indicate that infection of mosquitoes depends on the proportion of infected humans, and infection of humans on the proportion of infectious mosquitoes.](images/malaria.svg){#fig-malaria-flow .diagram width=85%}
 
-In the notation of @fig-malaria-flow, with $x$, $e$ and $z$ as *proportions* of the human and mosquito populations, the model is
+In the notation of @fig-malaria-flow, with $x$, $e$ and $z$ as *proportions* of the human and mosquito populations and $m$ mosquitoes per human, the model is
 
 $$
-\frac{dx}{dt} = abz(1-x) - rx, \qquad
-\frac{de}{dt} = acx(1-e-z) - (\sigma+\mu)e, \qquad
-\frac{dz}{dt} = \sigma e - \mu z,
+\begin{aligned}
+\frac{dx}{dt} &= mabz(1-x) - rx, \\
+\frac{de}{dt} &= acx(1-e-z) - (\sigma+\mu)e, \\
+\frac{dz}{dt} &= \sigma e - \mu z,
+\end{aligned}
 $$
 
-where $a$ is the number of bites a mosquito makes on humans per day, $b$ and $c$ are the probabilities of transmission per bite from an infectious mosquito to a human and from an infectious human to a mosquito respectively, $r$ is the human recovery rate, $\mu$ is the daily mosquito death rate, and $\sigma = 1/n$ is the rate of progression through the $n$-day extrinsic incubation period. Humans here follow an SIS pattern (infection does not confer lasting immunity in this simplest version), while mosquitoes never recover: once infectious, they remain so for the rest of their (short) life. With $m$ mosquitoes per human, the basic reproduction number is
+where $a$ is the number of bites a mosquito makes on humans per day, $b$ and $c$ are the probabilities of transmission per bite from an infectious mosquito to a human and from an infectious human to a mosquito respectively, $r$ is the human recovery rate, $\mu$ is the daily mosquito death rate, and $\sigma = 1/n$ is the rate of progression through the $n$-day extrinsic incubation period. Humans here follow an SIS pattern (infection does not confer lasting immunity in this simplest version), while mosquitoes never recover: once infectious, they remain so for the rest of their (short) life. The basic reproduction number - the number of human cases arising from one human case over one full human-mosquito-human transmission cycle - is
 
 $$
 R_0 = \frac{ma^2bc}{r\mu} \cdot \frac{\sigma}{\sigma+\mu}.
 $$
 
-The factor $\sigma/(\sigma+\mu)$ is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as $\mu$ increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate $a$ alone - is such an effective lever for malaria control.
+The factor $\sigma/(\sigma+\mu)$ is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as $\mu$ increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate $a$ alone - is such an effective lever for malaria control. @smith2012 give a modern synthesis of the Ross-Macdonald framework and its extensions, and note that $R_0$ estimated this way can be very large (tens to hundreds) in the most intensely exposed, holoendemic settings.
 
-**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, but usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days, and lasting immunity to that serotype) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life):
+**Outbreak or endemic equilibrium?** Unlike the SIR model, this model does not deplete a pool of susceptibles that never refills: humans return to $x=0$ on recovery (no lasting immunity) and mosquitoes are replaced by new, susceptible ones as they die. When $R_0>1$, the system therefore settles into a stable **endemic equilibrium** $(x^*, e^*, z^*)$ rather than a single self-limiting outbreak, with human prevalence $x^*$ determined by setting all three derivatives to zero. @fig-malaria-equilibrium illustrates this by simulating the model from a low initial prevalence to equilibrium.
+
+```{r}
+ross_macdonald <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    dx <- m * a * b * z * (1 - x) - r * x
+    de <- a * c * x * (1 - e - z) - (sigma + mu) * e
+    dz <- sigma * e - mu * z
+    list(c(dx, de, dz))
+  })
+}
+
+parms_malaria <- c(a = 0.3, b = 0.5, c = 0.5, r = 1 / 100, sigma = 1 / 10, mu = 1 / 10, m = 3)
+with(as.list(parms_malaria),
+     m * a^2 * b * c / (r * mu) * sigma / (sigma + mu))  # R0
+
+malaria_eq <- ode(c(x = 0.01, e = 0, z = 0), 0:1000, ross_macdonald, parms_malaria) |>
+  as.data.frame()
+tail(malaria_eq, 1)  # equilibrium prevalence x*, e*, z*
+```
+
+```{r}
+#| label: fig-malaria-equilibrium
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Convergence of the Ross-Macdonald model to its endemic equilibrium, starting from a low human prevalence ($R_0 \\approx 34$, a holoendemic illustrative scenario)."
+malaria_eq |>
+  pivot_longer(c(x, e, z), names_to = "compartment", values_to = "proportion") |>
+  mutate(compartment = recode(compartment,
+                               x = "Infected humans (x)",
+                               e = "Incubating mosquitoes (e)",
+                               z = "Infectious mosquitoes (z)")) |>
+  ggplot(aes(time, proportion, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Proportion", colour = NULL)
+```
+
+**Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, but usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days, and lasting immunity to that serotype) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life), as in @fig-dengue-flow.
+
+![Flow diagram of a dengue model with SEIR compartments for humans and SEI compartments for mosquitoes, after the structural review of @andraud2012. Dashed arrows indicate that infection of mosquitoes depends on the number of infectious humans, and infection of humans on the number of infectious mosquitoes.](images/dengue.svg){#fig-dengue-flow .diagram width=85%}
 
 $$
 \begin{aligned}
-\frac{dS_h}{dt} &= -\lambda_h S_h, &
-\frac{dE_h}{dt} &= \lambda_h S_h - \sigma_h E_h, &
-\frac{dI_h}{dt} &= \sigma_h E_h - \gamma_h I_h, &
-\frac{dR_h}{dt} &= \gamma_h I_h, \\[4pt]
-\frac{dS_m}{dt} &= \mu_m N_m - \lambda_m S_m - \mu_m S_m, &
-\frac{dE_m}{dt} &= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, &
+\frac{dS_h}{dt} &= -\lambda_h S_h, \\
+\frac{dE_h}{dt} &= \lambda_h S_h - \sigma_h E_h, \\
+\frac{dI_h}{dt} &= \sigma_h E_h - \gamma_h I_h, \\
+\frac{dR_h}{dt} &= \gamma_h I_h, \\[6pt]
+\frac{dS_m}{dt} &= \mu_m N_m - \lambda_m S_m - \mu_m S_m, \\
+\frac{dE_m}{dt} &= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, \\
 \frac{dI_m}{dt} &= \sigma_m E_m - \mu_m I_m,
 \end{aligned}
 $$
 
-with $\lambda_h = ab\,I_m/N_m$ (humans infected by biting mosquitoes) and $\lambda_m = ac\,I_h/N_h$ (mosquitoes infected by biting humans) - the same cross-species structure as malaria, now written in counts rather than proportions, and with an extra human compartment ($E_h$, $R_h$) because dengue has both a human latent period and lasting immunity. Two features distinguish dengue modelling from malaria in practice, beyond these equations: four antigenically distinct serotypes co-circulate, and infection with one provides only brief cross-protection against the others, while a subsequent infection with a different serotype carries a higher risk of severe disease (*antibody-dependent enhancement*) - which complicates both transmission dynamics and vaccine design. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
+with $\lambda_h = ab\,I_m/N_h$ (humans infected by biting mosquitoes) and $\lambda_m = ac\,I_h/N_h$ (mosquitoes infected by biting humans) - the same cross-species structure as malaria, now written in counts rather than proportions, and with an extra human compartment ($E_h$, $R_h$) because dengue has both a human latent period and lasting immunity. Following the same next-generation-matrix reasoning as @sec-ar-ngm and as for malaria above, the basic reproduction number is
+
+$$
+R_0 = \frac{a^2bc}{\gamma_h \mu_m} \cdot \frac{N_m}{N_h} \cdot \frac{\sigma_m}{\sigma_m+\mu_m},
+$$
+
+exactly parallel to the malaria formula, with $N_m/N_h$ playing the role of $m$ and the human recovery rate $\gamma_h$ playing the role of $r$.
+
+```{r}
+parms_dengue_main <- c(a = 0.3, b = 0.4, c = 0.4, sigma_h = 1 / 5, gamma_h = 1 / 5,
+                       sigma_m = 1 / 10, mu_m = 1 / 14, Nh = 10000, Nm = 50000)
+with(as.list(parms_dengue_main),
+     a^2 * b * c / (gamma_h * mu_m) * (Nm / Nh) * sigma_m / (sigma_m + mu_m))  # R0
+```
+
+Unlike malaria's SIS human compartment, dengue's $R_h$ is permanent *for that serotype*: a single-serotype outbreak like the one above depletes susceptible humans and dies out, exactly as in the SIR model, rather than reaching a stable equilibrium. Dengue nonetheless behaves as an endemic disease in much of the tropics, because **four antigenically distinct serotypes co-circulate**, immunity to one provides only brief cross-protection against the others, and births continually replenish the susceptible pool for each serotype; a subsequent infection with a different serotype also carries a higher risk of severe disease (*antibody-dependent enhancement*), which complicates vaccine design. @andraud2012 review the range of structural approaches - single- versus multi-serotype, with or without cross-protection and demography - used to capture this in practice. Chikungunya and Zika virus disease, transmitted by the same *Aedes* mosquitoes, are modelled with a similar SEIR–SEI structure.
+
+### Control interventions: what they are and their impact {#sec-ar-vector-control}
+
+For **malaria**, interventions act on specific parameters of @fig-malaria-flow: **insecticide-treated nets (ITNs)** and **indoor residual spraying (IRS)** kill adult mosquitoes, increasing $\mu$ (and, for ITNs, also reducing the effective biting rate $a$); **larval source management** reduces the mosquito population and hence $m$; **chemoprevention** (e.g. seasonal malaria chemoprevention, intermittent preventive treatment in pregnancy) and prompt treatment shorten the human infectious period, increasing $r$; and **vaccines** (RTS,S/AS01, R21/Matrix-M) reduce the probability $b$ that an infectious bite establishes infection. Because $\mu$ enters $R_0$ through two multiplicative factors - directly, and through the probability $\sigma/(\sigma+\mu)$ of surviving the extrinsic incubation period - interventions that kill mosquitoes have disproportionate leverage on transmission, a point already made by Ross in 1911 when he showed that malaria could be interrupted without eliminating every mosquito, provided the vector population was reduced below a threshold density [@ross1911]. @fig-malaria-control illustrates this leverage by comparing the endemic equilibrium at baseline with two levels of vector control.
+
+```{r}
+vector_control <- map_dfr(c("No intervention" = 1 / 10,
+                            "Moderate ITN/IRS coverage" = 1 / 5,
+                            "High ITN/IRS coverage" = 1 / 3),
+                          function(mu_scenario) {
+  p <- parms_malaria; p["mu"] <- mu_scenario
+  ode(c(x = 0.01, e = 0, z = 0), 0:1000, ross_macdonald, p) |>
+    as.data.frame() |>
+    mutate(R0 = with(as.list(p), m * a^2 * b * c / (r * mu) * sigma / (sigma + mu)))
+}, .id = "scenario")
+vector_control |> group_by(scenario) |>
+  summarise(R0 = round(first(R0), 1), equilibrium_prevalence = round(last(x), 3))
+```
+
+```{r}
+#| label: fig-malaria-control
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Impact of vector control on malaria: human prevalence over time at baseline and under two levels of ITN/IRS coverage, modelled as an increase in the mosquito death rate μ."
+ggplot(vector_control, aes(time, x, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Human prevalence (x)", colour = NULL) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+Across sub-Saharan Africa, @griffin2010 used a detailed transmission model to show that no single intervention reduces transmission enough on its own in high-transmission settings, and that combinations of ITNs, IRS and mass treatment are needed - consistent with @fig-malaria-control, where even high coverage leaves $R_0$ above 1 in this illustrative holoendemic scenario.
+
+For **dengue**, the same categories of intervention apply, but with a key difference: because *Aedes* mosquitoes bite mainly during the day, bed nets are far less effective than for malaria, shifting the emphasis towards **larval source reduction** (removing or treating standing water), **adulticiding**, **personal protection** (repellents, protective clothing) and, increasingly, **biological control**: releasing *Aedes* mosquitoes carrying *Wolbachia* bacteria, which suppresses the virus inside the mosquito and effectively increases $\mu_m$ and reduces transmission probability at once. In a cluster-randomised trial in Yogyakarta, Indonesia, @utarini2021 found that *Wolbachia* deployment reduced symptomatic dengue incidence by 77%, one of the largest effects demonstrated for any dengue intervention to date. @fig-dengue-control illustrates the same leverage as @fig-malaria-control, using the dengue model above.
+
+```{r}
+dengue_control <- map_dfr(c("No intervention" = 1 / 14, "Wolbachia / vector control" = 1 / 5),
+                          function(mu_m_scenario) {
+  p <- parms_dengue_main; p["mu_m"] <- mu_m_scenario
+  init <- c(Sh = p[["Nh"]] - 1, Eh = 0, Ih = 1, Rh = 0,
+            Sm = p[["Nm"]] - 10, Em = 0, Im = 10)
+  seir_sei_dengue_main <- function(time, state, parms) {
+    with(as.list(c(state, parms)), {
+      lambda_h <- a * b * Im / Nh
+      lambda_m <- a * c * Ih / Nh
+      list(c(dSh = -lambda_h * Sh,
+             dEh =  lambda_h * Sh - sigma_h * Eh,
+             dIh =  sigma_h * Eh - gamma_h * Ih,
+             dRh =  gamma_h * Ih,
+             dSm =  mu_m * Nm - lambda_m * Sm - mu_m * Sm,
+             dEm =  lambda_m * Sm - sigma_m * Em - mu_m * Em,
+             dIm =  sigma_m * Em - mu_m * Im))
+    })
+  }
+  ode(init, 0:200, seir_sei_dengue_main, p) |> as.data.frame()
+}, .id = "scenario")
+dengue_control |> group_by(scenario) |> summarise(attack_rate = round(1 - last(Sh) / first(Sh), 3))
+```
+
+```{r}
+#| label: fig-dengue-control
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Impact of vector control (e.g. Wolbachia deployment) on a single-serotype dengue outbreak, modelled as an increase in the mosquito death rate μm from 1/14 to 1/5 per day."
+ggplot(dengue_control, aes(time, Ih, colour = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Day", y = "Infectious humans", colour = NULL)
+```
+
+In this illustrative scenario, raising $\mu_m$ from 1/14 to 1/5 per day pushes dengue's $R_0$ below 1, essentially preventing the outbreak - unlike the malaria scenario above, where even strong vector control alone left $R_0$ above 1. The difference is a matter of transmission intensity, not biology: dengue's $R_0$ here starts closer to the threshold, so the same relative reduction in mosquito survival is enough to cross it, while malaria's holoendemic $R_0$ is high enough that @griffin2010's point - that combinations of interventions are needed - still applies.
 
 ::: {.session-marker}
 Practical 1
@@ -94,8 +227,6 @@ Those who finish early can start reading ahead into the case study at the end of
 Flow diagram (question 1): as in @fig-malaria-flow, with two linked sub-diagrams. Humans move S → E → I → R (latent period 5 days, infectious period 5 days); mosquitoes move S → E → I, with no removal from I other than death (extrinsic incubation period 10 days, infectious for life). A dashed arrow runs from the human I compartment to the mosquito S → E transition (susceptible mosquitoes are infected by biting infectious humans), and a second dashed arrow runs from the mosquito I compartment to the human S → E transition (susceptible humans are infected by bites from infectious mosquitoes).
 
 ```{r}
-library(deSolve)
-library(tidyverse)
 seir_sei_dengue <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
     Nh <- Sh + Eh + Ih + Rh
@@ -130,7 +261,11 @@ Lecture 2 - Environmental transmission
 
 ## Environmental transmission: cholera {#sec-ar-cholera}
 
-Cholera is transmitted both directly (within households and through food) and through **contaminated water**. Infected individuals shed *Vibrio cholerae* into the environment, where the bacteria can survive for several weeks. A widely used structure is the **SIWR** model, which includes an environmental compartment $W$ [@codeco2001] (@fig-siwr).
+Cholera is transmitted both directly (within households and through food) and through **contaminated water**. Infected individuals shed *Vibrio cholerae* into the environment, where the bacteria can survive for several weeks. This section sets out the model structure and the conditions under which cholera settles into a stable endemic equilibrium rather than a single outbreak (@sec-ar-cholera-epi), then the interventions used against it and their impact (@sec-ar-cholera-control).
+
+### Epidemiology and transmission dynamics {#sec-ar-cholera-epi}
+
+A widely used structure is the **SIWR** model, which includes an environmental compartment $W$ [@codeco2001] (@fig-siwr); @fung2014 reviews this and related structures for public health practitioners.
 
 ![Flow diagram of the SIWR model for cholera. Susceptible individuals are infected through contact with infectious individuals (rate $\beta_I I/N$) or through contaminated water (rate $\beta_W W$). Infectious individuals shed vibrios into the water, from which they are removed at rate $\xi$ (dashed arrows denote shedding and environmental exposure).](images/siwr.svg){#fig-siwr .diagram width=80%}
 
@@ -145,12 +280,50 @@ $$
 \end{aligned}
 $$
 
-In this formulation $R_0 = (\beta_I + \beta_W)/\gamma$: direct and waterborne transmission contribute additively. The model therefore allows the comparison of interventions acting on different routes: **water, sanitation and hygiene (WASH)** interventions reduce $\beta_W$, **oral cholera vaccination** reduces the number of susceptible individuals, and **case management** reduces mortality and shedding.
+In this formulation $R_0 = (\beta_I + \beta_W)/\gamma$: direct and waterborne transmission contribute additively.
+
+**Outbreak or endemic equilibrium?** As written, this model is of SIR type: $R$ is permanent, susceptibles are depleted, and the outbreak dies out once they run low, exactly as in @fig-cholera below. Cholera is nonetheless endemic in parts of the world, such as the Ganges delta and the Lake Chad basin - a pattern @codeco2001 attributes to the environmental reservoir itself, which lets the pathogen persist and re-seed transmission even where human immunity is short-lived. Adding **waning immunity** (rate $\omega$) and **demographic turnover** (births and deaths at rate $\mu$, replacing recovered individuals with susceptible ones) extends the SIWR model to a stable endemic equilibrium, without changing the invasion threshold $R_0 = (\beta_I+\beta_W)/\gamma$ above:
+
+$$
+\frac{dS}{dt} = \mu N - \left(\beta_I \frac{I}{N} + \beta_W W\right) S + \omega R - \mu S, \qquad
+\frac{dR}{dt} = \gamma I - \omega R - \mu R,
+$$
+
+with $dI/dt$ and $dW/dt$ as before. @fig-cholera-endemic simulates this extended model over 20 years with a 2-year average duration of immunity, illustrating how the same outbreak that burns out in @fig-cholera instead settles into a low, sustained endemic prevalence once recovered individuals become susceptible again.
 
 ```{r}
-library(deSolve)
-library(tidyverse)
+siwr_endemic <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    lambda <- beta_I * I / N + beta_W * W
+    dS <- mu * N - lambda * S + omega * R - mu * S
+    dI <- lambda * S - gamma * I - mu * I
+    dW <- xi * (I / N - W)
+    dR <- gamma * I - omega * R - mu * R
+    list(c(dS, dI, dW, dR))
+  })
+}
+parms_endemic <- c(beta_I = 0.1, beta_W = 0.3, gamma = 1 / 5, xi = 1 / 30,
+                   omega = 1 / (2 * 365), mu = 1 / (30 * 365))
+cholera_endemic <- ode(c(S = 1e5 - 10, I = 10, W = 0, R = 0),
+                       0:(20 * 365), siwr_endemic, parms_endemic) |> as.data.frame()
+```
 
+```{r}
+#| label: fig-cholera-endemic
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Endemic cholera: the SIWR model extended with waning immunity and demographic turnover settles into a stable, low endemic prevalence after initial, damped epidemic waves, rather than dying out."
+ggplot(cholera_endemic, aes(time / 365, I)) +
+  geom_line(linewidth = 1, colour = timera_palette[1]) +
+  labs(x = "Year", y = "Infectious persons")
+```
+
+### Control interventions: what they are and their impact {#sec-ar-cholera-control}
+
+The SIWR structure of @fig-siwr allows the comparison of interventions acting on different routes: **water, sanitation and hygiene (WASH)** interventions reduce $\beta_W$, **oral cholera vaccination (OCV)** reduces the number of susceptible individuals, and **case management** (oral and intravenous rehydration, antibiotics) reduces mortality and shedding rather than transmission itself. In a major outbreak in Guinea, @luquero2014 evaluated a reactive OCV campaign and found it both feasible to deploy within weeks of outbreak declaration and associated with a substantial reduction in the attack rate among those vaccinated - real-world evidence for the reactive-vaccination scenario simulated below and in Exercise 7.2.
+
+```{r}
 siwr_model <- function(time, state, parms) {
   with(as.list(c(state, parms)), {
     N <- S + I + R
@@ -366,9 +539,9 @@ Question 1: community transmission contributes most to $R_0$ in the absence of i
 
 ## Case study: the 2026 Bundibugyo virus disease outbreak {#sec-ar-case-bvd}
 
-The Ebola disease (Bundibugyo virus, BDBV) outbreak that began in Ituri province, Democratic Republic of the Congo, in May 2026 - the source of the `ebola_bdbv_2026_drc_daily.csv` and `ebola_bdbv_2026_drc_weekly.csv` datasets used in @sec-outbreaks and in Exercise 6.7 - was analysed by @ebengo2026, who paired case and testing records with mobile-phone-derived human mobility data. The paper illustrates, with a real and recent outbreak, two techniques covered in this course: growth-rate estimation and an extension of the compartmental models of Day 6 to spatial structure.
+The Ebola disease (Bundibugyo virus, BDBV) outbreak that began in Ituri province, Democratic Republic of the Congo, in May 2026 - the source of the `ebola_bdbv_2026_drc_daily.csv` and `ebola_bdbv_2026_drc_weekly.csv` datasets used in @sec-outbreaks and in Exercise 6.8 - was analysed by @ebengo2026, who paired case and testing records with mobile-phone-derived human mobility data. The paper illustrates, with a real and recent outbreak, two techniques covered in this course: growth-rate estimation and an extension of the compartmental models of Day 6 to spatial structure.
 
-**Growth rate and doubling time.** Using case counts by date of symptom onset, and correcting for the right-truncation caused by reporting delay (@sec-nowcasting), @ebengo2026 estimated an early growth rate of 0.071 per day, a doubling time of 9.8 days (95% CI 7.9–12.6); sensitivity analyses under different assumptions gave doubling times of 8 to 15 days. Exercise 6.7 applies the same quasi-Poisson method (@sec-growth-rate) to the weekly counts by date of *report* instead of onset:
+**Growth rate and doubling time.** Using case counts by date of symptom onset, and correcting for the right-truncation caused by reporting delay (@sec-nowcasting), @ebengo2026 estimated an early growth rate of 0.071 per day, a doubling time of 9.8 days (95% CI 7.9–12.6); sensitivity analyses under different assumptions gave doubling times of 8 to 15 days. Exercise 6.8 applies the same quasi-Poisson method (@sec-growth-rate) to the weekly counts by date of *report* instead of onset:
 
 ```{r}
 drc <- read_csv("data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
@@ -392,17 +565,25 @@ This gives a doubling time of about 19 days, more than twice the published estim
 
 ## Summary
 
-| Disease group | Key structural feature | Relevance |
-|---|---|---|
-| Malaria, dengue (vector-borne) | human and vector populations | vector control acts on the most sensitive parameters |
-| Cholera (environmental transmission) | environmental reservoir; pathogen shedding and decay | WASH and vaccination act on different transmission routes |
-| Ebola, viral haemorrhagic fevers (bonus) | zoonotic spillover from an animal reservoir; transmission in community, health facilities and funerals | setting-specific interventions |
+| Disease group | Key structural feature | Outbreak or endemic? | Relevance |
+|---|---|---|---|
+| Malaria (vector-borne) | human and vector populations; SIS humans | stable endemic equilibrium when $R_0>1$ | mosquito survival ($\mu$) is the most sensitive control target |
+| Dengue (vector-borne) | human and vector populations; SEIR humans, single serotype | outbreak dies out; endemicity needs multiple serotypes and demography | vector control (incl. Wolbachia) and, with caveats, vaccination |
+| Cholera (environmental transmission) | environmental reservoir; pathogen shedding and decay | outbreak, unless waning immunity and demography are added | WASH and vaccination act on different transmission routes |
+| Ebola, viral haemorrhagic fevers (bonus) | zoonotic spillover from an animal reservoir; transmission in community, health facilities and funerals | outbreak | setting-specific interventions |
 
-The age structure, next-generation matrix and seasonality of Day 6 (@sec-ar-age – @sec-ar-seasonality) extend naturally to the spatial structure of the case study above; tuberculosis, covered separately on Day 8 (@sec-kncv-tb), adds fast and slow latency and a much longer time horizon.
+The age structure, heterogeneous mixing and next-generation matrix of Day 6 (@sec-ar-age – @sec-ar-ngm) extend naturally to the spatial structure of the case study above; tuberculosis, covered separately on Day 8 (@sec-kncv-tb), adds fast and slow latency and a much longer time horizon.
 
 ## Further reading
 
 - @ebengo2026 on the 2026 Bundibugyo virus outbreak (case study above).
+- @smith2012 on the Ross-Macdonald framework for malaria and its modern extensions.
+- @ross1911 - the original argument that malaria can be interrupted by reducing mosquito density below a threshold, without eliminating every mosquito.
+- @griffin2010 on modelling combinations of malaria interventions across African transmission settings.
+- @andraud2012 on the range of model structures used for dengue transmission.
+- @utarini2021 on the real-world impact of Wolbachia deployment on dengue incidence (Yogyakarta, Indonesia).
 - @codeco2001 on cholera and the aquatic reservoir.
+- @fung2014 on cholera transmission models for public health practitioners.
+- @luquero2014 on a reactive oral cholera vaccination campaign during an outbreak in Guinea.
 - @legrand2007 on the settings of Ebola transmission (bonus topic).
 - PATH/MACEPA *Foundational Malaria Knowledge* (<https://path-global-health.github.io/df-foundational-malaria/>) - biology, transmission and control of malaria, as background for vector-borne disease models.

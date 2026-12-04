@@ -1,40 +1,204 @@
-# Linking models to data {#sec-fitting}
+# Extending simple models: data and heterogeneous mixing {#sec-fitting}
 
-*Module 1, Day 6 - Linking models to data; age-structured and seasonal models*
+*Module 1, Day 6 - Linking models to data; age structure and heterogeneous mixing*
 
 ```{r}
 #| include: false
 source("_common.R")
+library(deSolve)
+library(tidyverse)
+library(outbreaks)
 ```
 
 ::: {.callout-note icon="false"}
 ## Teaching plan - Day 6 · [Slides: morning](slides/day06-fitting-am.html) · [afternoon](slides/day06-fitting-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 | Correspondence between models and data, observation models, least squares, maximum likelihood estimation, identifiability, growth rates and reproduction numbers, pitfalls of surveillance data (@sec-fit-correspondence – @sec-fit-pitfalls) |
+| Lecture 1 | What is observed and what is inferred, maximum likelihood, data augmentation and MCMC for unobserved infection times, identifiability, fitting Poisson and negative binomial models to count data, growth rates and reproduction numbers (@sec-fit-observe – @sec-growth-rate) |
 | Practical 1 | Fitting the SIR model and incidence data (@sec-fit-p1) |
-| Lecture 2 | Age structure, contact matrices, the next-generation matrix and seasonality (@sec-ar-age – @sec-ar-seasonality) |
-| Practical 2 | Age-structured and seasonal models (@sec-fit-p2) |
+| Lecture 2 | Age structure, contact matrices and the next-generation matrix (@sec-ar-age – @sec-ar-ngm) |
+| Practical 2 | Age-structured models (@sec-fit-p2) |
 :::
 
 ::: {.callout-tip icon="false"}
 ## Learning objectives
 By the end of this chapter, participants should be able to:
 
-1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
-2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
-3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
-4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
-5. Recognise the principal sources of bias in fitting models to surveillance data.
-6. Explain how a social contact matrix determines the force of infection in an age-structured model, implement such a model for an African country, and calculate $R_0$ with the next-generation matrix.
-7. Incorporate seasonal variation in transmission.
+1. Distinguish what is directly observed in surveillance or outbreak data from what must be inferred, and explain why some analyses require treating unobserved quantities, such as infection times, as part of the estimation itself.
+2. Explain, in outline, why Bayesian inference and MCMC data augmentation are used when the natural likelihood of a model is written in terms of unobserved infection times.
+3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction, and demonstrate them with a profile likelihood.
+4. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
+5. Fit a compartmental model to data by least squares, by maximum likelihood with a Poisson likelihood, and by maximum likelihood with a negative binomial likelihood, using `optim()`.
+6. Recognise the principal sources of bias in fitting models to surveillance data.
+7. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
+8. Explain how a social contact matrix determines the force of infection in an age-structured model, implement such a model for an African country, and calculate $R_0$ with the next-generation matrix.
+9. Distinguish the effect of the contact matrix from the effect of the transmission probability on who is infected first, using the eigenvector of the next-generation matrix.
 :::
 
 ::: {.session-marker}
-Lecture 1 - Data, likelihood and identifiability
+Lecture 1 - Observation, inference and identifiability
 :::
 
-## Correspondence between model output and data {#sec-fit-correspondence}
+## What you observe, and what you can infer {#sec-fit-observe}
+
+Fitting a model to data is an exercise in inference: the transmission process - who became infected, and when - is only partly observed, and the task is to infer what was not observed, together with the parameters that govern it, from what was. @britton2019 frame this directly for epidemics: the data available during an outbreak (case counts, often by date of *report* rather than infection) are a biased and incomplete window onto an unobserved process, and every method in this chapter relates the two while being explicit about what is assumed in between [@britton2010; @brittonpardoux2019].
+
+```{r}
+#| label: fig-observed-latent
+#| echo: false
+#| fig-height: 2.4
+#| fig-cap: "What is typically observed, and what is not, for a single case. The time of infection, and often the time of symptom onset, are not directly observed; surveillance data usually record only the date of report, after a reporting delay. Likelihood-based inference must relate the model, written in terms of the unobserved process, to data that record only the observed end-point."
+points <- tibble(
+  label = c("Infection", "Symptom\nonset", "Report"),
+  x = c(0, 5, 9),
+  status = c("Unobserved", "Sometimes observed\n(line lists, cohorts)", "Usually observed\n(surveillance data)")
+)
+segs <- tibble(
+  xmin = c(0, 5), xmax = c(5, 9),
+  label = c("Incubation period", "Reporting delay"),
+  fill = c("#eeeeee", "#fde9c8")
+)
+ggplot() +
+  geom_rect(data = segs, aes(xmin = xmin, xmax = xmax, ymin = 0.7, ymax = 1.3, fill = fill), colour = "white") +
+  geom_text(data = segs, aes(x = (xmin + xmax) / 2, y = 1, label = label), size = 3.4) +
+  geom_point(data = points, aes(x, 1), size = 4, shape = 21,
+             fill = c("#D55E00", "#E69F00", "#0072B2"), colour = "white", stroke = 1.2) +
+  geom_text(data = points, aes(x, 1.55, label = label), size = 3.4, fontface = "bold") +
+  geom_text(data = points, aes(x, 0.35, label = status), size = 3, colour = "grey30", lineheight = 0.9) +
+  scale_fill_identity() +
+  coord_cartesian(xlim = c(-1, 10), ylim = c(0, 1.9), clip = "off") +
+  theme_void()
+```
+
+### What is a likelihood?
+
+A **likelihood** is the probability (or probability density) of the observed data, viewed as a function of the unknown parameters $\theta$ of the model:
+
+$$
+L(\theta) = P(\text{data} \mid \theta).
+$$
+
+The **maximum likelihood estimate (MLE)** is the value $\hat\theta$ that maximises $L(\theta)$: the parameter value under which the data actually observed were most probable. This principle applies whatever the model - a simple compartmental model fitted to weekly case counts (@sec-fit-correspondence), or a detailed individual-based model fitted to a full outbreak line list. What differs between applications is how tractable the likelihood is to write down and to maximise.
+
+### Unobserved infection times and data augmentation {#sec-fit-augmentation}
+
+For the compartmental models of this book, fitted to aggregate counts, the likelihood above is directly computable (@sec-fit-correspondence): a single numerical solution of the model gives the expected count at each observation time, and the likelihood is a product of Poisson or negative binomial terms. This is not always so. Many analyses - of household outbreaks, contact-traced clusters, or genomic data - work with models written in terms of **individual infection times** and **who infected whom**, because these determine transmission directly. Almost none of this is observed: at best, dates of symptom onset are recorded, related to infection times by an unknown incubation period, and who infected whom is essentially never known with certainty.
+
+Writing the likelihood of the data that *are* observed then requires integrating the full model likelihood over every unobserved infection time and every transmission tree consistent with the data - an integral with no closed form once more than a handful of cases are involved [@britton2010]. **Data augmentation** avoids this integral by not attempting it directly. The unobserved infection times (and, where relevant, the transmission tree) are treated as additional unknowns, no different in kind from the model's parameters, and are estimated jointly with them using Markov chain Monte Carlo: at each iteration, the current parameter values are updated given the currently imputed infection times, and the imputed infection times are in turn updated given the current parameter values and the observed onset or report dates. Over many iterations this produces a sample not only from the distribution of the parameters, but also from the distribution of the unobserved infection times themselves, correctly propagating their uncertainty into every estimate [@oneillroberts1999; @brittonpardoux2019]. @cauchemez2004 apply exactly this approach to household influenza data, imputing each unobserved infection time to estimate within-household transmission from onset dates alone.
+
+### Bayesian inference and Markov chain Monte Carlo {#sec-fit-bayes-mcmc}
+
+Data augmentation is naturally a **Bayesian** method: alongside a likelihood, it requires a **prior distribution** $p(\theta)$ expressing what is known about the parameters before seeing the data, and it targets the **posterior distribution**
+
+$$
+p(\theta \mid \text{data}) \propto L(\theta) \, p(\theta),
+$$
+
+rather than a single maximum. The posterior is rarely available in closed form, so it is instead characterised by drawing a large number of samples from it. **Markov chain Monte Carlo (MCMC)** constructs a Markov chain whose states are parameter values (and, with data augmentation, imputed infection times) and whose long-run distribution of visited states *is* the posterior. The most widely used construction, the **Metropolis-Hastings** algorithm, proposes a small random change to the current state and accepts or rejects it with a probability chosen so that, after many iterations, the chain visits each region of parameter space in proportion to its posterior probability [@gelman2013].
+
+```{r}
+#| label: fig-mcmc-toy
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Illustrative Metropolis-Hastings chain for a single parameter (the probability $p$ of a Bernoulli event, with 7 successes observed in 10 trials and a uniform prior). (A) Trace plot of the chain. (B) Histogram of the retained samples (grey: discarded burn-in), with the known analytic posterior - a Beta(8, 4) density - overlaid."
+set.seed(1)
+loglik_p <- function(p, successes = 7, trials = 10) {
+  if (p <= 0 || p >= 1) return(-Inf)
+  dbinom(successes, trials, p, log = TRUE)
+}
+n_iter <- 4000
+p_chain <- numeric(n_iter)
+p_chain[1] <- 0.5
+for (i in 2:n_iter) {
+  proposal <- p_chain[i - 1] + rnorm(1, 0, 0.08)
+  log_ratio <- loglik_p(proposal) - loglik_p(p_chain[i - 1])
+  p_chain[i] <- if (log(runif(1)) < log_ratio) proposal else p_chain[i - 1]
+}
+burn_in <- 500
+chain_df <- tibble(iteration = seq_len(n_iter), p = p_chain,
+                    phase = ifelse(iteration <= burn_in, "Burn-in", "Retained"))
+pA <- ggplot(chain_df, aes(iteration, p, colour = phase)) +
+  geom_line(linewidth = 0.3) +
+  scale_colour_manual(values = c("Burn-in" = "grey70", "Retained" = "#0072B2")) +
+  labs(x = "Iteration", y = "p", colour = NULL, title = "A. Trace plot")
+pB <- ggplot(filter(chain_df, phase == "Retained"), aes(p)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "#0072B2", alpha = 0.5, colour = "white") +
+  stat_function(fun = dbeta, args = list(shape1 = 8, shape2 = 4), colour = "#D55E00", linewidth = 1) +
+  labs(x = "p", y = "Density", title = "B. Posterior")
+patchwork::wrap_plots(pA, pB, guides = "collect") &
+  theme(legend.position = "bottom", plot.title = element_text(size = 11))
+```
+
+Once the chain has run long enough to forget its starting value (after an initial **burn-in**, discarded), the retained samples summarise the posterior directly: their mean or median is a point estimate, and their 2.5th and 97.5th percentiles give a 95% **credible interval** - the Bayesian analogue of a confidence interval, interpreted as a direct statement of probability about the parameter, given the data and the prior.
+
+## Identifiability {#sec-fit-identifiability}
+
+The machinery above answers *how* to estimate parameters from data, not whether the data actually contain enough information to tell two parameter values apart. A parameter is **identifiable** if different values of it produce different predictions of the data; the data then allow a choice between them, in principle, however they are analysed. If two parameters have the same effect on the predictions, no amount of data can separate their individual values from their combined effect. Two situations are common in epidemic data:
+
+- **Transmission rate and duration of infectiousness.** Early data determine the growth rate $r = \gamma(R_0 - 1)$, which can be reproduced by many combinations of $\beta$ and $\gamma$. The duration of infectiousness is often better taken from clinical studies.
+- **Transmission rate and reporting fraction.** During the early, exponential phase of an epidemic, the reported incidence is approximately $\rho \, I_0 e^{r t}$. The data determine the growth rate $r$ and the product $\rho I_0$, but not $\rho$ itself. Information about $\rho$ comes from the *peak* and the *decline* of the epidemic, which depend on susceptible depletion, or from external data such as serological surveys.
+
+The second case can be demonstrated directly. The code below defines `sir_model()`, the SIR model used throughout the rest of this lecture, and simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported. The function `nll_incidence()` returns the negative log-likelihood of the reported cases on a set of `days`, for given values of $R_0$, the infectious period `D` and the reporting fraction `rho` (the expected number of reported cases is `rho` multiplied by the model incidence):
+
+```{r}
+sir_model <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    N <- S + I + R
+    list(c(-beta * S * I / N, beta * S * I / N - gamma * I, gamma * I))
+  })
+}
+
+set.seed(10)
+N_sim <- 50000
+true <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:150, sir_model, c(beta = 0.4, gamma = 0.2))
+incidence <- -diff(true[, "S"])
+reported <- tibble(day = 1:150, cases = rpois(150, 0.3 * incidence))
+
+nll_incidence <- function(R0, D, rho, days = 1:150) {
+  out <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:max(days), sir_model,
+             c(beta = R0 / D, gamma = 1 / D))
+  expected <- pmax(rho * -diff(out[, "S"]), 1e-9)       # expected reported cases per day
+  -sum(dpois(reported$cases[days], expected[days], log = TRUE))
+}
+```
+
+```{r}
+#| label: fig-underreport
+#| echo: false
+#| fig-height: 2.8
+#| fig-cap: "Simulated epidemic with 30% reporting: true daily incidence (grey line) and reported cases (points, Poisson variation around 30% of the true incidence)."
+tibble(day = 1:150, true_incidence = incidence) |>
+  ggplot(aes(day, true_incidence)) +
+  geom_line(colour = "grey50") +
+  geom_point(data = reported, aes(day, cases), colour = "#0072B2", size = 1) +
+  labs(x = "Day", y = "Cases per day")
+```
+
+Comparing the negative log-likelihood, at the best-fitting $R_0$, for several *fixed* values of $\rho$ shows how identifiability depends on how much of the epidemic has been observed (@fig-identifiability):
+
+```{r}
+#| label: fig-identifiability
+#| echo: false
+#| fig-height: 3
+#| fig-cap: "Negative log-likelihood (profiled over $R_0$) for three fixed values of the reporting fraction $\\rho$, using only the first 25 days of data (the early, exponential phase) or all 150 days (the full epidemic, including the peak and decline). With 25 days, the three values of $\\rho$ fit almost equally well - a flat profile: $\\rho$ is not identifiable. With 150 days, they are clearly distinguished, because the size and timing of the peak depend on susceptible depletion, which is informative about $\\rho$."
+nll_at <- function(rho, days) {
+  optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = days),
+           interval = c(1.01, 4))$objective
+}
+profile <- expand_grid(rho = c(0.2, 0.3, 0.5), period = c("First 25 days", "All 150 days")) |>
+  mutate(nll = map2_dbl(rho, period, function(rho, period) {
+    nll_at(rho, days = if (period == "First 25 days") 1:25 else 1:150)
+  }),
+  period = factor(period, levels = c("First 25 days", "All 150 days")))
+ggplot(profile, aes(factor(rho), nll)) +
+  geom_col(fill = "#0072B2") +
+  facet_wrap(~period, scales = "free_y") +
+  labs(x = expression(rho~"(fixed)"), y = "Negative log-likelihood\n(profiled over R0)")
+```
+
+Identifiability problems are revealed in exactly this way: by flat profile likelihoods, by strong correlations between parameter estimates, and by estimates that depend on the starting values passed to `optim()`.
+
+## Data and model: fitting count data {#sec-fit-correspondence}
 
 Before fitting, the model quantity that corresponds to the observed data must be identified:
 
@@ -46,34 +210,13 @@ Before fitting, the model quantity that corresponds to the observed data must be
 | Seroprevalence | $R(t)/N$ |
 | Deaths | the flow into a compartment D |
 
-## Observation models
+A transmission model describes the *expected* course of the epidemic; the observed data deviate from it because of the **observation process**. An observation model specifies under-ascertainment (only a proportion $\rho$ of infections is reported, @sec-fit-identifiability), random variation around the expected count (Poisson, or negative binomial if overdispersed, @sec-prelim-stats), and, where relevant, reporting delays and the day-of-the-week pattern of reporting (@sec-nowcasting). The combination of a transmission model and an observation model determines the likelihood of the data.
 
-A transmission model describes the *expected* course of the epidemic; the observed data deviate from it because of the **observation process**. An observation model specifies:
-
-1. **Under-ascertainment**: only a proportion $\rho$ of infections is reported, so that the expected number of reported cases is $\rho$ multiplied by the model incidence.
-2. **Random variation**: observed counts vary around their expected value. Common choices are the Poisson distribution, in which the variance equals the mean, and the negative binomial distribution, which allows for overdispersion (@sec-prelim-stats).
-3. Where relevant, **reporting delays** and the day-of-the-week pattern of reporting (@sec-nowcasting).
-
-The combination of a transmission model and an observation model determines the **likelihood** of the data.
-
-## Data and model
-
-The boarding school influenza outbreak of @sec-sir is used again. The function `predict_I()` returns the model prediction of $I(t)$ at the observation times for given values of $\beta$ and $\gamma$.
+The boarding school influenza outbreak of @sec-sir illustrates this with real count data. The function `predict_I()` returns the model prediction of $I(t)$ at the observation times for given values of $\beta$ and $\gamma$ (`sir_model()` was defined in @sec-fit-identifiability above).
 
 ```{r}
-library(deSolve)
-library(tidyverse)
-library(outbreaks)
-
 school <- influenza_england_1978_school |>
   mutate(time = as.numeric(date - min(date)) + 1)
-
-sir_model <- function(time, state, parms) {
-  with(as.list(c(state, parms)), {
-    N <- S + I + R
-    list(c(-beta * S * I / N, beta * S * I / N - gamma * I, gamma * I))
-  })
-}
 
 predict_I <- function(beta, gamma, times = school$time) {
   out <- ode(c(S = 762, I = 1, R = 0), c(0, times), sir_model,
@@ -82,9 +225,41 @@ predict_I <- function(beta, gamma, times = school$time) {
 }
 ```
 
-## Least squares
+### Maximum likelihood with Poisson counts {#sec-fit-ml}
 
-The simplest measure of agreement is the **sum of squared differences** between the observations and the model predictions. The function `optim()` searches for the parameter values that minimise this quantity. The optimisation is performed on the logarithm of the parameters, which ensures that $\beta$ and $\gamma$ remain positive.
+For count data with Poisson variation, the likelihood of the parameters $\beta$ and $\gamma$ is
+
+$$
+y_t \sim \text{Poisson}\big(\hat{I}(t; \beta, \gamma)\big), \qquad
+\log L(\beta, \gamma) = \sum_t \log P\big(y_t \mid \hat{I}(t)\big).
+$$
+
+Since `optim()` performs minimisation, the *negative* log-likelihood is minimised, on the logarithm of the parameters so that $\beta$ and $\gamma$ remain positive.
+
+```{r}
+neg_log_lik <- function(log_par) {
+  pred <- predict_I(beta = exp(log_par[1]), gamma = exp(log_par[2]))
+  -sum(dpois(school$in_bed, lambda = pred, log = TRUE))
+}
+
+fit_ml <- optim(par = log(c(1.5, 0.5)), fn = neg_log_lik)
+est_ml <- setNames(exp(fit_ml$par), c("beta", "gamma"))
+est_ml
+c(R0 = est_ml[["beta"]] / est_ml[["gamma"]],
+  infectious_period_days = 1 / est_ml[["gamma"]])
+```
+
+`optim()` uses an iterative algorithm (by default the Nelder–Mead simplex method): starting from the initial values `par`, it evaluates the objective function at neighbouring points and moves towards lower values until no further improvement is possible. The result may depend on the starting values if the objective function has several local minima (Exercise 6.4).
+
+### Least squares: a simpler alternative
+
+A simpler, but less principled, measure of agreement is the **sum of squared differences** between the observations and the model predictions:
+
+$$
+\text{SS}(\beta, \gamma) = \sum_t \big(y_t - \hat{I}(t; \beta, \gamma)\big)^2.
+$$
+
+Least squares gives **equal weight** to every deviation, whereas under Poisson (or any count) variation the variability of counts increases with their magnitude; maximum likelihood accounts for this automatically, through the likelihood, while least squares does not.
 
 ```{r}
 sum_squares <- function(log_par) {
@@ -102,52 +277,48 @@ est_ls[["beta"]] / est_ls[["gamma"]]   # R0
 #| label: fig-fit-ls
 #| echo: false
 #| fig-height: 3.5
-#| fig-cap: "Least-squares fit of the SIR model to the boarding school data (points: observed number of boys confined to bed; line: fitted prevalence)."
+#| fig-cap: "Least-squares and maximum-likelihood fits of the SIR model to the boarding school data (points: observed number of boys confined to bed; lines: fitted prevalence)."
 fine <- seq(0.1, 15, by = 0.1)
-fit_curve <- tibble(time = fine,
-                    I = predict_I(est_ls[["beta"]], est_ls[["gamma"]], fine))
+fit_curve <- tibble(time = fine, I = predict_I(est_ls[["beta"]], est_ls[["gamma"]], fine))
+fit_curve_ml <- tibble(time = fine, I = predict_I(est_ml[["beta"]], est_ml[["gamma"]], fine))
 ggplot() +
   geom_point(data = school, aes(time, in_bed), size = 2) +
-  geom_line(data = fit_curve, aes(time, I), colour = "#D55E00", linewidth = 1) +
-  labs(x = "Day", y = "Boys confined to bed")
+  geom_line(data = fit_curve, aes(time, I, colour = "Least squares"), linewidth = 1) +
+  geom_line(data = fit_curve_ml, aes(time, I, colour = "Maximum likelihood"), linewidth = 1) +
+  labs(x = "Day", y = "Boys confined to bed", colour = NULL)
 ```
 
-`optim()` uses an iterative algorithm (by default the Nelder–Mead simplex method): starting from the initial values `par`, it evaluates the objective function at neighbouring points and moves towards lower values until no further improvement is possible. The result may depend on the starting values if the objective function has several local minima.
+The two estimates are close but not identical (@fig-fit-ls), because the two criteria weight the deviations at different points of the curve differently: Poisson variance increases with the mean, so maximum likelihood effectively down-weights the peak relative to least squares.
 
-## Maximum likelihood {#sec-fit-ml}
+## Negative binomial likelihood, and lessons from fitting models to surveillance data {#sec-fit-nb}
 
-Least squares gives equal weight to all deviations, whereas the variability of counts increases with their magnitude. A **likelihood** expresses the probability of the observed data as a function of the parameter values, based on the observation model. For count data with Poisson variation:
+Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution, with an additional dispersion parameter $k$, is then more appropriate:
 
 $$
-y_t \sim \text{Poisson}\big(\hat{I}(t; \beta, \gamma)\big), \qquad
-\log L(\beta, \gamma) = \sum_t \log P\big(y_t \mid \hat{I}(t)\big).
+y_t \sim \text{NegBin}\big(\mu = \hat{I}(t; \beta, \gamma),\, k\big), \qquad \text{Var}(y_t) = \mu + \frac{\mu^2}{k}.
 $$
 
-The **maximum likelihood estimate (MLE)** is the parameter value that maximises the probability of the observed data. Since `optim()` performs minimisation, the *negative* log-likelihood is minimised.
+As $k \to \infty$ the negative binomial converges to the Poisson distribution ($\text{Var}(y_t) \to \mu$); a small $k$ indicates substantial overdispersion. In R, `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter:
 
 ```{r}
-neg_log_lik <- function(log_par) {
-  pred <- predict_I(beta = exp(log_par[1]), gamma = exp(log_par[2]))
-  -sum(dpois(school$in_bed, lambda = pred, log = TRUE))
+nll_nb <- function(log_par) {
+  pred <- predict_I(exp(log_par[1]), exp(log_par[2]))
+  -sum(dnbinom(school$in_bed, mu = pred, size = exp(log_par[3]), log = TRUE))
 }
-
-fit_ml <- optim(par = log(c(1.5, 0.5)), fn = neg_log_lik)
-est_ml <- setNames(exp(fit_ml$par), c("beta", "gamma"))
-est_ml
-c(R0 = est_ml[["beta"]] / est_ml[["gamma"]],
-  infectious_period_days = 1 / est_ml[["gamma"]])
+fit_nb <- optim(c(log(1.5), log(0.5), log(10)), nll_nb)
+c(R0 = exp(fit_nb$par[1] - fit_nb$par[2]), k = exp(fit_nb$par[3]))
 ```
 
-Surveillance counts usually exhibit more variability than the Poisson distribution permits (for example as a result of batch reporting). The **negative binomial** distribution, with an additional dispersion parameter $k$, is then more appropriate: `dpois(y, pred, log = TRUE)` is replaced by `dnbinom(y, mu = pred, size = k, log = TRUE)`, and $\log k$ is estimated as an additional parameter (Exercise 6.4).
+The estimates of $R_0$ are close to those of the Poisson model, and the estimate of $k$ is large: for this outbreak, the Poisson model was already adequate, and allowing for overdispersion changes little (Exercise 6.6).
 
-## Identifiability
+### Lessons from fitting models to surveillance data {#sec-fit-pitfalls}
 
-A parameter is **identifiable** if different values produce different predictions of the data. When two parameters have the same effect on the predictions, their individual values cannot be estimated, even with perfect data. Two situations are common:
-
-- **Transmission rate and reporting fraction.** During the early, exponential phase of an epidemic, the reported incidence is approximately $\rho \, I_0 e^{r t}$. The data determine the growth rate $r$ and the product $\rho I_0$, but not $\rho$ itself. Information about $\rho$ comes from the *peak* and the *decline* of the epidemic (which depend on susceptible depletion), or from external data such as serological surveys (Exercise 6.6).
-- **Transmission rate and duration of infectiousness.** Early data determine the growth rate $r = \gamma(R_0 - 1)$, which can be reproduced by many combinations of $\beta$ and $\gamma$. The duration of infectiousness is often better taken from clinical studies.
-
-Identifiability problems are revealed by flat profile likelihoods, by strong correlations between estimates, and by estimates that depend on the starting values.
+- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
+- **Reporting delays**: the most recent observations are incomplete (@sec-nowcasting).
+- **Type of date**: the date of report, the date of symptom onset and the date of infection differ (@fig-observed-latent).
+- **Interventions and behaviour change** alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.
+- **Identifiability** (@sec-fit-identifiability): a good fit does not imply that every parameter is well estimated.
+- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
 
 ## Estimation of the reproduction number from the growth rate {#sec-growth-rate}
 
@@ -200,15 +371,6 @@ Tg <- 15.3; s <- 9.3
 (1 + r_day * s^2 / Tg)^(Tg^2 / s^2)
 ```
 
-## Pitfalls in fitting models to surveillance data {#sec-fit-pitfalls}
-
-- **Changes in ascertainment**: an increase in confirmed cases may reflect increased testing rather than increased transmission.
-- **Reporting delays**: the most recent observations are incomplete (@sec-nowcasting).
-- **Type of date**: the date of report, the date of symptom onset and the date of infection differ.
-- **Interventions and behaviour change** alter transmission during the period of observation; a model with constant parameters will then fit poorly or yield biased estimates.
-- **Identifiability**: see above.
-- **Local optima**: `optim()` may converge to a local minimum; several starting values should be tried.
-
 ::: {.session-marker}
 Practical 1
 :::
@@ -216,52 +378,84 @@ Practical 1
 ## Practical: fitting the SIR model and incidence data {#sec-fit-p1}
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.1 - Least squares and maximum likelihood
-1. Compare the estimates of $R_0$ and of the infectious period obtained by least squares and by maximum likelihood. Plot both fitted curves together with the data.
+## Exercise 6.1 - Observed data and the inference problem
+For each of the following data sources, state what is directly observed and what must be inferred using a model:
+
+1. The weekly number of confirmed measles cases reported to a district health office.
+2. A complete household line list recording, for each member, the date of symptom onset.
+3. A contact-tracing dataset recording, for each confirmed case, the date of exposure to a known infectious contact.
+
+For dataset 3, explain why the time of infection can be inferred fairly precisely without resorting to MCMC data augmentation, whereas for dataset 1 it cannot.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.2 - Identifiability in practice
+Using `nll_incidence()` and `reported` from @sec-fit-identifiability:
+
+1. For each of $\rho$ = 0.2, 0.3 and 0.5 fixed, estimate $R_0$ with `optimize()` using only the first 25 days of data. Confirm that a lower fixed $\rho$ is compensated by a higher estimated $R_0$, while the negative log-likelihood barely changes between the three (@fig-identifiability).
+2. Repeat using all 150 days of data. Why does the comparison change?
+3. In this exercise the initial number of infections (5) was assumed known. Would allowing it to be estimated as well make $\rho$ more or less identifiable from the first 25 days? Explain.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 6.3 - Least squares and maximum likelihood
+1. Compare the numeric estimates of $R_0$ and of the infectious period obtained by least squares and by maximum likelihood (@fig-fit-ls shows both fits together with the data).
 2. Calculate the residuals (observed minus fitted) of the maximum likelihood fit. Are they larger at the peak than at the beginning and end of the outbreak? Why is this expected?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.2 - Starting values
+## Exercise 6.4 - Starting values
 Run `optim()` from five different starting values (e.g. $\beta$ between 0.5 and 5, $\gamma$ between 0.1 and 2). Do all runs converge to the same estimate? Inspect `fit_ml$convergence` (0 indicates successful convergence) and `fit_ml$value` (the minimum of the negative log-likelihood).
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.3 - Fixing a parameter
+## Exercise 6.5 - Fixing a parameter
 Fit the model with $\gamma$ **fixed** at $1/2.5$ per day, estimating only $\beta$ (hint: use `optimize()`, which minimises a function of a single parameter). Compare the quality of the fit with that of the model in which both parameters are estimated, using the **negative log-likelihood** at the optimum (`fit_ml$value` and the `objective` returned by `optimize()`): the lower the value, the better the fit.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.4 - Negative binomial likelihood
-Fit the model with a negative binomial likelihood, estimating $\log \beta$, $\log \gamma$ and $\log k$. Compare the estimates of $R_0$ with those of the Poisson model. What does the estimate of $k$ indicate?
+## Exercise 6.6 - Reporting fraction and negative binomial dispersion
+1. **Reporting fraction with known $R_0$.** Using `nll_incidence()` from @sec-fit-identifiability, assume that $R_0 = 2$ and $D = 5$ days are known, and estimate the reporting fraction $\rho$ with `optimize()`, using all 150 days.
+2. **$R_0$ and reporting fraction together.** Keeping $D = 5$ days fixed, estimate $R_0$ and $\rho$ together with `optim()`, using all 150 days. Use the wrapper function `f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])` and starting values `c(1.5, 0.5)`.
+3. **Checking the negative binomial model.** Simulate a dataset with genuinely Poisson variation, by drawing `rpois()` around the maximum-likelihood Poisson fit to the boarding school data (@sec-fit-ml), and refit the negative binomial model (@sec-fit-nb) to it. Does the estimated $k$ correctly indicate that the data are, in truth, Poisson?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 6.1–6.4)
+## Solutions (Exercises 6.1–6.2)
+
+Exercise 6.1: in all three cases, the infection time itself is never directly recorded. (1) Only the count of reports per week is observed; the model must infer both the trajectory of true incidence and the reporting fraction behind it (@sec-fit-identifiability), and nothing in the data pins down any individual's infection time. (2) Symptom onset dates are observed for every case, but infection times are still only inferred, via an assumed incubation-period distribution, and only in aggregate - there is no case-by-case "known contact" to narrow down *which* exposure caused each case. (3) The date of exposure to a *known* contact is itself close to the infection time: the uncertainty is typically only the width of the incubation period around a single, narrow exposure window, rather than an entire, unknown period of community circulation, so a simple adjustment for the incubation period is often enough. Data augmentation earns its cost only when infection times are both unobserved *and* only loosely constrained by what is observed, as in (1).
 
 ```{r}
-# Exercise 6.1
+# Exercise 6.2, questions 1-2
+sapply(c(0.2, 0.3, 0.5), function(rho) {
+  optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = 1:25), interval = c(1.01, 4))$minimum
+})
+profile   # from @sec-fit-identifiability: the same comparison, both periods
+```
+Exercise 6.2: with only the first 25 days, a lower fixed $\rho$ is compensated almost exactly by a higher estimated $R_0$, and the three negative log-likelihoods are nearly equal (@fig-identifiability, left panel), because the early data constrain only the growth rate and the product $\rho I_0$, not $\rho$ itself. With all 150 days, the peak and decline depend on how many people remain susceptible, which depends on the *true* number infected, not just the reported number; the three values of $\rho$ then imply different true epidemic sizes, which the later data discriminate between (right panel).
+
+(3.) Estimating the initial number of infections as well would make $\rho$ *less* identifiable from the first 25 days, not more: an unknown $I_0$ adds a further degree of freedom ($\rho I_0$) that the early, exponentially growing data constrain only as a product - exactly as $\rho$ and $R_0$ are already confounded with each other. Three unknowns compensating for one another through two products ($\rho I_0$ and the growth rate) leave even more combinations of $(R_0, \rho, I_0)$ consistent with the same early data.
+:::
+
+::: {.callout-note collapse="true"}
+## Solutions (Exercises 6.3–6.6)
+
+```{r}
+# Exercise 6.3
 rbind(least_squares = est_ls, maximum_likelihood = est_ml)
 c(R0_ls = est_ls[["beta"]] / est_ls[["gamma"]], R0_ml = est_ml[["beta"]] / est_ml[["gamma"]])
-
-fit_curve_ml <- tibble(time = fine, I = predict_I(est_ml[["beta"]], est_ml[["gamma"]], fine))
-ggplot() +
-  geom_point(data = school, aes(time, in_bed), size = 2) +
-  geom_line(data = fit_curve, aes(time, I, colour = "Least squares"), linewidth = 1) +
-  geom_line(data = fit_curve_ml, aes(time, I, colour = "Maximum likelihood"), linewidth = 1) +
-  labs(x = "Day", y = "Boys confined to bed", colour = NULL)
 
 residuals_ml <- school$in_bed - predict_I(est_ml[["beta"]], est_ml[["gamma"]])
 tibble(time = school$time, residual = residuals_ml)
 
-# Exercise 6.2
+# Exercise 6.4
 starts <- list(c(0.5, 0.1), c(1, 0.3), c(2, 1), c(5, 2), c(3, 0.5))
 t(sapply(starts, function(s) {
   f <- optim(log(s), neg_log_lik)
   c(beta = exp(f$par[1]), gamma = exp(f$par[2]), nll = f$value, convergence = f$convergence)
 }))
 
-# Exercise 6.3
+# Exercise 6.5
 nll_beta <- function(log_beta) {
   -sum(dpois(school$in_bed, predict_I(exp(log_beta), 1 / 2.5), log = TRUE))
 }
@@ -269,92 +463,62 @@ fit_beta <- optimize(nll_beta, interval = log(c(0.5, 5)))
 c(beta = exp(fit_beta$minimum), R0 = exp(fit_beta$minimum) * 2.5)
 c(free_gamma = fit_ml$value, fixed_gamma = fit_beta$objective)  # negative log-likelihoods
 
-# Exercise 6.4
-nll_nb <- function(log_par) {
+# Exercise 6.6, question 1
+optimize(function(rho) nll_incidence(R0 = 2, D = 5, rho = rho), interval = c(0.01, 1))$minimum
+
+# Exercise 6.6, question 2
+f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])
+fit2 <- optim(c(1.5, 0.5), f2)
+round(fit2$par, 3)            # estimates of R0 and rho
+
+# Exercise 6.6, question 3
+set.seed(1)
+poisson_like_data <- rpois(length(school$time), predict_I(est_ml[["beta"]], est_ml[["gamma"]]))
+nll_nb_check <- function(log_par) {
   pred <- predict_I(exp(log_par[1]), exp(log_par[2]))
-  -sum(dnbinom(school$in_bed, mu = pred, size = exp(log_par[3]), log = TRUE))
+  -sum(dnbinom(poisson_like_data, mu = pred, size = exp(log_par[3]), log = TRUE))
 }
-fit_nb <- optim(c(log(1.5), log(0.5), log(10)), nll_nb)
-c(R0 = exp(fit_nb$par[1] - fit_nb$par[2]), k = exp(fit_nb$par[3]))
+fit_nb_check <- optim(c(log(1.5), log(0.5), log(10)), nll_nb_check)
+exp(fit_nb_check$par[3])   # k
 ```
-Exercise 6.1: the two estimates of $R_0$ are close but not identical, since least squares and maximum likelihood weight the deviations at different points of the curve differently (Poisson variance increases with the mean, so maximum likelihood effectively down-weights the peak relative to least squares). The residuals are larger in absolute value around the peak than at the beginning or end of the outbreak: this is expected under a Poisson (or any count) observation model, where the variance of the counts themselves increases with their mean, so a larger prevalence mechanically allows a larger absolute deviation even if the *relative* fit is no worse.
+Exercise 6.3: the residuals are larger in absolute value around the peak than at the beginning or end of the outbreak: this is expected under a Poisson (or any count) observation model, where the variance of the counts themselves increases with their mean, so a larger prevalence mechanically allows a larger absolute deviation even if the *relative* fit is no worse.
 
-Fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days. In Exercise 6.4, a large value of $k$ indicates little overdispersion: the Poisson model is then adequate.
+Exercise 6.5: fixing $\gamma$ at $1/2.5$ results in a considerably poorer fit (much higher negative log-likelihood), because the period of confinement to bed in the data is shorter than 2.5 days.
+
+Exercise 6.6: with all 150 days, the estimates of $\rho$ (question 1) and of $(R_0, \rho)$ jointly (question 2) recover values close to the true $\rho = 0.3$ and $R_0 = 2$ used to simulate the data - in sharp contrast to @fig-identifiability's use of only the first 25 days. Because the simulated data in question 3 are genuinely Poisson, the negative binomial fit correctly returns a large estimate of $k$, confirming that $k$ is a meaningful diagnostic of overdispersion rather than an artefact of the fitting procedure.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.5 - Fitting to incidence data with under-reporting
-The code below simulates daily reported cases of an epidemic ($N$ = 50,000, $R_0$ = 2, infectious period 5 days) in which only 30% of infections are reported. The function `nll_incidence()` returns the negative log-likelihood of the reported cases on the days `days`, for given values of $R_0$, the infectious period `D` and the reporting fraction `rho`: the expected number of reported cases is `rho` multiplied by the model incidence.
-
-```{r}
-set.seed(10)
-N_sim <- 50000
-true <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:150, sir_model, c(beta = 0.4, gamma = 0.2))
-incidence <- -diff(true[, "S"])
-reported <- tibble(day = 1:150, cases = rpois(150, 0.3 * incidence))
-
-nll_incidence <- function(R0, D, rho, days = 1:150) {
-  out <- ode(c(S = N_sim - 5, I = 5, R = 0), 0:max(days), sir_model,
-             c(beta = R0 / D, gamma = 1 / D))
-  expected <- pmax(rho * -diff(out[, "S"]), 1e-9)       # expected reported cases per day
-  -sum(dpois(reported$cases[days], expected[days], log = TRUE))
-}
-nll_incidence(R0 = 2, D = 5, rho = 0.3)
-```
-
-1. **Reporting fraction with known $R_0$.** Assume that $R_0 = 2$ and $D = 5$ days are known. Estimate the reporting fraction $\rho$ with `optimize()`, using all 150 days (hint: `optimize(function(rho) nll_incidence(2, 5, rho), interval = c(0.01, 1))`).
-2. **$R_0$ and reporting fraction.** Keeping $D = 5$ days fixed, estimate $R_0$ and $\rho$ together with `optim()`, using all 150 days. Use the wrapper function `f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])` and starting values `c(1.5, 0.5)`.
-3. **Identifiability.** Using only the first 25 days (the early growth phase; the peak occurs around day 42), re-estimate $R_0$ with $\rho$ fixed in turn at 0.2, 0.3 and 0.5 (hint: `optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = 1:25), interval = c(1.01, 4))`). Compare the resulting negative log-likelihoods, then repeat using all 150 days. Why does the comparison differ?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 6.6 - Growth rate and reproduction number
+## Exercise 6.7 - Growth rate and reproduction number
 1. Calculate $R$ for the Sierra Leone data assuming an SIR model with a mean infectious period of 15.3 days. Explain the difference with the estimate based on the gamma-distributed serial interval.
 2. Use `confint(fit_growth)` to obtain a 95% confidence interval for the growth rate, and convert it into an interval for $R$. Repeat with `family = quasipoisson` and compare.
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.7 - Ebola disease, Democratic Republic of the Congo, 2026
+## Exercise 6.8 - Ebola disease, Democratic Republic of the Congo, 2026
 Using the weekly data `data/ebola_bdbv_2026_drc_weekly.csv` (confirmed cases by week of report), estimate the growth rate and doubling time over the first five weeks. Discuss why this estimate may not reflect the growth of transmission.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 6.5–6.7)
+## Solutions (Exercises 6.7–6.8)
 
 ```{r}
-# Exercise 6.5, question 1
-optimize(function(rho) nll_incidence(R0 = 2, D = 5, rho = rho), interval = c(0.01, 1))$minimum
-
-# Exercise 6.5, question 2
-f2 <- function(par) nll_incidence(R0 = par[1], D = 5, rho = par[2])
-fit2 <- optim(c(1.5, 0.5), f2)
-round(fit2$par, 3)            # estimates of R0 and rho
-
-# Exercise 6.5, question 3
-nll_at <- function(rho, days) optimize(function(R0) nll_incidence(R0, D = 5, rho = rho, days = days),
-                                       interval = c(1.01, 4))$objective
-rbind(rho = c(0.2, 0.3, 0.5),
-      first_25_days = sapply(c(0.2, 0.3, 0.5), nll_at, days = 1:25),
-      all_150_days  = sapply(c(0.2, 0.3, 0.5), nll_at, days = 1:150))
-
-# Exercise 6.6
+# Exercise 6.7
 1 + r_day * 15.3
 ci_r <- confint(fit_growth)["t", ] / 7
 (1 + ci_r * s^2 / Tg)^(Tg^2 / s^2)
 
-# Exercise 6.7
+# Exercise 6.8
 drc <- read_csv("data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
   mutate(t = row_number() - 1)
 g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
 c(r_per_week = coef(g)[["t"]], doubling_time_days = 7 * log(2) / coef(g)[["t"]])
 ```
-With all 150 days, the three values of $\rho$ differ sharply in negative log-likelihood, because the size and timing of the peak depend on susceptible depletion. With the first 25 days only, the three values fit almost equally well: a lower $\rho$ combined with a higher $R_0$ reproduces the early growth almost as well as a higher $\rho$ with a lower $R_0$. In this exercise, the initial number of infections (5) is assumed to be known; in practice it is not, and the early data then contain practically no information on $\rho$ at all.
-
-Exercise 6.6: The SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different $R$ for the same growth rate.
+Exercise 6.7: the SIR formula assumes an exponentially distributed generation interval, which is more dispersed than the observed serial interval distribution, and therefore yields a different $R$ for the same growth rate.
 :::
 
 ::: {.session-marker}
-Lecture 2 - Age structure and seasonality
+Lecture 2 - Age structure and heterogeneous mixing
 :::
 
 ## Respiratory infections and measles: age structure {#sec-ar-age}
@@ -467,6 +631,45 @@ ggplot(scen, aes(age, attack_rate, fill = children)) +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 ```
 
+The final attack rate by age (@fig-measles-age) summarises the epidemic once it is over; following it over time shows that children's epidemic also rises earlier and peaks higher than adults', not only larger overall:
+
+```{r}
+run_measles_ts <- function(immune_children, immune_adults = 0.95) {
+  immune <- ifelse(seq_len(n) <= 3, immune_children, immune_adults)
+  S0 <- N_age * (1 - immune)
+  I0 <- c(0, 10, rep(0, n - 2))
+  out <- ode(c(S0 - I0, I0, N_age - S0), 0:120, sir_age,
+             list(q = q, C = C, N = N_age, D = D)) |>
+    as.data.frame()
+  I_age <- out[, (n + 2):(2 * n + 1)]
+  tibble(day = out$time,
+         Children = rowSums(I_age[, 1:3]),
+         Adults = rowSums(I_age[, 4:n]))
+}
+```
+
+```{r}
+#| label: fig-measles-age-ts
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Epidemic curve by age group following the introduction of measles, 60% immunity among children under 15 years and 95% among adults. Children's epidemic rises earlier and peaks higher than adults', reflecting both their lower immunity and their larger number of contacts (@fig-contacts)."
+run_measles_ts(0.6) |>
+  pivot_longer(-day, names_to = "group", values_to = "I") |>
+  ggplot(aes(day, I, colour = group)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Days", y = "Infectious persons", colour = NULL)
+```
+
+In the 60%-immune scenario, children are a small part of the population but a disproportionate part of both the susceptibles and the cases:
+
+```{r}
+tibble(
+  `% of population`   = round(100 * sum(N_age[1:3]) / sum(N_age)),
+  `% of susceptibles` = round(100 * sum(N_age[1:3] * 0.4) / sum(N_age * ifelse(seq_len(n) <= 3, 0.4, 0.05))),
+  `% of cases`         = round(100 * sum(scen$cases[scen$children == "60% immune"][1:3]) /
+                                 sum(scen$cases[scen$children == "60% immune"]))
+)
+```
 
 ### The next-generation matrix {#sec-ar-ngm}
 
@@ -491,54 +694,38 @@ v <- abs(Re(ev$vectors[, 1]))
 round(setNames(v / sum(v), age_groups)[1:6], 3)
 ```
 
+### Does the contact matrix or the transmission probability decide who is infected? {#sec-ar-heterogeneous}
+
+The eigenvector above depends on **both** the contact matrix $C$ and the transmission probability per contact $q$. These two sources of heterogeneity do not play the same role. If $q$ is doubled for *every* age group alike (a pathogen that is simply more transmissible per contact), $R_0$ doubles but the age distribution of early cases is unchanged, because multiplying every element of $K$ by the same constant does not change its eigenvector:
+
+```{r}
+K_transmissible <- 2 * q * D * C * outer(N_age, N_age, "/")    # q doubled for every age group
+ev_transmissible <- eigen(K_transmissible)
+max(Re(ev_transmissible$values))                                # R0: higher...
+v_transmissible <- abs(Re(ev_transmissible$vectors[, 1]))
+round(setNames(v_transmissible / sum(v_transmissible), age_groups)[1:6], 3)   # ...but who is infected first: unchanged
+```
+
+If instead $q$ **differs by age group** - for example because children are more susceptible per contact than adults, as for several respiratory infections - the age distribution of early cases shifts as well, over and above the shift already produced by the contact matrix:
+
+```{r}
+q_age <- ifelse(seq_len(n) <= 3, 2 * q, 0.5 * q)      # children twice, adults half, the baseline q
+K_age <- diag(q_age) %*% (D * C * outer(N_age, N_age, "/"))
+ev_age <- eigen(K_age)
+max(Re(ev_age$values))
+v_age <- abs(Re(ev_age$vectors[, 1]))
+round(setNames(v_age / sum(v_age), age_groups)[1:6], 3)
+```
+
+A uniformly more transmissible pathogen (@fig-contacts unchanged, $q$ scaled everywhere) therefore spreads faster without changing who is infected first; a pathogen, or a vaccine, whose per-contact effect differs by group changes both $R_0$ and who is infected first. The same distinction applies to any other source of heterogeneous mixing - risk groups, geography, occupation - not only age.
+
 The same logic extends beyond age groups: a **metapopulation model** replaces the age groups by geographic patches (districts, health zones) and the contact matrix by a **mobility matrix** of movement between them, built from travel surveys or mobile-phone data rather than contact surveys. The dominant eigenvalue of the corresponding next-generation matrix is again $R_0$, and the eigenvector gives the expected distribution of early cases across locations instead of age groups. This spatial extension, and a real example of it, is taken up in the case study of the next chapter (@sec-ar-case-bvd).
-
-## Seasonality {#sec-ar-seasonality}
-
-Day 5 introduced seasonality conceptually, as one of the mechanisms that sustains recurrent epidemics in real populations (@sec-ext-seasonal). A simple representation is a **seasonally forced** transmission rate:
-
-$$
-\beta(t) = \beta_0 \left(1 + a \cos\left(\frac{2\pi (t - \phi)}{365}\right)\right),
-$$
-
-where $a$ is the amplitude (0 corresponds to no seasonality) and $\phi$ the day of the year on which transmission is highest.
-
-```{r}
-sirs_seasonal <- function(time, state, parms) {
-  with(as.list(c(state, parms)), {
-    N <- S + I + R
-    beta <- beta0 * (1 + a * cos(2 * pi * (time - phi) / 365))
-    dS <- -beta * S * I / N + omega * R
-    dI <-  beta * S * I / N - gamma * I
-    dR <-  gamma * I - omega * R
-    list(c(dS, dI, dR))
-  })
-}
-seas <- map_dfr(c(0, 0.3), function(a) {
-  ode(c(S = 99990, I = 10, R = 0), seq(0, 8 * 365, 2), sirs_seasonal,
-      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 0)) |>
-    as.data.frame() |>
-    mutate(seasonality = paste("a =", a))
-})
-```
-
-```{r}
-#| label: fig-seasonal
-#| echo: false
-#| fig-height: 3.2
-#| fig-cap: "SIRS model with waning immunity (mean duration 1 year), without ($a = 0$) and with ($a = 0.3$) seasonal forcing of transmission."
-ggplot(seas, aes(time / 365, I, colour = seasonality)) +
-  geom_line() +
-  labs(x = "Years", y = "Infectious persons", colour = NULL)
-```
-
-In the absence of seasonality, the epidemic settles into a stable endemic equilibrium after damped oscillations; with seasonal forcing, annual epidemics persist (@fig-seasonal).
 
 ::: {.session-marker}
 Practical 2
 :::
 
-## Practical: age-structured and seasonal models {#sec-fit-p2}
+## Practical: age-structured models {#sec-fit-p2}
 
 ::: {.callout-tip icon="false"}
 ## Exercise 6.8 - Age-structured measles model
@@ -555,8 +742,11 @@ School closure reduces contacts among children of school age. Using the Ethiopia
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 6.10 - Seasonal forcing
-Using `sirs_seasonal()`, simulate the model with seasonal amplitudes $a$ = 0, 0.1, 0.3 and 0.5 for 20 years. Describe how the amplitude affects the regularity and the size of the annual epidemics. Change the peak of transmission $\phi$ to day 180: what changes?
+## Exercise 6.10 - Heterogeneous susceptibility
+Using `q_age` from @sec-ar-heterogeneous as a starting point:
+
+1. Calculate the next-generation matrix, its dominant eigenvalue and its eigenvector if children are **four** times as susceptible per contact as adults (instead of twice), keeping `q` for adults unchanged.
+2. Compare the result with simply doubling `q` for every age group (`K_transmissible`, calculated above). Which change has the larger effect on $R_0$? Which has the larger effect on the age distribution of early cases?
 :::
 
 ::: {.callout-note collapse="true"}
@@ -598,31 +788,21 @@ bind_rows(without_closure = no_closure, with_closure = closure, .id = "scenario"
   pivot_wider(names_from = scenario, values_from = cases)
 
 # Exercise 6.10
-seasons <- map_dfr(c(0, 0.1, 0.3, 0.5), function(a) {
-  ode(c(S = 99990, I = 10, R = 0), seq(0, 20 * 365, 2), sirs_seasonal,
-      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 0)) |>
-    as.data.frame() |>
-    mutate(amplitude = factor(a))
-})
-ggplot(seasons, aes(time / 365, I, colour = amplitude)) +
-  geom_line() +
-  labs(x = "Years", y = "Infectious persons", colour = "Amplitude a")
+q_age4 <- ifelse(seq_len(n) <= 3, 4 * q, q)                           # children 4x, adults unchanged
+K_age4 <- diag(q_age4) %*% (D * C * outer(N_age, N_age, "/"))
+ev_age4 <- eigen(K_age4)
+max(Re(ev_age4$values))
+v_age4 <- abs(Re(ev_age4$vectors[, 1]))
+round(setNames(v_age4 / sum(v_age4), age_groups)[1:6], 3)
 
-seasons_phi180 <- map_dfr(c(0, 0.1, 0.3, 0.5), function(a) {
-  ode(c(S = 99990, I = 10, R = 0), seq(0, 20 * 365, 2), sirs_seasonal,
-      c(beta0 = 2 / 7, gamma = 1 / 7, omega = 1 / 365, a = a, phi = 180)) |>
-    as.data.frame() |>
-    mutate(amplitude = factor(a))
-})
-ggplot(seasons_phi180, aes(time / 365, I, colour = amplitude)) +
-  geom_line() +
-  labs(x = "Years", y = "Infectious persons", colour = "Amplitude a")
+max(Re(ev_transmissible$values))                                      # for comparison: q doubled for everyone
+round(setNames(v_transmissible / sum(v_transmissible), age_groups)[1:6], 3)
 ```
 Exercise 6.8: cases concentrate in the age groups with the most contacts among themselves and with the seeded age group, consistent with row/column 2 (5–9 years) of the contact matrix; with lower childhood immunity, school-age groups dominate even more clearly. The Mozambican contact matrix has a similar overall structure (concentrated among children and young adults) but different absolute numbers, reflecting its younger population; the resulting attack rates and total cases differ accordingly, illustrating why contact matrices should, where possible, be country-specific rather than borrowed from elsewhere.
 
 Exercise 6.9: halving contacts among school-age children reduces $R_0$ and the total number of cases, with the largest reduction concentrated in the school-age groups themselves; younger and older age groups benefit indirectly, through reduced transmission from school-age children, but less than the school-age groups do directly.
 
-Exercise 6.10: larger amplitudes produce epidemics that are larger in peak size and more sharply annual (more clearly entrained to the yearly cycle); at $a = 0$ the epidemic instead settles into a damped approach to a constant endemic level. Moving the peak of transmission ($\phi$) to day 180 shifts the timing of the annual epidemics by about six months, but leaves their overall size and regularity for a given amplitude essentially unchanged, since $\phi$ only sets *when* in the year transmission peaks, not how strongly it is forced.
+Exercise 6.10: making children four times as susceptible per contact as adults, while leaving adults' $q$ untouched, raises $R_0$ by less than doubling $q$ for everyone does, because it strengthens transmission in only part of the contact network. It nonetheless shifts the eigenvector further towards children than the uniform doubling does, which leaves the eigenvector unchanged entirely (@sec-ar-heterogeneous): the age distribution of early cases is driven by *where* transmission is concentrated, not only by how much $R_0$ changes overall.
 :::
 
 ## Summary
@@ -632,7 +812,7 @@ Exercise 6.10: larger amplitudes produce epidemics that are larger in peak size 
 - Some parameters are not identifiable from early epidemic data, in particular the reporting fraction; external information is then required.
 - The growth rate determines the doubling time; its conversion into a reproduction number requires the generation interval distribution.
 - A contact matrix generalises $R_0$ to a next-generation matrix, whose dominant eigenvalue gives $R_0$ and whose eigenvector gives the age (or, more generally, group) distribution of early cases; the same logic underlies spatial and metapopulation models.
-- Seasonal forcing of transmission can sustain annual epidemics that would otherwise damp towards an endemic equilibrium.
+- Heterogeneous mixing works through two distinct channels: who contacts whom (the contact matrix) and how transmissible each contact is for a given group (the transmission probability); a uniform change in the latter changes $R_0$ without changing who is infected first, but a group-specific change in either channel changes both.
 
 ## Further reading
 

@@ -27,7 +27,8 @@ By the end of this chapter, participants should be able to:
 4. Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.
 5. Add waning immunity (SIRS model) and describe its consequences.
 6. Model routine vaccination of newborns and explain the "honeymoon period" that follows the introduction of vaccination.
-7. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
+7. Distinguish all-or-nothing from leaky vaccine protection, and explain why the distinction requires a separate infectious compartment for breakthrough cases.
+8. Relate the mean age at infection to $R_0$, and explain why vaccination increases the age at infection and the implications for rubella.
 :::
 
 ::: {.session-marker}
@@ -202,7 +203,7 @@ Two mechanisms sustain recurrent epidemics in real populations, rather than the 
 - **Seasonality**: the transmission rate itself varies systematically over the year rather than being constant - with school terms for measles and influenza, with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, or with cold or rainy seasons for RSV. A transmission rate that is periodically higher and lower acts as a repeated perturbation, which prevents the oscillations from settling into equilibrium and instead sustains annual (or other periodic) epidemics.
 - **Stochastic effects**: chance variation in who infects whom, particularly important when the number of infectious individuals is small (@sec-stochastic).
 
-**A documented example: meningococcal meningitis in the African meningitis belt.** Across the Sahel, from Senegal to Ethiopia, incidence of meningitis due to *Neisseria meningitidis* rises 10- to 100-fold during the late dry season (roughly January to May) and falls sharply once the rains begin in June, a pattern repeated year after year. Analysis of weekly WHO surveillance data from Mali linked the timing of this rise to the Harmattan, a dry, dusty wind from the Sahara: epidemic onset tracked an atmospheric circulation index more closely than temperature or humidity alone, consistent with airborne dust damaging the nasopharyngeal mucosa and facilitating transmission and invasive disease [@sultan2005]. This is exactly the mechanism behind $\beta(t)$ in the seasonally forced model developed on Day 6 (@sec-ar-seasonality): a transmission rate that rises and falls with an external driver, here a climate variable rather than the school calendar.
+**A documented example: meningococcal meningitis in the African meningitis belt.** Across the Sahel, from Senegal to Ethiopia, incidence of meningitis due to *Neisseria meningitidis* rises 10- to 100-fold during the late dry season (roughly January to May) and falls sharply once the rains begin in June, a pattern repeated year after year. Analysis of weekly WHO surveillance data from Mali linked the timing of this rise to the Harmattan, a dry, dusty wind from the Sahara: epidemic onset tracked an atmospheric circulation index more closely than temperature or humidity alone, consistent with airborne dust damaging the nasopharyngeal mucosa and facilitating transmission and invasive disease [@sultan2005]. In model terms this is a seasonally forced transmission rate $\beta(t)$ that rises and falls with an external driver, here a climate variable rather than the school calendar.
 
 ## The mean age at infection {#sec-ext-age}
 
@@ -420,6 +421,30 @@ With an effective coverage of 80%, below the critical level of $1 - 1/15 \approx
 A prolonged period without cases after the introduction of vaccination does not imply that the disease is under control. If coverage is below the critical level, susceptible individuals accumulate and an outbreak will eventually follow. Models can quantify the resulting **immunity gap**, estimate the timing of the next outbreak and inform the planning of **catch-up campaigns**.
 :::
 
+### All-or-nothing versus leaky protection {#sec-ext-leaky}
+
+The model above assumes **all-or-nothing** protection: a proportion $v$ (coverage multiplied by effectiveness) is fully protected and moves directly to V, and the remainder is entirely unprotected. Not every vaccine works this way. Under **leaky** protection, *every* vaccinated person's risk of infection at each exposure is reduced by a factor $(1-\text{VE})$, where VE is the vaccine efficacy against infection, rather than a fraction of vaccinated people being fully protected and the rest not at all. For a vaccine that is 80% effective, all-or-nothing protection means 80% of vaccinated people are fully protected and 20% are not protected at all; leaky protection means every vaccinated person's risk is reduced by 80%.
+
+The distinction matters for the model structure. A leaky vaccine requires its own infectious compartment $I_v$, because vaccinated individuals can still become infected (**breakthrough infections**) and may transmit onward, possibly with reduced infectiousness:
+
+$$
+\frac{dV}{dt} = v \mu N - (1-\text{VE}) \lambda V - \mu V, \qquad
+\frac{dI_v}{dt} = (1-\text{VE}) \lambda V - (\gamma + \mu) I_v,
+$$
+
+where the force of infection now combines unvaccinated and vaccinated infectious individuals, weighted by the relative infectiousness $\eta$ of breakthrough cases:
+
+$$
+\lambda = \frac{\beta}{N}\Big(I + \eta\, I_v\Big).
+$$
+
+$\eta < 1$ if breakthrough cases are less infectious than primary cases; $\eta = 1$ if they are equally infectious. For any vaccine, three questions therefore need to be answered before it can be added to a model: does protection wane (@sec-ext-waning)? Is it all-or-nothing or leaky? If leaky, does it also reduce the infectiousness of breakthrough cases?
+
+::: {.callout-note collapse="true"}
+## Further detail: does the distinction matter for population-level predictions?
+For a fixed vaccine efficacy VE, all-or-nothing and leaky protection give similar predictions for *overall* incidence while coverage is well below the herd immunity threshold. They diverge once breakthrough infections accumulate: a leaky vaccine allows transmission chains to continue at low intensity among the vaccinated, which an all-or-nothing vaccine (with its sharp division between fully immune and fully susceptible people) does not. Distinguishing the two matters most for predicting the frequency and size of breakthrough infections, and for interventions, such as boosters, that target the vaccinated population specifically.
+:::
+
 ### The shift in the age at infection {#sec-ext-ageshift}
 
 Vaccination of a proportion $v$ of newborns reduces the effective reproduction number in the remaining population, and therefore the force of infection. At the new endemic equilibrium, the mean age at infection among those who are infected increases to approximately
@@ -518,10 +543,11 @@ A shorter duration of immunity increases the endemic prevalence, because suscept
 - Compartmental models are constructed by defining states, flows, rates and equations.
 - A latent period slows the epidemic but changes neither $R_0$ nor the final size.
 - An external force of infection represents spillover from an animal reservoir (e.g. Lassa fever); it can sustain cases independently of human-to-human transmission and requires interventions that act on the reservoir, not only on contacts.
-- With births, infections become endemic, with $S^*/N = 1/R_0$ and recurrent epidemics that damp towards equilibrium in a constant environment; seasonality and stochastic effects sustain them in practice (developed further on Day 6, @sec-ar-seasonality).
+- With births, infections become endemic, with $S^*/N = 1/R_0$ and recurrent epidemics that damp towards equilibrium in a constant environment; seasonality and stochastic effects sustain them in practice.
 - Waning immunity permits persistence even in the absence of births.
-- The mean age at infection is approximately $L/(R_0 - 1)$; vaccination increases it, which matters when severity depends on age (rubella and CRS).
 - Vaccination below the critical coverage results in a honeymoon period followed by the resurgence of transmission.
+- A vaccine's protection can be all-or-nothing (a fraction of recipients fully protected) or leaky (every recipient's risk reduced); leaky protection requires a separate infectious compartment for breakthrough cases and a force of infection that accounts for their (possibly reduced) infectiousness.
+- The mean age at infection is approximately $L/(R_0 - 1)$; vaccination increases it, which matters when severity depends on age (rubella and CRS).
 
 ## Further reading
 

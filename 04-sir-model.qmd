@@ -87,6 +87,19 @@ $$
 R_0 = \beta \times D = \frac{\beta}{\gamma}.
 $$
 
+### Recall Day 3: from steps to rates
+
+Day 3 built an epidemic model in **discrete time**: `sir_discrete()` updates $S$, $I$ and $R$ in steps of length $\Delta t$ (@sec-r-model-function). The SIR equations above instead describe **continuous time**: the *instantaneous* rate of change of each compartment, not its change over one step.
+
+| | Day 3: discrete time | Day 4: continuous time |
+|---|---|---|
+| Type | **difference** equation | **differential** equation |
+| Meaning | change in $S$ over **one step** of length $\Delta t$ | **instantaneous** rate of change of $S$ |
+| Equation | $S_{t+\Delta t} = S_t - \beta \dfrac{S_t\, I_t}{N}\,\Delta t$ | $\dfrac{dS}{dt} = -\beta \dfrac{S\, I}{N}$ |
+| In R | `S[k + 1] <- S[k] - beta * S[k] * I[k] / N * dt` | `dS <- -beta * S * I / N` |
+
+As the step $\Delta t$ becomes smaller, the discrete-time update approximates the continuous-time rate more and more closely; @sec-sir-ode solves the continuous-time equations directly, without choosing a step size.
+
 ## Solving the SIR model in R {#sec-sir-ode}
 
 The SIR equations have no closed-form solution, but they can be solved numerically: starting from the initial state, the solver advances the system in small time steps, using the derivatives to calculate the change in each step (@sec-prelim-maths). In this book, differential equations are solved with the function `ode()` of the `deSolve` package, which requires four elements:

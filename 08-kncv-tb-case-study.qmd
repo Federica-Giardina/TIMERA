@@ -9,7 +9,7 @@ source("_common.R")
 
 ::: {.callout-note}
 ## About this chapter
-The tuberculosis case study day is developed and taught by **KNCV Tuberculosis Foundation**. It has two parts: the **Programme** immediately below (@sec-kncv-programme), for the facilitator-led day itself, built around two specialised modelling tools, **EndTB/TB Vax** and the **Integrated Health Tool (IHT)** (these, and the data used with them, are provided separately by the facilitators and are not part of this repository); and **Background** - the sections that follow the Programme, introducing the natural history of tuberculosis and a simple transmission model in R - to complete before Day 8.
+The tuberculosis case study day is developed and taught by **KNCV Tuberculosis Foundation**. It has two parts: the [**Programme**](#sec-kncv-programme) immediately below, for the facilitator-led day itself, built around two specialised modelling tools, **EndTB/TB Vax** and the **Integrated Health Tool (IHT)** (these, and the data used with them, are provided separately by the facilitators and are not part of this repository); and **Background** - the sections that follow the Programme, introducing the natural history of tuberculosis and a simple transmission model in R - to complete before Day 8.
 :::
 
 ## Programme {#sec-kncv-programme .unnumbered}
@@ -21,12 +21,12 @@ Unlike the other days of Module 1, Day 8 is not organised as two lecture-and-pra
 | Time | Session | Facilitator | Format |
 |---|---|---|---|
 | 09:00–09:15 | Opening, orientation and workflow check | All faculty | Plenary |
-| 09:15–10:15 | [TB epidemiology for modelling](#sec-kncv-s1) | Degu Jerene | Lecture and mapping exercise |
+| 09:15–10:15 | [TB epidemiology for modelling](#sec-kncv-s1) | ([presentation](https://docs.google.com/presentation/d/1thusp6yMxkWhFZxFZXFmi6kUNBXDasgS/edit?usp=drive_link&ouid=105046466056761938934&rtpof=true&sd=true)) | Degu Jerene | Lecture and mapping exercise |
 | 10:30–11:15 | [EndTB/TB Vax model architecture](#sec-kncv-s2) ([presentation](https://drive.google.com/file/d/1NVgxKjaAq1UkNiPL-PsVMw3Tr9JtRil0/view?usp=drive_link)) | Roel Bakker | Demonstration and guided lecture |
 | 11:15–12:30 | [Practical 1: baseline model and model checks](#sec-kncv-s3) | Roel Bakker | Guided computer practical |
 | 13:15–14:30 | [Practical 2: TB vaccine and TPT scenario experiments](#sec-kncv-s4) | Roel Bakker | Hands-on scenario laboratory |
-| 14:45–16:15 | [IHT orientation and configuration](#sec-kncv-s5) | Demelash Assefa | Lecture and guided computer practical |
-| 16:15–16:45 | [Practical: IHT scenario comparison](#sec-kncv-s6) | Demelash Assefa | Small-group exercise |
+| 14:45–16:15 | [IHT orientation and configuration](#sec-kncv-s5)([presentation] (https://docs.google.com/presentation/d/16flBFmUDyWvZz3urBjf9AGIBYpGBpXxQ/edit?usp=drive_link&ouid=105046466056761938934&rtpof=true&sd=true))| Demelash Assefa | Lecture and guided computer practical |
+| 16:15–16:45 | [Practical: IHT scenario comparison](#sec-kncv-s6) ([presentation] (https://docs.google.com/presentation/d/15WSw4DZREto6rB81kdQOzfZEuHi4XqOO/edit?usp=drive_link&ouid=105046466056761938934&rtpof=true&sd=true))| Demelash Assefa | Small-group exercise |
 | 16:45–17:00 | Integration, reflection and evaluation | All faculty | Plenary |
 
 : Breaks and lunch are omitted from this table. {tbl-colwidths="[16,38,18,28]"}
