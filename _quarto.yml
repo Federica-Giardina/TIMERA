@@ -10,7 +10,9 @@ project:
 book:
   title: "Infectious Disease Modelling for Epidemic Response"
   subtitle: "TIMERA — Training Initiative for Modelling Epidemic Response in Africa"
-  author: "Federica Giardina"
+  author: 
+  - "Federica Giardina"
+  - "Chelsea Hansen"
   date: today
   repo-url: https://github.com/Federica-Giardina/TIMERA
   repo-branch: main
