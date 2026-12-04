@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 430" width="1180" height="430">
+<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a4a4a"/></marker></defs>
+<text x="210.0" y="32.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="bold" fill="#2b2b2b">Contact matrix</text>
+<text x="210.0" y="56.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">age of contact (j)</text>
+<rect x="70" y="65" width="70" height="30" fill="#dbe9f6" stroke="#ffffff"/>
+<text x="105.0" y="85.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">0–4</text>
+<rect x="140" y="65" width="70" height="30" fill="#e3f1dc" stroke="#ffffff"/>
+<text x="175.0" y="85.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">5–17</text>
+<rect x="210" y="65" width="70" height="30" fill="#fbf0d2" stroke="#ffffff"/>
+<text x="245.0" y="85.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">18–64</text>
+<rect x="280" y="65" width="70" height="30" fill="#ece3f4" stroke="#ffffff"/>
+<text x="315.0" y="85.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">65+</text>
+<rect x="12" y="95" width="58" height="70" fill="#dbe9f6" stroke="#ffffff"/>
+<text x="41.0" y="134.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">0–4</text>
+<rect x="70" y="95" width="70" height="70" fill="#a9cdee" stroke="#ffffff" stroke-width="2"/>
+<text x="105.0" y="136.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">11</tspan></text>
+<rect x="140" y="95" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="175.0" y="136.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">12</tspan></text>
+<rect x="210" y="95" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="245.0" y="136.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">13</tspan></text>
+<rect x="280" y="95" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="315.0" y="136.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">14</tspan></text>
+<rect x="12" y="165" width="58" height="70" fill="#e3f1dc" stroke="#ffffff"/>
+<text x="41.0" y="204.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">5–17</text>
+<rect x="70" y="165" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="105.0" y="206.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">21</tspan></text>
+<rect x="140" y="165" width="70" height="70" fill="#a9cdee" stroke="#ffffff" stroke-width="2"/>
+<text x="175.0" y="206.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">22</tspan></text>
+<rect x="210" y="165" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="245.0" y="206.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">23</tspan></text>
+<rect x="280" y="165" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="315.0" y="206.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">24</tspan></text>
+<rect x="12" y="235" width="58" height="70" fill="#fbf0d2" stroke="#ffffff"/>
+<text x="41.0" y="274.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">18–64</text>
+<rect x="70" y="235" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="105.0" y="276.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">31</tspan></text>
+<rect x="140" y="235" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="175.0" y="276.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">32</tspan></text>
+<rect x="210" y="235" width="70" height="70" fill="#a9cdee" stroke="#ffffff" stroke-width="2"/>
+<text x="245.0" y="276.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">33</tspan></text>
+<rect x="280" y="235" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="315.0" y="276.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">34</tspan></text>
+<rect x="12" y="305" width="58" height="70" fill="#ece3f4" stroke="#ffffff"/>
+<text x="41.0" y="344.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">65+</text>
+<rect x="70" y="305" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="105.0" y="346.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">41</tspan></text>
+<rect x="140" y="305" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="175.0" y="346.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">42</tspan></text>
+<rect x="210" y="305" width="70" height="70" fill="#e6f0fa" stroke="#ffffff" stroke-width="2"/>
+<text x="245.0" y="346.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">43</tspan></text>
+<rect x="280" y="305" width="70" height="70" fill="#a9cdee" stroke="#ffffff" stroke-width="2"/>
+<text x="315.0" y="346.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">44</tspan></text>
+<text x="41.0" y="397.0" text-anchor="start" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">age of participant (i)</text>
+<text x="650.0" y="32.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="bold" fill="#2b2b2b">Age-structured SIR</text>
+<rect x="430" y="99" width="440" height="62" rx="8" fill="#dbe9f6" opacity="0.6"/>
+<text x="460.0" y="135.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="bold" fill="#2b2b2b">0–4</text>
+<rect x="515.0" y="108.0" width="70" height="44" rx="10" fill="#dbe9f6" stroke="#4f7cac" stroke-width="2"/>
+<text x="550.0" y="137.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">S<tspan baseline-shift="sub" font-size="70%">1</tspan></text>
+<rect x="655.0" y="108.0" width="70" height="44" rx="10" fill="#f8d3cf" stroke="#c0504d" stroke-width="2"/>
+<text x="690.0" y="137.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">I<tspan baseline-shift="sub" font-size="70%">1</tspan></text>
+<rect x="795.0" y="108.0" width="70" height="44" rx="10" fill="#d8eed8" stroke="#4d8f4d" stroke-width="2"/>
+<text x="830.0" y="137.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">R<tspan baseline-shift="sub" font-size="70%">1</tspan></text>
+<path d="M585.0,130.0 L651.0,130.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="618.0" y="122.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">1</tspan></text>
+<path d="M725.0,130.0 L791.0,130.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="758.0" y="122.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">γ</tspan></text>
+<rect x="430" y="169" width="440" height="62" rx="8" fill="#e3f1dc" opacity="0.6"/>
+<text x="460.0" y="205.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="bold" fill="#2b2b2b">5–17</text>
+<rect x="515.0" y="178.0" width="70" height="44" rx="10" fill="#dbe9f6" stroke="#4f7cac" stroke-width="2"/>
+<text x="550.0" y="207.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">S<tspan baseline-shift="sub" font-size="70%">2</tspan></text>
+<rect x="655.0" y="178.0" width="70" height="44" rx="10" fill="#f8d3cf" stroke="#c0504d" stroke-width="2"/>
+<text x="690.0" y="207.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">I<tspan baseline-shift="sub" font-size="70%">2</tspan></text>
+<rect x="795.0" y="178.0" width="70" height="44" rx="10" fill="#d8eed8" stroke="#4d8f4d" stroke-width="2"/>
+<text x="830.0" y="207.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">R<tspan baseline-shift="sub" font-size="70%">2</tspan></text>
+<path d="M585.0,200.0 L651.0,200.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="618.0" y="192.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">2</tspan></text>
+<path d="M725.0,200.0 L791.0,200.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="758.0" y="192.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">γ</tspan></text>
+<rect x="430" y="239" width="440" height="62" rx="8" fill="#fbf0d2" opacity="0.6"/>
+<text x="460.0" y="275.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="bold" fill="#2b2b2b">18–64</text>
+<rect x="515.0" y="248.0" width="70" height="44" rx="10" fill="#dbe9f6" stroke="#4f7cac" stroke-width="2"/>
+<text x="550.0" y="277.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">S<tspan baseline-shift="sub" font-size="70%">3</tspan></text>
+<rect x="655.0" y="248.0" width="70" height="44" rx="10" fill="#f8d3cf" stroke="#c0504d" stroke-width="2"/>
+<text x="690.0" y="277.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">I<tspan baseline-shift="sub" font-size="70%">3</tspan></text>
+<rect x="795.0" y="248.0" width="70" height="44" rx="10" fill="#d8eed8" stroke="#4d8f4d" stroke-width="2"/>
+<text x="830.0" y="277.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">R<tspan baseline-shift="sub" font-size="70%">3</tspan></text>
+<path d="M585.0,270.0 L651.0,270.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="618.0" y="262.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">3</tspan></text>
+<path d="M725.0,270.0 L791.0,270.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="758.0" y="262.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">γ</tspan></text>
+<rect x="430" y="309" width="440" height="62" rx="8" fill="#ece3f4" opacity="0.6"/>
+<text x="460.0" y="345.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="bold" fill="#2b2b2b">65+</text>
+<rect x="515.0" y="318.0" width="70" height="44" rx="10" fill="#dbe9f6" stroke="#4f7cac" stroke-width="2"/>
+<text x="550.0" y="347.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">S<tspan baseline-shift="sub" font-size="70%">4</tspan></text>
+<rect x="655.0" y="318.0" width="70" height="44" rx="10" fill="#f8d3cf" stroke="#c0504d" stroke-width="2"/>
+<text x="690.0" y="347.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">I<tspan baseline-shift="sub" font-size="70%">4</tspan></text>
+<rect x="795.0" y="318.0" width="70" height="44" rx="10" fill="#d8eed8" stroke="#4d8f4d" stroke-width="2"/>
+<text x="830.0" y="347.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-style="italic" font-size="24" fill="#2b2b2b">R<tspan baseline-shift="sub" font-size="70%">4</tspan></text>
+<path d="M585.0,340.0 L651.0,340.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="618.0" y="332.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">4</tspan></text>
+<path d="M725.0,340.0 L791.0,340.0" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="758.0" y="332.0" text-anchor="middle" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="15" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">γ</tspan></text>
+<text x="1030.0" y="32.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="18" font-weight="bold" fill="#2b2b2b">Force of infection</text>
+<text x="910.0" y="137.0" text-anchor="start" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">1</tspan> = <tspan font-style="italic">q</tspan> Σ<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">1<tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">I</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> / <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan></text>
+<text x="910.0" y="207.0" text-anchor="start" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">2</tspan> = <tspan font-style="italic">q</tspan> Σ<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">2<tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">I</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> / <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan></text>
+<text x="910.0" y="277.0" text-anchor="start" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">3</tspan> = <tspan font-style="italic">q</tspan> Σ<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">3<tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">I</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> / <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan></text>
+<text x="910.0" y="347.0" text-anchor="start" font-family="'Cambria Math','STIX Two Math','Latin Modern Math','Times New Roman',serif" font-size="18" font-weight="normal" fill="#2b2b2b"><tspan font-style="italic">λ</tspan><tspan baseline-shift="sub" font-size="70%">4</tspan> = <tspan font-style="italic">q</tspan> Σ<tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">C</tspan><tspan baseline-shift="sub" font-size="70%">4<tspan font-style="italic">j</tspan></tspan> <tspan font-style="italic">I</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan> / <tspan font-style="italic">N</tspan><tspan baseline-shift="sub" font-size="70%"><tspan font-style="italic">j</tspan></tspan></text>
+<text x="590.0" y="418.0" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">each age group has its own S, I and R compartments; the contact matrix links the groups through the force of infection</text>
+</svg>

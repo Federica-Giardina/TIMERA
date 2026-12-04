@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Extending simple models: latency, demography and vaccination – Infectious Disease Modelling for Epidemic Response</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06-fitting.html" rel="next">
+<link href="./04-sir-model.html" rel="prev">
+<link href="./images/timera-icon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./05-extending-models.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Infectious Disease Modelling for Epidemic Response</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Federica-Giardina/TIMERA" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use this book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./00-prelim.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preliminary learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00a-prelim-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P1 Introduction to R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00b-prelim-stats-epi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P2 Statistical and epidemiological concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00c-prelim-maths.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">P3 Mathematical background</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./module1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Module 1 - Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-outbreak-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Outbreak data: delays, growth and severity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-modelling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Own data and programming models in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-sir-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The SIR model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-extending-models.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-fitting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Extending simple models: data and heterogeneous mixing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-adding-realism.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Vector-borne and environmental transmission</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-kncv-tb-case-study.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-project-design.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Designing a modelling project</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-project-presentations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Project presentations and recapitulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./A-setup.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation of R, RStudio and the course materials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./B-project-guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Project guide and templates</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C-glossary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-ext-recipe" id="toc-sec-ext-recipe" class="nav-link active" data-scroll-target="#sec-ext-recipe"><span class="header-section-number">5.1</span> A general procedure for constructing compartmental models</a></li>
+  <li><a href="#the-seir-model" id="toc-the-seir-model" class="nav-link" data-scroll-target="#the-seir-model"><span class="header-section-number">5.2</span> The SEIR model</a>
+  <ul class="collapse">
+  <li><a href="#sec-ext-lassa" id="toc-sec-ext-lassa" class="nav-link" data-scroll-target="#sec-ext-lassa">An external force of infection: Lassa fever</a></li>
+  </ul></li>
+  <li><a href="#sec-ext-demog" id="toc-sec-ext-demog" class="nav-link" data-scroll-target="#sec-ext-demog"><span class="header-section-number">5.3</span> Births and deaths: endemic infections</a>
+  <ul class="collapse">
+  <li><a href="#sec-ext-seasonal" id="toc-sec-ext-seasonal" class="nav-link" data-scroll-target="#sec-ext-seasonal">Seasonality: a first look</a></li>
+  </ul></li>
+  <li><a href="#sec-ext-age" id="toc-sec-ext-age" class="nav-link" data-scroll-target="#sec-ext-age"><span class="header-section-number">5.4</span> The mean age at infection</a></li>
+  <li><a href="#sec-ext-p1" id="toc-sec-ext-p1" class="nav-link" data-scroll-target="#sec-ext-p1"><span class="header-section-number">5.5</span> Practical: SEIR, SEIRD and endemic dynamics</a></li>
+  <li><a href="#sec-ext-waning" id="toc-sec-ext-waning" class="nav-link" data-scroll-target="#sec-ext-waning"><span class="header-section-number">5.6</span> Waning immunity: the SIRS model</a></li>
+  <li><a href="#sec-ext-vacc" id="toc-sec-ext-vacc" class="nav-link" data-scroll-target="#sec-ext-vacc"><span class="header-section-number">5.7</span> Vaccination</a>
+  <ul class="collapse">
+  <li><a href="#routine-vaccination-of-newborns" id="toc-routine-vaccination-of-newborns" class="nav-link" data-scroll-target="#routine-vaccination-of-newborns">Routine vaccination of newborns</a></li>
+  <li><a href="#sec-ext-leaky" id="toc-sec-ext-leaky" class="nav-link" data-scroll-target="#sec-ext-leaky">All-or-nothing versus leaky protection</a></li>
+  <li><a href="#sec-ext-ageshift" id="toc-sec-ext-ageshift" class="nav-link" data-scroll-target="#sec-ext-ageshift">The shift in the age at infection</a></li>
+  </ul></li>
+  <li><a href="#sec-ext-p2" id="toc-sec-ext-p2" class="nav-link" data-scroll-target="#sec-ext-p2"><span class="header-section-number">5.8</span> Practical: vaccination programmes and age shifts</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">5.9</span> Summary</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">5.10</span> Further reading</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/05-extending-models.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./05-extending-models.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-extending" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Extending simple models: latency, demography and vaccination</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Module 1, Day 5 - Extending simple models</em></p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Teaching plan - Day 5 · <a href="slides/day05-extending-am.html">Slides: morning</a> · <a href="slides/day05-extending-pm.html">afternoon</a>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Session</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lecture 1</td>
+<td>Construction of compartmental models, the SEIR model, births and deaths, endemic equilibrium, mean age at infection (<a href="#sec-ext-recipe" class="quarto-xref"><span>Section 5.1</span></a> – <a href="#sec-ext-age" class="quarto-xref"><span>Section 5.4</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Practical 1</td>
+<td>SEIR, SEIRD and endemic dynamics (<a href="#sec-ext-p1" class="quarto-xref"><span>Section 5.5</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>Lecture 2</td>
+<td>Waning immunity, routine vaccination, the honeymoon period and the shift in the age at infection (<a href="#sec-ext-waning" class="quarto-xref"><span>Section 5.6</span></a> – <a href="#sec-ext-vacc" class="quarto-xref"><span>Section 5.7</span></a>)</td>
+</tr>
+<tr class="even">
+<td>Practical 2</td>
+<td>Vaccination programmes and age shifts (<a href="#sec-ext-p2" class="quarto-xref"><span>Section 5.8</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, participants should be able to:</p>
+<ol type="1">
+<li>Translate a verbal description of a disease into a flow diagram and a system of equations.</li>
+<li>Add a latent (exposed) compartment to a model and explain its effect on epidemic dynamics.</li>
+<li>Add an external force of infection to represent spillover from an animal reservoir, and explain the implications for outbreak detection and control (Lassa fever).</li>
+<li>Add births and deaths, and explain why infections become endemic and exhibit recurrent epidemics.</li>
+<li>Add waning immunity (SIRS model) and describe its consequences.</li>
+<li>Model routine vaccination of newborns and explain the “honeymoon period” that follows the introduction of vaccination.</li>
+<li>Distinguish all-or-nothing from leaky vaccine protection, and explain why the distinction requires a separate infectious compartment for breakthrough cases.</li>
+<li>Relate the mean age at infection to <span class="math inline">\(R_0\)</span>, and explain why vaccination increases the age at infection and the implications for rubella.</li>
+</ol>
+</div>
+</div>
+<div class="session-marker">
+<p>Lecture 1 - Latency and demography</p>
+</div>
+<section id="sec-ext-recipe" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="sec-ext-recipe"><span class="header-section-number">5.1</span> A general procedure for constructing compartmental models</h2>
+<p>All compartmental models in this book are constructed in four steps:</p>
+<ol type="1">
+<li><strong>Define the states</strong> that are relevant to transmission (susceptible, latent, infectious, immune, vaccinated, treated, etc.).</li>
+<li><strong>Draw the flows</strong> between states as arrows.</li>
+<li><strong>Specify the rate</strong> associated with each arrow, as a <em>per capita rate</em> multiplied by the number of individuals in the compartment of origin.</li>
+<li><strong>Write one equation per compartment</strong>, equal to the sum of inflows minus the sum of outflows.</li>
+</ol>
+</section>
+<section id="the-seir-model" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="the-seir-model"><span class="header-section-number">5.2</span> The SEIR model</h2>
+<p>Most infections are characterised by a <strong>latent period</strong> during which individuals are infected but not yet infectious. This is represented by an additional <strong>E</strong>xposed compartment, which individuals leave at a per capita rate <span class="math inline">\(\sigma\)</span>; the mean latent period is therefore <span class="math inline">\(1/\sigma\)</span> (<a href="#fig-seir-diagram" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>).</p>
+<div id="fig-seir-diagram" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-seir-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/seir.svg" class="diagram img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seir-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: Flow diagram of the SEIR model. Newly infected individuals enter the exposed (latent) compartment, become infectious at rate <span class="math inline">\(\sigma\)</span> and recover at rate <span class="math inline">\(\gamma\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{dS}{dt} &amp;= -\beta \frac{S I}{N} &amp;
+\frac{dE}{dt} &amp;= \beta \frac{S I}{N} - \sigma E \\
+\frac{dI}{dt} &amp;= \sigma E - \gamma I &amp;
+\frac{dR}{dt} &amp;= \gamma I
+\end{aligned}
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(deSolve)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>seir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> sigma <span class="sc">*</span> E</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  sigma <span class="sc">*</span> E <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dR))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>sir_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The basic reproduction number is unchanged by the addition of a latent period: every individual who enters E eventually becomes infectious (no deaths occur during the latent period in this model), and while infectious generates <span class="math inline">\(\beta/\gamma\)</span> infections. The <strong>timing</strong> of the epidemic, however, is altered. The code below compares both models with <span class="math inline">\(R_0 = 3\)</span>, a mean infectious period of 5 days and, for the SEIR model, a mean latent period of 5 days.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>times <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">200</span>, <span class="dv">1</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>sir  <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">9999</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), times, sir_model,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>            <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.6</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>)) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>seir <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">9999</span>, <span class="at">E =</span> <span class="dv">0</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), times, seir_model,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.6</span>, <span class="at">sigma =</span> <span class="fl">0.2</span>, <span class="at">gamma =</span> <span class="fl">0.2</span>)) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-sir-vs-seir" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sir-vs-seir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-extending-models_files/figure-html/fig-sir-vs-seir-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sir-vs-seir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: Comparison of the SIR and SEIR models with identical <span class="math inline">\(R_0 = 3\)</span> and mean infectious period (5 days); the SEIR model has a mean latent period of 5 days (<span class="math inline">\(N\)</span> = 10,000). (A) Prevalence of infectious individuals. (B) Cumulative proportion of the population infected. The latent period delays the epidemic and lowers its peak, but does not change its final size.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The latent period <strong>slows</strong> the epidemic and <strong>lowers</strong> its peak, while the final size is unchanged (<a href="#fig-sir-vs-seir" class="quarto-xref">Figure&nbsp;<span>5.2</span></a>). This has two practical implications. First, the observed growth rate depends on both <span class="math inline">\(R_0\)</span> and the generation interval (<a href="06-fitting.html#sec-growth-rate" class="quarto-xref"><span>Section 6.5</span></a>). Second, the latent period provides a window during which <strong>contacts can be traced and quarantined</strong> before they become infectious, as in the response to Ebola virus disease.</p>
+<section id="sec-ext-lassa" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ext-lassa">An external force of infection: Lassa fever</h3>
+<p>Not all infections are maintained solely by human-to-human transmission. <strong>Lassa fever</strong>, endemic in West Africa, is caused by Lassa virus, which circulates in rodents of the genus <em>Mastomys</em> and is transmitted to humans through contact with rodent excreta or secretions; limited secondary human-to-human transmission then occurs in households and health facilities, and is estimated to account for only a minority of cases, with a disproportionate contribution from a few superspreading events <span class="citation" data-cites="loiacono2015">(<a href="references.html#ref-loiacono2015" role="doc-biblioref"><span class="nocase">Lo Iacono et al.</span> 2015</a>)</span>. Such diseases are represented by adding a constant (or seasonally varying) <strong>external force of infection</strong> <span class="math inline">\(\lambda_{res}\)</span>, representing spillover from the reservoir, to the usual human-to-human term:</p>
+<p><span class="math display">\[
+\frac{dS}{dt} = -\left(\beta \frac{I}{N} + \lambda_{res}\right) S, \qquad
+\frac{dE}{dt} = \left(\beta \frac{I}{N} + \lambda_{res}\right) S - \sigma E,
+\]</span></p>
+<p>with the remaining SEIR equations unchanged. Two consequences follow. First, cases can continue to occur through repeated spillover even where secondary human-to-human transmission alone would not sustain the infection (<span class="math inline">\(\beta/\gamma &lt; 1\)</span>); an apparent increase in a surveillance signal may therefore reflect a change in reservoir exposure (for example, a rise in the rodent population after the harvest season) rather than a change in person-to-person transmission - a distinction that matters for the outbreak-detection questions of <a href="02-outbreak-data.html" class="quarto-xref"><span>Chapter 2</span></a>. Second, interventions that act only on human-to-human contact, such as isolation of cases, cannot eliminate the infection: rodent control and household hygiene, which reduce <span class="math inline">\(\lambda_{res}\)</span>, are also required.</p>
+<p>This reservoir term is itself usually seasonal, <span class="math inline">\(\lambda_{res}(t)\)</span>, and Lassa fever is a particularly well-documented real example. Confirmed cases reported to the Nigeria Centre for Disease Control rise sharply from December, peak around February-March, and decline through the rainy season, a cycle repeated every year; statistical and mechanistic models fitted to this national surveillance data attribute the pattern to seasonal breeding and movement of <em>Mastomys</em> rodents, which drives a corresponding seasonal pulse in spillover to humans around the dry-season harvest <span class="citation" data-cites="mckendrick2023 akhmetzhanov2019">(<a href="references.html#ref-mckendrick2023" role="doc-biblioref">McKendrick et al. 2023</a>; <a href="references.html#ref-akhmetzhanov2019" role="doc-biblioref">Akhmetzhanov et al. 2019</a>)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-lassa-seasonal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lassa-seasonal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-extending-models_files/figure-html/fig-lassa-seasonal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lassa-seasonal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Illustrative seasonal pattern of confirmed Lassa fever cases in Nigeria, redrawn schematically from the shape reported by national surveillance and seasonal transmission models (not the original data) <span class="citation" data-cites="mckendrick2023 akhmetzhanov2019">(<a href="references.html#ref-mckendrick2023" role="doc-biblioref">McKendrick et al. 2023</a>; <a href="references.html#ref-akhmetzhanov2019" role="doc-biblioref">Akhmetzhanov et al. 2019</a>)</span>: a sharp rise from December, a peak around February-March, and a decline through the rainy season (April-November).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>This is exactly the seasonally forced <span class="math inline">\(\lambda_{res}(t)\)</span> anticipated above, driven by an ecological rather than a human-behavioural cycle - unlike measles (school terms) or influenza (cold season), where the forcing acts on <strong>contact rates</strong>, here it acts on the <strong>rate of spillover itself</strong>.</p>
+</section>
+</section>
+<section id="sec-ext-demog" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="sec-ext-demog"><span class="header-section-number">5.3</span> Births and deaths: endemic infections</h2>
+<p>Over longer time periods, new susceptible individuals enter the population through births. Assuming births and deaths at the same per capita rate <span class="math inline">\(\mu\)</span> (so that <span class="math inline">\(N\)</span> is constant and life expectancy is <span class="math inline">\(L = 1/\mu\)</span>), the flows of the SIR model are complemented by births into S and deaths from every compartment (<a href="#fig-sir-demog-diagram" class="quarto-xref">Figure&nbsp;<span>5.4</span></a>):</p>
+<div id="fig-sir-demog-diagram" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sir-demog-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/sir_demog.svg" class="diagram img-fluid figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sir-demog-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.4: Flow diagram of the SIR model with births and deaths. Newborns enter the susceptible compartment at rate <span class="math inline">\(\mu N\)</span>; individuals in every compartment die at the per capita rate <span class="math inline">\(\mu\)</span>.
+</figcaption>
+</figure>
+</div>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{dS}{dt} &amp;= \mu N - \beta \frac{S I}{N} - \mu S \\
+\frac{dI}{dt} &amp;= \beta \frac{S I}{N} - (\gamma + \mu) I \\
+\frac{dR}{dt} &amp;= \gamma I - \mu R
+\end{aligned}
+\]</span></p>
+<p>The basic reproduction number becomes <span class="math inline">\(R_0 = \beta / (\gamma + \mu)\)</span>, as individuals may also leave the infectious compartment by death.</p>
+<p>In a deterministic model, the number of infectious individuals may fall to implausibly small values (e.g.&nbsp;<span class="math inline">\(10^{-6}\)</span> persons) between epidemics. A small <strong>importation</strong> term <span class="math inline">\(\iota\)</span> is therefore added, so that the force of infection becomes <span class="math inline">\(\beta (I + \iota)/N\)</span>; this represents a constant average presence of <span class="math inline">\(\iota\)</span> infectious visitors. The assumption is realistic, as few populations are completely isolated, and it also improves the numerical stability of the solution.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sir_demog <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta <span class="sc">*</span> (I <span class="sc">+</span> iota) <span class="sc">/</span> N          <span class="co"># force of infection</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> mu <span class="sc">*</span> N <span class="sc">-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> mu <span class="sc">*</span> S</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> (gamma <span class="sc">+</span> mu) <span class="sc">*</span> I</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> R</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>gamma <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">7</span>; mu <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">50</span> <span class="sc">*</span> <span class="dv">365</span>); R0 <span class="ot">&lt;-</span> <span class="dv">15</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>parms <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta =</span> R0 <span class="sc">*</span> (gamma <span class="sc">+</span> mu), <span class="at">gamma =</span> gamma, <span class="at">mu =</span> mu, <span class="at">iota =</span> <span class="fl">0.1</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>endemic <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e6</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>               sir_demog, parms) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(endemic<span class="sc">$</span>S, <span class="dv">1</span>) <span class="sc">/</span> <span class="fl">1e6</span>   <span class="co"># proportion susceptible at the end of the simulation</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.06660365</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> R0                     <span class="co"># expected endemic equilibrium</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.06666667</code></pre>
+</div>
+</div>
+<p>Following the initial epidemic, the replenishment of susceptible individuals through births permits further epidemics, and the system approaches an <strong>endemic equilibrium</strong> at which <span class="math inline">\(S^*/N = 1/R_0\)</span> (<a href="#fig-endemic" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-endemic" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-endemic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-extending-models_files/figure-html/fig-endemic-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-endemic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.5: Prevalence of a measles-like infection (<span class="math inline">\(R_0\)</span> = 15, infectious period 7 days, life expectancy 50 years) in a population of 1 million with a small rate of importation. After the initial epidemic, transmission becomes endemic with recurrent epidemics.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>For measles, the interval between epidemics in this model is about 1.5–2 years, consistent with the biennial pattern observed before the introduction of vaccination (the relationship between this interval, <span class="math inline">\(R_0\)</span> and the mean age at infection is discussed in <a href="#sec-ext-age" class="quarto-xref"><span>Section 5.4</span></a>). In this deterministic model with a constant transmission rate, however, the oscillations are <strong>damped</strong>: they decay towards the endemic equilibrium rather than persisting indefinitely (<a href="#fig-endemic" class="quarto-xref">Figure&nbsp;<span>5.5</span></a> shows only the first, largest cycles).</p>
+<section id="sec-ext-seasonal" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ext-seasonal">Seasonality: a first look</h3>
+<p>Two mechanisms sustain recurrent epidemics in real populations, rather than the single damped epidemic of <a href="#fig-endemic" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>:</p>
+<ul>
+<li><strong>Seasonality</strong>: the transmission rate itself varies systematically over the year rather than being constant - with school terms for measles and influenza, with rainfall for malaria and cholera, with the dry season for meningococcal meningitis in the African meningitis belt, or with cold or rainy seasons for RSV. A transmission rate that is periodically higher and lower acts as a repeated perturbation, which prevents the oscillations from settling into equilibrium and instead sustains annual (or other periodic) epidemics.</li>
+<li><strong>Stochastic effects</strong>: chance variation in who infects whom, particularly important when the number of infectious individuals is small (<em>Module 2</em>).</li>
+</ul>
+<p><strong>A documented example: meningococcal meningitis in the African meningitis belt.</strong> Across the Sahel, from Senegal to Ethiopia, incidence of meningitis due to <em>Neisseria meningitidis</em> rises 10- to 100-fold during the late dry season (roughly January to May) and falls sharply once the rains begin in June, a pattern repeated year after year. Analysis of weekly WHO surveillance data from Mali linked the timing of this rise to the Harmattan, a dry, dusty wind from the Sahara: epidemic onset tracked an atmospheric circulation index more closely than temperature or humidity alone, consistent with airborne dust damaging the nasopharyngeal mucosa and facilitating transmission and invasive disease <span class="citation" data-cites="sultan2005">(<a href="references.html#ref-sultan2005" role="doc-biblioref">Sultan et al. 2005</a>)</span>. In model terms this is a seasonally forced transmission rate <span class="math inline">\(\beta(t)\)</span> that rises and falls with an external driver, here a climate variable rather than the school calendar.</p>
+</section>
+</section>
+<section id="sec-ext-age" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-ext-age"><span class="header-section-number">5.4</span> The mean age at infection</h2>
+<p>At the endemic equilibrium, the force of infection is <span class="math inline">\(\lambda^* = \beta I^*/N = \mu (R_0 - 1)\)</span>. Since susceptible individuals are infected at rate <span class="math inline">\(\lambda^*\)</span>, the <strong>mean age at infection</strong> is approximately</p>
+<p><span class="math display">\[
+A \approx \frac{1}{\lambda^*} = \frac{L}{R_0 - 1},
+\]</span></p>
+<p>where <span class="math inline">\(L\)</span> is life expectancy. Infections with high <span class="math inline">\(R_0\)</span> are therefore acquired early in life: with <span class="math inline">\(L = 60\)</span> years, measles (<span class="math inline">\(R_0 = 15\)</span>) is acquired on average at about 4 years and rubella (<span class="math inline">\(R_0 = 6\)</span>) at about 12 years. Conversely, <span class="math inline">\(R_0\)</span> can be estimated from <strong>serological data</strong>, which indicate the age at which individuals acquire antibodies, as <span class="math inline">\(R_0 \approx 1 + L/A\)</span>. The interval between epidemics in the endemic SIR model is approximately <span class="math inline">\(2\pi\sqrt{A D}\)</span>, where <span class="math inline">\(D\)</span> is the generation time <span class="citation" data-cites="anderson1991">(<a href="references.html#ref-anderson1991" role="doc-biblioref">Anderson and May 1991</a>)</span>.</p>
+<p>A single value of <span class="math inline">\(R_0 = 15\)</span> for measles, as used in the table below, is itself a simplification: a systematic review of 58 published estimates found measles <span class="math inline">\(R_0\)</span> ranging from under 4 to over 200 depending on the population’s density and contact structure, and recommended using locally derived estimates rather than a single textbook value wherever possible <span class="citation" data-cites="guerra2017">(<a href="references.html#ref-guerra2017" role="doc-biblioref">Guerra et al. 2017</a>)</span>. The formula above still holds in each setting - it simply means <span class="math inline">\(L/(R_0-1)\)</span>, and therefore the mean age at infection, can differ sharply between a sparsely populated rural area and a crowded urban settlement with the same vaccination coverage.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="dv">60</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">infection =</span> <span class="fu">c</span>(<span class="st">"Measles"</span>, <span class="st">"Pertussis"</span>, <span class="st">"Rubella"</span>, <span class="st">"Mumps"</span>), <span class="at">R0 =</span> <span class="fu">c</span>(<span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">6</span>, <span class="dv">5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">mean_age_at_infection =</span> <span class="fu">round</span>(L <span class="sc">/</span> (R0 <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## # A tibble: 4 × 3
+##   infection    R0 mean_age_at_infection
+##   &lt;chr&gt;     &lt;dbl&gt;                 &lt;dbl&gt;
+## 1 Measles      15                   4.3
+## 2 Pertussis    14                   4.6
+## 3 Rubella       6                  12  
+## 4 Mumps         5                  15</code></pre>
+</div>
+</div>
+<div class="session-marker">
+<p>Practical session 1</p>
+</div>
+</section>
+<section id="sec-ext-p1" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="sec-ext-p1"><span class="header-section-number">5.5</span> Practical: SEIR, SEIRD and endemic dynamics</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.1 - Latent period and growth
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Calculate the doubling time during the early phase of the SIR and SEIR epidemics above (hint: fit a straight line to <span class="math inline">\(\log I\)</span> over the first 20 days with <code>lm()</code>; the doubling time is <span class="math inline">\(\ln 2\)</span> divided by the slope).</li>
+<li>Repeat for latent periods of 2 and 10 days. How does the latent period affect the speed of the epidemic, the peak and the final size?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.2 - An SEIRD model for cholera
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In an outbreak setting, cholera can be represented by an SEIR model in which a proportion <span class="math inline">\(f\)</span> of infectious individuals die (the case fatality ratio): infectious individuals recover at rate <span class="math inline">\(\gamma(1-f)\)</span> and die at rate <span class="math inline">\(\gamma f\)</span>. The model is implemented by the following function:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>seird_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> R            <span class="co"># deceased individuals no longer mix</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> sigma <span class="sc">*</span> E</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  sigma <span class="sc">*</span> E <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> f) <span class="sc">*</span> I    <span class="co"># recoveries</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    dD <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> f <span class="sc">*</span> I          <span class="co"># deaths</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dR, dD))</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<ol type="1">
+<li>Draw the flow diagram of the SEIRD model.</li>
+<li>Solve the model for one year with <span class="math inline">\(R_0 = 2\)</span> (<span class="math inline">\(\beta = 2/5\)</span>), a latent period of 1.4 days, an infectious period of 5 days and <span class="math inline">\(N = 100{,}000\)</span> (one initial case), for case fatality ratios of 4%, 2% and 1%. How many deaths does the model predict in each case?</li>
+<li>Interpret the results: how many deaths would be averted if improved case management reduced the CFR from 2% to 1%? Does the CFR change the number of infections in this model, and why (not)?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.3 - Endemic measles
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Using <code>sir_demog()</code> with the life expectancy of 50 years used in the worked example above, calculate the interval between successive epidemic peaks during years 15–30 of the simulation, and compare it with <span class="math inline">\(2\pi\sqrt{AD}\)</span>.</li>
+<li>Repeat the simulation twice more: once with a life expectancy of 60 years, and once with a birth rate twice as high as in the 50-year example above (i.e.&nbsp;a life expectancy of 25 years, representing a young population with high fertility). How do the inter-epidemic interval and the mean age at infection change in each case?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (Exercises 5.1–5.3)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.1</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>doubling <span class="ot">&lt;-</span> <span class="cf">function</span>(o) <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">coef</span>(<span class="fu">lm</span>(<span class="fu">log</span>(I) <span class="sc">~</span> time, <span class="at">data =</span> <span class="fu">filter</span>(o, time <span class="sc">&lt;=</span> <span class="dv">20</span>)))[[<span class="st">"time"</span>]]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">SIR =</span> <span class="fu">doubling</span>(sir), <span class="at">SEIR =</span> <span class="fu">doubling</span>(seir))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##      SIR     SEIR 
+## 1.814074 5.401247</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>seir_latent <span class="ot">&lt;-</span> <span class="cf">function</span>(sigma) {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="dv">9999</span>, <span class="at">E =</span> <span class="dv">0</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>), times, seir_model,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">0.6</span>, <span class="at">sigma =</span> sigma, <span class="at">gamma =</span> <span class="fl">0.2</span>)) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>seir_2 <span class="ot">&lt;-</span> <span class="fu">seir_latent</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">2</span>); seir_10 <span class="ot">&lt;-</span> <span class="fu">seir_latent</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">10</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">latent_2d =</span> <span class="fu">doubling</span>(seir_2), <span class="at">latent_5d =</span> <span class="fu">doubling</span>(seir), <span class="at">latent_10d =</span> <span class="fu">doubling</span>(seir_10))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##  latent_2d  latent_5d latent_10d 
+##   3.323724   5.401247   9.832400</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">list</span>(seir_2, seir, seir_10), <span class="cf">function</span>(o) <span class="fu">c</span>(<span class="at">peak_day =</span> o<span class="sc">$</span>time[<span class="fu">which.max</span>(o<span class="sc">$</span>I)],</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">peak =</span> <span class="fu">round</span>(<span class="fu">max</span>(o<span class="sc">$</span>I)), <span class="at">final =</span> <span class="fu">round</span>(<span class="fu">tail</span>(o<span class="sc">$</span>R, <span class="dv">1</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##          [,1] [,2] [,3]
+## peak_day   45   66   95
+## peak     2110 1467  982
+## final    9405 9405 9400</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.2</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.04</span>, <span class="fl">0.02</span>, <span class="fl">0.01</span>), <span class="cf">function</span>(f) {</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">1</span>, <span class="at">E =</span> <span class="dv">0</span>, <span class="at">I =</span> <span class="dv">1</span>, <span class="at">R =</span> <span class="dv">0</span>, <span class="at">D =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span><span class="dv">365</span>, seird_model,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="at">beta =</span> <span class="dv">2</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">sigma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">1.4</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">f =</span> f))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span>(o[, <span class="st">"D"</span>], <span class="dv">1</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">cfr_4 =</span> deaths[<span class="dv">1</span>], <span class="at">cfr_2 =</span> deaths[<span class="dv">2</span>], <span class="at">cfr_1 =</span> deaths[<span class="dv">3</span>], <span class="at">averted_2_to_1 =</span> deaths[<span class="dv">2</span>] <span class="sc">-</span> deaths[<span class="dv">3</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##          cfr_4          cfr_2          cfr_1 averted_2_to_1 
+##           3222           1602            799            803</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.3</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>late <span class="ot">&lt;-</span> <span class="fu">filter</span>(endemic, time <span class="sc">&gt;</span> <span class="dv">15</span> <span class="sc">*</span> <span class="dv">365</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>peaks <span class="ot">&lt;-</span> late<span class="sc">$</span>time[<span class="fu">which</span>(<span class="fu">diff</span>(<span class="fu">sign</span>(<span class="fu">diff</span>(late<span class="sc">$</span>I))) <span class="sc">==</span> <span class="sc">-</span><span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">observed_interval_years =</span> <span class="fu">mean</span>(<span class="fu">diff</span>(peaks)) <span class="sc">/</span> <span class="dv">365</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">theory_years =</span> <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">sqrt</span>((<span class="dv">50</span> <span class="sc">/</span> (R0 <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">*</span> (<span class="dv">7</span> <span class="sc">/</span> <span class="dv">365</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## observed_interval_years            theory_years 
+##                1.647184                1.644385</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>endemic_run <span class="ot">&lt;-</span> <span class="cf">function</span>(L) {</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  mu_L <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (L <span class="sc">*</span> <span class="dv">365</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta =</span> R0 <span class="sc">*</span> (gamma <span class="sc">+</span> mu_L), <span class="at">gamma =</span> gamma, <span class="at">mu =</span> mu_L, <span class="at">iota =</span> <span class="fl">0.1</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e6</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_demog, p) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>interval_years <span class="ot">&lt;-</span> <span class="cf">function</span>(o, L) {</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  late_o <span class="ot">&lt;-</span> <span class="fu">filter</span>(o, time <span class="sc">&gt;</span> <span class="dv">15</span> <span class="sc">*</span> <span class="dv">365</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  pk <span class="ot">&lt;-</span> late_o<span class="sc">$</span>time[<span class="fu">which</span>(<span class="fu">diff</span>(<span class="fu">sign</span>(<span class="fu">diff</span>(late_o<span class="sc">$</span>I))) <span class="sc">==</span> <span class="sc">-</span><span class="dv">2</span>) <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">interval =</span> <span class="fu">mean</span>(<span class="fu">diff</span>(pk)) <span class="sc">/</span> <span class="dv">365</span>, <span class="at">theory =</span> <span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">sqrt</span>((L <span class="sc">/</span> (R0 <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">*</span> (<span class="dv">7</span> <span class="sc">/</span> <span class="dv">365</span>)),</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_age_at_infection =</span> L <span class="sc">/</span> (R0 <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>old_pop <span class="ot">&lt;-</span> <span class="fu">endemic_run</span>(<span class="dv">60</span>); young_pop <span class="ot">&lt;-</span> <span class="fu">endemic_run</span>(<span class="dv">25</span>)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">L60 =</span> <span class="fu">interval_years</span>(old_pop, <span class="dv">60</span>), <span class="at">L25 =</span> <span class="fu">interval_years</span>(young_pop, <span class="dv">25</span>)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##     interval theory mean_age_at_infection
+## L60     1.81   1.80                  4.29
+## L25     1.17   1.16                  1.79</code></pre>
+</div>
+</div>
+<p>Halving the CFR halves the number of deaths. In this model the CFR hardly changes the number of infections, because deaths occur at the end of the infectious period and do not change the duration of infectiousness. A younger population (shorter life expectancy, higher birth rate) replenishes susceptible individuals faster, which shortens both the inter-epidemic interval and the mean age at infection - consistent with <span class="math inline">\(2\pi\sqrt{AD}\)</span> and <span class="math inline">\(A \approx L/(R_0-1)\)</span> both scaling with <span class="math inline">\(L\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="session-marker">
+<p>Lecture 2 - Waning immunity and vaccination</p>
+</div>
+</section>
+<section id="sec-ext-waning" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="sec-ext-waning"><span class="header-section-number">5.6</span> Waning immunity: the SIRS model</h2>
+<p>For many infections, including RSV, seasonal coronaviruses and cholera, immunity is not lifelong. Recovered individuals return to the susceptible compartment at a rate <span class="math inline">\(\omega\)</span>, so that immunity lasts on average <span class="math inline">\(1/\omega\)</span> (<a href="#fig-sirs-diagram" class="quarto-xref">Figure&nbsp;<span>5.6</span></a>).</p>
+<div id="fig-sirs-diagram" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sirs-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/sirs.svg" class="diagram img-fluid figure-img" style="width:80.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sirs-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.6: Flow diagram of the SIRS model. Immunity is lost at rate <span class="math inline">\(\omega\)</span>, and recovered individuals return to the susceptible compartment.
+</figcaption>
+</figure>
+</div>
+<p><span class="math display">\[
+\frac{dS}{dt} = -\beta \frac{S I}{N} + \omega R, \qquad
+\frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I, \qquad
+\frac{dR}{dt} = \gamma I - \omega R
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>sirs_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">+</span> omega <span class="sc">*</span> R</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  beta <span class="sc">*</span> S <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I <span class="sc">-</span> omega <span class="sc">*</span> R</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR))</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>waning <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="cn">Inf</span>), <span class="cf">function</span>(years) {</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">5</span>), sirs_model,</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">2.5</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">omega =</span> <span class="dv">1</span> <span class="sc">/</span> (years <span class="sc">*</span> <span class="dv">365</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">immunity =</span> <span class="fu">ifelse</span>(<span class="fu">is.infinite</span>(years), <span class="st">"lifelong"</span>, <span class="fu">paste</span>(years, <span class="st">"year(s)"</span>)))</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-sirs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sirs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-extending-models_files/figure-html/fig-sirs-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sirs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.7: Prevalence of infection in the SIRS model (<span class="math inline">\(R_0\)</span> = 2.5, infectious period 7 days) with immunity lasting on average 1 year, 5 years, or lifelong.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With waning immunity the infection persists even in the absence of births, and the endemic prevalence increases as the duration of immunity decreases (<a href="#fig-sirs" class="quarto-xref">Figure&nbsp;<span>5.7</span></a>).</p>
+</section>
+<section id="sec-ext-vacc" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="sec-ext-vacc"><span class="header-section-number">5.7</span> Vaccination</h2>
+<section id="routine-vaccination-of-newborns" class="level3">
+<h3 class="anchored" data-anchor-id="routine-vaccination-of-newborns">Routine vaccination of newborns</h3>
+<p>Suppose that a proportion <span class="math inline">\(v\)</span> of newborns is successfully vaccinated (coverage multiplied by effectiveness) and enters an immune compartment V directly (<a href="#fig-vacc-diagram" class="quarto-xref">Figure&nbsp;<span>5.8</span></a>):</p>
+<div id="fig-vacc-diagram" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-vacc-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/sir_vacc.svg" class="diagram img-fluid figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vacc-diagram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.8: Flow diagram of the SIR model with routine vaccination of newborns. A proportion <span class="math inline">\(v\)</span> of births enters the vaccinated compartment V; the remainder enters S.
+</figcaption>
+</figure>
+</div>
+<p><span class="math display">\[
+\frac{dS}{dt} = (1 - v)\mu N - \beta \frac{S I}{N} - \mu S, \qquad \frac{dV}{dt} = v \mu N - \mu V.
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>sir_vacc <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R <span class="sc">+</span> V</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    v_t <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_vacc, v, <span class="dv">0</span>)     <span class="co"># vaccination starts at t_vacc</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta <span class="sc">*</span> (I <span class="sc">+</span> iota) <span class="sc">/</span> N</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> v_t) <span class="sc">*</span> mu <span class="sc">*</span> N <span class="sc">-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> mu <span class="sc">*</span> S</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> (gamma <span class="sc">+</span> mu) <span class="sc">*</span> I</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> R</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    dV <span class="ot">&lt;-</span> v_t <span class="sc">*</span> mu <span class="sc">*</span> N <span class="sc">-</span> mu <span class="sc">*</span> V</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dR, dV))</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>start <span class="ot">&lt;-</span> <span class="fu">tail</span>(endemic, <span class="dv">1</span>)   <span class="co"># start from the endemic state</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>init  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> start<span class="sc">$</span>S, <span class="at">I =</span> start<span class="sc">$</span>I, <span class="at">R =</span> start<span class="sc">$</span>R, <span class="at">V =</span> <span class="dv">0</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>vacc <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">0.95</span>), <span class="cf">function</span>(v) {</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(init, <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">60</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_vacc,</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(parms, <span class="at">v =</span> v, <span class="at">t_vacc =</span> <span class="dv">20</span> <span class="sc">*</span> <span class="dv">365</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">coverage =</span> scales<span class="sc">::</span><span class="fu">percent</span>(v))</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-vaccination" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-vaccination-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-extending-models_files/figure-html/fig-vaccination-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vaccination-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.9: Introduction of routine measles vaccination in year 20 (<span class="math inline">\(R_0\)</span> = 15) with an effective coverage of 80% or 95%. Vaccination is followed by a ‘honeymoon period’ with very few cases; if coverage is below the critical level (here 80%), susceptible individuals accumulate during an ‘immunity gap’ until transmission resumes.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With an effective coverage of 80%, below the critical level of <span class="math inline">\(1 - 1/15 \approx 93\%\)</span>, transmission almost ceases for several years (the <strong>honeymoon period</strong>) while unvaccinated susceptible individuals accumulate. Transmission subsequently resumes and settles at a new, lower endemic level. With 95% coverage <span class="math inline">\(R_0(1-v) &lt; 1\)</span>, and only small clusters following importation occur (<a href="#fig-vaccination" class="quarto-xref">Figure&nbsp;<span>5.9</span></a>).</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key point
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A prolonged period without cases after the introduction of vaccination does not imply that the disease is under control. If coverage is below the critical level, susceptible individuals accumulate and an outbreak will eventually follow. Models can quantify the resulting <strong>immunity gap</strong>, estimate the timing of the next outbreak and inform the planning of <strong>catch-up campaigns</strong>.</p>
+</div>
+</div>
+</section>
+<section id="sec-ext-leaky" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ext-leaky">All-or-nothing versus leaky protection</h3>
+<p>The model above assumes <strong>all-or-nothing</strong> protection: a proportion <span class="math inline">\(v\)</span> (coverage multiplied by effectiveness) is fully protected and moves directly to V, and the remainder is entirely unprotected. Not every vaccine works this way. Under <strong>leaky</strong> protection, <em>every</em> vaccinated person’s risk of infection at each exposure is reduced by a factor <span class="math inline">\((1-\text{VE})\)</span>, where VE is the vaccine efficacy against infection, rather than a fraction of vaccinated people being fully protected and the rest not at all. For a vaccine that is 80% effective, all-or-nothing protection means 80% of vaccinated people are fully protected and 20% are not protected at all; leaky protection means every vaccinated person’s risk is reduced by 80%.</p>
+<p>The distinction matters for the model structure. A leaky vaccine requires its own infectious compartment <span class="math inline">\(I_v\)</span>, because vaccinated individuals can still become infected (<strong>breakthrough infections</strong>) and may transmit onward, possibly with reduced infectiousness:</p>
+<p><span class="math display">\[
+\frac{dV}{dt} = v \mu N - (1-\text{VE}) \lambda V - \mu V, \qquad
+\frac{dI_v}{dt} = (1-\text{VE}) \lambda V - (\gamma + \mu) I_v,
+\]</span></p>
+<p>where the force of infection now combines unvaccinated and vaccinated infectious individuals, weighted by the relative infectiousness <span class="math inline">\(\eta\)</span> of breakthrough cases:</p>
+<p><span class="math display">\[
+\lambda = \frac{\beta}{N}\Big(I + \eta\, I_v\Big).
+\]</span></p>
+<p><span class="math inline">\(\eta &lt; 1\)</span> if breakthrough cases are less infectious than primary cases; <span class="math inline">\(\eta = 1\)</span> if they are equally infectious. For any vaccine, three questions therefore need to be answered before it can be added to a model: does protection wane (<a href="#sec-ext-waning" class="quarto-xref"><span>Section 5.6</span></a>)? Is it all-or-nothing or leaky? If leaky, does it also reduce the infectiousness of breakthrough cases?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further detail: does the distinction matter for population-level predictions?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For a fixed vaccine efficacy VE, all-or-nothing and leaky protection give similar predictions for <em>overall</em> incidence while coverage is well below the herd immunity threshold. They diverge once breakthrough infections accumulate: a leaky vaccine allows transmission chains to continue at low intensity among the vaccinated, which an all-or-nothing vaccine (with its sharp division between fully immune and fully susceptible people) does not. Distinguishing the two matters most for predicting the frequency and size of breakthrough infections, and for interventions, such as boosters, that target the vaccinated population specifically.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-ext-ageshift" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ext-ageshift">The shift in the age at infection</h3>
+<p>Vaccination of a proportion <span class="math inline">\(v\)</span> of newborns reduces the effective reproduction number in the remaining population, and therefore the force of infection. At the new endemic equilibrium, the mean age at infection among those who are infected increases to approximately</p>
+<p><span class="math display">\[
+A_v \approx \frac{L}{R_0 (1 - v) - 1}.
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>age_at_infection <span class="ot">&lt;-</span> <span class="cf">function</span>(R0, v, <span class="at">L =</span> <span class="dv">60</span>) {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ifelse</span>(R0 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> v) <span class="sc">&gt;</span> <span class="dv">1</span>, L <span class="sc">/</span> (R0 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> v) <span class="sc">-</span> <span class="dv">1</span>), <span class="cn">NA</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">coverage =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rubella_R0_6 =</span> <span class="fu">round</span>(<span class="fu">age_at_infection</span>(<span class="dv">6</span>, coverage), <span class="dv">1</span>),</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">measles_R0_15 =</span> <span class="fu">round</span>(<span class="fu">age_at_infection</span>(<span class="dv">15</span>, coverage), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## # A tibble: 4 × 3
+##   coverage rubella_R0_6 measles_R0_15
+##      &lt;dbl&gt;        &lt;dbl&gt;         &lt;dbl&gt;
+## 1      0             12           4.3
+## 2      0.5           30           9.2
+## 3      0.7           75          17.1
+## 4      0.8          300          30</code></pre>
+</div>
+</div>
+<p>The shift in the age at infection is of public health importance when the severity of infection increases with age. For <strong>rubella</strong>, infection during pregnancy causes <strong>congenital rubella syndrome (CRS)</strong>. Vaccination of children at moderate coverage reduces the total number of infections but increases the proportion that occurs in women of reproductive age, and may therefore <em>increase</em> the number of CRS cases. For this reason, WHO recommends introducing rubella vaccination only when high coverage can be achieved and sustained.</p>
+<div class="session-marker">
+<p>Practical session 2</p>
+</div>
+</section>
+</section>
+<section id="sec-ext-p2" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="sec-ext-p2"><span class="header-section-number">5.8</span> Practical: vaccination programmes and age shifts</h2>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.4 - Waning immunity
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Using <code>sirs_model()</code>, calculate the endemic prevalence for durations of immunity of 0.5, 1, 2 and 5 years.</li>
+<li>At equilibrium, <span class="math inline">\(S^*/N = 1/R_0\)</span> also in the SIRS model. Verify this numerically.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.5 - Critical coverage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using <code>sir_vacc()</code>, determine approximately the lowest effective coverage that prevents the re-establishment of endemic measles transmission. Compare the result with <span class="math inline">\(1 - 1/R_0\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.6 - A catch-up campaign
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the scenario with 80% routine coverage, a catch-up campaign is conducted in year 30, immunising 70% of all susceptible individuals.</p>
+<ol type="1">
+<li>Implement the campaign by solving the model until year 30, moving 70% of <code>S</code> to <code>V</code>, and continuing the simulation from the modified state until year 60.</li>
+<li>Compare the number of infections in years 30–60 with and without the campaign. How long does the effect of the campaign last, and why?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 5.7 - Rubella and congenital rubella syndrome
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Assume <span class="math inline">\(R_0 = 6\)</span> for rubella and a life expectancy of 60 years.</p>
+<ol type="1">
+<li>Calculate the mean age at infection without vaccination and with 50% and 80% vaccination coverage of infants (vaccine effectiveness 95%).</li>
+<li>Assuming that infection is exponentially distributed by age with mean <span class="math inline">\(A\)</span> (i.e.&nbsp;the proportion still susceptible at age <span class="math inline">\(a\)</span> is <span class="math inline">\(e^{-a/A}\)</span>), calculate the proportion of women who are still susceptible at age 20 in each scenario. Discuss the implications for CRS.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solutions (Exercises 5.4–5.7)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.4</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>sirs_prevalence <span class="ot">&lt;-</span> <span class="cf">function</span>(years) {</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">5</span>), sirs_model,</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">2.5</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">omega =</span> <span class="dv">1</span> <span class="sc">/</span> (years <span class="sc">*</span> <span class="dv">365</span>))) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span>(o<span class="sc">$</span>I, <span class="dv">1</span>) <span class="sc">/</span> <span class="fl">1e5</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">5</span>), sirs_prevalence)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.022163588 0.011290323 0.005698779 0.002313876</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>o5 <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">R =</span> <span class="dv">0</span>), <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">5</span>), sirs_model,</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">c</span>(<span class="at">beta =</span> <span class="fl">2.5</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">omega =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">5</span> <span class="sc">*</span> <span class="dv">365</span>))) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">model_S_over_N =</span> <span class="fu">tail</span>(o5<span class="sc">$</span>S, <span class="dv">1</span>) <span class="sc">/</span> <span class="fl">1e5</span>, <span class="at">one_over_R0 =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="fl">2.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## model_S_over_N    one_over_R0 
+##      0.4001927      0.4000000</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.5</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>post_vacc_max <span class="ot">&lt;-</span> <span class="cf">function</span>(v) {</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">ode</span>(init, <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">60</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_vacc, <span class="fu">c</span>(parms, <span class="at">v =</span> v, <span class="at">t_vacc =</span> <span class="dv">20</span> <span class="sc">*</span> <span class="dv">365</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>()</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">max</span>(o<span class="sc">$</span>I[o<span class="sc">$</span>time <span class="sc">&gt;</span> <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>])      <span class="co"># largest prevalence from 10 years after introduction</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.85</span>, <span class="fl">0.9</span>, <span class="fl">0.92</span>, <span class="fl">0.93</span>, <span class="fl">0.94</span>), post_vacc_max) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 50.7 16.2  5.6  1.9  0.8</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.6</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>p80 <span class="ot">&lt;-</span> <span class="fu">c</span>(parms, <span class="at">v =</span> <span class="fl">0.8</span>, <span class="at">t_vacc =</span> <span class="dv">0</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>part1 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init, <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_vacc, p80)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>state30 <span class="ot">&lt;-</span> part1[<span class="fu">nrow</span>(part1), <span class="sc">-</span><span class="dv">1</span>]                                <span class="co"># state in year 30</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"V"</span>] <span class="ot">&lt;-</span> state30[<span class="st">"V"</span>] <span class="sc">+</span> <span class="fl">0.7</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]                <span class="co"># campaign</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"S"</span>] <span class="ot">&lt;-</span> <span class="fl">0.3</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>with_campaign <span class="ot">&lt;-</span> <span class="fu">ode</span>(state30, <span class="fu">seq</span>(<span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">60</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_vacc, p80)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>without_campaign <span class="ot">&lt;-</span> <span class="fu">ode</span>(part1[<span class="fu">nrow</span>(part1), <span class="sc">-</span><span class="dv">1</span>], <span class="fu">seq</span>(<span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">60</span> <span class="sc">*</span> <span class="dv">365</span>, <span class="dv">7</span>), sir_vacc, p80)</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">with =</span> <span class="fu">mean</span>(with_campaign[, <span class="st">"I"</span>]), <span class="at">without =</span> <span class="fu">mean</span>(without_campaign[, <span class="st">"I"</span>]))  <span class="co"># mean prevalence</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##     with  without 
+## 25.17612 51.27884</code></pre>
+</div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 5.7</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span>) <span class="sc">*</span> <span class="fl">0.95</span>, <span class="cf">function</span>(v) <span class="fu">age_at_infection</span>(<span class="dv">6</span>, v))</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">mean_age =</span> A, <span class="at">susceptible_at_20 =</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">20</span> <span class="sc">/</span> A)), <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##                    [,1]  [,2]   [,3]
+## mean_age          12.00 27.91 136.36
+## susceptible_at_20  0.19  0.49   0.86</code></pre>
+</div>
+</div>
+<p>A shorter duration of immunity increases the endemic prevalence, because susceptible individuals are replenished faster; the equilibrium <span class="math inline">\(S^*/N = 1/R_0\)</span> holds regardless of the duration of immunity, since it depends only on how fast susceptibles must be used up to keep transmission exactly at replacement. The campaign interrupts transmission temporarily, but routine coverage below the critical level allows susceptible individuals to accumulate again, so that transmission resumes after some years. For rubella, 50% coverage increases the mean age at infection and the proportion of women still susceptible at reproductive age, which may increase the incidence of CRS.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="summary" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="summary"><span class="header-section-number">5.9</span> Summary</h2>
+<ul>
+<li>Compartmental models are constructed by defining states, flows, rates and equations.</li>
+<li>A latent period slows the epidemic but changes neither <span class="math inline">\(R_0\)</span> nor the final size.</li>
+<li>An external force of infection represents spillover from an animal reservoir (e.g.&nbsp;Lassa fever); it can sustain cases independently of human-to-human transmission and requires interventions that act on the reservoir, not only on contacts.</li>
+<li>With births, infections become endemic, with <span class="math inline">\(S^*/N = 1/R_0\)</span> and recurrent epidemics that damp towards equilibrium in a constant environment; seasonality and stochastic effects sustain them in practice.</li>
+<li>Waning immunity permits persistence even in the absence of births.</li>
+<li>Vaccination below the critical coverage results in a honeymoon period followed by the resurgence of transmission.</li>
+<li>A vaccine’s protection can be all-or-nothing (a fraction of recipients fully protected) or leaky (every recipient’s risk reduced); leaky protection requires a separate infectious compartment for breakthrough cases and a force of infection that accounts for their (possibly reduced) infectiousness.</li>
+<li>The mean age at infection is approximately <span class="math inline">\(L/(R_0 - 1)\)</span>; vaccination increases it, which matters when severity depends on age (rubella and CRS).</li>
+</ul>
+</section>
+<section id="further-reading" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">5.10</span> Further reading</h2>
+<ul>
+<li><span class="citation" data-cites="bjornstad2020seirs">Bjørnstad et al. (<a href="references.html#ref-bjornstad2020seirs" role="doc-biblioref">2020</a>)</span>: a concise introduction to SEIRS models.</li>
+<li><span class="citation" data-cites="vynnycky2010">Vynnycky and White (<a href="references.html#ref-vynnycky2010" role="doc-biblioref">2010</a>)</span>, chapters 4–5.</li>
+<li><span class="citation" data-cites="anderson1991">Anderson and May (<a href="references.html#ref-anderson1991" role="doc-biblioref">1991</a>)</span>, chapters on vaccination and the age at infection; <span class="citation" data-cites="guerra2017">Guerra et al. (<a href="references.html#ref-guerra2017" role="doc-biblioref">2017</a>)</span> on the real-world range of measles <span class="math inline">\(R_0\)</span> estimates.</li>
+<li><span class="citation" data-cites="keeling2008">Keeling and Rohani (<a href="references.html#ref-keeling2008" role="doc-biblioref">2008</a>)</span>, chapters 2–3.</li>
+<li><span class="citation" data-cites="loiacono2015"><span class="nocase">Lo Iacono et al.</span> (<a href="references.html#ref-loiacono2015" role="doc-biblioref">2015</a>)</span> on modelling zoonotic versus human-to-human transmission of Lassa fever; <span class="citation" data-cites="mckendrick2023">McKendrick et al. (<a href="references.html#ref-mckendrick2023" role="doc-biblioref">2023</a>)</span> and <span class="citation" data-cites="akhmetzhanov2019">Akhmetzhanov et al. (<a href="references.html#ref-akhmetzhanov2019" role="doc-biblioref">2019</a>)</span> on its seasonal drivers in Nigeria.</li>
+<li><span class="citation" data-cites="sultan2005">Sultan et al. (<a href="references.html#ref-sultan2005" role="doc-biblioref">2005</a>)</span> on the climate-driven seasonality of meningococcal meningitis in the African meningitis belt.</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-akhmetzhanov2019" class="csl-entry" role="listitem">
+Akhmetzhanov, Andrei R., Yusuke Asai, and Hiroshi Nishiura. 2019. <span>“Quantifying the Seasonal Drivers of Transmission for <span>Lassa</span> Fever in <span>Nigeria</span>.”</span> <em>Philosophical Transactions of the Royal Society B</em> 374 (1775): 20180268. <a href="https://doi.org/10.1098/rstb.2018.0268">https://doi.org/10.1098/rstb.2018.0268</a>.
+</div>
+<div id="ref-anderson1991" class="csl-entry" role="listitem">
+Anderson, Roy M., and Robert M. May. 1991. <em>Infectious Diseases of Humans: Dynamics and Control</em>. Oxford University Press.
+</div>
+<div id="ref-bjornstad2020seirs" class="csl-entry" role="listitem">
+Bjørnstad, Ottar N., Katriona Shea, Martin Krzywinski, and Naomi Altman. 2020. <span>“The <span>SEIRS</span> Model for Infectious Disease Dynamics.”</span> <em>Nature Methods</em> 17: 557–58.
+</div>
+<div id="ref-guerra2017" class="csl-entry" role="listitem">
+Guerra, Fiona M., Shelly Bolotin, Gillian Lim, et al. 2017. <span>“The Basic Reproduction Number (<span>R0</span>) of Measles: A Systematic Review.”</span> <em>The Lancet Infectious Diseases</em> 17 (12): e420–28. <a href="https://doi.org/10.1016/S1473-3099(17)30307-9">https://doi.org/10.1016/S1473-3099(17)30307-9</a>.
+</div>
+<div id="ref-keeling2008" class="csl-entry" role="listitem">
+Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
+</div>
+<div id="ref-loiacono2015" class="csl-entry" role="listitem">
+<span class="nocase">Lo Iacono, Giovanni et al.</span> 2015. <span>“Using Modelling to Disentangle the Relative Contributions of Zoonotic and Anthroponotic Transmission: The Case of Lassa Fever.”</span> <em>PLoS Neglected Tropical Diseases</em> 9 (1): e3398. <a href="https://doi.org/10.1371/journal.pntd.0003398">https://doi.org/10.1371/journal.pntd.0003398</a>.
+</div>
+<div id="ref-mckendrick2023" class="csl-entry" role="listitem">
+McKendrick, Jack Q., Warren S. D. Tennant, and Michael J. Tildesley. 2023. <span>“Modelling Seasonality of <span>Lassa</span> Fever Incidences and Vector Dynamics in <span>Nigeria</span>.”</span> <em>PLOS Neglected Tropical Diseases</em> 17 (11): e0011543. <a href="https://doi.org/10.1371/journal.pntd.0011543">https://doi.org/10.1371/journal.pntd.0011543</a>.
+</div>
+<div id="ref-sultan2005" class="csl-entry" role="listitem">
+Sultan, Benjamin, Karima Labadi, Jean-François Guégan, and Serge Janicot. 2005. <span>“Climate Drives the Meningitis Epidemics Onset in <span>West</span> <span>Africa</span>.”</span> <em>PLOS Medicine</em> 2 (1): e6. <a href="https://doi.org/10.1371/journal.pmed.0020006">https://doi.org/10.1371/journal.pmed.0020006</a>.
+</div>
+<div id="ref-vynnycky2010" class="csl-entry" role="listitem">
+Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./04-sir-model.html" class="pagination-link" aria-label="The SIR model">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">The SIR model</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06-fitting.html" class="pagination-link" aria-label="Extending simple models: data and heterogeneous mixing">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Extending simple models: data and heterogeneous mixing</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/05-extending-models.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

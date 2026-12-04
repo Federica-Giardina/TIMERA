@@ -1,0 +1,22 @@
+Package: timerabook
+Title: TIMERA Course Book (R Dependencies Only)
+Version: 0.0.1
+Description: This is not an R package. This DESCRIPTION file exists only so
+    that CI (github-actions/r-lib setup-r-dependencies) can discover and
+    cache the R packages needed to render the Quarto book, and install the
+    matching Ubuntu system libraries automatically.
+Imports:
+    tidyverse,
+    deSolve,
+    outbreaks,
+    EpiEstim,
+    fitdistrplus,
+    janitor,
+    readxl,
+    patchwork,
+    scales,
+    knitr,
+    rmarkdown,
+    downlit,
+    xml2
+Encoding: UTF-8
