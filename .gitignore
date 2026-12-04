@@ -2,7 +2,6 @@
 .Rhistory
 .RData
 /.quarto/
-/_book/
 
 **/*.quarto_ipynb
 /_book-short-tmp/
