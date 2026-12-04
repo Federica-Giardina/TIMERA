@@ -57,7 +57,7 @@ book:
     - A-setup.qmd
     - B-project-guide.qmd
     - C-glossary.qmd
-    - D-day2-mers-alternative.qmd
+    # D-day2-mers-alternative.qmd
     - references.qmd
 
 bibliography: references.bib
