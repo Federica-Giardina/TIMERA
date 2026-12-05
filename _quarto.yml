@@ -58,6 +58,7 @@ book:
     - B-project-guide.qmd
     - C-glossary.qmd
     # D-day2-mers-alternative.qmd
+    - E-mentoring-guide.qmd
     - references.qmd
 
 bibliography: references.bib

@@ -1,0 +1,159 @@
+# TIMERA mentoring guide {#sec-mentoring-guide}
+
+This appendix summarises the TIMERA mentoring framework: how mentoring is structured, what is expected of fellows and mentors, and the working documents and conduct standards that keep a mentoring relationship productive.
+
+::: {.callout-tip icon="false"}
+## Learning outcomes
+By the end of this appendix, fellows should be able to explain the purpose and structure of TIMERA mentorship; distinguish the responsibilities of fellows, mentors and institutional contacts; apply meeting, documentation and ethical standards; and draft initial project milestones while knowing when to seek support.
+:::
+
+## Why mentorship matters
+
+Mentorship helps fellows turn training into a credible, decision-relevant modelling project. It is not a substitute for doing the work. Instead, mentors provide structured feedback as fellows build the capacity to define questions, make methodological choices and communicate findings.
+
+- **Apply learning**: translate course concepts into a feasible modelling question and analysis.
+- **Improve rigor**: document methods, assumptions, uncertainty and limitations so results can be interpreted responsibly.
+- **Connect to decisions**: align findings with institutional priorities, surveillance information and policy needs.
+- **Build independence**: take ownership of outputs and develop professional connections that last beyond the training.
+
+## Mentorship structure and responsibilities
+
+TIMERA uses co-mentoring as its core model. A fellow receives complementary technical, programmatic and institutional support, with coordination to help the relationship function. Group mentoring may also be used where appropriate.
+
+![Fellow-centred co-mentoring structure.](images/mentoring-roles.png){#fig-mentoring-roles width=70%}
+
+| Role | Primary contribution |
+|---|---|
+| **Primary modelling mentor** | Model design, methods, code, calibration, uncertainty and interpretation. |
+| **Secondary program/policy mentor** | Disease context, surveillance, stakeholder needs and policy relevance. |
+| **Field supervisor / institutional focal point** | Institutional alignment, permissions and local application. |
+| **Mentorship coordinator** | Matching, progress tracking and help resolving challenges. |
+| **Fellow (mentee)** | Project ownership, analyses, decisions, documentation and delivery. |
+
+: Roles of each mentorship member {#tbl-mentoring-roles}
+
+### The fellow leads the work
+
+The fellow defines the project question and deliverables, prepares meeting agendas and drafts, carries out analysis, maintains code and documents assumptions. The fellow also implements agreed revisions, communicates delays early, and records decisions, owners, deadlines and next steps.
+
+### Boundaries and expectations
+
+Mentors guide, challenge, review, provide feedback and connect fellows to expertise. They do not conduct the fellow's analyses, write the final outputs or take ownership of the project. Fellows remain responsible for decisions, revisions and scientific integrity. Neither party should assume guaranteed publication, funding, approvals or immediate answers.
+
+## The mentoring journey
+
+Mentorship follows a sequence of project-development phases. The stages help fellows anticipate deliverables and seek the right kind of support at the right time.
+
+![The five stages of the TIMERA mentoring journey.](images/mentoring-journey.png){#fig-mentoring-journey width=90%}
+
+**Stage 1. Start-up** — Agree the mentoring relationship, refine the public-health question and prepare an initial action plan.
+
+**Stage 2. Remote project work** — Review data availability, develop the model plan and begin initial analysis.
+
+**Stage 3. Workshops and field engagement** — Troubleshoot technical problems and validate whether the project addresses local program and policy needs.
+
+**Stage 4. Second training block** — Strengthen model fitting, uncertainty analysis and scenario development.
+
+**Stage 5. Capstone and close-out** — Finalize outputs, reflect on achievements and establish follow-up or alumni connections.
+
+## Effective mentoring meetings
+
+A useful meeting produces decisions and clear next actions, rather than simply reporting activity. During active remote project periods, the orientation specifies at least one mentoring meeting per month, plus reviews at important milestones.
+
+![The recurring mentoring meeting cycle.](images/mentoring-meeting-cycle.png){#fig-mentoring-cycle width=60%}
+
+**Before** — Normally share an agenda and supporting materials 3–5 working days in advance. Prioritize questions that need mentor input.
+
+**During** — Review progress, technical questions, barriers and decisions. Clarify the reasoning behind each decision.
+
+**After** — Record actions, owners, deadlines, dependencies and the next meeting date.
+
+**Between meetings** — Update the action plan, complete agreed work and follow up on outstanding feedback.
+
+| Agenda item | Prompt |
+|---|---|
+| **Progress since last meeting** | What has been completed and what evidence is available? |
+| **Priority decisions** | Which methodological or programmatic decisions require input? |
+| **Risks and dependencies** | What is blocked by data, permissions, expertise or time? |
+| **Actions** | Who will do what, and by when? |
+| **Next contact** | When and how will progress be reviewed? |
+
+: Suggested mentor-mentee meeting agenda {#tbl-mentoring-agenda}
+
+## Core working documents
+
+Essential working documents include:
+
+**Mentor-fellow agreement** — Record names, goals, roles, communication methods, confidentiality expectations and feedback arrangements.
+
+**Mentoring action plan** — Track milestones, owners, target dates, evidence of completion, risks and support needed.
+
+**Monthly meeting record** — Capture progress, decisions, actions, risks and next steps.
+
+| Milestone | Owner | Target date | Evidence | Risk / support needed |
+|---|---|---|---|---|
+| Project question agreed | Fellow | To be agreed | Approved question statement | Scope and feasibility |
+| Data access confirmed | Fellow + institutional contact | To be agreed | Permission / access record | Approvals or restrictions |
+
+: Example action-plan fields (illustrative placeholders, not pre-approved TIMERA milestones) {#tbl-mentoring-action-plan}
+
+## Ethics, data and professional conduct
+
+Scientific quality depends on responsible data use and transparent collaboration. Fellows should secure required approvals before accessing or sharing restricted data, use approved storage and access controls, and maintain clear file versions.
+
+- Discuss authorship early. Mentorship by itself does not confer authorship.
+- Declare conflicts of interest and protect confidential material.
+- Verify AI-assisted code, analysis and interpretation independently.
+- If a data, ethics or safeguarding concern emerges, pause the affected activity and refer it through the appropriate channel.
+
+## Managing challenges
+
+Difficulties should be addressed promptly and proportionately, with the mentorship coordinator involved when necessary.
+
+| Challenge | Recommended response |
+|---|---|
+| **Missed meetings or delayed feedback** | Discuss barriers, reset arrangements and contact the coordinator if the issue persists. |
+| **Technical question beyond available expertise** | Pause the affected decision and request specialist input. |
+| **Poor match or disagreement** | Seek a private discussion and coordinator support or reassignment. |
+| **Data, ethics or safeguarding concern** | Pause the affected activity and refer promptly through appropriate channels. |
+
+: Managing challenges {#tbl-mentoring-challenges}
+
+::: {.callout-tip icon="false"}
+## Practical exercise: plan your first mentor meeting
+Estimated time: 30 minutes. Work individually, then discuss in pairs.
+
+- Write one public-health question your project will address.
+- Identify your current data, methodological and approval needs.
+- List three questions you want to ask your mentors.
+- Propose your first two milestones, including owners and target dates.
+- Agree on the meeting channel and how actions will be recorded.
+
+**Pair reflection**: share your draft plan and identify one important risk to resolve early.
+:::
+
+### Worksheet
+
+| Field | Your draft |
+|---|---|
+| Public-health question | |
+| Available data and gaps | |
+| Approvals or permissions needed | |
+| Three mentor questions | 1.<br>2.<br>3. |
+| Milestone 1 / owner / date | |
+| Milestone 2 / owner / date | |
+| Meeting channel and record location | |
+| Priority risk and response | |
+
+: First mentor meeting worksheet {#tbl-mentoring-worksheet}
+
+## Knowledge check
+
+- Who owns the analysis and final project outputs?
+- How often should fellows meet mentors during active remote project periods?
+- What should be sent before a mentoring meeting?
+- What should happen when data access raises an ethics concern?
+
+## Resources
+
+Primary source: TIMERA Mentoring Framework (internal document).
