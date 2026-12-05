@@ -10,6 +10,7 @@ Imports:
     deSolve,
     outbreaks,
     EpiEstim,
+    baselinenowcast,
     fitdistrplus,
     janitor,
     readxl,

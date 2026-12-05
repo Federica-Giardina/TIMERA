@@ -48,13 +48,200 @@ Session 1 - 09:15–10:15
 
 **Participant output.** A one-page natural-history and intervention map, used during both practical blocks that follow.
 
+::: {.callout-tip icon="false"}
+## Session 1 learning objectives
+By the end of this session, participants will be able to:
+
+1. **Map TB epidemiology to a transmission-model structure** - distinguish infection from disease; fast from slow progression; reactivation from reinfection; subclinical from clinical disease; treatment and post-treatment states.
+2. **Explain how heterogeneity changes transmission and intervention impact** - consider age, sex, HIV, socioeconomic status or risk group, infectiousness, and contact patterns.
+:::
+
+#### Tuberculosis: basic facts
+
+- **Causative agent:** *Mycobacterium tuberculosis*.
+- **Modes of transmission:** spread person to person through the air as droplet nuclei (1-5 microns) that can stay suspended for hours.
+- **Types of TB:** pulmonary TB, or extrapulmonary TB in sites such as lymph nodes, pleura, brain, kidneys, bones and joints.
+- **(L)TBI vs TB disease:** (latent) TB infection is infection without disease; TB disease is active, and can be infectious.
+- **Drug-resistant TB:** caused by organisms able to grow in the presence of certain TB drugs; harder to treat.
+
+#### Routes of TB transmission
+
+![Routes of TB transmission: the dominant airborne route, and the much less common digestive and cutaneous routes. Source: WHO, Tuberculosis (<https://www.who.int/health-topics/tuberculosis>); CDC, Tuberculosis: Causes and How It Spreads (<https://www.cdc.gov/tb/causes/>).](images/tb-transmission-routes.jpg){#fig-tb-routes width=85%}
+
+**Dominant route - airborne / respiratory (inhalation of droplet nuclei).** TB bacteria are put into the air when a person with pulmonary or laryngeal TB coughs, speaks or sings; droplet nuclei (1-5 μm) can remain suspended for hours, and transmission occurs when another person inhales them. This is the primary and by far the most important route of human-to-human transmission worldwide.
+
+**Less common - digestive (ingestion).** Mainly zoonotic *M. bovis* via unpasteurised milk or dairy products; rare for *M. tuberculosis* and not a significant driver of human TB epidemics.
+
+**Rare - cutaneous (inoculation).** Direct inoculation through broken skin (trauma, tattooing, surgery, laboratory accident); primary cutaneous TB, epidemiologically negligible.
+
+#### Natural history of TB, and why it matters
+
+The pathway from infection to disease is not a single, uniform process. Understanding its structure is essential for accurate transmission models, intervention evaluation and burden estimation.
+
+- **Heterogeneous risk.** Most infected individuals never develop disease; risk is highest soon after infection and drops sharply thereafter; a single latent compartment fails to capture this.
+- **Fast vs slow pathways.** Classic models distinguish rapid progression (primary progressive TB) from slower reactivation; this distinction drives estimates of recent transmission versus remote reactivation.
+- **Spectrum of disease.** Disease itself is not binary: individuals can move between minimal, subclinical (infectious but asymptomatic) and clinical states, with possible recovery and clearance.
+
+Accurate representation of natural history affects $R_0$ estimates, the impact of preventive therapy, screening strategies, and the size of the latent reservoir.
+
+#### Classic two-latency structure
+
+A common compartmental representation of fast versus slow progression (@fig-tb-two-latency): susceptible (S) individuals move into a fast (recent) latent state ($L_f$) or, via a lower-rate pathway, a slow (remote) latent state ($L_s$); $L_f$ progresses to active disease (I) at a comparatively high rate $\omega_f$ (typically 0.1-0.2/year or higher), while $L_s$ progresses at a much lower rate $\omega_s$ (typically 0.0005-0.001/year); the transition $L_f \to L_s$ occurs at rate $\varepsilon$ (often around 0.5-1/year, so that most people leave the high-risk window within about two years).
+
+![The classic two-latency structure: susceptible, fast (recent) latent, slow (remote) latent, and active disease, with their typical progression rates. Source: [@blower1995; @blower1996].](images/tb-two-latency-structure.jpg){#fig-tb-two-latency width=85%}
+
+This structure reproduces the observed concentration of risk early after infection while allowing a long-term latent reservoir. Parameters are highly sensitive to age, HIV status and setting, and must be calibrated to local data.
+
+#### Modern spectrum view of disease
+
+A more recent body of work [@richards2023; @sossen2023; @horton2023pnas] represents the pathway following infection as a spectrum rather than two latent states (@fig-tb-spectrum): infection leads to a minimal (non-infectious), then possibly subclinical (infectious, no symptoms), then possibly clinical (infectious and symptomatic) state, with bidirectional transitions possible between minimal, subclinical and clinical, and with clearance/recovery or death reachable from any of them.
+
+![The modern spectrum view of TB disease: infection progresses, with possible regression, through minimal, subclinical and clinical states, with outcomes of clearance/recovery or death. Source: [@richards2023; @sossen2023; @horton2023pnas].](images/tb-spectrum-view.jpg){#fig-tb-spectrum width=85%}
+
+**Key insights for modellers.**
+
+- Pathways are heterogeneous: rapid progression can occur directly or via the minimal state.
+- In calibrated models, around 92% of individuals self-clear within 10 years; only around 8% progress to disease, with most progression occurring early.
+- Subclinical (asymptomatic but infectious) disease is common and contributes substantially to transmission.
+- The classic fast/slow latent structure remains a useful approximation for many transmission models; the spectrum view adds granularity useful for screening, diagnostic strategies and detailed natural history.
+- Recovery and regression between disease states are possible: clinical disease is neither inevitable nor irreversible.
+
+#### Fast vs slow progressors
+
+![Fast progressors (about 5% of infected immunocompetent adults, progressing within 1-2 years) versus slow progressors (about 90-95%, entering long-term latent infection with a low annual reactivation risk). Source: [@getahun2015; @menzies2018; @dale2021].](images/tb-fast-slow-progressors.jpg){#fig-tb-fast-slow width=85%}
+
+**Fast progressors** (about 5% of infected immunocompetent adults) progress within 1-2 years of infection (primary progressive, or early, TB disease), with a high instantaneous risk in the recent-infection window; they are often modelled via a direct pathway or a high-rate latent compartment.
+
+**Slow progressors** (about 90-95% of infected individuals) contain the infection and enter long-term latent TB infection (LTBI), with a low annual reactivation risk (around 0.05-0.1% per year) and disease occurring years to decades later, often triggered by immune compromise (HIV, ageing, diabetes).
+
+The lifetime risk of active TB in healthy adults is typically 5-10%, with roughly half occurring in the first two years after infection. Most models therefore use a fast latent compartment (high progression, or rapid transition out) that drains into a slow latent compartment with much lower risk: the "fast" pathway captures recent-infection risk, the "slow" pathway captures remote reactivation. Self-clearance of infection is increasingly recognised and reduces the long-term reservoir [@getahun2015; @menzies2018; @dale2021].
+
+#### TB infection versus TB disease
+
+| *M. tuberculosis* infection | TB disease |
+|---|---|
+| Evidence of immune sensitisation or inferred infection | Pathological process causing clinical or subclinical disease |
+| No necessary symptoms | May be infectious or non-infectious |
+| Can persist for years | Can resolve, progress, be detected, treated, or cause death |
+| Risk of future disease depends on time since infection, age and immunity | Generates notifications, prevalence and mortality |
+| Targeted by preventive treatment and some vaccine concepts | Targeted by case finding, diagnostics and treatment |
+
+: TB infection versus TB disease {#tbl-tb-infection-disease}
+
+Transmission models need an infection process and a disease process: collapsing them obscures delayed progression and preventive interventions. The distinction is fundamental for both natural history and intervention targeting.
+
+Risk is high soon after infection, then declines but does not disappear. A common implementation uses at least two infected states with different progression rates; the exact boundary is a modelling convention and should match the evidence and the question at hand.
+
+#### Reactivation is not reinfection
+
+Reactivation and reinfection create disease through different pathways and respond differently to interventions:
+
+- **Remote infection → endogenous reactivation → TB disease.**
+- **New exposure → exogenous reinfection → TB disease.**
+
+Reactivation risk is reduced by preventive treatment and immune restoration; reinfection risk depends on transmission intensity, contact patterns and partial protection from prior infection [@vynnyckyfine1997]. In high-transmission settings, omitting reinfection can overstate the long-term impact of interventions that only prevent reactivation.
+
+#### Disease is a spectrum
+
+Subclinical and clinical states affect detection, infectiousness and duration:
+
+- **Minimal / incipient:** early pathology, which may not meet the disease definition.
+- **Subclinical TB:** disease present; symptoms absent or not recognised.
+- **Clinical TB:** symptoms and/or care-seeking; variable infectiousness.
+- **Severe TB:** higher mortality and disability risk.
+
+Possible transitions include progression, regression, detection, and self-cure or death. The modelling implication is that symptom screening mainly acts on clinical disease, while prevalence surveys and sensitive diagnostics may detect earlier states.
+
+#### Care cascade and post-treatment states
+
+Programme interventions act on *transitions*, not just on states (@fig-tb-cascade): undetected disease moves through first contact, testing, diagnosis, treatment and treatment completion, with care-seeking delay, diagnostic delay, test sensitivity and loss to follow-up each acting at a specific step, and with natural recovery, TB death, relapse/failure and reinfection as possible branches off this pathway.
+
+![The TB care cascade and post-treatment states: undetected disease through first contact, testing, diagnosis, treatment and completion, with natural recovery, death, relapse/failure and reinfection as branch points.](images/tb-care-cascade.jpg){#fig-tb-cascade width=85%}
+
+Separate post-treatment states when recurrence, residual mortality, disability or partial immunity matters to the question being asked.
+
+#### Force of infection links people to transmission
+
+Who contacts whom, how often, and with what infectiousness:
+
+$$
+\lambda_i(t) = \beta \sum_j C_{ij} \frac{I_j(t)}{N_j(t)},
+$$
+
+where $\beta$ is the transmission probability per effective contact, $C_{ij}$ is the contact or mixing rate between groups $i$ and $j$, $I_j$ is the number (or weighted prevalence) of infectious people in group $j$, and $N_j$ is the population size of group $j$. Heterogeneity can enter through susceptibility, progression, infectiousness, duration, care access, intervention coverage, or mixing; the model must distinguish the group with the greatest exposure from the group contributing most to transmission.
+
+#### Six dimensions of population heterogeneity
+
+Each dimension can change exposure, progression, infectiousness, care pathways or intervention reach. Stratify only when the dimension is decision-relevant, supported by data, and likely to change the modelled effect.
+
+- **Age:** contact patterns; progression risk; disease phenotype; vaccine delivery.
+- **Sex:** exposure, care-seeking, diagnosis, prevalence and mortality patterns.
+- **HIV status:** progression, reactivation, disease duration, mortality, antiretroviral-therapy effects.
+- **Socioeconomic / risk group:** crowding, undernutrition, occupation, mobility, incarceration, access.
+- **Infectiousness:** smear status, cavitation, cough, disease stage, treatment.
+- **Contact pattern:** household, school, workplace, community, congregate settings.
+
+#### Why age matters
+
+Age changes both epidemiology and the value of interventions; age-structured models require demographic ageing and a contact matrix, not just separate age-specific risks.
+
+| Age group | Epidemiology | Intervention relevance |
+|---|---|---|
+| 0-4 | High risk of severe disease; household contacts dominate | BCG / contact investigation |
+| 5-14 | Lower infectious-disease burden; school mixing grows | School-based delivery |
+| 15-24 | High contact intensity; increasing pulmonary infectious disease | Adolescent vaccination |
+| 25-54 | Major contribution to transmission; workplace and household mixing | Case finding / workplace |
+| 55+ | Accumulated infection; reactivation and comorbidities increase | TPT / comorbidity care |
+
+: Why age matters for TB epidemiology and intervention design {#tbl-tb-age}
+
+#### Heterogeneity changes intervention impact
+
+The same nominal coverage can produce different population effects:
+
+- **Universal 60% coverage:** spread evenly across groups; moderate impact; may miss the groups with the highest transmission or progression risk.
+- **Target high progression risk** (e.g. people living with HIV, contacts, recent infection): large individual benefit; may have a smaller indirect transmission effect if these groups contribute less to transmission.
+- **Target high transmission contribution** (high-contact or highly infectious groups): potentially large indirect effect, but operational reach, stigma and equity require scrutiny.
+
+Strategies should be compared on epidemiological impact, implementation feasibility, equity and uncertainty.
+
+::: {.callout-tip icon="false"}
+## Group exercise: build a minimum-viable TB model
+15 minutes in small groups, followed by a 2-minute report-back.
+
+1. **Choose a question:** adolescent/adult vaccine, active case finding, or preventive treatment.
+2. **Draw states:** include only the states needed to represent the intervention mechanism.
+3. **Add transitions:** label infection, progression, detection, treatment, recovery, recurrence and death.
+4. **Select heterogeneity:** choose at least two dimensions and justify them.
+5. **Identify parameters and data:** mark uncertain or weakly observed quantities.
+6. **Predict one failure mode:** what bias results if a key pathway or group is omitted?
+
+**Deliverable.** One annotated map showing states, arrows, stratifiers, intervention entry points and one major assumption - this is the "one-page natural-history and intervention map" used during both practical blocks that follow.
+:::
+
+::: {.callout-note}
+## Debrief checklist
+Use these questions to assess whether the structure is fit for purpose:
+
+- Does the model separate infection from disease?
+- Can it represent both recent and remote progression?
+- Is reinfection distinguishable from reactivation where needed?
+- Are subclinical, clinical and infectiousness dimensions represented appropriately?
+- Do detection, treatment and post-treatment outcomes match the intervention?
+- Are key population groups and mixing patterns represented?
+- Can available data identify or calibrate the chosen complexity?
+- Could a simpler structure answer the same question?
+
+A defensible model is transparent about what it includes, what it omits, and why those choices are acceptable.
+:::
+
 ::: {.session-marker}
 Session 2 - 10:30–11:15
 :::
 
 ### EndTB/TB Vax model architecture {#sec-kncv-s2}
 
-**Content.** The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model's dimensions - TB state, age, HIV, vaccination, risk and socioeconomic group - and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history structure of @fig-tb-structure. See this presentation: [Overview of the EndTB model](https://drive.google.com/file/d/1NVgxKjaAq1UkNiPL-PsVMw3Tr9JtRil0/view?usp=drive_link).
+**Content.** The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model's dimensions - TB state, age, HIV, vaccination, risk and socioeconomic group - and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history. See this presentation: [Overview of the EndTB model](https://drive.google.com/file/d/1NVgxKjaAq1UkNiPL-PsVMw3Tr9JtRil0/view?usp=drive_link).
 
 **Learning objectives.** Interpret the structure and operation of the model; run a fitted country baseline and assess its performance, distinguishing stocks from flows and comparing simulated outputs with calibration targets; design and compare tuberculosis vaccine scenarios with different product profiles and delivery assumptions (action, efficacy, duration, coverage, target age, introduction schedule).
 
@@ -88,6 +275,45 @@ Session 5 - 14:45–16:15
 
 **Guided configuration.** Review and, where needed, edit population by age and sex, fertility, survival, migration and HIV estimates; configure TB target populations, notification projections, case definitions, patient- and provider-initiated pathways, resistance testing, treatment, prevention and vaccination inputs. A partially completed country dataset keeps the focus on the fields most relevant to the scenarios that follow, rather than full demographic data entry.
 
+::: {.callout-tip icon="false"}
+## IHT learning objectives (Sessions 5-6)
+By the end of the IHT component of Day 8, participants will be able to:
+
+- Explain how the statistical impact model works.
+- Create and configure an IHT TB country file.
+- Construct baseline and scale-up scenarios and interpret the results.
+:::
+
+#### How the statistical model works
+
+The IHT TB module's statistical impact model is a semi-mechanistic time-series model used for projections of TB incidence, notifications and mortality, and for estimating the impact of intervention scenarios (@fig-iht-model-outline). WHO TB data and estimates (notifications, incidence, mortality) feed a state-space model that uses time-series methods; projections can be split by HIV status, rifampicin resistance, age/sex, pulmonary/extrapulmonary TB and treatment history. These feed the target population component and the programme specification interface, which in turn feed the costing component; outputs include costs, resources, notifications and health gains when comparing programmes.
+
+![Outline of the statistical model behind the Integrated Health Tool: WHO data and estimates feed a state-space model, producing projections that are split by population group and used by the target population, programme specification and costing components.](images/iht-model-outline.jpg){#fig-iht-model-outline width=85%}
+
+![Example projection of total TB incidence and total notifications, 2015-2030, with uncertainty bounds (dotted lines).](images/iht-projection-example.jpg){#fig-iht-projection width=85%}
+
+#### How impact is estimated
+
+Impact is expressed through three hazard rates, each attached to a specific transition in the care cascade, for any given scenario (baseline or scale-up):
+
+- **$H_d$ - total number of notifications.** Affects the notification rate (prevalence → notification); driven by screening algorithms, diagnostic sensitivity and systematic screening programmes.
+- **$H_i$ - average degree of protection.** Affects the risk of TB disease (susceptible → infected); derived from expansion of the TPT-eligible pool and TPT coverage/linkage in provider-initiated programmes, assuming 70% protection against disease for those receiving TPT.
+- **$H_t$ - average treatment success.** Affects mortality (notified → death); a direct user input that implicitly reflects reduced loss to follow-up, drug-susceptibility testing, appropriate regimens and adherence support.
+
+![The three hazard rates ($H_d$, $H_i$, $H_t$) that drive the IHT impact calculation, and the inputs that determine each.](images/iht-hazard-definitions.jpg){#fig-iht-hazards width=85%}
+
+Impact is obtained from the ratios of these hazards between a baseline (subscript 0) and a scale-up (subscript 1) scenario:
+
+$$
+HR_d = \frac{H_{d1}}{H_{d0}}, \qquad
+HR_i = \frac{1 - H_{i1}}{1 - H_{i0}}, \qquad
+HR_t = \frac{1 - H_{t1}}{1 - H_{t0}}.
+$$
+
+For example, if notifications rise from $H_{d0} = 10{,}000$ to $H_{d1} = 20{,}000$, then $HR_d = 2.00$, a 100% increase in notifications. If the risk of disease among those eligible falls from $H_{i0} = 0.05$ to $H_{i1} = 0.10$, then $HR_i = (1-0.10)/(1-0.05) = 0.947$, a 5.3% reduction in incidence risk. If treatment success rises from $H_{t0} = 0.84$ to $H_{t1} = 0.90$, then $HR_t = (1-0.90)/(1-0.84) = 0.625$, a 37.5% decrease in mortality risk.
+
+These ratios are calculated from the target-population elements of the baseline and scale-up files and passed to the statistical (or dynamical) model. The calculation is simplified, so the user must ensure consistency between the two files: baseline coverage is held constant; baseline coverage is less than or equal to scale-up coverage, matching only in the base year; baseline notifications are lower than scale-up notifications; and screening/diagnostic algorithms are aligned between scenarios.
+
 ::: {.session-marker}
 Session 6 - 16:15–16:45
 :::
@@ -97,6 +323,27 @@ Session 6 - 16:15–16:45
 **Practical tasks.** Save the baseline as a new scenario, then create at least two programme scenarios by modifying target-population or care-cascade inputs - for example strengthened active case finding and treatment linkage, or active case finding combined with expanded preventive treatment or vaccination. Once the impact module has run, compare notifications, incidence and mortality, and identify which differences reflect intervention coverage and which depend on model assumptions.
 
 **Participant output.** A one-page comparison table: each scenario and its modified inputs, the direction of change in outcomes, an implementation constraint, and a major model limitation.
+
+#### From a configured baseline to a scale-up scenario
+
+Each configured scenario produces hazard rates once its target-population component has been calculated. The exercise is always a comparison between two files that are identical except for the intentional scale-up of interventions:
+
+1. **Baseline / counterfactual scenario.** Prepare a baseline representing base-year coverage held constant thereafter. Run the model under *Results*: the three hazards $H_{d0}$, $H_{i0}$ and $H_{t0}$ are calculated. Copy these values into the counterfactual (top) section of the Impact editor. Because the scenario hazards equal the counterfactual hazards, all three hazard ratios equal 1 and impact is zero (@fig-iht-baseline-results).
+2. **Scale-up scenario.** Make a copy of the baseline file. In the base year its configuration matches the baseline; thereafter, scale interventions to National Strategic Plan (NSP) targets (for example, doubling estimated baseline notifications by a target year). Recalculate the hazards ($H_{d1}$, $H_{i1}$, $H_{t1}$), and copy the *baseline's* hazards into the counterfactual section of the scale-up file, so that the comparison is against the same reference point.
+
+![Baseline scenario, Results tab: the counterfactual and scale-up (here, still identical to the baseline) mortality projections, and their difference, which is zero in every year because no intervention has yet been scaled up.](images/iht-baseline-results-example.jpg){#fig-iht-baseline-results width=85%}
+
+The resulting hazard ratios drive the impact estimates: the scale-up file shows changes in notifications, incidence and mortality, viewable in tables or graphs, that reflect increased detection ($HR_d$), increased protection ($HR_i$) and improved treatment outcomes ($HR_t$) (@fig-iht-impact-flow). The dynamical model (EndTB/TB Vax, @sec-kncv-s2-@sec-kncv-s4) provides an independent comparator for these statistical-model results.
+
+![Flow of impact information from a baseline/counterfactual scenario (no scale-up after the base year, hazard ratios of 1, no impact) and a scale-up/current scenario (interventions scaled to NSP targets, hazard ratios reflecting increased detection, protection and treatment success) to the NSP impact estimate.](images/iht-impact-flow.jpg){#fig-iht-impact-flow width=85%}
+
+::: {.callout-note}
+## Key points
+- The statistical model is a semi-mechanistic time-series approach within the WHO-endorsed IHT TB module, used worldwide.
+- Impact is driven by three hazard rates ($H_d$, $H_i$, $H_t$) and the ratios between a carefully constructed baseline and a scale-up scenario.
+- Reliable results require consistent coverage and matching algorithms between the two files, with baseline coverage held constant after the base year.
+- Results on notifications, incidence and mortality can be examined in tables and graphs, and compared with dynamical-model estimates.
+:::
  
 <!-- ::: {.callout-tip icon="false"} -->
 <!-- ## Learning objectives -->
@@ -270,6 +517,9 @@ Session 6 - 16:15–16:45
 
 - @menzies2018 and @vynnyckyfine1997 on progression from latent infection to active disease.
 - @houben2016 on the global burden of latent tuberculosis infection.
+- @getahun2015 on latent tuberculosis infection; @dale2021 on rates of late reactivation.
+- @blower1995 and @blower1996 on the classic two-latency transmission-model structure (@fig-tb-two-latency).
+- @richards2023, @sossen2023 and @horton2023pnas on the modern spectrum view of TB disease (@fig-tb-spectrum), including the contribution of subclinical disease to transmission.
 - @clark2023 on delivery strategies for novel tuberculosis vaccines in low- and middle-income countries.
 - @mandal2026 on modelling the epidemiological impact of tuberculosis policy options.
 - @horton2026shift and @horton2026impact on population-level tuberculosis interventions and their cost-effectiveness.

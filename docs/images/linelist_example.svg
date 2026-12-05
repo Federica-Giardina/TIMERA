@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 238" width="816" height="238">
+<g transform="translate(8,8)">
+<rect x="0" y="0" width="800" height="222" fill="#ffffff" stroke="#bdbdbd" stroke-width="1"/>
+<rect x="0" y="0" width="34" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<rect x="34" y="0" width="70" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="69.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">A</text>
+<rect x="104" y="0" width="46" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="127.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">B</text>
+<rect x="150" y="0" width="46" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="173.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">C</text>
+<rect x="196" y="0" width="116" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="254.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">D</text>
+<rect x="312" y="0" width="164" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="394.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">E</text>
+<rect x="476" y="0" width="112" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="532.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">F</text>
+<rect x="588" y="0" width="88" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="632.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">G</text>
+<rect x="676" y="0" width="124" height="26" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="738.0" y="17.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">H</text>
+<rect x="0" y="26" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="44.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">1</text>
+<rect x="34" y="26" width="70" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">case_id</text>
+<rect x="104" y="26" width="46" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">age</text>
+<rect x="150" y="26" width="46" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">sex</text>
+<rect x="196" y="26" width="116" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">date_of_onset</text>
+<rect x="312" y="26" width="164" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">date_of_hospitalisation</text>
+<rect x="476" y="26" width="112" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">hospital</text>
+<rect x="588" y="26" width="88" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">outcome</text>
+<rect x="676" y="26" width="124" height="28" fill="#eef3f8" stroke="#d6d6d6" stroke-width="1"/>
+<text x="684.0" y="44.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="bold" fill="#1a1a1a">date_of_outcome</text>
+<rect x="0" y="54" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="72.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">2</text>
+<rect x="34" y="54" width="70" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C001</text>
+<rect x="104" y="54" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">34</text>
+<rect x="150" y="54" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">f</text>
+<rect x="196" y="54" width="116" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-21</text>
+<rect x="312" y="54" width="164" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-24</text>
+<rect x="476" y="54" width="112" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital A</text>
+<rect x="588" y="54" width="88" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Recover</text>
+<rect x="676" y="54" width="124" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="684.0" y="72.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-10</text>
+<rect x="0" y="82" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="100.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">3</text>
+<rect x="34" y="82" width="70" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C002</text>
+<rect x="104" y="82" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">7</text>
+<rect x="150" y="82" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">m</text>
+<rect x="196" y="82" width="116" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-23</text>
+<rect x="312" y="82" width="164" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-25</text>
+<rect x="476" y="82" width="112" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital B</text>
+<rect x="588" y="82" width="88" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Death</text>
+<rect x="676" y="82" width="124" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="684.0" y="100.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-01</text>
+<rect x="0" y="110" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="128.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">4</text>
+<rect x="34" y="110" width="70" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C003</text>
+<rect x="104" y="110" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">56</text>
+<rect x="150" y="110" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">f</text>
+<rect x="196" y="110" width="116" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-25</text>
+<rect x="312" y="110" width="164" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<rect x="315" y="115" width="158" height="18" fill="#fdeeee"/>
+<rect x="476" y="110" width="112" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital A</text>
+<rect x="588" y="110" width="88" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="128.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">NA</text>
+<rect x="676" y="110" width="124" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<rect x="679" y="115" width="118" height="18" fill="#fdeeee"/>
+<rect x="0" y="138" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="156.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">5</text>
+<rect x="34" y="138" width="70" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C004</text>
+<rect x="104" y="138" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">29</text>
+<rect x="150" y="138" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">m</text>
+<rect x="196" y="138" width="116" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-28</text>
+<rect x="312" y="138" width="164" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-29</text>
+<rect x="476" y="138" width="112" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital C</text>
+<rect x="588" y="138" width="88" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Recover</text>
+<rect x="676" y="138" width="124" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="684.0" y="156.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-15</text>
+<rect x="0" y="166" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="184.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">6</text>
+<rect x="34" y="166" width="70" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C005</text>
+<rect x="104" y="166" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">41</text>
+<rect x="150" y="166" width="46" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">f</text>
+<rect x="196" y="166" width="116" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-05-30</text>
+<rect x="312" y="166" width="164" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-02</text>
+<rect x="476" y="166" width="112" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital A</text>
+<rect x="588" y="166" width="88" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Death</text>
+<rect x="676" y="166" width="124" height="28" fill="#ffffff" stroke="#d6d6d6" stroke-width="1"/>
+<text x="684.0" y="184.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-09</text>
+<rect x="0" y="194" width="34" height="28" fill="#e8eaed" stroke="#c7c7c7" stroke-width="1"/>
+<text x="17.0" y="212.0" text-anchor="middle" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" fill="#5f6368">7</text>
+<rect x="34" y="194" width="70" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="42.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">C006</text>
+<rect x="104" y="194" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="112.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">19</text>
+<rect x="150" y="194" width="46" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="158.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">m</text>
+<rect x="196" y="194" width="116" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="204.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-01</text>
+<rect x="312" y="194" width="164" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="320.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">2014-06-03</text>
+<rect x="476" y="194" width="112" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="484.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">Hospital B</text>
+<rect x="588" y="194" width="88" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<text x="596.0" y="212.0" text-anchor="start" font-family="'Calibri','Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="normal" fill="#2b2b2b">NA</text>
+<rect x="676" y="194" width="124" height="28" fill="#f7f7f7" stroke="#d6d6d6" stroke-width="1"/>
+<rect x="679" y="199" width="118" height="18" fill="#fdeeee"/>
+</g>
+</svg>

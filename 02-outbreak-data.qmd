@@ -48,6 +48,8 @@ In the early phase of an outbreak, decisions must be taken on the basis of limit
 
 The answers depend critically on the quality of the **line list**, i.e. a table with one row per case and the relevant dates (exposure, symptom onset, hospitalisation, report, outcome). The early establishment of a standardised line list - with a data dictionary, agreed case definitions and consistent date formats - is therefore one of the most valuable investments of an outbreak response.
 
+![Example of a line list, in the common form of a spreadsheet with one row per case and one column per variable. Note the blank cells (highlighted) for cases without a recorded hospitalisation or outcome date - handling such missing data appropriately is part of the challenge in describing an outbreak (@sec-ob-p1).](images/linelist_example.svg){#fig-linelist-example width=90%}
+
 The stochastic aspects of the early phase of an outbreak - the probability that an introduction leads to a major outbreak, superspreading and the size of transmission chains - are treated in @sec-stochastic.
 
 ## Epidemiological delay distributions {#sec-delays}
@@ -74,9 +76,9 @@ library(tidyverse)
 library(janitor)
 library(outbreaks)
 library(EpiEstim)
+library(baselinenowcast)
 
 linelist <- ebola_sim_clean$linelist     # cleaned line list provided by the package
-contacts <- ebola_sim_clean$contacts
 
 incubation <- as.numeric(linelist$date_of_onset - linelist$date_of_infection)
 incubation <- incubation[!is.na(incubation) & incubation > 0]
@@ -145,6 +147,8 @@ ggplot(pairs, aes(serial_interval)) +
 ```
 
 The serial interval is a *proxy* for a quantity that cannot itself be observed directly: the **generation interval**, the time from the infection of the infector to the infection of the infectee, which is what actually drives the growth of the epidemic (@sec-growth-rate, @sec-fitting). Under simple symmetry assumptions the two share the same mean, but the serial interval is more variable than the generation interval - it is, in effect, the generation interval plus the difference between the infectee's and the infector's incubation periods - and it can take **negative** values (if the infectee develops symptoms before the infector) where the generation interval, a time difference between two infection events, cannot [@britton2019]. In practice the serial interval is used because it is observable, but using it in place of the generation interval tends to bias estimates of $R$ obtained from the growth rate, because the two distributions differ in spread even when their means agree.
+
+![Why the serial interval, unlike the generation interval, can be negative. The infector is infectious before their own symptom onset (pre-symptomatic transmission) and transmits early; the infectee then has a short incubation period and develops symptoms before the infector does. The generation interval (infection to infection) is still positive, but the serial interval (onset to onset) is negative.](images/serial_interval_negative.svg){#fig-serial-interval-negative width=85% .diagram}
 
 ## Early growth {#sec-early-growth}
 
@@ -527,7 +531,7 @@ nowcast <- tibble(date = seq(now - 20, now - 1, by = "day")) |>
 #| label: fig-nowcast
 #| echo: false
 #| fig-height: 3.4
-#| fig-cap: "Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; red line: nowcast; black points: final number of cases (known retrospectively). Data: R package `surveillance` [@hohle2014]."
+#| fig-cap: "Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; orange line: nowcast; black points: final number of cases (known retrospectively). Data: R package `surveillance` [@hohle2014]."
 ggplot(nowcast, aes(date)) +
   geom_col(aes(y = observed), fill = "grey75") +
   geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
@@ -539,67 +543,89 @@ The nowcast corrects most of the apparent decline, but becomes very uncertain fo
 
 The division-by-$F$ approach above is the simplest member of a family of nowcasting methods, all of which work from the same reporting triangle but differ in how much structure they add to it. @hohle2014's own analysis of this same STEC outbreak went further, replacing the fixed delay distribution with a **discrete-time survival model** fitted jointly with a smooth curve for the underlying epidemic, in a Bayesian hierarchical model: this let the delay distribution itself change over the course of the outbreak, rather than being estimated once and held fixed. A further step, taken by @bastos2019 for dengue surveillance in Brazil, models the whole reporting triangle directly as a Bayesian hierarchical model estimated by fast approximate inference, producing a nowcast with a full uncertainty interval at every date rather than a single corrected number. The choice between these is again a question of parsimony (@sec-pd-structure): the simple correction is transparent and easy to compute by hand, which matters when a real-time decision cannot wait for a more elaborate model to be fitted; the hierarchical approaches are preferable once the delay distribution is known or suspected to be changing, as is common once control measures are introduced.
 
+A practical middle ground is the R package `baselinenowcast`, used as the baseline model in the German COVID-19 Nowcast Hub [@wolffram2023]. It applies the same chain-ladder idea as the correction above (estimating $F$ from the reporting triangle), but adds uncertainty by checking, retrospectively, how far past nowcasts at each delay were from what was eventually reported. The result is not a single corrected number but a set of plausible draws, summarised here by their median and a 90% interval. It needs only the same line list already used above, reshaped into one row per reference date, report date and case count.
+
+```{r}
+#| message: false
+build_triangle <- function(reported, now, max_delay = 15) {
+  reported |>
+    count(reference_date = date_hospitalisation, delay, name = "count") |>
+    complete(reference_date = seq(min(ehec$date_hospitalisation), now, by = "day"),
+             delay = 0:max_delay, fill = list(count = 0)) |>
+    mutate(report_date = reference_date + delay) |>
+    filter(report_date <= now) |>
+    select(reference_date, report_date, count)
+}
+
+now2 <- as.Date("2011-06-05")   # more reporting history has accumulated by this later date
+reported2 <- filter(ehec, date_report <= now2)
+
+set.seed(1)
+nowcast_bl <- baselinenowcast(build_triangle(reported2, now2), output_type = "samples", draws = 1000) |>
+  group_by(date = reference_date) |>
+  summarise(nowcast = median(pred_count), lower = quantile(pred_count, 0.05), upper = quantile(pred_count, 0.95)) |>
+  filter(date <= now2 - 1) |>                                                  # see note below
+  left_join(count(reported2, date = date_hospitalisation, name = "observed"), by = "date") |>
+  left_join(count(ehec, date = date_hospitalisation, name = "final"), by = "date") |>
+  mutate(across(c(observed, final), function(x) replace_na(x, 0)))
+```
+
+```{r}
+#| label: fig-nowcast-baselinenowcast
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Nowcast of HUS hospitalisations as of 5 June 2011, using `baselinenowcast`. Bars: cases reported by 5 June; orange line and band: nowcast median and 90% interval; black points: final number of cases. Data: R package `surveillance` [@hohle2014]."
+ggplot(nowcast_bl, aes(date)) +
+  geom_col(aes(y = observed), fill = "grey75") +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#D55E00", alpha = 0.25) +
+  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1) +
+  geom_point(aes(y = final), size = 1.8) +
+  labs(x = "Date of hospitalisation", y = "HUS cases")
+```
+
+The interval is narrow where many days of reporting experience are available, and widens for the most recent dates, where little has yet been observed at any delay. The nowcast for the single most recent day (5 June itself) is dropped from the figure entirely: at that point only same-day reports are possible, almost no historical delay has yet been observed at that horizon, and the resulting interval is wide enough (several hundred cases) to be uninformative — a reminder that a nowcast is only as good as the reporting experience it is estimated from, and that the very freshest data point is sometimes better left out of a report than shown with false precision.
+
 ::: {.session-marker}
 Practical session 2
 :::
 
 ## Practical: delay distributions and the case fatality ratio {#sec-ob-p2}
 
-The exercises can be carried out with the line list cleaned in Practical 1 (`linelist_clean`) or with the cleaned version provided by the package and used in the lecture (`linelist`, `contacts`); the results are very similar. The objects `fits`, `known`, `death_fit` and `cfr_at()` were created in @sec-delays and @sec-cfr. Note that in `linelist_clean` missing outcomes are coded as `"Unknown"`, so that cases with a known outcome are selected with `filter(outcome %in% c("Death", "Recover"))`.
+The exercises can be carried out with the line list cleaned in Practical 1 (`linelist_clean`) or with the cleaned version provided by the package and used in the lecture (`linelist`); the results are very similar. The objects `fits`, `known`, `death_fit` and `cfr_at()` were created in @sec-delays and @sec-cfr. Note that in `linelist_clean` missing outcomes are coded as `"Unknown"`, so that cases with a known outcome are selected with `filter(outcome %in% c("Death", "Recover"))`.
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.7 - Serial interval of Ebola virus disease
-Using the `contacts` table of `ebola_sim_clean`, which lists infector–infectee pairs, estimate the serial interval distribution of the simulated Ebola outbreak. Compare the mean with the value of 15.3 days reported for the West African epidemic [@who2014ebola].
-:::
-
-::: {.callout-note collapse="true"}
-## Solution (Exercise 2.7)
-
-```{r}
-ebola_pairs <- contacts |>
-  inner_join(linelist |> select(infector = case_id, onset_infector = date_of_onset),
-             by = "infector") |>
-  inner_join(linelist |> select(case_id, onset = date_of_onset), by = "case_id") |>
-  mutate(si = as.numeric(onset - onset_infector)) |>
-  filter(si > 0)
-fit <- fitdist(ebola_pairs$si, "gamma")
-fit$estimate[["shape"]] / fit$estimate[["rate"]]
-```
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 2.8 - Incubation period and contact follow-up
+## Exercise 2.7 - Incubation period and contact follow-up
 1. Compare the gamma, lognormal and Weibull distributions fitted to the incubation period with `plot(fits$gamma)` and with `gofstat(fits)`.
 2. Calculate the 95th and 99th percentiles of the incubation period under each distribution. Which duration of contact follow-up would you recommend, and how sensitive is the recommendation to the choice of distribution?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.9 - Case fatality ratio by group
+## Exercise 2.8 - Case fatality ratio by group
 1. Using the cases with a known outcome, calculate the CFR with 95% confidence intervals by hospital (hint: `binom.test()`).
 2. Calculate the CFR with 95% confidence intervals by `gender`. Is there evidence of a difference between women and men (hint: `chisq.test()` on the table of gender by outcome)? Which factors other than biological sex could explain a difference?
 3. Calculate the CFR among cases with onset before and after 1 October 2014, restricting to cases with a known outcome. Is there evidence of a change, and can you think of a reason this comparison might be misleading even if true severity had not changed?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.10 - Sensitivity of the delay-adjusted CFR
+## Exercise 2.9 - Sensitivity of the delay-adjusted CFR
 Repeat the calculation of the delay-adjusted CFR assuming an onset-to-death delay with half the estimated mean (keep the same shape parameter, double the rate). How do the estimates change during the growth phase of the outbreak, and why?
 :::
 
 ::: {.callout-tip icon="false"}
-## Exercise 2.11 - Nowcasting at different dates
-Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011. Compare each nowcast with the final counts. On which date is the nowcast most accurate? Relate your answer to the change in reporting delays during the outbreak.
+## Exercise 2.10 - Nowcasting at different dates
+Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011, using the simple division-by-$F$ correction from the lecture. Compare each nowcast with the final counts: on which date is the nowcast most accurate, and why? Then try `baselinenowcast` at the same two dates, reusing `build_triangle()` from the lecture. What happens at 25 May, and what does this tell you about the data such a method needs?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercises 2.8–2.11)
+## Solutions (Exercises 2.7–2.10)
 
 ```{r}
-# Exercise 2.8
+# Exercise 2.7
 plot(fits$gamma)
 gofstat(fits)
 sapply(fits, function(f) unlist(quantile(f, probs = c(0.95, 0.99))$quantiles)) |> round(1)
 
-# Exercise 2.9
+# Exercise 2.8
 cfr_ci <- function(deaths, cases) binom.test(deaths, cases)$conf.int
 known |>
   group_by(hospital) |>
@@ -625,14 +651,14 @@ known |>
          lower = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[1]), 2),
          upper = round(map2_dbl(deaths, cases, function(d, n) cfr_ci(d, n)[2]), 2))
 
-# Exercise 2.10
+# Exercise 2.9
 death_fit$estimate[["rate"]] <- 2 * death_fit$estimate[["rate"]]
 cfr_short <- map_dfr(as.list(analysis_dates), cfr_at)
 death_fit <- fitdist(onset_to_death, "gamma")          # restore the original fit
 cbind(date = format(cfr$date), original = round(cfr$delay_adjusted, 2),
       short_delay = round(cfr_short$delay_adjusted, 2))[1:6, ]
 
-# Exercise 2.11
+# Exercise 2.10 - simple correction
 nowcast_at <- function(now) {
   reported <- filter(ehec, date_report <= now)
   F_delay <- ecdf(reported$delay)
@@ -646,12 +672,19 @@ nc_compare <- map_dfr(list(as.Date("2011-05-25"), as.Date("2011-06-05")), nowcas
 nc_compare |>
   group_by(analysis_date) |>
   summarise(mean_abs_error = mean(abs(nowcast - final)))
+
+# Exercise 2.10 - baselinenowcast
+tryCatch(
+  baselinenowcast(build_triangle(filter(ehec, date_report <= as.Date("2011-05-25")), as.Date("2011-05-25")),
+                   output_type = "point"),
+  error = function(e) cat("Failed at 25 May:", conditionMessage(e), "\n")
+)
 ```
-Exercise 2.9: the CFR does not differ materially by gender, but it does rise from the earlier to the later period (53% before 1 October versus 58% from 1 October). In real outbreaks, differences by gender may reflect exposure (e.g. caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility. The apparent rise over time, however, is a good candidate for the **same bias** already met in this chapter rather than a genuine change in severity: restricting to cases with a *known* outcome favours deaths among the more recent cases, because death is typically confirmed faster than recovery, so among the most recent onsets, the ones already known to be resolved are disproportionately the quicker, fatal ones. A real change in severity cannot be ruled out, but it cannot be concluded from this comparison alone.
+Exercise 2.8: the CFR does not differ materially by gender, but it does rise from the earlier to the later period (53% before 1 October versus 58% from 1 October). In real outbreaks, differences by gender may reflect exposure (e.g. caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility. The apparent rise over time, however, is a good candidate for the **same bias** already met in this chapter rather than a genuine change in severity: restricting to cases with a *known* outcome favours deaths among the more recent cases, because death is typically confirmed faster than recovery, so among the most recent onsets, the ones already known to be resolved are disproportionately the quicker, fatal ones. A real change in severity cannot be ruled out, but it cannot be concluded from this comparison alone.
 
-Exercise 2.10: a shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
+Exercise 2.9: a shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.
 
-Exercise 2.11: the nowcast as of 5 June, which uses more reporting experience and is applied to cases that are already somewhat older, tends to have a lower mean absolute error than the one as of 25 May. The reporting delay in this outbreak itself shortened after the outbreak was recognised (@sec-nowcasting), so a nowcast computed earlier, when the delay distribution was based on only the longest, earliest-reported delays, under-corrects more than one computed later, after the delay distribution has adjusted to the faster reporting.
+Exercise 2.10: the simple correction as of 5 June, which uses more reporting experience and is applied to cases that are already somewhat older, tends to have a lower mean absolute error than the one as of 25 May. The reporting delay in this outbreak itself shortened after the outbreak was recognised (@sec-nowcasting), so a nowcast computed earlier, when the delay distribution was based on only the longest, earliest-reported delays, under-corrects more than one computed later, after the delay distribution has adjusted to the faster reporting. `baselinenowcast` makes the same point more starkly: at 25 May, only 19 days of reporting history are available, too few to estimate both a delay distribution and its uncertainty, and the function fails outright rather than returning a number. By 5 June — the date used in the lecture figure — the same code runs and gives usable, if still wide, prediction intervals. The simple correction's willingness to always return *a* number, right or wrong, is therefore not purely a weakness: early in an outbreak it may be the only estimate available, and its bias is at least well understood, whereas a method that requires more history simply cannot be run yet.
 :::
 
 ::: {.session-marker}
@@ -847,7 +880,7 @@ Exercise 2.14: the median and 90% interval of the four-week total rise steeply f
 - @cori2017: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.
 - @charniga2024: a checklist and flowchart for estimating and reporting epidemiological delay distributions, covering censoring and right truncation in more depth than this chapter.
 - @nishiura2009 on the estimation of the case fatality ratio during an outbreak; @ghani2005 on an alternative, competing-risks approach, applied in real time during the 2003 SARS epidemic.
-- @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind @fig-nowcast; @bastos2019 on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil.
+- @hohle2014 on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind @fig-nowcast; @bastos2019 on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil; @wolffram2023 on the German COVID-19 Nowcast Hub, whose baseline model is used in @fig-nowcast-baselinenowcast.
 - @cori2013 and @gostic2020 on $R_t$ (bonus topic); @funk2019 on evaluating real-time forecasts (Ebola, Sierra Leone), @pollett2021 on reporting standards for epidemic forecasts, and @borchering2021 on scenario-based projection in practice.
 - @britton2019 on the biases that follow from using the serial interval as a proxy for the generation interval.
 - *The Epidemiologist R Handbook*: <https://www.epirhandbook.com> - chapters on data cleaning, de-duplication, epidemic curves and time series.

@@ -119,24 +119,35 @@ A nowcast is only as good as the assumption that the delay distribution has not 
 More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.
 :::
 
+## A practical middle ground: `baselinenowcast`
+
+- Same **chain-ladder** idea as the simple correction, estimated from the reporting triangle
+- Adds **uncertainty** by checking retrospectively how accurate past nowcasts would have been
+- Output: median + 90% interval, not a single number
+- Used as the baseline model in the German COVID-19 Nowcast Hub [@wolffram2023]
+
+::: key
+Needs enough reporting history to estimate both the delay and its uncertainty — it can fail outright early in an outbreak, when the simple correction would still (optimistically) return a number.
+:::
+
 ## Summary
 
 - Recent counts by date of onset or hospitalisation are incomplete because of reporting delay
 - A simple nowcast divides observed counts by the estimated probability of having been reported by now
 - The correction is most uncertain for the most recent days, and breaks down if the delay distribution is changing
+- `baselinenowcast` adds calibrated uncertainty to the same idea, but needs enough reporting history to do so
 
 ## Practical: delay distributions, CFR and nowcasting {.practical-slide}
 
 ::: {.practical}
 **Using the line list cleaned this morning, or the package's cleaned version**
 
-- Serial interval of Ebola virus disease (Exercise 2.7)
-- Incubation period and duration of contact follow-up (Exercise 2.8)
-- CFR by hospital, gender and period (Exercise 2.9)
-- Sensitivity of the delay-adjusted CFR (Exercise 2.10)
-- Nowcasting the STEC outbreak at different dates (Exercise 2.11)
+- Incubation period and duration of contact follow-up (Exercise 2.7)
+- CFR by hospital, gender and period (Exercise 2.8)
+- Sensitivity of the delay-adjusted CFR (Exercise 2.9)
+- Nowcasting the STEC outbreak at different dates, by hand and with `baselinenowcast` (Exercise 2.10)
 
-Course book: Practical "Delay distributions, the case fatality ratio and nowcasting" (Exercises 2.7–2.11)
+Course book: Practical "Delay distributions, the case fatality ratio and nowcasting" (Exercises 2.7–2.10)
 :::
 
 # Bonus - Real-time R(t) and projections
