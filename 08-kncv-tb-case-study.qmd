@@ -14,7 +14,7 @@ The tuberculosis case study day is developed and taught by **KNCV Tuberculosis F
 
 ## Programme {#sec-kncv-programme .unnumbered}
 
-The rest of Day 8 is led by KNCV Tuberculosis Foundation and built around two specialised tools that extend the simple model below with age, HIV, socioeconomic and vaccination structure, and with country-specific calibration: **EndTB/TB Vax**, a dynamic transmission model specified in XML and run in R, developed by Roel Bakker (KNCV, LSHTM) building on the TB Vax model of the TB Modelling Group at LSHTM; and the **Integrated Health Tool (IHT)**, a web-based tool for comparing the projected impact of tuberculosis programme scenarios at country level (<https://tb.integratedhealthtool.org/>).
+Day 8 is led by KNCV Tuberculosis Foundation and built around two specialised tools that extend the simple model below with age, HIV, socioeconomic and vaccination structure, and with country-specific calibration: **EndTB/TB Vax**, a dynamic transmission model specified in XML and run in R, developed by Roel Bakker (KNCV, LSHTM) building on the TB Vax model of the TB Modelling Group at LSHTM; and the **Integrated Health Tool (IHT)**, a web-based tool for comparing the projected impact of tuberculosis programme scenarios at country level (<https://tb.integratedhealthtool.org/>).
 
 Unlike the other days of Module 1, Day 8 is not organised as two lecture-and-practical blocks but as six sessions, run by three facilitators:
 
