@@ -110,7 +110,7 @@ Expected cases in generation $g$, starting from one case in a large, mostly susc
 ## Speed of an epidemic
 
 - Time of generation $g$ ≈ $g \times T_g$
-- Number of generations to reach 1,000 cases with $R = 1.5$: $\log(1000)/\log(1.5) \approx 17$
+- Number of generations to reach 1,000 cases with $R_0 = 1.5$: $\log(1000)/\log(1.5) \approx 17$
 
 |                     | $R$ | $T_g$   | Time to 1,000 cases |
 |---------------------|-----|---------|---------------------|
