@@ -277,7 +277,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Standardise early: data dictionary, date formats, case definitions</li>
 <li>Data quality checks: duplicates, impossible date sequences, missing values (bonus practical)</li>
 </ul>
-<div class="key">
+
+<img data-src="../images/linelist_example.svg" class="quarto-figure quarto-figure-center r-stretch" style="width:78.0%"><div class="key">
 <p>A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.</p>
 </div>
 </section>
@@ -298,6 +299,9 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Right truncation</strong>: cases with a long delay from a <em>recent</em> day have not yet had time to be observed → recent delays look <strong>too short</strong></li>
 <li>A simulated, retrospective dataset (like today’s example) hides both problems <span class="citation" data-cites="charniga2024">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Charniga et al.</span> 2024</a>)</span></li>
 </ul>
+</section>
+<section id="censoring-and-truncation-illustrated" class="slide level2">
+<h2>Censoring and truncation, illustrated</h2>
 
 <img data-src="day02-outbreaks-am_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
 <p>Dot = true exposure instant · triangle = true onset instant · coloured bars = the day-level window actually recorded (<strong>censoring</strong>) · grey arrow = a case whose onset has not yet happened by the analysis date (<strong>truncation</strong>), conceptually similar to <span class="citation" data-cites="charniga2024"><span class="nocase">Charniga et al.</span> (<a href="#/references" role="doc-biblioref" onclick="">2024</a>)</span>’s illustration of the same two problems</p>
@@ -320,12 +324,17 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="the-serial-interval" class="slide level2">
 <h2>The serial interval</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
 <ul>
 <li>From <strong>transmission pairs</strong> identified by contact tracing</li>
 <li>Example: measles in Hagelloch, 1861, with mean ≈ 10.4 days, SD ≈ 1.7 days</li>
 <li>Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days <span class="citation" data-cites="who2014ebola">(<a href="#/references" role="doc-biblioref" onclick="">WHO Ebola Response Team 2014</a>)</span></li>
 <li>Can be <strong>negative</strong> if infectiousness precedes symptoms (the infectee’s symptoms appear before the infector’s)</li>
 </ul>
+</div><div class="column" style="width:52%;">
+<p><img data-src="../images/serial_interval_negative.svg" style="width:100.0%"></p>
+</div></div>
 </section>
 <section id="serial-interval-versus-generation-interval" class="slide level2">
 <h2>Serial interval versus generation interval</h2>
@@ -381,10 +390,20 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </section>
 <section id="the-same-bias-in-the-original-sars-data" class="slide level2">
 <h2>The same bias, in the original SARS data</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
 <ul>
-<li><p>Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak.</p></li>
-<li><p>Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value. <img data-src="../images/nishiura2009_fig3.png" style="width:35.0%" alt="Reproduced from Nishiura et al. (2009), Figure 3, CC BY 4.0."></p></li>
+<li>Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak.</li>
+<li>Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value.</li>
 </ul>
+</div><div class="column" style="width:52%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../images/nishiura2009_fig3.png" style="width:100.0%"></p>
+<figcaption>Reproduced from <span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="#/references" role="doc-biblioref" onclick="">2009</a>)</span>, Figure 3, CC BY 4.0.</figcaption>
+</figure>
+</div>
+</div></div>
 </section>
 <section id="cfr-during-an-outbreak" class="slide level2">
 <h2>CFR during an outbreak</h2>

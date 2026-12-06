@@ -218,11 +218,16 @@ proj <- function(inc, R, h = 28) { for (k in 1:h) { p <- rev(tail(inc, length(si
   inc <- c(inc, rpois(1, R * sum(si[2:(length(p) + 1)] * p))) }; tail(inc, h) }
 scenario_R <- c("R falling (0.8)" = 0.8, "R level (1.0)" = 1.0, "R rising (1.2)" = 1.2)
 set.seed(4)
+last_date <- max(ebola$date)
+last_count <- ebola$cases[which.max(ebola$date)]
 proj_scn <- map_dfr(names(scenario_R), function(nm) {
   sims <- replicate(300, proj(ebola$cases, scenario_R[[nm]]))
-  tibble(date = max(ebola$date) + 1:28, scenario = nm,
-         med = apply(sims, 1, median),
-         lo = apply(sims, 1, quantile, 0.25), hi = apply(sims, 1, quantile, 0.75))
+  # prepend the last observed point itself, so each scenario's line/ribbon
+  # starts exactly where the observed data ends, instead of jumping in from day +1
+  tibble(date = c(last_date, last_date + 1:28), scenario = nm,
+         med = c(last_count, apply(sims, 1, median)),
+         lo = c(last_count, apply(sims, 1, quantile, 0.25)),
+         hi = c(last_count, apply(sims, 1, quantile, 0.75)))
 })
 ggplot() +
   geom_line(data = filter(ebola, date > max(date) - 45), aes(date, cases), colour = "grey45", linewidth = 0.8) +

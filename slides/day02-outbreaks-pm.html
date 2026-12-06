@@ -276,12 +276,25 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.</p>
 </div>
 </section>
+<section id="a-practical-middle-ground-baselinenowcast" class="slide level2">
+<h2>A practical middle ground: <code>baselinenowcast</code></h2>
+<ul>
+<li>Same <strong>chain-ladder</strong> idea as the simple correction, estimated from the reporting triangle</li>
+<li>Adds <strong>uncertainty</strong> by checking retrospectively how accurate past nowcasts would have been</li>
+<li>Output: median + 90% interval, not a single number</li>
+<li>Used as the baseline model in the German COVID-19 Nowcast Hub <span class="citation" data-cites="wolffram2023">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Wolffram et al.</span> 2023</a>)</span></li>
+</ul>
+<div class="key">
+<p>Needs enough reporting history to estimate both the delay and its uncertainty — it can fail outright early in an outbreak, when the simple correction would still (optimistically) return a number.</p>
+</div>
+</section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
 <li>Recent counts by date of onset or hospitalisation are incomplete because of reporting delay</li>
 <li>A simple nowcast divides observed counts by the estimated probability of having been reported by now</li>
 <li>The correction is most uncertain for the most recent days, and breaks down if the delay distribution is changing</li>
+<li><code>baselinenowcast</code> adds calibrated uncertainty to the same idea, but needs enough reporting history to do so</li>
 </ul>
 </section>
 <section id="practical-delay-distributions-cfr-and-nowcasting" class="slide level2 practical-slide">
@@ -289,13 +302,12 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="practical">
 <p><strong>Using the line list cleaned this morning, or the package’s cleaned version</strong></p>
 <ul>
-<li>Serial interval of Ebola virus disease (Exercise 2.7)</li>
-<li>Incubation period and duration of contact follow-up (Exercise 2.8)</li>
-<li>CFR by hospital, gender and period (Exercise 2.9)</li>
-<li>Sensitivity of the delay-adjusted CFR (Exercise 2.10)</li>
-<li>Nowcasting the STEC outbreak at different dates (Exercise 2.11)</li>
+<li>Incubation period and duration of contact follow-up (Exercise 2.7)</li>
+<li>CFR by hospital, gender and period (Exercise 2.8)</li>
+<li>Sensitivity of the delay-adjusted CFR (Exercise 2.9)</li>
+<li>Nowcasting the STEC outbreak at different dates, by hand and with <code>baselinenowcast</code> (Exercise 2.10)</li>
 </ul>
-<p>Course book: Practical “Delay distributions, the case fatality ratio and nowcasting” (Exercises 2.7–2.11)</p>
+<p>Course book: Practical “Delay distributions, the case fatality ratio and nowcasting” (Exercises 2.7–2.10)</p>
 </div>
 </section></section>
 <section>
@@ -409,6 +421,9 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
 </div>
 <div id="ref-pollett2021" class="csl-entry" role="listitem">
 <span class="nocase">Pollett, Simon et al.</span> 2021. <span>“Recommended Reporting Items for Epidemic Forecasting and Prediction Research: The <span>EPIFORGE</span> 2020 Guidelines.”</span> <em>PLoS Medicine</em> 18 (10): e1003793.
+</div>
+<div id="ref-wolffram2023" class="csl-entry" role="listitem">
+<span class="nocase">Wolffram, Daniel, Sam Abbott, Matthias an der Heiden, et al.</span> 2023. <span>“Collaborative Nowcasting of <span>COVID</span>-19 Hospitalization Incidences in <span>G</span>ermany.”</span> <em>PLOS Computational Biology</em> 19 (8): e1011394. <a href="https://doi.org/10.1371/journal.pcbi.1011394">https://doi.org/10.1371/journal.pcbi.1011394</a>.
 </div>
 </div>
 
