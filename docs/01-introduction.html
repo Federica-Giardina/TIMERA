@@ -607,7 +607,7 @@ window.Quarto = {
 <tbody>
 <tr class="odd">
 <td>Lecture 1</td>
-<td>Why model infectious diseases? Distinctive features, history, applications and examples from Africa (<a href="#sec-intro-distinctive" class="quarto-xref"><span>Section 1.1</span></a> – <a href="#sec-intro-examples" class="quarto-xref"><span>Section 1.4</span></a>)</td>
+<td>Why model infectious diseases? Distinctive features, history, applications and examples (<a href="#sec-intro-distinctive" class="quarto-xref"><span>Section 1.1</span></a> – <a href="#sec-intro-examples" class="quarto-xref"><span>Section 1.4</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Introductions</td>
@@ -847,7 +847,7 @@ Figure&nbsp;1.2: Natural history of infection. The latent period ends when the i
 <p><span class="math display">\[
 R_0 = \underbrace{c}_{\text{contacts per day}} \times \underbrace{p}_{\text{probability of transmission per contact}} \times \underbrace{D}_{\text{duration of infectiousness (days)}}
 \]</span></p>
-<p>The <strong>effective reproduction number</strong> <span class="math inline">\(R_t\)</span> (also denoted <span class="math inline">\(R_e\)</span>) is the average number of secondary cases per case at time <span class="math inline">\(t\)</span>, when part of the population is immune and control measures may be in place. The epidemic grows if <span class="math inline">\(R_t &gt; 1\)</span> and declines if <span class="math inline">\(R_t &lt; 1\)</span>. If a proportion <span class="math inline">\(s\)</span> of the population is susceptible and mixing is random, <span class="math inline">\(R_t = R_0 \, s\)</span>.</p>
+<p>The <strong>effective reproduction number</strong> <span class="math inline">\(R_t\)</span> (also denoted <span class="math inline">\(R_e\)</span>) is the average number of secondary cases per case at time <span class="math inline">\(t\)</span>, when part of the population is immune and control measures may be in place. The epidemic grows if <span class="math inline">\(R_t &gt; 1\)</span> and declines if <span class="math inline">\(R_t &lt; 1\)</span>. If a proportion <span class="math inline">\(s\)</span> of the population is susceptible and mixing is random, <span class="math inline">\(R_t = R_0 \, s\)</span> (if all the remaining components stay constant).</p>
 <div id="tbl-R0" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-R0-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -993,7 +993,7 @@ Table&nbsp;1.1: Approximate basic reproduction numbers and generation times. Val
 <tbody>
 <tr class="odd">
 <td>Randomness</td>
-<td><strong>Deterministic</strong>: identical inputs yield identical outputs; the model describes average behaviour</td>
+<td><strong>Deterministic</strong>: identical inputs yield identical outputs</td>
 <td><strong>Stochastic</strong>: chance events are represented; each simulation differs. Required when numbers are small (introductions, elimination)</td>
 </tr>
 <tr class="even">
@@ -1053,7 +1053,7 @@ Figure&nbsp;1.3: The modelling cycle. Model development is iterative: if the mod
 </section>
 <section id="sec-intro-p1" class="level2" data-number="1.10">
 <h2 data-number="1.10" class="anchored" data-anchor-id="sec-intro-p1"><span class="header-section-number">1.10</span> Practical: historical outbreaks and the reproduction number</h2>
-<p>This practical session, shortened to fit a single afternoon, combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.</p>
+<p>This practical session combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.</p>
 <section id="setting-up-an-r-project-for-the-course" class="level3">
 <h3 class="anchored" data-anchor-id="setting-up-an-r-project-for-the-course">Setting up an R project for the course</h3>
 <p>All practical work of the course is organised in a single <strong>RStudio Project</strong>, so that scripts, data and results are stored together and file paths work on every computer:</p>
@@ -1103,7 +1103,7 @@ Figure&nbsp;1.3: The modelling cycle. Model development is iterative: if the mod
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="ot">&lt;-</span> measles_hagelloch_1861</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>offspring <span class="ot">&lt;-</span> hagelloch <span class="sc">|&gt;</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(case_ID) <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(case_ID, date_of_prodrome) <span class="sc">|&gt;</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">count</span>(hagelloch, infector, <span class="at">name =</span> <span class="st">"secondary_cases"</span>),</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"case_ID"</span> <span class="ot">=</span> <span class="st">"infector"</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">secondary_cases =</span> <span class="fu">replace_na</span>(secondary_cases, <span class="dv">0</span>))</span>
@@ -1135,7 +1135,21 @@ Figure&nbsp;1.4: Number of secondary cases attributed to each case in the measle
 </div>
 </div>
 </div>
-<p>The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines; the reproduction number was higher at the start, when most children were susceptible, and lower at the end. The distribution is highly variable: most cases infected no one, whereas a few infected many - a phenomenon known as superspreading (<em>Module 2</em>).</p>
+<p>The distribution is highly variable: 67% of cases infected no one, whereas a few infected dozens of others - a phenomenon known as superspreading (<em>Module 2</em>). The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines, but this average conceals a clear trend over time (<a href="#fig-secondary-cases-time" class="quarto-xref">Figure&nbsp;<span>1.5</span></a>): the reproduction number was much higher at the start, when nearly all children were still susceptible, and fell towards zero as the outbreak progressed and the pool of susceptible children shrank.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-secondary-cases-time" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-secondary-cases-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-introduction_files/figure-html/fig-secondary-cases-time-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-secondary-cases-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.5: Secondary cases per case over the course of the outbreak, by date of prodrome (points, jittered vertically to separate overlapping values), with a smoothed trend (loess, shaded band: 95% confidence interval). The average number of secondary cases per case falls as the outbreak progresses, while a few early cases generate many secondary cases each (superspreading).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1381,9 +1395,8 @@ Figure&nbsp;1.4: Number of secondary cases attributed to each case in the measle
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>offspring <span class="sc">|&gt;</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(hagelloch, case_ID, date_of_prodrome), <span class="at">by =</span> <span class="st">"case_ID"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">early =</span> date_of_prodrome <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1861-11-30"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">cases =</span> <span class="fu">n</span>(), <span class="at">mean_secondary =</span> <span class="fu">mean</span>(secondary_cases))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">early =</span> date_of_prodrome <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1861-11-30"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">cases =</span> <span class="fu">n</span>(), <span class="at">mean_secondary =</span> <span class="fu">mean</span>(secondary_cases))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## # A tibble: 2 × 3

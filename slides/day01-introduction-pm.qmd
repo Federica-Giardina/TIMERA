@@ -33,7 +33,7 @@ By the end of this chapter, participants should be able to:
 
 # Lecture 2 - Key quantities and types of models
 
-## Natural history of infection
+## Natural history of infection (illustrative)
 
 ```{r}
 #| fig-height: 3.6
@@ -55,7 +55,7 @@ ggplot(segments) +
 ```
 
 - **Latent period**: infection → infectiousness · **Incubation period**: infection → symptoms
-- If infectiousness starts **before** symptoms (influenza, COVID-19), isolation of symptomatic cases alone is less effective than for diseases where it starts at or after symptom onset (Ebola, SARS)
+- If infectiousness starts **before** symptoms (e.g. influenza, COVID-19), isolation of symptomatic cases alone is less effective than for diseases where it starts at or after symptom onset (e.g. Ebola, SARS)
 
 ## Generation and serial intervals
 
@@ -76,7 +76,7 @@ ggplot(segments) +
 $R_0$: average number of secondary infections caused by **one** typical infectious person in a **fully susceptible** population
 
 $$
-R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period}}
+R_0 = \underbrace{c}_{\text{contacts/day}} \times \underbrace{p}_{\text{P(transmission/contact)}} \times \underbrace{D}_{\text{infectious period (days)}}
 $$
 
 This decomposition is not merely algebraic: each factor corresponds to something a **programme can change**, indicating which lever a given intervention acts upon.
@@ -118,18 +118,18 @@ Expected cases in generation $g$, starting from one case in a large, mostly susc
 | Ebola virus disease | 1.5 | 15 days | ≈ 9 months          |
 
 ::: key
-Speed depends on **both** $R$ and the generation time: two diseases with the same $R_0$ can unfold at very different paces [@vynnycky2010].
+Speed depends on **both** $R_0$ and the generation time: two diseases with the same $R_0$ can unfold at very different paces [@vynnycky2010].
 :::
 
 ## The effective reproduction number
 
 - $R_t$: average number of secondary cases per case **at time** $t$
-  - accounts for immunity accumulated so far, and any control measures in place
+  - accounts for immunity accumulated until $t$, and any control measures in place
 - With a proportion $s$ of the population susceptible and random mixing: $R_t = R_0 \, s$
 - $R_t > 1$: the epidemic grows · $R_t < 1$: the epidemic declines
 
 ::: key
-Control is achieved by bringing $R_t$ below 1, and keeping it there.
+Bringing $R_t$ below 1 produces declining transmission under the conditions considered. Keeping it below 1 supports interruption of local transmission.
 :::
 
 ## Interventions: which lever does each one pull?
@@ -140,17 +140,17 @@ Control is achieved by bringing $R_t$ below 1, and keeping it there.
 | Reduce **contacts** $c$ | isolation, quarantine, school closure, safe burials |
 | Reduce **transmission probability** $p$ | condoms, masks, bed nets, hand hygiene, water treatment |
 | Reduce **duration of infectiousness** $D$ | early diagnosis and treatment, active case finding |
-| Move **Susceptible individuals directly to Recovered** | vaccination (Day 5) |
+| Reduce ** susceptibility** | vaccination (Day 5) |
 | Reduce exposure to a **reservoir** | vector control, WASH, rodent control (Days 5, 7) |
 
 
-## Two African examples
+## Two examples
 
 - **Malaria, sub-Saharan Africa**: insecticide-treated nets and indoor residual spraying reduce **contacts** between humans and infectious mosquitoes, and shorten mosquito survival: the two parameters shown to matter most in detailed transmission models used to plan combined net and spraying programmes [@griffin2010] (Day 7)
-- **Meningitis A, African meningitis belt**: MenAfriVac moves individuals **directly from Susceptibles to Recovered/immune**; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations [@karachaliou2015]
+- **Meningitis A, African meningitis belt**: MenAfriVac reduces susceptibility. In modelling terms, individuals moves **directly from Susceptibles to Recovered/immune**; age-structured modelling of long-term vaccination strategy, including the timing of catch-up campaigns, informed WHO recommendations [@karachaliou2015]
 
 ::: key
-Classifying an intervention in this way indicates which model structure is required to evaluate it.
+Classifying an intervention in these terms helps us defining which model structure is required to evaluate it.
 :::
 
 ## Control, elimination, eradication
@@ -171,7 +171,7 @@ Interventions are evaluated throughout this course against a **counterfactual**:
 
 |   | Option A | Option B |
 |------------------------|------------------------|------------------------|
-| Randomness | **Deterministic**: average behaviour | **Stochastic**: chance events |
+| Randomness | **Deterministic**: same input/same output | **Stochastic**: chance events |
 | Unit | **Compartmental** (S, I, R) | **Individual-based** |
 | Time | **Continuous** (differential equations) | **Discrete** (time steps, generations) |
 | Mixing | **Homogeneous** | **Heterogeneous** (age, space, networks) |
@@ -186,7 +186,7 @@ The **simplest** model adequate for the question is generally preferred [@keelin
 ::: {.column width="50%"}
 - Small numbers: **introductions**, **elimination**, small populations
 - Questions about **probabilities**: will an imported case cause an outbreak?
-- Deterministic models describe the **average** of many possible epidemics, and say nothing about how variable the outcome could be
+- Deterministic models do not represent chance variation in transmission events. Stochastic models describe a distribution of possible outcome
 :::
 
 ::: {.column width="50%"}

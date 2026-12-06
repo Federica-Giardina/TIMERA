@@ -12,7 +12,7 @@ library(tidyverse)   # loaded here for the hidden figures of this chapter; shown
 ## Teaching plan - Day 1 · [Slides: morning](slides/day01-introduction-am.html) · [afternoon](slides/day01-introduction-pm.html)
 | Session | Content |
 |---|---|
-| Lecture 1 | Why model infectious diseases? Distinctive features, history, applications and examples from Africa (@sec-intro-distinctive – @sec-intro-examples) |
+| Lecture 1 | Why model infectious diseases? Distinctive features, history, applications and examples (@sec-intro-distinctive – @sec-intro-examples) |
 | Introductions | Round of introductions: each participant presents themselves and a preliminary modelling question (@sec-intro-intros) |
 | Lecture 2 | Key epidemiological quantities, the reproduction number, types of models, the modelling cycle (@sec-intro-quantities – @sec-intro-limitations) |
 | Practical | Historical outbreaks and the reproduction number (@sec-intro-p1) |
@@ -235,7 +235,7 @@ $$
 R_0 = \underbrace{c}_{\text{contacts per day}} \times \underbrace{p}_{\text{probability of transmission per contact}} \times \underbrace{D}_{\text{duration of infectiousness (days)}}
 $$
 
-The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average number of secondary cases per case at time $t$, when part of the population is immune and control measures may be in place. The epidemic grows if $R_t > 1$ and declines if $R_t < 1$. If a proportion $s$ of the population is susceptible and mixing is random, $R_t = R_0 \, s$.
+The **effective reproduction number** $R_t$ (also denoted $R_e$) is the average number of secondary cases per case at time $t$, when part of the population is immune and control measures may be in place. The epidemic grows if $R_t > 1$ and declines if $R_t < 1$. If a proportion $s$ of the population is susceptible and mixing is random, $R_t = R_0 \, s$ (if all the remaining components stay constant).
 
 : Approximate basic reproduction numbers and generation times. Values vary between settings and studies [@anderson1991; @vynnycky2010]. {#tbl-R0}
 
@@ -279,7 +279,7 @@ Interventions are evaluated throughout the course by comparing a scenario with t
 
 | Dimension | Option A | Option B |
 |---|---|---|
-| Randomness | **Deterministic**: identical inputs yield identical outputs; the model describes average behaviour | **Stochastic**: chance events are represented; each simulation differs. Required when numbers are small (introductions, elimination) |
+| Randomness | **Deterministic**: identical inputs yield identical outputs | **Stochastic**: chance events are represented; each simulation differs. Required when numbers are small (introductions, elimination) |
 | Unit of analysis | **Compartmental** (population-based): individuals are grouped by infection status (S, I, R) | **Individual-based** (agent-based): each individual is simulated separately |
 | Time | **Continuous** (differential equations) | **Discrete** (difference equations with daily, weekly or generation time steps) |
 | Population structure | **Homogeneous mixing**: all individuals are equally likely to have contact with one another | **Heterogeneous mixing**: structure by age, space, risk group or contact network |
@@ -315,7 +315,7 @@ Practical
 
 ## Practical: historical outbreaks and the reproduction number {#sec-intro-p1}
 
-This practical session, shortened to fit a single afternoon, combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.
+This practical session combines the description of historical outbreaks with the generation-based model of epidemic growth introduced in Lecture 2.
 
 ### Setting up an R project for the course
 
@@ -346,7 +346,7 @@ library(outbreaks)
 
 hagelloch <- measles_hagelloch_1861
 offspring <- hagelloch |>
-  select(case_ID) |>
+  select(case_ID, date_of_prodrome) |>
   left_join(count(hagelloch, infector, name = "secondary_cases"),
             by = c("case_ID" = "infector")) |>
   mutate(secondary_cases = replace_na(secondary_cases, 0))
@@ -365,7 +365,18 @@ ggplot(offspring, aes(secondary_cases)) +
   labs(x = "Number of secondary cases", y = "Number of cases")
 ```
 
-The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines; the reproduction number was higher at the start, when most children were susceptible, and lower at the end. The distribution is highly variable: most cases infected no one, whereas a few infected many - a phenomenon known as superspreading (@sec-stochastic).
+The distribution is highly variable: 67% of cases infected no one, whereas a few infected dozens of others - a phenomenon known as superspreading (@sec-stochastic). The mean number of secondary cases over the whole outbreak is close to 1, as expected for an outbreak that grows and then declines, but this average conceals a clear trend over time (@fig-secondary-cases-time): the reproduction number was much higher at the start, when nearly all children were still susceptible, and fell towards zero as the outbreak progressed and the pool of susceptible children shrank.
+
+```{r}
+#| label: fig-secondary-cases-time
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Secondary cases per case over the course of the outbreak, by date of prodrome (points, jittered vertically to separate overlapping values), with a smoothed trend (loess, shaded band: 95% confidence interval). The average number of secondary cases per case falls as the outbreak progresses, while a few early cases generate many secondary cases each (superspreading)."
+ggplot(offspring, aes(date_of_prodrome, secondary_cases)) +
+  geom_jitter(height = 0.15, width = 0, alpha = 0.5, colour = "#0072B2") +
+  geom_smooth(method = "loess", se = TRUE, colour = "#D55E00", fill = "#D55E00") +
+  labs(x = "Date of prodrome", y = "Secondary cases")
+```
 
 ::: {.callout-tip icon="false"}
 ## Exercise 1.1 - Influenza in a boarding school
@@ -375,7 +386,7 @@ The mean number of secondary cases over the whole outbreak is close to 1, as exp
 
 ::: {.callout-tip icon="false"}
 ## Exercise 1.2 - Ebola virus disease in Sierra Leone
-Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of onset, displayed on a logarithmic scale (`scale_y_log10()`). Over which period does the epidemic appear to grow exponentially?
+Using `ebola_sierraleone_2014`, construct the weekly epidemic curve by date of onset, displayed on a logarithmic scale (`scale_y_log10()`). Use both confirmed and suspected cases. Over which period does the epidemic appear to grow exponentially?
 :::
 
 ::: {.callout-note collapse="true"}
@@ -396,7 +407,7 @@ ebola_sierraleone_2014 |>
 ```
 :::
 
-The second half of the practical uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which eventually halts every epidemic, is added to this model on Day 3 (@sec-reed-frost). In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
+The second half of the practical uses a simple **generation-based model** to explore how the reproduction number and the generation time determine the growth of an epidemic. The depletion of susceptible individuals, which brings transmission below threshold in a closed population, is added to this model on Day 3 (@sec-reed-frost). In generation $g$, the expected number of new cases is $I_{g+1} = R \, I_g$ in a fully susceptible population.
 
 ```{r}
 generations <- function(R, n_gen = 10, I0 = 1) {
@@ -413,7 +424,7 @@ In a given population, each person has on average 10 contacts per day, the proba
 
 1. Calculate $R_0$.
 2. An intervention halves the number of contacts. Calculate the reproduction number under the intervention. Will the epidemic grow?
-3. With $R$ = 1.5, convert the number of generations needed to exceed 1,000 cases from a single case into days for influenza ($T_g$ = 3 days) and Ebola virus disease ($T_g$ = 15 days), using `generations()`.
+3. With $R$ = 1.5, convert the number of generations needed to exceed 1,000 cases from a single case into days for influenza ($T_g$ = 3 days) and Ebola virus disease ($T_g$ = 15 days), using the previously defined function `generations()`.
 :::
 
 ::: {.callout-note collapse="true"}
@@ -427,7 +438,7 @@ gen_tbl <- generations(R = 1.5, n_gen = 20)
 n_gen <- min(gen_tbl$generation[gen_tbl$cases > 1000])
 n_gen * c(influenza = 3, ebola = 15)
 ```
-The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly.
+The number of generations needed to reach 1,000 cases is the same for both infections, but because generations are five times longer for Ebola virus disease, the epidemic grows five times more slowly (using as approximation the same $R_0$ for influenza and ebola, in the calculation above)
 :::
 
 ::: {.callout-tip icon="false"}
@@ -454,9 +465,10 @@ hagelloch |>
   ggplot(aes(date_of_prodrome, n, fill = class)) +
   geom_col() +
   labs(x = "Date of prodrome", y = "Cases", fill = "School class")
+
 ```
 
-The two school classes peak a few days apart, consistent with the outbreak spreading from one class to the other rather than both being seeded independently at the same time.
+The two school classes peak a few days apart, consistent with the outbreak spreading from one class to the other, although the curves alone cannot establish the transmission pathway.
 
 ```{r}
 hagelloch |>
@@ -464,10 +476,11 @@ hagelloch |>
                          labels = c("0-4", "5-9", "10-14"))) |>
   count(age_group)
 
+median(hagelloch$age, na.rm = TRUE)
+
 summary(as.numeric(hagelloch$date_of_rash - hagelloch$date_of_prodrome))
 
 offspring |>
-  left_join(select(hagelloch, case_ID, date_of_prodrome), by = "case_ID") |>
   group_by(early = date_of_prodrome < as.Date("1861-11-30")) |>
   summarise(cases = n(), mean_secondary = mean(secondary_cases))
 ```
