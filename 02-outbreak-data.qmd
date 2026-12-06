@@ -46,7 +46,7 @@ In the early phase of an outbreak, decisions must be taken on the basis of limit
 | Is transmission increasing or decreasing? | time-varying reproduction number $R_t$ | incidence and serial interval | @sec-rt (bonus) |
 | How many cases are expected in the coming weeks? | short-term projection | $R_t$, incidence, serial interval | @sec-projections (bonus) |
 
-The answers depend critically on the quality of the **line list**, i.e. a table with one row per case and the relevant dates (exposure, symptom onset, hospitalisation, report, outcome). The early establishment of a standardised line list - with a data dictionary, agreed case definitions and consistent date formats - is therefore one of the most valuable investments of an outbreak response.
+The answers depend critically on the quality of the **line list**, i.e., a table with one row per case and the relevant dates (exposure, symptom onset, hospitalisation, report, outcome). The early establishment of a standardised line list - with a data dictionary, agreed case definitions and consistent date formats - is therefore one of the most valuable investments of an outbreak response.
 
 ![Example of a line list, in the common form of a spreadsheet with one row per case and one column per variable. Note the blank cells (highlighted) for cases without a recorded hospitalisation or outcome date - handling such missing data appropriately is part of the challenge in describing an outbreak (@sec-ob-p1).](images/linelist_example.svg){#fig-linelist-example width=90%}
 

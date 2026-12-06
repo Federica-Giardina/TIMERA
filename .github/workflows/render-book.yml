@@ -45,6 +45,10 @@ jobs:
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
 
+      - name: Render slides (reveal.js)
+        working-directory: slides
+        run: quarto render
+
       - name: Render book (HTML only)
         run: quarto render --to html
 
@@ -52,10 +56,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs _freeze
+          git add docs _freeze slides
           if git diff --cached --quiet; then
             echo "No changes to the rendered book; nothing to commit."
           else
-            git commit -m "Auto-render book [skip ci]"
+            git commit -m "Auto-render book and slides [skip ci]"
             git push
           fi
