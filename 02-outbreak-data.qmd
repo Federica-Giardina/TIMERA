@@ -64,6 +64,38 @@ Three features of surveillance data complicate the estimation of any epidemiolog
 - **Interval censoring of the secondary event.** The date that ends the delay (e.g. symptom onset, or report) may likewise be recorded only to the day, while the biological event occurred at some unobserved time within that day. When both ends of a delay are interval-censored, the delay is said to be **doubly censored**; accounting for censoring at only one end, as a quick analysis often does, biases the estimated distribution.
 - **Right truncation.** At the time of analysis, cases with a long delay from a recent primary event have, by definition, not yet had time to reach the secondary event, so they are missing from the data. Early in a growing outbreak this **dynamical bias** makes the delay look shorter than it really is, because the dataset over-represents the short delays that have already been observed.
 
+@fig-censoring-truncation illustrates both problems for a handful of hypothetical cases, analysed on day 24.
+
+```{r}
+#| label: fig-censoring-truncation
+#| echo: false
+#| fig-height: 3.4
+#| fig-cap: "Censoring and right truncation, illustrated with six hypothetical cases analysed on day 24 (dashed vertical line). Dot = true (unobserved) instant of exposure; triangle = true (unobserved) instant of onset; coloured bars = the day-level windows actually recorded for each (censoring). Case 1's onset has not yet occurred by the analysis date: its delay is not observed at all (right truncation, grey arrow), not because of a data-quality problem but because it has not yet happened."
+set.seed(1)
+cens_demo <- tibble::tibble(
+  case = factor(paste("Case", 1:6), levels = paste("Case", 6:1)),
+  exposure = c(2, 5, 9, 13, 16, 22),
+  true_delay = c(6.3, 4.6, 7.9, 5.2, 6.8, 7.4)
+) |>
+  dplyr::mutate(onset = exposure + true_delay, observed = onset <= 24, idx = as.numeric(case))
+
+analysis_date <- 24
+ggplot(cens_demo) +
+  geom_rect(aes(xmin = floor(exposure), xmax = floor(exposure) + 1, ymin = idx - 0.3, ymax = idx + 0.3),
+            fill = "#4f7cac", alpha = 0.35) +
+  geom_rect(data = dplyr::filter(cens_demo, observed),
+            aes(xmin = floor(onset), xmax = floor(onset) + 1, ymin = idx - 0.3, ymax = idx + 0.3),
+            fill = "#D55E00", alpha = 0.35) +
+  geom_segment(aes(x = exposure, xend = pmin(onset, analysis_date + 0.5), y = case, yend = case), linetype = 3) +
+  geom_point(aes(x = exposure, y = case), size = 2) +
+  geom_point(data = dplyr::filter(cens_demo, observed), aes(x = onset, y = case), size = 2, shape = 17) +
+  geom_segment(data = dplyr::filter(cens_demo, !observed),
+               aes(x = exposure, xend = analysis_date + 0.6, y = case, yend = case),
+               arrow = arrow(length = unit(0.1, "inches")), colour = "grey50") +
+  geom_vline(xintercept = analysis_date, linetype = 2) +
+  labs(x = "Day", y = NULL)
+```
+
 A convenient way to see why right truncation occurs is to arrange cases in a **reporting triangle**: a table with the date of the primary event in the rows and the delay (in days) to the secondary event in the columns. At any analysis date $T$, a case with primary event on day $t$ can only have been observed if its delay $d$ satisfies $t + d \le T$; cells with $t + d > T$ are not missing data in the usual sense, they simply have not happened yet. Plotted as a matrix, the observed cells form a triangle, not a complete square — the shorter the time since day $t$, the fewer of its delays can yet have been observed. This same triangle, and the problem of completing it, reappears this afternoon under **nowcasting** (@sec-nowcasting).
 
 ### Incubation period

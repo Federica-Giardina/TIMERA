@@ -65,6 +65,8 @@ These questions are answered with a small set of quantities estimated from a **l
 - Standardise early: data dictionary, date formats, case definitions
 - Data quality checks: duplicates, impossible date sequences, missing values (bonus practical)
 
+![](../images/linelist_example.svg){width="78%" fig-align="center"}
+
 ::: key
 A well-maintained line list, established before any model is built, is one of the most valuable investments of an outbreak response.
 :::
@@ -95,6 +97,8 @@ tibble(x = delay_x,
 - **Double interval censoring**: both the start (e.g. exposure) and end (e.g. onset) of a delay are usually known only to the day, not the exact time
 - **Right truncation**: cases with a long delay from a *recent* day have not yet had time to be observed → recent delays look **too short**
 - A simulated, retrospective dataset (like today's example) hides both problems [@charniga2024]
+
+## Censoring and truncation, illustrated
 
 ```{r}
 #| fig-height: 3.4
@@ -169,10 +173,18 @@ Early estimates of delays are typically **too short**; methods exist to correct 
 
 ## The serial interval
 
+::::: columns
+::: {.column width="48%"}
 - From **transmission pairs** identified by contact tracing
 - Example: measles in Hagelloch, 1861, with mean ≈ 10.4 days, SD ≈ 1.7 days
 - Ebola virus disease, West Africa: mean 15.3 days, SD 9.3 days [@who2014ebola]
 - Can be **negative** if infectiousness precedes symptoms (the infectee's symptoms appear before the infector's)
+:::
+
+::: {.column width="52%"}
+![](../images/serial_interval_negative.svg){width="100%"}
+:::
+:::::
 
 ## Serial interval versus generation interval
 
@@ -238,10 +250,16 @@ Death and recovery are **competing outcomes**. An alternative approach, used in 
 
 ## The same bias, in the original SARS data
 
-- Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak. 
-
+::::: columns
+::: {.column width="48%"}
+- Panel C: naive cumulative CFR (thick line) during the 2003 Hong Kong SARS epidemic, climbing towards the eventual value of 17.2% (grey line) only late in the outbreak.
 - Panel D: a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value.
-![ Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="35%"}
+:::
+
+::: {.column width="52%"}
+![Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="100%"}
+:::
+:::::
 
 ## CFR during an outbreak
 

@@ -745,6 +745,21 @@ Figure&nbsp;2.1: Example of a line list, in the common form of a spreadsheet wit
 <li><strong>Interval censoring of the secondary event.</strong> The date that ends the delay (e.g.&nbsp;symptom onset, or report) may likewise be recorded only to the day, while the biological event occurred at some unobserved time within that day. When both ends of a delay are interval-censored, the delay is said to be <strong>doubly censored</strong>; accounting for censoring at only one end, as a quick analysis often does, biases the estimated distribution.</li>
 <li><strong>Right truncation.</strong> At the time of analysis, cases with a long delay from a recent primary event have, by definition, not yet had time to reach the secondary event, so they are missing from the data. Early in a growing outbreak this <strong>dynamical bias</strong> makes the delay look shorter than it really is, because the dataset over-represents the short delays that have already been observed.</li>
 </ul>
+<p><a href="#fig-censoring-truncation" class="quarto-xref">Figure&nbsp;<span>2.2</span></a> illustrates both problems for a handful of hypothetical cases, analysed on day 24.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-censoring-truncation" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-censoring-truncation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-outbreak-data_files/figure-html/fig-censoring-truncation-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-censoring-truncation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Censoring and right truncation, illustrated with six hypothetical cases analysed on day 24 (dashed vertical line). Dot = true (unobserved) instant of exposure; triangle = true (unobserved) instant of onset; coloured bars = the day-level windows actually recorded for each (censoring). Case 1’s onset has not yet occurred by the analysis date: its delay is not observed at all (right truncation, grey arrow), not because of a data-quality problem but because it has not yet happened.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <p>A convenient way to see why right truncation occurs is to arrange cases in a <strong>reporting triangle</strong>: a table with the date of the primary event in the rows and the delay (in days) to the secondary event in the columns. At any analysis date <span class="math inline">\(T\)</span>, a case with primary event on day <span class="math inline">\(t\)</span> can only have been observed if its delay <span class="math inline">\(d\)</span> satisfies <span class="math inline">\(t + d \le T\)</span>; cells with <span class="math inline">\(t + d &gt; T\)</span> are not missing data in the usual sense, they simply have not happened yet. Plotted as a matrix, the observed cells form a triangle, not a complete square — the shorter the time since day <span class="math inline">\(t\)</span>, the fewer of its delays can yet have been observed. This same triangle, and the problem of completing it, reappears this afternoon under <strong>nowcasting</strong> (<a href="#sec-nowcasting" class="quarto-xref"><span>Section 2.7</span></a>).</p>
 </section>
 <section id="incubation-period" class="level3">
@@ -806,7 +821,7 @@ Figure&nbsp;2.1: Example of a line list, in the common form of a spreadsheet wit
 <img src="02-outbreak-data_files/figure-html/fig-incubation-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-incubation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.2: Distribution of the incubation period in a simulated Ebola outbreak (histogram; <code>ebola_sim_clean</code> data from the R package <code>outbreaks</code>), with the fitted gamma distribution (line).
+Figure&nbsp;2.3: Distribution of the incubation period in a simulated Ebola outbreak (histogram; <code>ebola_sim_clean</code> data from the R package <code>outbreaks</code>), with the fitted gamma distribution (line).
 </figcaption>
 </figure>
 </div>
@@ -853,7 +868,7 @@ Figure&nbsp;2.2: Distribution of the incubation period in a simulated Ebola outb
 <img src="02-outbreak-data_files/figure-html/fig-serial-interval-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-serial-interval-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.3: Distribution of the serial interval (days between onset of prodromal symptoms in infector and infectee) in the measles outbreak of Hagelloch, 1861 (histogram; data from the R package <code>outbreaks</code>), with the fitted gamma distribution (line).
+Figure&nbsp;2.4: Distribution of the serial interval (days between onset of prodromal symptoms in infector and infectee) in the measles outbreak of Hagelloch, 1861 (histogram; data from the R package <code>outbreaks</code>), with the fitted gamma distribution (line).
 </figcaption>
 </figure>
 </div>
@@ -866,7 +881,7 @@ Figure&nbsp;2.3: Distribution of the serial interval (days between onset of prod
 <img src="images/serial_interval_negative.svg" class="diagram img-fluid figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-serial-interval-negative-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.4: Why the serial interval, unlike the generation interval, can be negative. The infector is infectious before their own symptom onset (pre-symptomatic transmission) and transmits early; the infectee then has a short incubation period and develops symptoms before the infector does. The generation interval (infection to infection) is still positive, but the serial interval (onset to onset) is negative.
+Figure&nbsp;2.5: Why the serial interval, unlike the generation interval, can be negative. The infector is infectious before their own symptom onset (pre-symptomatic transmission) and transmits early; the infectee then has a short incubation period and develops symptoms before the infector does. The generation interval (infection to infection) is still positive, but the serial interval (onset to onset) is negative.
 </figcaption>
 </figure>
 </div>
@@ -893,14 +908,14 @@ Figure&nbsp;2.4: Why the serial interval, unlike the generation interval, can be
 \]</span></p>
 <p>where <span class="math inline">\(D_T\)</span> is the cumulative number of deaths at time <span class="math inline">\(T\)</span>, <span class="math inline">\(c_t\)</span> is the number of cases with onset on day <span class="math inline">\(t\)</span>, and <span class="math inline">\(F\)</span> is the cumulative distribution function of the onset-to-death delay.</p>
 <p>Death and recovery are <strong>competing outcomes</strong>: every case eventually reaches one or the other, but at the analysis date <span class="math inline">\(T\)</span> some cases are still waiting. The delay-adjusted estimator above handles this by asking what the denominator <em>would have been</em> if every case were destined to die. An alternative, used in real time during the 2003 SARS epidemic in Hong Kong, adapts the <strong>Kaplan–Meier</strong> survival method to two competing outcomes instead of one, estimating the CFR directly from cases that have already resolved (died or recovered) while correctly accounting for those still under observation <span class="citation" data-cites="ghani2005">(<a href="references.html#ref-ghani2005" role="doc-biblioref"><span class="nocase">Ghani et al.</span> 2005</a>)</span>. The two approaches answer the same question from different directions, and tend to agree once enough cases have resolved; early in an outbreak, when few cases have resolved either way, both remain uncertain, which is itself a useful warning against reporting a single point estimate too early.</p>
-<p><a href="#fig-nishiura-sars" class="quarto-xref">Figure&nbsp;<span>2.5</span></a> shows this same bias in the original SARS data for which the delay-adjusted method was developed: the naive, cumulative-ratio estimate of the CFR (panel C) climbs steadily throughout the outbreak and only approaches the final value of 17.2% towards the end, whereas a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value within a wide but correctly centred confidence interval (panel D).</p>
+<p><a href="#fig-nishiura-sars" class="quarto-xref">Figure&nbsp;<span>2.6</span></a> shows this same bias in the original SARS data for which the delay-adjusted method was developed: the naive, cumulative-ratio estimate of the CFR (panel C) climbs steadily throughout the outbreak and only approaches the final value of 17.2% towards the end, whereas a delay-adjusted prediction made from data available by 27 March already bracketed the eventual value within a wide but correctly centred confidence interval (panel D).</p>
 <div id="fig-nishiura-sars" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-nishiura-sars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="images/nishiura2009_fig3.png" class="img-fluid figure-img" style="width:65.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nishiura-sars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.5: Early determination of the unbiased case fatality ratio of SARS in Hong Kong, 2003. (A, B) Cumulative cases and deaths. (C) The naive, cumulative-ratio CFR estimate (thick line) underestimates the eventual value (17.2%, horizontal grey line) throughout most of the outbreak. (D) Delay-adjusted predictions made from data available on each date (diamonds, with 95% confidence intervals), compared with the naive estimate on the same date (“crude measurement”) and the eventual observed value: the delay-adjusted method is less biased from a much earlier stage. Reproduced from <span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="references.html#ref-nishiura2009" role="doc-biblioref">2009</a>)</span>, Figure 3, published under a Creative Commons Attribution (CC BY 4.0) licence.
+Figure&nbsp;2.6: Early determination of the unbiased case fatality ratio of SARS in Hong Kong, 2003. (A, B) Cumulative cases and deaths. (C) The naive, cumulative-ratio CFR estimate (thick line) underestimates the eventual value (17.2%, horizontal grey line) throughout most of the outbreak. (D) Delay-adjusted predictions made from data available on each date (diamonds, with 95% confidence intervals), compared with the naive estimate on the same date (“crude measurement”) and the eventual observed value: the delay-adjusted method is less biased from a much earlier stage. Reproduced from <span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="references.html#ref-nishiura2009" role="doc-biblioref">2009</a>)</span>, Figure 3, published under a Creative Commons Attribution (CC BY 4.0) licence.
 </figcaption>
 </figure>
 </div>
@@ -949,7 +964,7 @@ Figure&nbsp;2.5: Early determination of the unbiased case fatality ratio of SARS
 <img src="02-outbreak-data_files/figure-html/fig-cfr-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cfr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.6: Estimates of the case fatality ratio over the course of a simulated Ebola outbreak (<code>ebola_sim_clean</code>), using all cases with known outcome. The dashed line indicates the final CFR. The naive estimate is biased downwards during the outbreak.
+Figure&nbsp;2.7: Estimates of the case fatality ratio over the course of a simulated Ebola outbreak (<code>ebola_sim_clean</code>), using all cases with known outcome. The dashed line indicates the final CFR. The naive estimate is biased downwards during the outbreak.
 </figcaption>
 </figure>
 </div>
@@ -1535,7 +1550,7 @@ Figure&nbsp;2.6: Estimates of the case fatality ratio over the course of a simul
 <section id="sec-nowcasting" class="level2" data-number="2.7">
 <h2 data-number="2.7" class="anchored" data-anchor-id="sec-nowcasting"><span class="header-section-number">2.7</span> Reporting delays and nowcasting</h2>
 <p>Cases are reported with a delay after symptom onset or hospitalisation. At any point in time, the counts for the most recent days are therefore incomplete (<em>right truncation</em>), and an epidemic curve by date of onset appears to decline even when incidence is still increasing. <strong>Nowcasting</strong> estimates the number of cases that have already occurred but have not yet been reported.</p>
-<p>Nowcasting is, in these terms, exactly the problem of <strong>completing the reporting triangle</strong> introduced in <a href="#sec-delays" class="quarto-xref"><span>Section 2.2</span></a>: of the cases that will eventually be reported for each recent day, only those with a short delay have had time to appear by the analysis date; the rest are missing not because of any data-quality problem, but because they have not yet happened in the data (<a href="#fig-triangle" class="quarto-xref">Figure&nbsp;<span>2.7</span></a>).</p>
+<p>Nowcasting is, in these terms, exactly the problem of <strong>completing the reporting triangle</strong> introduced in <a href="#sec-delays" class="quarto-xref"><span>Section 2.2</span></a>: of the cases that will eventually be reported for each recent day, only those with a short delay have had time to appear by the analysis date; the rest are missing not because of any data-quality problem, but because they have not yet happened in the data (<a href="#fig-triangle" class="quarto-xref">Figure&nbsp;<span>2.8</span></a>).</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-triangle" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1544,7 +1559,7 @@ Figure&nbsp;2.6: Estimates of the case fatality ratio over the course of a simul
 <img src="02-outbreak-data_files/figure-html/fig-triangle-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-triangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.7: A reporting triangle. Each row is a day on which cases occurred (by date of onset or hospitalisation); each column is the delay, in days, until report. A case can only be observed by the analysis date if its day of occurrence plus its delay has already passed: the observed cells (blue) form a triangle, and nowcasting estimates what the remaining, not-yet-observed cells (grey) will eventually contain.
+Figure&nbsp;2.8: A reporting triangle. Each row is a day on which cases occurred (by date of onset or hospitalisation); each column is the delay, in days, until report. A case can only be observed by the analysis date if its day of occurrence plus its delay has already passed: the observed cells (blue) form a triangle, and nowcasting estimates what the remaining, not-yet-observed cells (grey) will eventually contain.
 </figcaption>
 </figure>
 </div>
@@ -1579,7 +1594,7 @@ Figure&nbsp;2.7: A reporting triangle. Each row is a day on which cases occurred
 <img src="02-outbreak-data_files/figure-html/fig-nowcast-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nowcast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.8: Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; orange line: nowcast; black points: final number of cases (known retrospectively). Data: R package <code>surveillance</code> <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>.
+Figure&nbsp;2.9: Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 outbreak in Germany, as of 30 May 2011. Bars: cases reported by 30 May; orange line: nowcast; black points: final number of cases (known retrospectively). Data: R package <code>surveillance</code> <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>.
 </figcaption>
 </figure>
 </div>
@@ -1622,7 +1637,7 @@ Figure&nbsp;2.8: Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 ou
 <img src="02-outbreak-data_files/figure-html/fig-nowcast-baselinenowcast-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nowcast-baselinenowcast-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.9: Nowcast of HUS hospitalisations as of 5 June 2011, using <code>baselinenowcast</code>. Bars: cases reported by 5 June; orange line and band: nowcast median and 90% interval; black points: final number of cases. Data: R package <code>surveillance</code> <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>.
+Figure&nbsp;2.10: Nowcast of HUS hospitalisations as of 5 June 2011, using <code>baselinenowcast</code>. Bars: cases reported by 5 June; orange line and band: nowcast median and 90% interval; black points: final number of cases. Data: R package <code>surveillance</code> <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>.
 </figcaption>
 </figure>
 </div>
@@ -1906,7 +1921,7 @@ Figure&nbsp;2.9: Nowcast of HUS hospitalisations as of 5 June 2011, using <code>
 E[I_t] = R_t \sum_{s \geq 1} w_s I_{t-s}.
 \]</span></p>
 <p><span class="math inline">\(R_t\)</span> is estimated over sliding time windows (by default of 7 days), within which it is assumed to be constant.</p>
-<p>In May 2026 an outbreak of Ebola disease caused by Bundibugyo virus was declared in Ituri province, Democratic Republic of the Congo. The Institut National de Recherche Biomédicale (INRB) published situation reports with the cumulative number of confirmed cases per health zone. The data used here were derived from these reports; the dates are <strong>dates of report</strong>, not dates of symptom onset (<a href="#fig-ebola-2026" class="quarto-xref">Figure&nbsp;<span>2.10</span></a>).</p>
+<p>In May 2026 an outbreak of Ebola disease caused by Bundibugyo virus was declared in Ituri province, Democratic Republic of the Congo. The Institut National de Recherche Biomédicale (INRB) published situation reports with the cumulative number of confirmed cases per health zone. The data used here were derived from these reports; the dates are <strong>dates of report</strong>, not dates of symptom onset (<a href="#fig-ebola-2026" class="quarto-xref">Figure&nbsp;<span>2.11</span></a>).</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1921,7 +1936,7 @@ E[I_t] = R_t \sum_{s \geq 1} w_s I_{t-s}.
 <img src="02-outbreak-data_files/figure-html/fig-ebola-2026-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ebola-2026-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.10: Daily number of newly confirmed cases of Ebola disease (Bundibugyo virus) by date of report, Democratic Republic of the Congo, May–September 2026. Source: INRB situation reports (<a href="https://github.com/INRB-UMIE/BDBV2026-Data" class="uri">https://github.com/INRB-UMIE/BDBV2026-Data</a>).
+Figure&nbsp;2.11: Daily number of newly confirmed cases of Ebola disease (Bundibugyo virus) by date of report, Democratic Republic of the Congo, May–September 2026. Source: INRB situation reports (<a href="https://github.com/INRB-UMIE/BDBV2026-Data" class="uri">https://github.com/INRB-UMIE/BDBV2026-Data</a>).
 </figcaption>
 </figure>
 </div>
@@ -1954,7 +1969,7 @@ Figure&nbsp;2.10: Daily number of newly confirmed cases of Ebola disease (Bundib
 <img src="02-outbreak-data_files/figure-html/fig-rt-ebola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rt-ebola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.11: Estimated time-varying reproduction number <span class="math inline">\(R_t\)</span> (posterior mean and 95% credible interval, 14-day windows) for Ebola disease in the Democratic Republic of the Congo, 2026.
+Figure&nbsp;2.12: Estimated time-varying reproduction number <span class="math inline">\(R_t\)</span> (posterior mean and 95% credible interval, 14-day windows) for Ebola disease in the Democratic Republic of the Congo, 2026.
 </figcaption>
 </figure>
 </div>
@@ -2019,7 +2034,7 @@ Figure&nbsp;2.11: Estimated time-varying reproduction number <span class="math i
 <img src="02-outbreak-data_files/figure-html/fig-projection-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.12: Four-week projection of daily confirmed cases of Ebola disease under three scenarios for <span class="math inline">\(R_t\)</span>: median and 50% prediction interval of 500 simulations per scenario. Line: observed counts in the preceding 60 days.
+Figure&nbsp;2.13: Four-week projection of daily confirmed cases of Ebola disease under three scenarios for <span class="math inline">\(R_t\)</span>: median and 50% prediction interval of 500 simulations per scenario. Line: observed counts in the preceding 60 days.
 </figcaption>
 </figure>
 </div>
@@ -2036,7 +2051,7 @@ Figure&nbsp;2.12: Four-week projection of daily confirmed cases of Ebola disease
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><a href="#fig-projection" class="quarto-xref">Figure&nbsp;<span>2.12</span></a> already shows three scenarios rather than one, but it is still worth asking: is <em>any</em> of them plausible for <em>this</em> outbreak? An active response typically changes transmission as it scales up (case isolation, contact tracing, vaccination; <a href="01-introduction.html#sec-intro-interventions" class="quarto-xref"><span>Section 1.6.3</span></a>), so the “R level” and “R rising” scenarios may be more relevant for planning than the single “most likely” value might suggest, and all three should be revised as the response develops. A set of scenarios is a statement about <em>possible</em> futures conditional on stated assumptions, not a forecast of what will happen.</p>
+<p><a href="#fig-projection" class="quarto-xref">Figure&nbsp;<span>2.13</span></a> already shows three scenarios rather than one, but it is still worth asking: is <em>any</em> of them plausible for <em>this</em> outbreak? An active response typically changes transmission as it scales up (case isolation, contact tracing, vaccination; <a href="01-introduction.html#sec-intro-interventions" class="quarto-xref"><span>Section 1.6.3</span></a>), so the “R level” and “R rising” scenarios may be more relevant for planning than the single “most likely” value might suggest, and all three should be revised as the response develops. A set of scenarios is a statement about <em>possible</em> futures conditional on stated assumptions, not a forecast of what will happen.</p>
 </div>
 </div>
 </section>
@@ -2181,7 +2196,7 @@ Figure&nbsp;2.12: Four-week projection of daily confirmed cases of Ebola disease
 <li><span class="citation" data-cites="cori2017"><span class="nocase">Cori et al.</span> (<a href="references.html#ref-cori2017" role="doc-biblioref">2017</a>)</span>: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.</li>
 <li><span class="citation" data-cites="charniga2024"><span class="nocase">Charniga et al.</span> (<a href="references.html#ref-charniga2024" role="doc-biblioref">2024</a>)</span>: a checklist and flowchart for estimating and reporting epidemiological delay distributions, covering censoring and right truncation in more depth than this chapter.</li>
 <li><span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="references.html#ref-nishiura2009" role="doc-biblioref">2009</a>)</span> on the estimation of the case fatality ratio during an outbreak; <span class="citation" data-cites="ghani2005"><span class="nocase">Ghani et al.</span> (<a href="references.html#ref-ghani2005" role="doc-biblioref">2005</a>)</span> on an alternative, competing-risks approach, applied in real time during the 2003 SARS epidemic.</li>
-<li><span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="references.html#ref-hohle2014" role="doc-biblioref">2014</a>)</span> on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind <a href="#fig-nowcast" class="quarto-xref">Figure&nbsp;<span>2.8</span></a>; <span class="citation" data-cites="bastos2019"><span class="nocase">Bastos et al.</span> (<a href="references.html#ref-bastos2019" role="doc-biblioref">2019</a>)</span> on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil; <span class="citation" data-cites="wolffram2023"><span class="nocase">Wolffram et al.</span> (<a href="references.html#ref-wolffram2023" role="doc-biblioref">2023</a>)</span> on the German COVID-19 Nowcast Hub, whose baseline model is used in <a href="#fig-nowcast-baselinenowcast" class="quarto-xref">Figure&nbsp;<span>2.9</span></a>.</li>
+<li><span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="references.html#ref-hohle2014" role="doc-biblioref">2014</a>)</span> on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind <a href="#fig-nowcast" class="quarto-xref">Figure&nbsp;<span>2.9</span></a>; <span class="citation" data-cites="bastos2019"><span class="nocase">Bastos et al.</span> (<a href="references.html#ref-bastos2019" role="doc-biblioref">2019</a>)</span> on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil; <span class="citation" data-cites="wolffram2023"><span class="nocase">Wolffram et al.</span> (<a href="references.html#ref-wolffram2023" role="doc-biblioref">2023</a>)</span> on the German COVID-19 Nowcast Hub, whose baseline model is used in <a href="#fig-nowcast-baselinenowcast" class="quarto-xref">Figure&nbsp;<span>2.10</span></a>.</li>
 <li><span class="citation" data-cites="cori2013">Cori et al. (<a href="references.html#ref-cori2013" role="doc-biblioref">2013</a>)</span> and <span class="citation" data-cites="gostic2020"><span class="nocase">Gostic et al.</span> (<a href="references.html#ref-gostic2020" role="doc-biblioref">2020</a>)</span> on <span class="math inline">\(R_t\)</span> (bonus topic); <span class="citation" data-cites="funk2019">Funk et al. (<a href="references.html#ref-funk2019" role="doc-biblioref">2019</a>)</span> on evaluating real-time forecasts (Ebola, Sierra Leone), <span class="citation" data-cites="pollett2021"><span class="nocase">Pollett et al.</span> (<a href="references.html#ref-pollett2021" role="doc-biblioref">2021</a>)</span> on reporting standards for epidemic forecasts, and <span class="citation" data-cites="borchering2021"><span class="nocase">Borchering et al.</span> (<a href="references.html#ref-borchering2021" role="doc-biblioref">2021</a>)</span> on scenario-based projection in practice.</li>
 <li><span class="citation" data-cites="britton2019">Britton and Scalia Tomba (<a href="references.html#ref-britton2019" role="doc-biblioref">2019</a>)</span> on the biases that follow from using the serial interval as a proxy for the generation interval.</li>
 <li><em>The Epidemiologist R Handbook</em>: <a href="https://www.epirhandbook.com" class="uri">https://www.epirhandbook.com</a> - chapters on data cleaning, de-duplication, epidemic curves and time series.</li>
