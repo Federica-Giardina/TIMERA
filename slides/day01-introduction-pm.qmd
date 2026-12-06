@@ -163,9 +163,11 @@ Classifying an intervention in these terms helps us defining which model structu
 Which of these is achievable depends on whether $R_t$ can be brought below 1, and **held** there.
 :::
 
-**Example**: the WHO African Region was certified free of wild poliovirus in August 2020 [@who2020polio] — regional **elimination**, 26 years after the Americas (1994); wild poliovirus still circulates in parts of Asia, so global **eradication** has not yet been achieved, and vaccine-derived outbreaks still occur even where wild virus is gone
+**Example**: the WHO African Region was certified free of wild poliovirus in August 2020 [@who2020polio] — regional **elimination**, 26 years after the Americas (1994); wild poliovirus still circulates in parts of Asia, so global **eradication** has not yet been achieved, and vaccine-derived outbreaks still occur even where wild virus is gone.
 
-Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example).
+Note: elimination as a public health problem is not topically defined as dependent on $R_0$.
+
+<!-- Interventions are evaluated throughout this course against a **counterfactual**: the scenario without the intervention (recall the Sierra Leone Ebola example). -->
 
 ## Classification of models
 

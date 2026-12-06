@@ -371,10 +371,10 @@ The distribution is highly variable: 67% of cases infected no one, whereas a few
 #| label: fig-secondary-cases-time
 #| echo: false
 #| fig-height: 3.2
-#| fig-cap: "Secondary cases per case over the course of the outbreak, by date of prodrome (points, jittered vertically to separate overlapping values), with a smoothed trend (loess, shaded band: 95% confidence interval). The average number of secondary cases per case falls as the outbreak progresses, while a few early cases generate many secondary cases each (superspreading)."
+#| fig-cap: "Secondary cases per case over the course of the outbreak, by date of prodrome (points, jittered vertically to separate overlapping values). The average number of secondary cases per case falls as the outbreak progresses, while a few early cases generate many secondary cases each (superspreading)."
 ggplot(offspring, aes(date_of_prodrome, secondary_cases)) +
   geom_jitter(height = 0.15, width = 0, alpha = 0.5, colour = "#0072B2") +
-  geom_smooth(method = "loess", se = TRUE, colour = "#D55E00", fill = "#D55E00") +
+  #geom_smooth(method = "loess", se = TRUE, colour = "#D55E00", fill = "#D55E00") +
   labs(x = "Date of prodrome", y = "Secondary cases")
 ```
 
