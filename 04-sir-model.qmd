@@ -87,9 +87,9 @@ $$
 R_0 = \beta \times D = \frac{\beta}{\gamma}.
 $$
 
-### Recall Day 3: from steps to rates
+### From steps to rates
 
-Day 3 built an epidemic model in **discrete time**: `sir_discrete()` updates $S$, $I$ and $R$ in steps of length $\Delta t$ (@sec-r-model-function). The SIR equations above instead describe **continuous time**: the *instantaneous* rate of change of each compartment, not its change over one step.
+An epidemic model can also be written in **discrete time**: `sir_discrete()` (@sec-sir-p1) updates $S$, $I$ and $R$ in steps of length $\Delta t$. The SIR equations above instead describe **continuous time**: the *instantaneous* rate of change of each compartment, not its change over one step.
 
 | | Day 3: discrete time | Day 4: continuous time |
 |---|---|---|
@@ -179,7 +179,23 @@ The column `I` of the output is the *prevalence* of infection. Surveillance syst
 
 ::: {.callout-tip icon="false"}
 ## Exercise 4.3 - Discrete and continuous time
-The function `sir_discrete()` of @sec-r-model-function implements the same model in discrete time. Note that its default population size is $N$ = 10,000; to compare it with the model above, it must be called with `N = 1000`, e.g. `sir_discrete(R0 = 2, D = 5, N = 1000, days = 100, dt = 1)`.
+The function `sir_discrete()` below implements the same model in discrete time. Note that its default population size is $N$ = 10,000; to compare it with the model above, it must be called with `N = 1000`, e.g. `sir_discrete(R0 = 2, D = 5, N = 1000, days = 100, dt = 1)`.
+
+```{r}
+sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
+  beta <- R0 / D; gamma <- 1 / D; n_steps <- days / dt
+  S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1)
+  S[1] <- N - I0; I[1] <- I0
+  for (k in 1:n_steps) {
+    new_infections <- beta * S[k] * I[k] / N * dt
+    new_recoveries <- gamma * I[k] * dt
+    S[k + 1] <- S[k] - new_infections
+    I[k + 1] <- I[k] + new_infections - new_recoveries
+    R[k + 1] <- R[k] + new_recoveries
+  }
+  tibble(time = (0:n_steps) * dt, S = S, I = I, R = R)
+}
+```
 
 1. Run `sir_discrete()` with a time step of one day and the parameters above ($R_0$ = 2, $D$ = 5 days, $N$ = 1,000, one initial case), and plot its prevalence `I` together with the solution of `ode()`.
 2. Repeat with time steps `dt` of 0.1 and 2 days. Explain the differences (see the discussion of Euler's method in @sec-prelim-maths).
@@ -234,20 +250,7 @@ incidence |>
   geom_line(linewidth = 1) +
   labs(x = "Day", y = "Number of persons", colour = NULL)
 
-# Exercise 4.3 (sir_discrete() from @sec-r-model-function, repeated here)
-sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
-  beta <- R0 / D; gamma <- 1 / D; n_steps <- days / dt
-  S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1)
-  S[1] <- N - I0; I[1] <- I0
-  for (k in 1:n_steps) {
-    new_infections <- beta * S[k] * I[k] / N * dt
-    new_recoveries <- gamma * I[k] * dt
-    S[k + 1] <- S[k] - new_infections
-    I[k + 1] <- I[k] + new_infections - new_recoveries
-    R[k + 1] <- R[k] + new_recoveries
-  }
-  tibble(time = (0:n_steps) * dt, S = S, I = I, R = R)
-}
+# Exercise 4.3 (sir_discrete() defined above)
 disc_dt1 <- sir_discrete(R0 = 2, D = 5, N = 1000, I0 = 1, days = 100, dt = 1)
 ggplot() +
   geom_line(data = out, aes(time, I), colour = "black") +

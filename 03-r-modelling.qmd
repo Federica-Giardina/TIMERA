@@ -13,7 +13,7 @@ source("_common.R")
 |---|---|
 | Lecture | From description to a modelling question (@sec-r-l1) |
 | Practical 1 | Guided analysis of the participants' own outbreak or surveillance data (@sec-r-p1) |
-| Lecture | Functions in R; from model equations to code (@sec-r-functions – @sec-r-model-function) |
+| Lecture | Functions in R (@sec-r-functions) |
 | Practical 2 | Programming and simulating models; susceptible depletion in the Reed–Frost model (@sec-r-p2) |
 | Bonus | Reproducible reports with Quarto (@sec-r-bonus) |
 :::
@@ -166,53 +166,53 @@ attack_rate(cases = 800, population = 763)
 
 Functions can be passed as arguments to other functions. This is how differential equation models are solved from Day 4 onwards: the model is written as a function, and this function is passed to the function `ode()` of the `deSolve` package, which calls it repeatedly to compute the solution (@sec-sir-ode).
 
-## From model equations to code {#sec-r-model-function}
+<!-- ## From model equations to code {#sec-r-model-function} -->
 
-The simplest epidemic model divides the population into susceptible (S), infectious (I) and recovered (R) individuals (the SIR model, @sec-sir). In discrete time, the number of individuals in each group is updated step by step: in each step, a number of susceptible individuals become infected and a number of infectious individuals recover. The function below implements this model; it is explained line by line underneath.
+<!-- The simplest epidemic model divides the population into susceptible (S), infectious (I) and recovered (R) individuals (the SIR model, @sec-sir). In discrete time, the number of individuals in each group is updated step by step: in each step, a number of susceptible individuals become infected and a number of infectious individuals recover. The function below implements this model; it is explained line by line underneath. -->
 
-```{r}
-library(tidyverse)
+<!-- ```{r} -->
+<!-- library(tidyverse) -->
 
-sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
-  beta  <- R0 / D                 # transmission rate per day
-  gamma <- 1 / D                  # recovery rate per day
-  n_steps <- days / dt            # number of time steps
+<!-- sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) { -->
+<!--   beta  <- R0 / D                 # transmission rate per day -->
+<!--   gamma <- 1 / D                  # recovery rate per day -->
+<!--   n_steps <- days / dt            # number of time steps -->
 
-  # empty vectors to store the number of persons in each group at each step
-  S <- numeric(n_steps + 1)
-  I <- numeric(n_steps + 1)
-  R <- numeric(n_steps + 1)
+<!--   # empty vectors to store the number of persons in each group at each step -->
+<!--   S <- numeric(n_steps + 1) -->
+<!--   I <- numeric(n_steps + 1) -->
+<!--   R <- numeric(n_steps + 1) -->
 
-  # initial state (time 0)
-  S[1] <- N - I0
-  I[1] <- I0
-  R[1] <- 0
+<!--   # initial state (time 0) -->
+<!--   S[1] <- N - I0 -->
+<!--   I[1] <- I0 -->
+<!--   R[1] <- 0 -->
 
-  # update the state step by step
-  for (k in 1:n_steps) {
-    new_infections <- beta * S[k] * I[k] / N * dt
-    new_recoveries <- gamma * I[k] * dt
-    S[k + 1] <- S[k] - new_infections
-    I[k + 1] <- I[k] + new_infections - new_recoveries
-    R[k + 1] <- R[k] + new_recoveries
-  }
+<!--   # update the state step by step -->
+<!--   for (k in 1:n_steps) { -->
+<!--     new_infections <- beta * S[k] * I[k] / N * dt -->
+<!--     new_recoveries <- gamma * I[k] * dt -->
+<!--     S[k + 1] <- S[k] - new_infections -->
+<!--     I[k + 1] <- I[k] + new_infections - new_recoveries -->
+<!--     R[k + 1] <- R[k] + new_recoveries -->
+<!--   } -->
 
-  # return the results as a data frame
-  tibble(time = (0:n_steps) * dt, S = S, I = I, R = R)
-}
-```
+<!--   # return the results as a data frame -->
+<!--   tibble(time = (0:n_steps) * dt, S = S, I = I, R = R) -->
+<!-- } -->
+<!-- ``` -->
 
-- **Arguments.** The basic reproduction number `R0`, the mean infectious period `D` (days), the population size `N`, the initial number of infectious persons `I0`, the duration of the simulation `days` and the time step `dt` (in days). `N`, `I0`, `days` and `dt` have default values.
-- **Parameters.** The transmission rate $\beta$ and the recovery rate $\gamma$ are calculated from `R0` and `D` ($\gamma = 1/D$ and $\beta = R_0/D$; @sec-sir).
-- **Storage.** Three empty vectors are created to store the values of S, I and R at each time step; the first element is the initial state.
-- **Loop.** At each step, the number of new infections is $\beta S I / N$ multiplied by the length of the step, and the number of recoveries is $\gamma I$ multiplied by the length of the step. These are subtracted from and added to the appropriate groups.
-- **Output.** The function returns a data frame with one row per time step.
+<!-- - **Arguments.** The basic reproduction number `R0`, the mean infectious period `D` (days), the population size `N`, the initial number of infectious persons `I0`, the duration of the simulation `days` and the time step `dt` (in days). `N`, `I0`, `days` and `dt` have default values. -->
+<!-- - **Parameters.** The transmission rate $\beta$ and the recovery rate $\gamma$ are calculated from `R0` and `D` ($\gamma = 1/D$ and $\beta = R_0/D$; @sec-sir). -->
+<!-- - **Storage.** Three empty vectors are created to store the values of S, I and R at each time step; the first element is the initial state. -->
+<!-- - **Loop.** At each step, the number of new infections is $\beta S I / N$ multiplied by the length of the step, and the number of recoveries is $\gamma I$ multiplied by the length of the step. These are subtracted from and added to the appropriate groups. -->
+<!-- - **Output.** The function returns a data frame with one row per time step. -->
 
-```{r}
-sim <- sir_discrete(R0 = 2, D = 5)
-head(sim, 3)
-tail(sim, 2) |> round(2)     # rounded: I is practically zero at the end
-```
+<!-- ```{r} -->
+<!-- sim <- sir_discrete(R0 = 2, D = 5) -->
+<!-- head(sim, 3) -->
+<!-- tail(sim, 2) |> round(2)     # rounded: I is practically zero at the end -->
+<!-- ``` -->
 
 ::: {.session-marker}
 Practical session 2
@@ -220,83 +220,83 @@ Practical session 2
 
 ## Practical: programming and simulating models {#sec-r-p2}
 
-### Running a model for several parameter values
+<!-- ### Running a model for several parameter values -->
 
-Questions such as *"how does the timing of the peak depend on $R_0$ and on the infectious period?"* can be answered by running the model for a **grid** of parameter values (for simple models, some of these questions can also be answered analytically). `expand_grid()` creates all combinations of the values; a `for` loop then runs the model for each combination and stores the results.
+<!-- Questions such as *"how does the timing of the peak depend on $R_0$ and on the infectious period?"* can be answered by running the model for a **grid** of parameter values (for simple models, some of these questions can also be answered analytically). `expand_grid()` creates all combinations of the values; a `for` loop then runs the model for each combination and stores the results. -->
 
-```{r}
-scenarios <- expand_grid(R0 = seq(1.2, 3, by = 0.2), D = c(3, 5, 7, 10))
-scenarios$peak_day <- NA
-scenarios$final_size <- NA
+<!-- ```{r} -->
+<!-- scenarios <- expand_grid(R0 = seq(1.2, 3, by = 0.2), D = c(3, 5, 7, 10)) -->
+<!-- scenarios$peak_day <- NA -->
+<!-- scenarios$final_size <- NA -->
 
-for (k in 1:nrow(scenarios)) {
-  sim_k <- sir_discrete(R0 = scenarios$R0[k], D = scenarios$D[k])
-  scenarios$peak_day[k] <- sim_k$time[which.max(sim_k$I)]       # day with most infectious persons
-  scenarios$final_size[k] <- tail(sim_k$R, 1) / 10000           # proportion eventually infected
-}
-head(scenarios)
+<!-- for (k in 1:nrow(scenarios)) { -->
+<!--   sim_k <- sir_discrete(R0 = scenarios$R0[k], D = scenarios$D[k]) -->
+<!--   scenarios$peak_day[k] <- sim_k$time[which.max(sim_k$I)]       # day with most infectious persons -->
+<!--   scenarios$final_size[k] <- tail(sim_k$R, 1) / 10000           # proportion eventually infected -->
+<!-- } -->
+<!-- head(scenarios) -->
 
-ggplot(scenarios, aes(factor(R0), factor(D), fill = peak_day)) +
-  geom_tile() +
-  geom_text(aes(label = peak_day, colour = peak_day > 150), size = 3, show.legend = FALSE) +
-  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "black")) +
-  scale_fill_viridis_c(direction = -1) +
-  labs(x = expression(R[0]), y = "Infectious period (days)", fill = "Day of peak")
-```
+<!-- ggplot(scenarios, aes(factor(R0), factor(D), fill = peak_day)) + -->
+<!--   geom_tile() + -->
+<!--   geom_text(aes(label = peak_day, colour = peak_day > 150), size = 3, show.legend = FALSE) + -->
+<!--   scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = "black")) + -->
+<!--   scale_fill_viridis_c(direction = -1) + -->
+<!--   labs(x = expression(R[0]), y = "Infectious period (days)", fill = "Day of peak") -->
+<!-- ``` -->
 
-The trajectories of a few scenarios can be combined into one data frame and plotted together:
+<!-- The trajectories of a few scenarios can be combined into one data frame and plotted together: -->
 
-```{r}
-trajectories <- tibble()
-for (r0 in c(1.4, 2, 3)) {
-  trajectories <- bind_rows(trajectories, sir_discrete(R0 = r0, D = 5) |> mutate(R0 = r0))
-}
-ggplot(trajectories, aes(time, I, colour = factor(R0))) +
-  geom_line(linewidth = 1) +
-  coord_cartesian(xlim = c(0, 300)) +
-  labs(x = "Day", y = "Infectious persons", colour = expression(R[0]))
-```
+<!-- ```{r} -->
+<!-- trajectories <- tibble() -->
+<!-- for (r0 in c(1.4, 2, 3)) { -->
+<!--   trajectories <- bind_rows(trajectories, sir_discrete(R0 = r0, D = 5) |> mutate(R0 = r0)) -->
+<!-- } -->
+<!-- ggplot(trajectories, aes(time, I, colour = factor(R0))) + -->
+<!--   geom_line(linewidth = 1) + -->
+<!--   coord_cartesian(xlim = c(0, 300)) + -->
+<!--   labs(x = "Day", y = "Infectious persons", colour = expression(R[0])) -->
+<!-- ``` -->
 
-### Simulating the observation process
+<!-- ### Simulating the observation process -->
 
-Surveillance data are not the infections predicted by a model, but the result of an **observation process**: only a proportion of infections is detected (*under-ascertainment*), and detected cases are reported after a delay. Simulation of this process clarifies how surveillance data relate to the underlying epidemic.
+<!-- Surveillance data are not the infections predicted by a model, but the result of an **observation process**: only a proportion of infections is detected (*under-ascertainment*), and detected cases are reported after a delay. Simulation of this process clarifies how surveillance data relate to the underlying epidemic. -->
 
-```{r}
-set.seed(123)
-true_infections <- sim |>
-  mutate(new_infections = round(c(0, -diff(S)))) |>
-  select(day = time, new_infections) |>
-  filter(day <= 150)
+<!-- ```{r} -->
+<!-- set.seed(123) -->
+<!-- true_infections <- sim |> -->
+<!--   mutate(new_infections = round(c(0, -diff(S)))) |> -->
+<!--   select(day = time, new_infections) |> -->
+<!--   filter(day <= 150) -->
 
-p_report <- 0.4                                        # proportion of infections reported
-observed <- true_infections |>
-  mutate(detected = rbinom(n(), size = new_infections, prob = p_report))
+<!-- p_report <- 0.4                                        # proportion of infections reported -->
+<!-- observed <- true_infections |> -->
+<!--   mutate(detected = rbinom(n(), size = new_infections, prob = p_report)) -->
 
-# reporting delay for each detected case: gamma distribution, mean 5 days
-reports <- tibble(day_onset = rep(observed$day, observed$detected)) |>
-  mutate(day_report = day_onset + round(rgamma(n(), shape = 2, rate = 0.4)))
+<!-- # reporting delay for each detected case: gamma distribution, mean 5 days -->
+<!-- reports <- tibble(day_onset = rep(observed$day, observed$detected)) |> -->
+<!--   mutate(day_report = day_onset + round(rgamma(n(), shape = 2, rate = 0.4))) -->
 
-comparison <- bind_rows(
-  true_infections |> transmute(day, n = new_infections, series = "Infections"),
-  observed |> transmute(day, n = detected, series = "Detected cases, by onset"),
-  reports |> count(day = day_report, name = "n") |> mutate(series = "Detected cases, by report")
-) |> filter(day <= 110)
+<!-- comparison <- bind_rows( -->
+<!--   true_infections |> transmute(day, n = new_infections, series = "Infections"), -->
+<!--   observed |> transmute(day, n = detected, series = "Detected cases, by onset"), -->
+<!--   reports |> count(day = day_report, name = "n") |> mutate(series = "Detected cases, by report") -->
+<!-- ) |> filter(day <= 110) -->
 
-ggplot(comparison, aes(day, n, colour = series)) +
-  geom_line(linewidth = 0.8) +
-  labs(x = "Day", y = "Number per day", colour = NULL) +
-  guides(colour = guide_legend(nrow = 2))
-```
+<!-- ggplot(comparison, aes(day, n, colour = series)) + -->
+<!--   geom_line(linewidth = 0.8) + -->
+<!--   labs(x = "Day", y = "Number per day", colour = NULL) + -->
+<!--   guides(colour = guide_legend(nrow = 2)) -->
+<!-- ``` -->
 
-Repeating a simulation many times quantifies the variability that arises from the observation process alone:
+<!-- Repeating a simulation many times quantifies the variability that arises from the observation process alone: -->
 
-```{r}
-total_detected <- replicate(1000, sum(rbinom(nrow(true_infections),
-                                             true_infections$new_infections, p_report)))
-quantile(total_detected, c(0.025, 0.5, 0.975))
-```
+<!-- ```{r} -->
+<!-- total_detected <- replicate(1000, sum(rbinom(nrow(true_infections), -->
+<!--                                              true_infections$new_infections, p_report))) -->
+<!-- quantile(total_detected, c(0.025, 0.5, 0.975)) -->
+<!-- ``` -->
 
-### A generation-based model with susceptible depletion: the Reed–Frost model {#sec-reed-frost}
+### The Reed–Frost model {#sec-reed-frost}
 
 On Day 1, epidemic growth was described by generations of infection, $I_{g+1} = R \, I_g$, which assumes that the whole population remains susceptible. In a population of finite size $N$, the number of susceptible individuals declines as the epidemic progresses. The deterministic version of the **Reed–Frost model** assumes that each susceptible individual escapes infection from each infectious individual independently; in generation $g$, the expected number of new cases is
 
@@ -307,6 +307,7 @@ $$
 The model is implemented with a `for` loop over generations, in the same way as `sir_discrete()`:
 
 ```{r}
+library(tidyverse) 
 reed_frost <- function(R0, N = 1000, I0 = 1, n_gen = 60) {
   S <- numeric(n_gen + 1)             # susceptible persons in each generation
   I <- numeric(n_gen + 1)             # new cases in each generation
@@ -350,91 +351,16 @@ The epidemic peaks and declines although no intervention takes place: as suscept
 
 ### Exercises
 
-::: {.callout-tip icon="false"}
-## Exercise 3.2 - Final size with pre-existing immunity
-The function `sir_immune()` below is a version of the discrete-time SIR model in which a proportion `p_immune` of the population is immune at the start. It returns the proportion of the population infected during the epidemic.
-
-```{r}
-sir_immune <- function(R0, p_immune, D = 5, N = 10000, I0 = 1, days = 730) {
-  beta <- R0 / D
-  gamma <- 1 / D
-  S <- (N - I0) * (1 - p_immune)      # susceptible persons at the start
-  I <- I0
-  R <- N - S - I                      # immune persons at the start
-  R_start <- R
-  for (t in 1:days) {
-    new_infections <- beta * S * I / N
-    new_recoveries <- gamma * I
-    S <- S - new_infections
-    I <- I + new_infections - new_recoveries
-    R <- R + new_recoveries
-  }
-  (R - R_start) / N                   # proportion infected during the epidemic
-}
-sir_immune(R0 = 2, p_immune = 0)
-```
-
-1. Calculate the proportion infected for $R_0 = 2$ and `p_immune` = 0, 0.2, 0.4 and 0.6.
-2. Repeat for $R_0 = 3$. At which level of immunity does the outbreak (almost) no longer occur? This level is called the **herd immunity threshold**; compare your answer with the formula $1 - 1/R_0$, which is derived properly on Day 4.
-3. Use a `for` loop to calculate the proportion infected for `p_immune` from 0 to 0.8 in steps of 0.05, and plot the result.
-:::
 
 ::: {.callout-tip icon="false"}
-## Exercise 3.3 - Reporting proportion
-Repeat the simulation of the observation process with `p_report = 0.1` and `p_report = 0.8`. How does the reporting proportion affect the shape and the variability of the observed epidemic curve?
-:::
-
-::: {.callout-tip icon="false"}
-## Exercise 3.4 - Susceptible depletion in the Reed–Frost model
+## Exercise 3.1 - Susceptible depletion in the Reed–Frost model
 1. Run `reed_frost()` for $R_0$ = 1.2, 1.5, 2, 3 and 5 and calculate, for each, the proportion of the population eventually infected. Does everyone become infected?
 2. For $R_0 = 3$, calculate the effective reproduction number $R_0 S_g/N$ in each generation. In which generation does it fall below 1? Does transmission stop at that point? Compare the final proportion susceptible with $1/R_0$.
-3. Modify `reed_frost()` so that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`), and run it with $R_0 = 2$. Interpret the result in terms of the effective reproduction number, and compare it with the result of `sir_immune()` in Exercise 3.2.
+3. Modify `reed_frost()` so that 40% of the population is immune at the start (`S[1] <- 0.6 * N - I0`), and run it with $R_0 = 2$. Interpret the result in terms of the effective reproduction number.
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution (Exercise 3.3)
-
-```{r}
-set.seed(123)
-compare_reporting <- function(p) {
-  observed_p <- true_infections |>
-    mutate(detected = rbinom(n(), size = new_infections, prob = p))
-  total <- replicate(1000, sum(rbinom(nrow(true_infections), true_infections$new_infections, p)))
-  list(curve = observed_p, total = quantile(total, c(0.025, 0.5, 0.975)))
-}
-low <- compare_reporting(0.1)
-high <- compare_reporting(0.8)
-low$total
-high$total
-
-bind_rows(low$curve |> mutate(p_report = "0.1"), high$curve |> mutate(p_report = "0.8")) |>
-  ggplot(aes(day, detected, colour = p_report)) +
-  geom_line(linewidth = 0.8) +
-  labs(x = "Day", y = "Detected cases", colour = "Reporting proportion")
-```
-With `p_report = 0.1`, the detected curve is much smaller in absolute numbers and visibly noisier relative to its own size, because a small binomial count is proportionally more variable than a large one; the underlying shape of the epidemic is still recognisable, but a given day's count is a much less precise indicator of the true number of infections on that day. With `p_report = 0.8`, the detected curve closely tracks the shape of the true epidemic curve, and the 95% interval of the total detected is narrow relative to the mean.
-:::
-
-::: {.callout-note collapse="true"}
-## Solution (Exercise 3.2)
-
-```{r}
-sapply(c(0, 0.2, 0.4, 0.6), function(p) sir_immune(R0 = 2, p_immune = p))
-sapply(c(0, 0.2, 0.4, 0.6), function(p) sir_immune(R0 = 3, p_immune = p))
-
-p_values <- seq(0, 0.8, by = 0.05)
-infected <- numeric(length(p_values))
-for (k in seq_along(p_values)) infected[k] <- sir_immune(R0 = 2, p_immune = p_values[k])
-ggplot(tibble(p_immune = p_values, infected = infected), aes(p_immune, infected)) +
-  geom_line(linewidth = 1) +
-  geom_vline(xintercept = 1 - 1 / 2, linetype = 2) +
-  labs(x = "Proportion immune at the start", y = "Proportion infected")
-```
-The proportion infected falls to (almost) zero at the herd immunity threshold $1 - 1/R_0$ (dashed line): 50% for $R_0 = 2$ and 67% for $R_0 = 3$.
-:::
-
-::: {.callout-note collapse="true"}
-## Solution (Exercise 3.4)
+## Solution (Exercise 3.1)
 
 ```{r}
 # Question 1: proportion eventually infected
@@ -447,7 +373,7 @@ rf3 <- reed_frost(3) |> mutate(R_eff = 3 * S / 1000)
 rf3 |> filter(generation <= 9) |> mutate(across(c(S, I, R_eff), function(x) round(x, 2)))
 c(final_S_over_N = round(last(rf3$S) / 1000, 3), one_over_R0 = round(1 / 3, 3))
 ```
-Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 \times 0.6 = 1.2$, and the epidemic is much smaller, in agreement with Exercise 3.2. These results are derived formally in @sec-sir.
+Not everyone is infected. The effective reproduction number falls below 1 during the epidemic, but transmission continues for several generations because many individuals are still infectious; the final proportion susceptible is therefore well below $1/R_0$ (*overshoot*). With 40% immunity, the initial effective reproduction number is $2 \times 0.6 = 1.2$, and the epidemic is much smaller. These results are derived formally in @sec-sir.
 :::
 
 ::: {.session-marker}

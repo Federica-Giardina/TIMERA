@@ -6,14 +6,14 @@
 <script src="day03-functions-pm_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day03-functions-pm_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day03-functions-pm_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day03-functions-pm_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="day03-functions-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Own data and programming models in R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
   <link rel="stylesheet" href="day03-functions-pm_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day03-functions-pm_files/libs/revealjs/dist/reveal.css">
   <style>
@@ -101,7 +101,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="day03-functions-pm_files/libs/revealjs/dist/theme/quarto-5cb8385e2671f49d5c37e5472d26d8f8.css">
+  <link rel="stylesheet" href="day03-functions-pm_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day03-functions-pm_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day03-functions-pm_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day03-functions-pm_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -302,45 +302,47 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </div>
 </div>
 <p><code>stopifnot()</code> stops the function with an informative message when an assumption is violated, which is far easier to debug than a silently wrong number further downstream.</p>
-</section>
-<section id="from-equations-to-code-the-discrete-time-sir-model" class="slide level2">
-<h2>From equations to code: the discrete-time SIR model</h2>
-<p>In each time step of length <span class="math inline">\(\Delta t\)</span>:</p>
-<p><span class="math display">\[
-\begin{aligned}
-\text{new infections} &amp;= \beta \, S \, \frac{I}{N} \, \Delta t, \qquad \beta = R_0 / D \\
-\text{new recoveries} &amp;= \gamma \, I \, \Delta t, \qquad \gamma = 1 / D
-\end{aligned}
-\]</span></p>
-<p><span class="math display">\[
-S \leftarrow S - \text{new infections}, \quad
-I \leftarrow I + \text{new infections} - \text{new recoveries}, \quad
-R \leftarrow R + \text{new recoveries}
-\]</span></p>
-</section>
-<section id="the-model-as-a-function" class="slide level2">
-<h2>The model as a function</h2>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a>sir_discrete <span class="ot">&lt;-</span> <span class="cf">function</span>(R0, D, <span class="at">N =</span> <span class="dv">10000</span>, <span class="at">I0 =</span> <span class="dv">1</span>, <span class="at">days =</span> <span class="dv">730</span>, <span class="at">dt =</span> <span class="dv">1</span>) {</span>
-<span id="cb5-2"><a href="" aria-label="2"></a>  beta <span class="ot">&lt;-</span> R0 <span class="sc">/</span> D;  gamma <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> D;  n_steps <span class="ot">&lt;-</span> days <span class="sc">/</span> dt</span>
-<span id="cb5-3"><a href="" aria-label="3"></a>  S <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_steps <span class="sc">+</span> <span class="dv">1</span>); I <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_steps <span class="sc">+</span> <span class="dv">1</span>); R <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_steps <span class="sc">+</span> <span class="dv">1</span>)</span>
-<span id="cb5-4"><a href="" aria-label="4"></a>  S[<span class="dv">1</span>] <span class="ot">&lt;-</span> N <span class="sc">-</span> I0; I[<span class="dv">1</span>] <span class="ot">&lt;-</span> I0                       <span class="co"># initial state</span></span>
-<span id="cb5-5"><a href="" aria-label="5"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_steps) {                           <span class="co"># update step by step</span></span>
-<span id="cb5-6"><a href="" aria-label="6"></a>    new_infections <span class="ot">&lt;-</span> beta <span class="sc">*</span> S[k] <span class="sc">*</span> I[k] <span class="sc">/</span> N <span class="sc">*</span> dt</span>
-<span id="cb5-7"><a href="" aria-label="7"></a>    new_recoveries <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I[k] <span class="sc">*</span> dt</span>
-<span id="cb5-8"><a href="" aria-label="8"></a>    S[k <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> S[k] <span class="sc">-</span> new_infections</span>
-<span id="cb5-9"><a href="" aria-label="9"></a>    I[k <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> I[k] <span class="sc">+</span> new_infections <span class="sc">-</span> new_recoveries</span>
-<span id="cb5-10"><a href="" aria-label="10"></a>    R[k <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> R[k] <span class="sc">+</span> new_recoveries</span>
-<span id="cb5-11"><a href="" aria-label="11"></a>  }</span>
-<span id="cb5-12"><a href="" aria-label="12"></a>  <span class="fu">tibble</span>(<span class="at">time =</span> (<span class="dv">0</span><span class="sc">:</span>n_steps) <span class="sc">*</span> dt, <span class="at">S =</span> S, <span class="at">I =</span> I, <span class="at">R =</span> R)</span>
-<span id="cb5-13"><a href="" aria-label="13"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Four arguments have <strong>defaults</strong> (<code>N</code>, <code>I0</code>, <code>days</code>, <code>dt</code>): sensible choices for a first run, which can be overridden for a specific question.</p>
-</section>
-<section id="one-function-many-scenarios" class="slide level2">
-<h2>One function, many scenarios</h2>
-
-<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><code>sir_discrete(R0 = 1.5, D = 5)</code>, <code>sir_discrete(R0 = 2, D = 5)</code>, <code>sir_discrete(R0 = 3, D = 5)</code>: the same function, answering three different questions</p>
+<!-- ## From equations to code: the discrete-time SIR model -->
+<!-- In each time step of length $\Delta t$: -->
+<!-- $$ -->
+<!-- \begin{aligned} -->
+<!-- \text{new infections} &= \beta \, S \, \frac{I}{N} \, \Delta t, \qquad \beta = R_0 / D \\ -->
+<!-- \text{new recoveries} &= \gamma \, I \, \Delta t, \qquad \gamma = 1 / D -->
+<!-- \end{aligned} -->
+<!-- $$ -->
+<!-- $$ -->
+<!-- S \leftarrow S - \text{new infections}, \\ -->
+<!-- I \leftarrow I + \text{new infections} - \text{new recoveries}, \\ -->
+<!-- R \leftarrow R + \text{new recoveries} -->
+<!-- $$ -->
+<!-- ## The model as a function -->
+<!-- ```{r} -->
+<!-- #| echo: true -->
+<!-- #| eval: false -->
+<!-- sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) { -->
+<!--   beta <- R0 / D;  gamma <- 1 / D;  n_steps <- days / dt -->
+<!--   S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1) -->
+<!--   S[1] <- N - I0; I[1] <- I0                       # initial state -->
+<!--   for (k in 1:n_steps) {                           # update step by step -->
+<!--     new_infections <- beta * S[k] * I[k] / N * dt -->
+<!--     new_recoveries <- gamma * I[k] * dt -->
+<!--     S[k + 1] <- S[k] - new_infections -->
+<!--     I[k + 1] <- I[k] + new_infections - new_recoveries -->
+<!--     R[k + 1] <- R[k] + new_recoveries -->
+<!--   } -->
+<!--   tibble(time = (0:n_steps) * dt, S = S, I = I, R = R) -->
+<!-- } -->
+<!-- ``` -->
+<!-- Four arguments have **defaults** (`N`, `I0`, `days`, `dt`): sensible choices for a first run, which can be overridden for a specific question. -->
+<!-- ## One function, many scenarios -->
+<!-- ```{r} -->
+<!-- #| fig-height: 3.8 -->
+<!-- map_dfr(c(1.5, 2, 3), function(R0) sir_discrete(R0 = R0, D = 5, days = 200) |> mutate(R0 = factor(R0))) |> -->
+<!--   ggplot(aes(time, I, colour = R0)) + -->
+<!--   geom_line(linewidth = 1.3) + -->
+<!--   labs(x = "Day", y = "Infectious persons", colour = expression(R[0])) -->
+<!-- ``` -->
+<!-- `sir_discrete(R0 = 1.5, D = 5)`, `sir_discrete(R0 = 2, D = 5)`, `sir_discrete(R0 = 3, D = 5)`: the same function, answering three different questions -->
 </section>
 <section id="functions-as-arguments" class="slide level2">
 <h2>Functions as arguments</h2>
@@ -363,9 +365,9 @@ R \leftarrow R + \text{new recoveries}
 <li>AI assistants can help explain errors and draft code, but the code must be <strong>read, understood and tested</strong> before use</li>
 </ul>
 </section>
-<section id="a-generation-based-model-with-susceptible-depletion" class="slide level2">
-<h2>A generation-based model with susceptible depletion</h2>
-<p>On Day 1, growth was described by <span class="math inline">\(I_{g+1} = R \, I_g\)</span>, valid only while the population remains (almost) fully susceptible. The <strong>Reed–Frost model</strong> tracks the finite number of susceptibles <span class="math inline">\(S_g\)</span> explicitly: each susceptible escapes infection from each infectious person independently, so</p>
+<section id="example-the-reedfrost-model" class="slide level2">
+<h2>Example: the <strong>Reed–Frost model</strong></h2>
+<p>Growth can be described by <span class="math inline">\(I_{g+1} = R \, I_g\)</span>, valid only while the population remains (almost) fully susceptible. The <strong>Reed–Frost model</strong> tracks the finite number of susceptibles <span class="math inline">\(S_g\)</span> explicitly: each susceptible escapes infection from each infectious person independently, so</p>
 <p><span class="math display">\[
 I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 \]</span></p>
@@ -373,25 +375,25 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <section id="reedfrost-as-a-function" class="slide level2">
 <h2>Reed–Frost as a function</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="" aria-label="1"></a>reed_frost <span class="ot">&lt;-</span> <span class="cf">function</span>(R0, <span class="at">N =</span> <span class="dv">1000</span>, <span class="at">I0 =</span> <span class="dv">1</span>, <span class="at">n_gen =</span> <span class="dv">60</span>) {</span>
-<span id="cb6-2"><a href="" aria-label="2"></a>  S <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_gen <span class="sc">+</span> <span class="dv">1</span>)             <span class="co"># susceptible persons in each generation</span></span>
-<span id="cb6-3"><a href="" aria-label="3"></a>  I <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_gen <span class="sc">+</span> <span class="dv">1</span>)             <span class="co"># new cases in each generation</span></span>
-<span id="cb6-4"><a href="" aria-label="4"></a>  S[<span class="dv">1</span>] <span class="ot">&lt;-</span> N <span class="sc">-</span> I0</span>
-<span id="cb6-5"><a href="" aria-label="5"></a>  I[<span class="dv">1</span>] <span class="ot">&lt;-</span> I0</span>
-<span id="cb6-6"><a href="" aria-label="6"></a>  <span class="cf">for</span> (g <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_gen) {</span>
-<span id="cb6-7"><a href="" aria-label="7"></a>    p_infection <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>R0 <span class="sc">*</span> I[g] <span class="sc">/</span> N)    <span class="co"># probability a susceptible is infected</span></span>
-<span id="cb6-8"><a href="" aria-label="8"></a>    I[g <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> S[g] <span class="sc">*</span> p_infection</span>
-<span id="cb6-9"><a href="" aria-label="9"></a>    S[g <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> S[g] <span class="sc">-</span> I[g <span class="sc">+</span> <span class="dv">1</span>]</span>
-<span id="cb6-10"><a href="" aria-label="10"></a>  }</span>
-<span id="cb6-11"><a href="" aria-label="11"></a>  <span class="fu">tibble</span>(<span class="at">generation =</span> <span class="dv">0</span><span class="sc">:</span>n_gen, <span class="at">S =</span> S, <span class="at">I =</span> I)</span>
-<span id="cb6-12"><a href="" aria-label="12"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="" aria-label="1"></a>reed_frost <span class="ot">&lt;-</span> <span class="cf">function</span>(R0, <span class="at">N =</span> <span class="dv">1000</span>, <span class="at">I0 =</span> <span class="dv">1</span>, <span class="at">n_gen =</span> <span class="dv">60</span>) {</span>
+<span id="cb5-2"><a href="" aria-label="2"></a>  S <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_gen <span class="sc">+</span> <span class="dv">1</span>)             <span class="co"># susceptible persons in each generation</span></span>
+<span id="cb5-3"><a href="" aria-label="3"></a>  I <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n_gen <span class="sc">+</span> <span class="dv">1</span>)             <span class="co"># new cases in each generation</span></span>
+<span id="cb5-4"><a href="" aria-label="4"></a>  S[<span class="dv">1</span>] <span class="ot">&lt;-</span> N <span class="sc">-</span> I0</span>
+<span id="cb5-5"><a href="" aria-label="5"></a>  I[<span class="dv">1</span>] <span class="ot">&lt;-</span> I0</span>
+<span id="cb5-6"><a href="" aria-label="6"></a>  <span class="cf">for</span> (g <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_gen) {</span>
+<span id="cb5-7"><a href="" aria-label="7"></a>    p_infection <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>R0 <span class="sc">*</span> I[g] <span class="sc">/</span> N)    <span class="co"># probability a susceptible is infected</span></span>
+<span id="cb5-8"><a href="" aria-label="8"></a>    I[g <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> S[g] <span class="sc">*</span> p_infection</span>
+<span id="cb5-9"><a href="" aria-label="9"></a>    S[g <span class="sc">+</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> S[g] <span class="sc">-</span> I[g <span class="sc">+</span> <span class="dv">1</span>]</span>
+<span id="cb5-10"><a href="" aria-label="10"></a>  }</span>
+<span id="cb5-11"><a href="" aria-label="11"></a>  <span class="fu">tibble</span>(<span class="at">generation =</span> <span class="dv">0</span><span class="sc">:</span>n_gen, <span class="at">S =</span> S, <span class="at">I =</span> I)</span>
+<span id="cb5-12"><a href="" aria-label="12"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Same template as <code>sir_discrete()</code>: initial state, then a <code>for</code> loop updating the state generation by generation.</p>
 </section>
 <section id="the-epidemic-turns-around-without-intervention" class="slide level2">
 <h2>The epidemic turns around without intervention</h2>
 
-<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>As susceptibles are depleted, each case generates fewer new cases: the mechanism studied in full with the SIR model on Day 4</p>
+<img data-src="day03-functions-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>? As susceptibles are depleted, each case generates fewer new cases: the mechanism studied in full with the SIR model on Day 4</p>
 </section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
@@ -430,21 +432,21 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 <section id="a-minimal-quarto-report" class="slide level2">
 <h2>A minimal Quarto report</h2>
 <p>In RStudio: <em>File → New File → Quarto Document</em>, then the <strong>Render</strong> button.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="" aria-label="1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="" aria-label="2"></a><span class="an">title:</span><span class="co"> "Situation report: cholera, district X"</span></span>
-<span id="cb7-3"><a href="" aria-label="3"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb7-4"><a href="" aria-label="4"></a><span class="co">---</span></span>
-<span id="cb7-5"><a href="" aria-label="5"></a></span>
-<span id="cb7-6"><a href="" aria-label="6"></a><span class="in">```{r}</span></span>
-<span id="cb7-7"><a href="" aria-label="7"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb7-8"><a href="" aria-label="8"></a>cases <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/cholera_linelist.csv"</span>)</span>
-<span id="cb7-9"><a href="" aria-label="9"></a><span class="in">```</span></span>
-<span id="cb7-10"><a href="" aria-label="10"></a></span>
-<span id="cb7-11"><a href="" aria-label="11"></a>The epidemic curve is shown below.</span>
-<span id="cb7-12"><a href="" aria-label="12"></a></span>
-<span id="cb7-13"><a href="" aria-label="13"></a><span class="in">```{r}</span></span>
-<span id="cb7-14"><a href="" aria-label="14"></a>cases <span class="sc">|&gt;</span> <span class="fu">count</span>(date_onset) <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(date_onset, n)) <span class="sc">+</span> <span class="fu">geom_col</span>()</span>
-<span id="cb7-15"><a href="" aria-label="15"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="" aria-label="1"></a><span class="co">---</span></span>
+<span id="cb6-2"><a href="" aria-label="2"></a><span class="an">title:</span><span class="co"> "Situation report: cholera, district X"</span></span>
+<span id="cb6-3"><a href="" aria-label="3"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb6-4"><a href="" aria-label="4"></a><span class="co">---</span></span>
+<span id="cb6-5"><a href="" aria-label="5"></a></span>
+<span id="cb6-6"><a href="" aria-label="6"></a><span class="in">```{r}</span></span>
+<span id="cb6-7"><a href="" aria-label="7"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb6-8"><a href="" aria-label="8"></a>cases <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/cholera_linelist.csv"</span>)</span>
+<span id="cb6-9"><a href="" aria-label="9"></a><span class="in">```</span></span>
+<span id="cb6-10"><a href="" aria-label="10"></a></span>
+<span id="cb6-11"><a href="" aria-label="11"></a>The epidemic curve is shown below.</span>
+<span id="cb6-12"><a href="" aria-label="12"></a></span>
+<span id="cb6-13"><a href="" aria-label="13"></a><span class="in">```{r}</span></span>
+<span id="cb6-14"><a href="" aria-label="14"></a>cases <span class="sc">|&gt;</span> <span class="fu">count</span>(date_onset) <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(date_onset, n)) <span class="sc">+</span> <span class="fu">geom_col</span>()</span>
+<span id="cb6-15"><a href="" aria-label="15"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Each render regenerates text, numbers <strong>and</strong> figures together; they can never fall out of sync.</p>
 <div class="key">
 <p>This book is itself written in Quarto. Further information: <a href="https://quarto.org" class="uri">https://quarto.org</a></p>
@@ -487,7 +489,7 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
 'smaller': false,
  
         // Display controls in the bottom right corner
@@ -668,42 +670,80 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
       });
     </script>
     
+
     <script>
+
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
       // slide changes (different for each slide format).
+
       (function () {
+
         // dispatch for htmlwidgets
+
         function fireSlideEnter() {
+
           const event = window.document.createEvent("Event");
+
           event.initEvent("slideenter", true, true);
+
           window.document.dispatchEvent(event);
+
         }
+
+    
 
         function fireSlideChanged(previousSlide, currentSlide) {
+
           fireSlideEnter();
 
+    
+
           // dispatch for shiny
+
           if (window.jQuery) {
+
             if (previousSlide) {
+
               window.jQuery(previousSlide).trigger("hidden");
+
             }
+
             if (currentSlide) {
+
               window.jQuery(currentSlide).trigger("shown");
+
             }
+
           }
+
         }
+
+    
 
         // hookup for slidy
+
         if (window.w3c_slidy) {
+
           window.w3c_slidy.add_observer(function (slide_num) {
+
             // slide_num starts at position 1
+
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
           });
+
         }
 
+    
+
       })();
+
     </script>
+
+    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -780,8 +820,7 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }
           // Inspect non-navigation links and adorn them if external
-          window.quartoDecorateExternalLinks = function (root) {
-         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
           for (var i=0; i<links.length; i++) {
             const link = links[i];
             if (!isInternal(link.href)) {
@@ -790,69 +829,8 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
               if (link.dataset.originalHref !== undefined) {
                 link.href = link.dataset.originalHref;
               }
-              if (!link.classList.contains('no-external-icon')) {
-              }
             }
           }
-          };
-          window.quartoDecorateExternalLinks(window.document);
-        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-        const hideOnEscAndFocusOut = {
-          name: 'hideOnEscAndFocusOut',
-          defaultValue: true,
-          fn(instance) {
-            const dismiss = () => {
-              // A show scheduled by the trigger delay would otherwise reopen it
-              instance.clearDelayTimeouts();
-              instance.hide();
-            };
-            const onKeyDown = (event) => {
-              if (event.key !== 'Escape') {
-                return;
-              }
-              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-              // except an open reveal.js slide menu, which Esc should close too.
-              // The menu handles keys only when its keyboard option is on.
-              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-                window.Reveal.getConfig().menu?.keyboard !== false;
-              if (!menuHandlesEsc) {
-                event.stopPropagation();
-              }
-              if (instance.popper.contains(window.document.activeElement)) {
-                // Disabled while refocusing so the focus trigger does not reopen it
-                instance.disable();
-                instance.reference.focus();
-                instance.enable();
-              }
-              dismiss();
-            };
-            const onFocusOut = (event) => {
-              const target = event.relatedTarget;
-              if (target && !instance.reference.contains(target) &&
-                  !instance.popper.contains(target)) {
-                dismiss();
-              }
-            };
-            // On the trigger too: a click trigger (code-annotations: select) has no
-            // blur handling. Attached for the instance's lifetime so leaving the
-            // trigger also cancels a show still pending on the trigger delay.
-            instance.reference.addEventListener('focusout', onFocusOut);
-            return {
-              onShow() {
-                window.document.addEventListener('keydown', onKeyDown, true);
-                instance.popper.addEventListener('focusout', onFocusOut);
-              },
-              onHide() {
-                window.document.removeEventListener('keydown', onKeyDown, true);
-                instance.popper.removeEventListener('focusout', onFocusOut);
-              },
-              onDestroy() {
-                instance.reference.removeEventListener('focusout', onFocusOut);
-              },
-            };
-          },
-        };
         function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
           const config = {
             allowHTML: true,
@@ -866,7 +844,6 @@ I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
             interactiveBorder: 10,
             theme: 'light-border',
             placement: 'bottom-start',
-            plugins: [hideOnEscAndFocusOut],
           };
           if (contentFn) {
             config.content = contentFn;

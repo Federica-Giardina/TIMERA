@@ -91,56 +91,56 @@ attack_rate(cases = -5, population = 763)
 
 `stopifnot()` stops the function with an informative message when an assumption is violated, which is far easier to debug than a silently wrong number further downstream.
 
-## From equations to code: the discrete-time SIR model
+<!-- ## From equations to code: the discrete-time SIR model -->
 
-In each time step of length $\Delta t$:
+<!-- In each time step of length $\Delta t$: -->
 
-$$
-\begin{aligned}
-\text{new infections} &= \beta \, S \, \frac{I}{N} \, \Delta t, \qquad \beta = R_0 / D \\
-\text{new recoveries} &= \gamma \, I \, \Delta t, \qquad \gamma = 1 / D
-\end{aligned}
-$$
+<!-- $$ -->
+<!-- \begin{aligned} -->
+<!-- \text{new infections} &= \beta \, S \, \frac{I}{N} \, \Delta t, \qquad \beta = R_0 / D \\ -->
+<!-- \text{new recoveries} &= \gamma \, I \, \Delta t, \qquad \gamma = 1 / D -->
+<!-- \end{aligned} -->
+<!-- $$ -->
 
-$$
-S \leftarrow S - \text{new infections}, \quad
-I \leftarrow I + \text{new infections} - \text{new recoveries}, \quad
-R \leftarrow R + \text{new recoveries}
-$$
+<!-- $$ -->
+<!-- S \leftarrow S - \text{new infections}, \\ -->
+<!-- I \leftarrow I + \text{new infections} - \text{new recoveries}, \\ -->
+<!-- R \leftarrow R + \text{new recoveries} -->
+<!-- $$ -->
 
-## The model as a function
+<!-- ## The model as a function -->
 
-```{r}
-#| echo: true
-#| eval: false
-sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) {
-  beta <- R0 / D;  gamma <- 1 / D;  n_steps <- days / dt
-  S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1)
-  S[1] <- N - I0; I[1] <- I0                       # initial state
-  for (k in 1:n_steps) {                           # update step by step
-    new_infections <- beta * S[k] * I[k] / N * dt
-    new_recoveries <- gamma * I[k] * dt
-    S[k + 1] <- S[k] - new_infections
-    I[k + 1] <- I[k] + new_infections - new_recoveries
-    R[k + 1] <- R[k] + new_recoveries
-  }
-  tibble(time = (0:n_steps) * dt, S = S, I = I, R = R)
-}
-```
+<!-- ```{r} -->
+<!-- #| echo: true -->
+<!-- #| eval: false -->
+<!-- sir_discrete <- function(R0, D, N = 10000, I0 = 1, days = 730, dt = 1) { -->
+<!--   beta <- R0 / D;  gamma <- 1 / D;  n_steps <- days / dt -->
+<!--   S <- numeric(n_steps + 1); I <- numeric(n_steps + 1); R <- numeric(n_steps + 1) -->
+<!--   S[1] <- N - I0; I[1] <- I0                       # initial state -->
+<!--   for (k in 1:n_steps) {                           # update step by step -->
+<!--     new_infections <- beta * S[k] * I[k] / N * dt -->
+<!--     new_recoveries <- gamma * I[k] * dt -->
+<!--     S[k + 1] <- S[k] - new_infections -->
+<!--     I[k + 1] <- I[k] + new_infections - new_recoveries -->
+<!--     R[k + 1] <- R[k] + new_recoveries -->
+<!--   } -->
+<!--   tibble(time = (0:n_steps) * dt, S = S, I = I, R = R) -->
+<!-- } -->
+<!-- ``` -->
 
-Four arguments have **defaults** (`N`, `I0`, `days`, `dt`): sensible choices for a first run, which can be overridden for a specific question.
+<!-- Four arguments have **defaults** (`N`, `I0`, `days`, `dt`): sensible choices for a first run, which can be overridden for a specific question. -->
 
-## One function, many scenarios
+<!-- ## One function, many scenarios -->
 
-```{r}
-#| fig-height: 3.8
-map_dfr(c(1.5, 2, 3), function(R0) sir_discrete(R0 = R0, D = 5, days = 200) |> mutate(R0 = factor(R0))) |>
-  ggplot(aes(time, I, colour = R0)) +
-  geom_line(linewidth = 1.3) +
-  labs(x = "Day", y = "Infectious persons", colour = expression(R[0]))
-```
+<!-- ```{r} -->
+<!-- #| fig-height: 3.8 -->
+<!-- map_dfr(c(1.5, 2, 3), function(R0) sir_discrete(R0 = R0, D = 5, days = 200) |> mutate(R0 = factor(R0))) |> -->
+<!--   ggplot(aes(time, I, colour = R0)) + -->
+<!--   geom_line(linewidth = 1.3) + -->
+<!--   labs(x = "Day", y = "Infectious persons", colour = expression(R[0])) -->
+<!-- ``` -->
 
-`sir_discrete(R0 = 1.5, D = 5)`, `sir_discrete(R0 = 2, D = 5)`, `sir_discrete(R0 = 3, D = 5)`: the same function, answering three different questions
+<!-- `sir_discrete(R0 = 1.5, D = 5)`, `sir_discrete(R0 = 2, D = 5)`, `sir_discrete(R0 = 3, D = 5)`: the same function, answering three different questions -->
 
 ## Functions as arguments
 
@@ -160,9 +160,9 @@ The model is written once as a function and run as often as needed with differen
 - **Test** functions on simple cases with a known answer (e.g. a model with $R_0 < 1$ should not produce an epidemic)
 - AI assistants can help explain errors and draft code, but the code must be **read, understood and tested** before use
 
-## A generation-based model with susceptible depletion
+## Example: the **Reed–Frost model**
 
-On Day 1, growth was described by $I_{g+1} = R \, I_g$, valid only while the population remains (almost) fully susceptible. The **Reed–Frost model** tracks the finite number of susceptibles $S_g$ explicitly: each susceptible escapes infection from each infectious person independently, so
+Growth can be described by $I_{g+1} = R \, I_g$, valid only while the population remains (almost) fully susceptible. The **Reed–Frost model** tracks the finite number of susceptibles $S_g$ explicitly: each susceptible escapes infection from each infectious person independently, so
 
 $$
 I_{g+1} = S_g \left(1 - e^{-R_0 I_g / N}\right), \qquad S_{g+1} = S_g - I_{g+1}
@@ -187,7 +187,7 @@ reed_frost <- function(R0, N = 1000, I0 = 1, n_gen = 60) {
 }
 ```
 
-Same template as `sir_discrete()`: initial state, then a `for` loop updating the state generation by generation.
+Template`: initial state, then a `for` loop updating the state generation by generation.
 
 ## The epidemic turns around without intervention
 
@@ -213,11 +213,11 @@ As susceptibles are depleted, each case generates fewer new cases: the mechanism
 ::: {.practical}
 **Programming and simulating models**
 
-- Final size with pre-existing immunity, using `sir_immune()`, compared with the herd immunity threshold $1-1/R_0$ (Exercise 3.2)
-- Effect of the reporting proportion on the observed epidemic curve (Exercise 3.3)
-- Susceptible depletion in the Reed–Frost model: does everyone become infected? (Exercise 3.4)
-
-Course book: Practical "Programming and simulating models" (Exercises 3.2–3.4)
+<!-- - Final size with pre-existing immunity, using `sir_immune()`, compared with the herd immunity threshold $1-1/R_0$ (Exercise 3.2) -->
+<!-- - Effect of the reporting proportion on the observed epidemic curve (Exercise 3.3) -->
+- Susceptible depletion in the Reed–Frost model: does everyone become infected? 
+- Keep working with you own data!
+<!-- Course book: Practical "Programming and simulating models" (Exercises 3.2–3.4) -->
 :::
 
 # Bonus - Reproducible reports with Quarto
