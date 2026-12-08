@@ -1,0 +1,59 @@
+﻿quarto.exe : 
+At line:1 char:357
++ ... ub\TIMERA"; & "C:\Program Files\RStudio\resources\app\bin\quarto\bin\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+processing file: 02-outbreak-data.qmd
+1/59                              
+2/59 [unnamed-chunk-1]            
+3/59                              
+4/59 [fig-censoring-truncation]   
+5/59                              
+6/59 [unnamed-chunk-2]            
+7/59                              
+8/59 [unnamed-chunk-3]            
+9/59                              
+10/59 [fig-incubation]             
+11/59                              
+12/59 [unnamed-chunk-4]            
+13/59                              
+14/59 [fig-serial-interval]        
+15/59                              
+16/59 [unnamed-chunk-5]            
+17/59                              
+18/59 [fig-cfr]                    
+19/59                              
+20/59 [unnamed-chunk-6]            
+21/59                              
+22/59 [unnamed-chunk-7]            
+23/59                              
+24/59 [unnamed-chunk-8]            
+25/59                              
+26/59 [unnamed-chunk-9]            
+27/59                              
+28/59 [unnamed-chunk-10]           
+29/59                              
+30/59 [unnamed-chunk-11]           
+31/59                              
+32/59 [unnamed-chunk-12]           
+33/59                              
+34/59 [unnamed-chunk-13]           
+35/59                              
+36/59 [unnamed-chunk-14]           
+37/59                              
+38/59 [unnamed-chunk-15]           
+39/59                              
+40/59 [unnamed-chunk-16]           
+41/59                              
+42/59 [unnamed-chunk-17]           
+43/59                              
+44/59 [unnamed-chunk-18]           
+45/59                              
+46/59 [fig-triangle]               
+47/59                              
+48/59 [unnamed-chunk-19]           
+49/59                              
+50/59 [fig-nowcast]                

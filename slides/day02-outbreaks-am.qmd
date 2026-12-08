@@ -256,7 +256,7 @@ Death and recovery are **competing outcomes**. An alternative approach, used in 
 :::
 
 ::: {.column width="52%"}
-![Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="90%"}
+![Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){scale=0.5}
 :::
 :::::
 

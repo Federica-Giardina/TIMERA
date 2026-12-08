@@ -717,7 +717,7 @@ build_triangle_mers <- function(reported, now, max_delay = 15) {
              delay = 0:max_delay, fill = list(count = 0)) |>
     mutate(report_date = reference_date + delay) |>
     filter(report_date <= now) |>
-    select(reference_date, report_date, count)
+    dplyr::select(reference_date, report_date, count)
 }
 
 nowcast_mers_at <- function(now) {
