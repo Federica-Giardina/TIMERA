@@ -22,7 +22,6 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 | **Practical 1** | Describing an outbreak line list |
 | Lecture 2 | Reporting delays and nowcasting |
 | Practical 2 | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list; real-time* $R_t$ and projections |
 
 ## Learning objectives
 
@@ -257,11 +256,11 @@ Death and recovery are **competing outcomes**. An alternative approach, used in 
 :::
 
 ::: {.column width="52%"}
-![Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="100%"}
+![Reproduced from @nishiura2009, Figure 3, CC BY 4.0.](../images/nishiura2009_fig3.png){width="90%"}
 :::
 :::::
 
-## CFR during an outbreak
+<!-- ## CFR during an outbreak 
 
 ```{r}
 o2d <- known |> filter(outcome == "Death") |>
@@ -280,8 +279,8 @@ map_dfr(as.list(seq(as.Date("2014-06-01"), as.Date("2014-12-01"), by = "2 weeks"
   geom_line(linewidth = 1.2) + geom_point(size = 2) +
   geom_hline(yintercept = mean(known$outcome == "Death"), linetype = 2) +
   scale_y_continuous(labels = scales::percent, limits = c(0, 0.8)) +
-  labs(x = "Date of analysis", y = "Estimated CFR", colour = NULL)
-```
+  labs(x = "Date of analysis", y = "Estimated CFR", colour = NULL) 
+```-->
 
 ## CFR versus IFR
 
