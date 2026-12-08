@@ -6,14 +6,14 @@
 <script src="day02-outbreaks-pm_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day02-outbreaks-pm_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day02-outbreaks-pm_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day02-outbreaks-pm_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="day02-outbreaks-pm_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Outbreak data: delays, growth and severity</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
   <link rel="stylesheet" href="day02-outbreaks-pm_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day02-outbreaks-pm_files/libs/revealjs/dist/reveal.css">
   <style>
@@ -54,7 +54,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="day02-outbreaks-pm_files/libs/revealjs/dist/theme/quarto-5cb8385e2671f49d5c37e5472d26d8f8.css">
+  <link rel="stylesheet" href="day02-outbreaks-pm_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day02-outbreaks-pm_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day02-outbreaks-pm_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day02-outbreaks-pm_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -167,10 +167,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -193,10 +189,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <tr class="even">
 <td><strong>Practical 2</strong></td>
 <td>Delay distributions, CFR and nowcasting</td>
-</tr>
-<tr class="odd">
-<td><em>Bonus</em></td>
-<td><em>Cleaning a raw line list; real-time <span class="math inline">\(R_t\)</span> and projections</em></td>
 </tr>
 </tbody>
 </table>
@@ -228,8 +220,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>Never interpret the last days of an epidemic curve without considering the reporting delay.</p>
 </div>
 </section>
-<section id="the-reporting-triangle-revisited" class="slide level2">
-<h2>The reporting triangle, revisited</h2>
+<section id="the-reporting-triangle" class="slide level2">
+<h2>The reporting triangle</h2>
 
 <img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key">
 <p>Nowcasting is exactly the problem of completing this triangle: estimating what the grey, not-yet-observed cells will eventually contain.</p>
@@ -265,8 +257,8 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>A nowcast is only as good as the assumption that the delay distribution has not changed.</p>
 </div>
 </section>
-<section id="a-spectrum-of-nowcasting-methods" class="slide level2">
-<h2>A spectrum of nowcasting methods</h2>
+<section id="different-nowcasting-methods" class="slide level2">
+<h2>Different nowcasting methods</h2>
 <ul>
 <li><strong>Simple correction</strong> (shown above): fast, transparent, assumes a fixed delay distribution</li>
 <li><strong>Discrete-time survival model</strong>: lets the delay distribution itself change over time; used in <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span>’s own hierarchical analysis of this same STEC outbreak</li>
@@ -276,8 +268,13 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <p>More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.</p>
 </div>
 </section>
-<section id="a-practical-middle-ground-baselinenowcast" class="slide level2">
-<h2>A practical middle ground: <code>baselinenowcast</code></h2>
+<section id="example-baselinenowcast-results" class="slide level2">
+<h2>Example: <code>baselinenowcast</code> results</h2>
+
+<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Bars: reported by 5 June · line + band: nowcast median and 90% interval · points: final counts, known only in retrospect. Data: <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="#/references" role="doc-biblioref" onclick="">2014</a>)</span></span></p>
+</section>
+<section id="the-baselinenowcast-method" class="slide level2">
+<h2>The <code>baselinenowcast</code> method</h2>
 <ul>
 <li>Same <strong>chain-ladder</strong> idea as the simple correction, estimated from the reporting triangle</li>
 <li>Adds <strong>uncertainty</strong> by checking retrospectively how accurate past nowcasts would have been</li>
@@ -309,94 +306,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </ul>
 <p>Course book: Practical “Delay distributions, the case fatality ratio and nowcasting” (Exercises 2.7–2.10)</p>
 </div>
-</section></section>
-<section>
-<section id="bonus---real-time-rt-and-projections" class="title-slide slide level1 center">
-<h1>Bonus - Real-time R(t) and projections</h1>
-
-</section>
-<section id="learning-objectives-bonus" class="slide level2">
-<h2>Learning objectives (bonus)</h2>
-<p>Optional material, for follow-up sessions. By the end of these slides, participants should be able to:</p>
-<ul>
-<li>explain the renewal equation and the estimation of <span class="math inline">\(R_t\)</span>;</li>
-<li>discuss the assumptions and limitations of <span class="math inline">\(R_t\)</span> estimates;</li>
-<li>interpret short-term projections.</li>
-</ul>
-</section>
-<section id="the-renewal-equation" class="slide level2">
-<h2>The renewal equation</h2>
-<p>Expected new cases today = <span class="math inline">\(R_t\)</span> × infectiousness of past cases:</p>
-<p><span class="math display">\[
-E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
-\]</span></p>
-<ul>
-<li><span class="math inline">\(w_s\)</span>: serial interval distribution</li>
-<li><strong>EpiEstim</strong> <span class="citation" data-cites="cori2013">(<a href="#/references" role="doc-biblioref" onclick="">Cori et al. 2013</a>)</span>: estimates <span class="math inline">\(R_t\)</span> over sliding windows, assuming it is constant within each window</li>
-</ul>
-</section>
-<section id="example-ebola-disease-bundibugyo-virus-drc-2026" class="slide level2">
-<h2>Example: Ebola disease (Bundibugyo virus), DRC 2026</h2>
-
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Source: INRB situation reports. Dates of <strong>report</strong>; reports were not published daily → batches. This outbreak returns in the Day 7 case study.</span></p>
-</section>
-<section id="estimated-rt" class="slide level2">
-<h2>Estimated R(t)</h2>
-
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="interpreting-rt-with-care" class="slide level2">
-<h2>Interpreting R(t) with care</h2>
-<ul>
-<li><strong>Date type</strong>: report dates shift and smooth <span class="math inline">\(R_t\)</span> compared with onset dates</li>
-<li><strong>Ascertainment</strong>: the early increase partly reflects the scale-up of testing</li>
-<li><strong>Serial interval</strong>: poorly known for Bundibugyo virus; estimates of <span class="math inline">\(R_t\)</span> depend on it</li>
-<li><strong>Right truncation</strong>: the most recent estimates are biased downwards unless the data are nowcast first</li>
-<li><strong>Early estimates</strong>: based on few cases, and very uncertain <span class="citation" data-cites="gostic2020">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Gostic et al.</span> 2020</a>)</span></li>
-</ul>
-</section>
-<section id="short-term-projections" class="slide level2">
-<h2>Short-term projections</h2>
-<ul>
-<li>Run the renewal equation <strong>forward</strong> - but freezing <span class="math inline">\(R_t\)</span> at one value invites reading the result as <em>the</em> forecast</li>
-<li>A single point projection degrades quickly beyond 1-2 weeks, even when well calibrated at short horizons <span class="citation" data-cites="funk2019">(<a href="#/references" role="doc-biblioref" onclick="">Funk et al. 2019</a>)</span></li>
-<li>Better: simulate <strong>several named scenarios</strong> for <span class="math inline">\(R_t\)</span>, each with its own uncertainty <span class="citation" data-cites="pollett2021">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Pollett et al.</span> 2021</a>)</span></li>
-</ul>
-
-<img data-src="day02-outbreaks-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="projections-versus-forecasts" class="slide level2">
-<h2>Projections versus forecasts</h2>
-<ul>
-<li>Projections are <strong>conditional</strong>: <em>if current trends continue</em></li>
-<li>Useful for planning beds, staff, vaccine doses over a <strong>few weeks</strong></li>
-<li>Reliability decreases quickly with the projection horizon</li>
-<li>Present as <strong>scenarios</strong> (shown above: <span class="math inline">\(R\)</span> = 0.8, 1.0, 1.2), always with uncertainty, never as a single number <span class="citation" data-cites="borchering2021">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Borchering et al.</span> 2021</a>)</span></li>
-</ul>
-</section>
-<section id="discussion-does-this-projection-make-sense" class="slide level2">
-<h2>Discussion: does this projection make sense?</h2>
-<div class="key">
-<p>A response typically changes transmission as it scales up (isolation, contact tracing, vaccination; Day 1), so the “R level” or “R rising” scenario may matter more for planning than the “most likely” one. A set of scenarios describes <em>possible</em> futures under stated assumptions - not a forecast of what will happen.</p>
-</div>
-</section>
-<section id="summary-bonus" class="slide level2">
-<h2>Summary (bonus)</h2>
-<ul>
-<li><span class="math inline">\(R_t\)</span> from the renewal equation depends on data quality, date type and the serial interval</li>
-<li>Short-term projections assume current conditions persist; always show uncertainty</li>
-<li>Stochastic aspects of outbreaks (introductions, superspreading) are treated in Module 2</li>
-</ul>
-</section>
-<section id="bonus-exercises" class="slide level2">
-<h2>Bonus exercises</h2>
-<div class="practical">
-<p><strong>Sensitivity of <span class="math inline">\(R_t\)</span>, and projection scenarios</strong></p>
-<ul>
-<li>Sensitivity of <span class="math inline">\(R_t\)</span> to the serial interval and the window length (Exercise 2.12)</li>
-<li><span class="math inline">\(R_t\)</span> of measles in Hagelloch (Exercise 2.13)</li>
-<li>Projection scenarios for Ebola disease (Exercise 2.14)</li>
-</ul>
-<p>Course book: Bonus exercises 2.12–2.14</p>
-</div>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
 <h2>References</h2>
@@ -404,23 +313,8 @@ E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
 <div id="ref-bastos2019" class="csl-entry" role="listitem">
 <span class="nocase">Bastos, Leonardo S. et al.</span> 2019. <span>“A Modelling Approach for Correcting Reporting Delays in Disease Surveillance Data.”</span> <em>Statistics in Medicine</em> 38 (22): 4363–77. <a href="https://doi.org/10.1002/sim.8303">https://doi.org/10.1002/sim.8303</a>.
 </div>
-<div id="ref-borchering2021" class="csl-entry" role="listitem">
-<span class="nocase">Borchering, Rebecca K. et al.</span> 2021. <span>“Modeling of Future <span>COVID-19</span> Cases, Hospitalizations, and Deaths, by Vaccination Rates and Nonpharmaceutical Intervention Scenarios - United States, April-September 2021.”</span> <em>MMWR Morbidity and Mortality Weekly Report</em> 70 (19): 719–24. <a href="https://doi.org/10.15585/mmwr.mm7019e3">https://doi.org/10.15585/mmwr.mm7019e3</a>.
-</div>
-<div id="ref-cori2013" class="csl-entry" role="listitem">
-Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12.
-</div>
-<div id="ref-funk2019" class="csl-entry" role="listitem">
-Funk, Sebastian, Anton Camacho, Adam J. Kucharski, Rachel Lowe, Rosalind M. Eggo, and W. John Edmunds. 2019. <span>“Assessing the Performance of Real-Time Epidemic Forecasts: A Case Study of <span>Ebola</span> in the <span>Western</span> <span>Area</span> Region of <span>Sierra</span> <span>Leone</span>, 2014-15.”</span> <em>PLOS Computational Biology</em> 15 (2): e1006785. <a href="https://doi.org/10.1371/journal.pcbi.1006785">https://doi.org/10.1371/journal.pcbi.1006785</a>.
-</div>
-<div id="ref-gostic2020" class="csl-entry" role="listitem">
-<span class="nocase">Gostic, Katelyn M. et al.</span> 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span>R</span>t.”</span> <em>PLoS Computational Biology</em> 16 (12): e1008409.
-</div>
 <div id="ref-hohle2014" class="csl-entry" role="listitem">
 Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting During the <span>STEC</span> <span>O104:H4</span> Outbreak in <span>G</span>ermany, 2011.”</span> <em>Biometrics</em> 70 (4): 993–1002.
-</div>
-<div id="ref-pollett2021" class="csl-entry" role="listitem">
-<span class="nocase">Pollett, Simon et al.</span> 2021. <span>“Recommended Reporting Items for Epidemic Forecasting and Prediction Research: The <span>EPIFORGE</span> 2020 Guidelines.”</span> <em>PLoS Medicine</em> 18 (10): e1003793.
 </div>
 <div id="ref-wolffram2023" class="csl-entry" role="listitem">
 <span class="nocase">Wolffram, Daniel, Sam Abbott, Matthias an der Heiden, et al.</span> 2023. <span>“Collaborative Nowcasting of <span>COVID</span>-19 Hospitalization Incidences in <span>G</span>ermany.”</span> <em>PLOS Computational Biology</em> 19 (8): e1011394. <a href="https://doi.org/10.1371/journal.pcbi.1011394">https://doi.org/10.1371/journal.pcbi.1011394</a>.
@@ -464,7 +358,7 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
 'smaller': false,
  
         // Display controls in the bottom right corner
@@ -645,42 +539,80 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
       });
     </script>
     
+
     <script>
+
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
       // slide changes (different for each slide format).
+
       (function () {
+
         // dispatch for htmlwidgets
+
         function fireSlideEnter() {
+
           const event = window.document.createEvent("Event");
+
           event.initEvent("slideenter", true, true);
+
           window.document.dispatchEvent(event);
+
         }
+
+    
 
         function fireSlideChanged(previousSlide, currentSlide) {
+
           fireSlideEnter();
 
+    
+
           // dispatch for shiny
+
           if (window.jQuery) {
+
             if (previousSlide) {
+
               window.jQuery(previousSlide).trigger("hidden");
+
             }
+
             if (currentSlide) {
+
               window.jQuery(currentSlide).trigger("shown");
+
             }
+
           }
+
         }
+
+    
 
         // hookup for slidy
+
         if (window.w3c_slidy) {
+
           window.w3c_slidy.add_observer(function (slide_num) {
+
             // slide_num starts at position 1
+
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
           });
+
         }
 
+    
+
       })();
+
     </script>
+
+    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -757,8 +689,7 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }
           // Inspect non-navigation links and adorn them if external
-          window.quartoDecorateExternalLinks = function (root) {
-         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
           for (var i=0; i<links.length; i++) {
             const link = links[i];
             if (!isInternal(link.href)) {
@@ -767,69 +698,8 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
               if (link.dataset.originalHref !== undefined) {
                 link.href = link.dataset.originalHref;
               }
-              if (!link.classList.contains('no-external-icon')) {
-              }
             }
           }
-          };
-          window.quartoDecorateExternalLinks(window.document);
-        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-        const hideOnEscAndFocusOut = {
-          name: 'hideOnEscAndFocusOut',
-          defaultValue: true,
-          fn(instance) {
-            const dismiss = () => {
-              // A show scheduled by the trigger delay would otherwise reopen it
-              instance.clearDelayTimeouts();
-              instance.hide();
-            };
-            const onKeyDown = (event) => {
-              if (event.key !== 'Escape') {
-                return;
-              }
-              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-              // except an open reveal.js slide menu, which Esc should close too.
-              // The menu handles keys only when its keyboard option is on.
-              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-                window.Reveal.getConfig().menu?.keyboard !== false;
-              if (!menuHandlesEsc) {
-                event.stopPropagation();
-              }
-              if (instance.popper.contains(window.document.activeElement)) {
-                // Disabled while refocusing so the focus trigger does not reopen it
-                instance.disable();
-                instance.reference.focus();
-                instance.enable();
-              }
-              dismiss();
-            };
-            const onFocusOut = (event) => {
-              const target = event.relatedTarget;
-              if (target && !instance.reference.contains(target) &&
-                  !instance.popper.contains(target)) {
-                dismiss();
-              }
-            };
-            // On the trigger too: a click trigger (code-annotations: select) has no
-            // blur handling. Attached for the instance's lifetime so leaving the
-            // trigger also cancels a show still pending on the trigger delay.
-            instance.reference.addEventListener('focusout', onFocusOut);
-            return {
-              onShow() {
-                window.document.addEventListener('keydown', onKeyDown, true);
-                instance.popper.addEventListener('focusout', onFocusOut);
-              },
-              onHide() {
-                window.document.removeEventListener('keydown', onKeyDown, true);
-                instance.popper.removeEventListener('focusout', onFocusOut);
-              },
-              onDestroy() {
-                instance.reference.removeEventListener('focusout', onFocusOut);
-              },
-            };
-          },
-        };
         function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
           const config = {
             allowHTML: true,
@@ -843,7 +713,6 @@ Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting 
             interactiveBorder: 10,
             theme: 'light-border',
             placement: 'bottom-start',
-            plugins: [hideOnEscAndFocusOut],
           };
           if (contentFn) {
             config.content = contentFn;

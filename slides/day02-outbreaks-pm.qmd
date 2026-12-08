@@ -10,6 +10,7 @@ library(fitdistrplus)
 source("_setup.R")
 library(outbreaks)
 library(EpiEstim)
+library(baselinenowcast)
 linelist <- ebola_sim_clean$linelist
 known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 ```
@@ -22,7 +23,6 @@ known <- linelist |> filter(!is.na(outcome), !is.na(date_of_outcome))
 | Practical 1 | Describing an outbreak line list |
 | **Lecture 2** | Reporting delays and nowcasting |
 | **Practical 2** | Delay distributions, CFR and nowcasting |
-| *Bonus* | *Cleaning a raw line list; real-time $R_t$ and projections* |
 
 ## Learning objectives
 
@@ -46,7 +46,7 @@ By the end of this chapter, participants should be able to:
 Never interpret the last days of an epidemic curve without considering the reporting delay.
 :::
 
-## The reporting triangle, revisited
+## The reporting triangle
 
 ```{r}
 #| fig-height: 3.6
@@ -109,7 +109,7 @@ ggplot(nc, aes(date)) +
 A nowcast is only as good as the assumption that the delay distribution has not changed.
 :::
 
-## A spectrum of nowcasting methods
+## Different nowcasting methods
 
 - **Simple correction** (shown above): fast, transparent, assumes a fixed delay distribution
 - **Discrete-time survival model**: lets the delay distribution itself change over time; used in @hohle2014's own hierarchical analysis of this same STEC outbreak
@@ -119,7 +119,47 @@ A nowcast is only as good as the assumption that the delay distribution has not 
 More structure helps most once the delay distribution is known, or suspected, to be changing, as is common once control measures are introduced.
 :::
 
-## A practical middle ground: `baselinenowcast`
+
+
+
+
+
+## Example: `baselinenowcast` results
+
+```{r}
+build_triangle <- function(reported, now, max_delay = 15) {
+  reported |>
+    count(reference_date = date_hospitalisation, delay, name = "count") |>
+    complete(reference_date = seq(min(ehec$date_hospitalisation), now, by = "day"),
+             delay = 0:max_delay, fill = list(count = 0)) |>
+    mutate(report_date = reference_date + delay) |>
+    filter(report_date <= now) |>
+    select(reference_date, report_date, count)
+}
+
+now2 <- as.Date("2011-06-05")   # more reporting history has accumulated by this later date
+reported2 <- filter(ehec, date_report <= now2)
+
+set.seed(1)
+nc_bl <- baselinenowcast(build_triangle(reported2, now2), output_type = "samples", draws = 1000) |>
+  group_by(date = reference_date) |>
+  summarise(nowcast = median(pred_count), lower = quantile(pred_count, 0.05), upper = quantile(pred_count, 0.95)) |>
+  filter(date <= now2 - 1) |>
+  left_join(count(reported2, date = date_hospitalisation, name = "observed"), by = "date") |>
+  left_join(count(ehec, date = date_hospitalisation, name = "final"), by = "date") |>
+  mutate(across(c(observed, final), \(x) replace_na(x, 0)))
+
+ggplot(nc_bl, aes(date)) +
+  geom_col(aes(y = observed), fill = "grey75") +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#D55E00", alpha = 0.25) +
+  geom_line(aes(y = nowcast), colour = "#D55E00", linewidth = 1.3) +
+  geom_point(aes(y = final), size = 2.5) +
+  labs(x = "Date of hospitalisation", y = "HUS cases")
+```
+
+[Bars: reported by 5 June · line + band: nowcast median and 90% interval · points: final counts, known only in retrospect. Data: @hohle2014]{.small}
+
+## The `baselinenowcast` method
 
 - Same **chain-ladder** idea as the simple correction, estimated from the reporting triangle
 - Adds **uncertainty** by checking retrospectively how accurate past nowcasts would have been
@@ -150,122 +190,6 @@ Needs enough reporting history to estimate both the delay and its uncertainty �
 Course book: Practical "Delay distributions, the case fatality ratio and nowcasting" (Exercises 2.7–2.10)
 :::
 
-# Bonus - Real-time R(t) and projections
-
-## Learning objectives (bonus)
-
-Optional material, for follow-up sessions. By the end of these slides, participants should be able to:
-
-- explain the renewal equation and the estimation of $R_t$;
-- discuss the assumptions and limitations of $R_t$ estimates;
-- interpret short-term projections.
-
-## The renewal equation
-
-Expected new cases today = $R_t$ × infectiousness of past cases:
-
-$$
-E[I_t] = R_t \sum_{s \ge 1} w_s \, I_{t-s}
-$$
-
-- $w_s$: serial interval distribution
-- **EpiEstim** [@cori2013]: estimates $R_t$ over sliding windows, assuming it is constant within each window
-
-## Example: Ebola disease (Bundibugyo virus), DRC 2026
-
-```{r}
-#| fig-height: 4
-ebola <- read_csv("../data/ebola_bdbv_2026_drc_daily.csv", show_col_types = FALSE)
-ggplot(ebola, aes(date, cases)) + geom_col(fill = "#0072B2") +
-  labs(x = "Date of report", y = "New confirmed cases")
-```
-
-[Source: INRB situation reports. Dates of **report**; reports were not published daily → batches. This outbreak returns in the Day 7 case study.]{.small}
-
-## Estimated R(t)
-
-```{r}
-Td <- nrow(ebola)
-cfg <- make_config(list(mean_si = 15.3, std_si = 9.3, t_start = seq(2, Td - 13), t_end = seq(15, Td)))
-res <- suppressWarnings(estimate_R(data.frame(dates = ebola$date, I = ebola$cases),
-                                   method = "parametric_si", config = cfg))
-res$R |> transmute(date = ebola$date[t_end], m = `Mean(R)`, lo = `Quantile.0.025(R)`, hi = `Quantile.0.975(R)`) |>
-  ggplot(aes(date)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "#0072B2", alpha = 0.25) +
-  geom_line(aes(y = m), colour = "#0072B2", linewidth = 1.3) +
-  geom_hline(yintercept = 1, linetype = 2) + coord_cartesian(ylim = c(0, 4)) +
-  labs(x = "End of 14-day window", y = expression(R[t]))
-```
-
-## Interpreting R(t) with care
-
-- **Date type**: report dates shift and smooth $R_t$ compared with onset dates
-- **Ascertainment**: the early increase partly reflects the scale-up of testing
-- **Serial interval**: poorly known for Bundibugyo virus; estimates of $R_t$ depend on it
-- **Right truncation**: the most recent estimates are biased downwards unless the data are nowcast first
-- **Early estimates**: based on few cases, and very uncertain [@gostic2020]
-
-## Short-term projections
-
-- Run the renewal equation **forward** - but freezing $R_t$ at one value invites reading the result as *the* forecast
-- A single point projection degrades quickly beyond 1-2 weeks, even when well calibrated at short horizons [@funk2019]
-- Better: simulate **several named scenarios** for $R_t$, each with its own uncertainty [@pollett2021]
-
-```{r}
-#| fig-height: 3.3
-si <- res$si_distr
-proj <- function(inc, R, h = 28) { for (k in 1:h) { p <- rev(tail(inc, length(si) - 1))
-  inc <- c(inc, rpois(1, R * sum(si[2:(length(p) + 1)] * p))) }; tail(inc, h) }
-scenario_R <- c("R falling (0.8)" = 0.8, "R level (1.0)" = 1.0, "R rising (1.2)" = 1.2)
-set.seed(4)
-last_date <- max(ebola$date)
-last_count <- ebola$cases[which.max(ebola$date)]
-proj_scn <- map_dfr(names(scenario_R), function(nm) {
-  sims <- replicate(300, proj(ebola$cases, scenario_R[[nm]]))
-  # prepend the last observed point itself, so each scenario's line/ribbon
-  # starts exactly where the observed data ends, instead of jumping in from day +1
-  tibble(date = c(last_date, last_date + 1:28), scenario = nm,
-         med = c(last_count, apply(sims, 1, median)),
-         lo = c(last_count, apply(sims, 1, quantile, 0.25)),
-         hi = c(last_count, apply(sims, 1, quantile, 0.75)))
-})
-ggplot() +
-  geom_line(data = filter(ebola, date > max(date) - 45), aes(date, cases), colour = "grey45", linewidth = 0.8) +
-  geom_ribbon(data = proj_scn, aes(date, ymin = lo, ymax = hi, fill = scenario), alpha = 0.3) +
-  geom_line(data = proj_scn, aes(date, med, colour = scenario), linewidth = 1.1) +
-  labs(x = "Date", y = "Daily cases", colour = NULL, fill = NULL)
-```
-
-## Projections versus forecasts
-
-- Projections are **conditional**: *if current trends continue*
-- Useful for planning beds, staff, vaccine doses over a **few weeks**
-- Reliability decreases quickly with the projection horizon
-- Present as **scenarios** (shown above: $R$ = 0.8, 1.0, 1.2), always with uncertainty, never as a single number [@borchering2021]
-
-## Discussion: does this projection make sense?
-
-::: key
-A response typically changes transmission as it scales up (isolation, contact tracing, vaccination; Day 1), so the "R level" or "R rising" scenario may matter more for planning than the "most likely" one. A set of scenarios describes *possible* futures under stated assumptions - not a forecast of what will happen.
-:::
-
-## Summary (bonus)
-
-- $R_t$ from the renewal equation depends on data quality, date type and the serial interval
-- Short-term projections assume current conditions persist; always show uncertainty
-- Stochastic aspects of outbreaks (introductions, superspreading) are treated in Module 2
-
-## Bonus exercises
-
-::: {.practical}
-**Sensitivity of $R_t$, and projection scenarios**
-
-- Sensitivity of $R_t$ to the serial interval and the window length (Exercise 2.12)
-- $R_t$ of measles in Hagelloch (Exercise 2.13)
-- Projection scenarios for Ebola disease (Exercise 2.14)
-
-Course book: Bonus exercises 2.12–2.14
-:::
 
 ## References {.smaller}
 
