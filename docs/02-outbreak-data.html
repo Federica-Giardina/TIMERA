@@ -548,8 +548,8 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#epidemic-curve" id="toc-epidemic-curve" class="nav-link" data-scroll-target="#epidemic-curve">Epidemic curve</a></li>
   <li><a href="#outcome-by-hospital" id="toc-outcome-by-hospital" class="nav-link" data-scroll-target="#outcome-by-hospital">Outcome by hospital</a></li>
-  <li><a href="#delay-from-onset-to-hospitalisation" id="toc-delay-from-onset-to-hospitalisation" class="nav-link" data-scroll-target="#delay-from-onset-to-hospitalisation">Delay from onset to hospitalisation</a></li>
-  <li><a href="#time-series" id="toc-time-series" class="nav-link" data-scroll-target="#time-series">Time series</a></li>
+  <li><a href="#delay-distribution-from-onset-to-hospitalisation" id="toc-delay-distribution-from-onset-to-hospitalisation" class="nav-link" data-scroll-target="#delay-distribution-from-onset-to-hospitalisation">Delay distribution (from onset to hospitalisation)</a></li>
+  <li><a href="#growth-factor" id="toc-growth-factor" class="nav-link" data-scroll-target="#growth-factor">Growth factor</a></li>
   </ul></li>
   <li><a href="#sec-ob-clean-bonus" id="toc-sec-ob-clean-bonus" class="nav-link" data-scroll-target="#sec-ob-clean-bonus"><span class="header-section-number">2.6</span> Bonus: cleaning a raw line list</a>
   <ul class="collapse">
@@ -558,14 +558,8 @@ window.Quarto = {
   </ul></li>
   <li><a href="#sec-nowcasting" id="toc-sec-nowcasting" class="nav-link" data-scroll-target="#sec-nowcasting"><span class="header-section-number">2.7</span> Reporting delays and nowcasting</a></li>
   <li><a href="#sec-ob-p2" id="toc-sec-ob-p2" class="nav-link" data-scroll-target="#sec-ob-p2"><span class="header-section-number">2.8</span> Practical: delay distributions and the case fatality ratio</a></li>
-  <li><a href="#sec-ob-bonus" id="toc-sec-ob-bonus" class="nav-link" data-scroll-target="#sec-ob-bonus"><span class="header-section-number">2.9</span> Bonus: real-time R(t) and projections</a>
-  <ul class="collapse">
-  <li><a href="#sec-rt" id="toc-sec-rt" class="nav-link" data-scroll-target="#sec-rt">Real-time estimation of R(t)</a></li>
-  <li><a href="#sec-projections" id="toc-sec-projections" class="nav-link" data-scroll-target="#sec-projections">Short-term projections</a></li>
-  <li><a href="#bonus-exercises" id="toc-bonus-exercises" class="nav-link" data-scroll-target="#bonus-exercises">Bonus exercises</a></li>
-  </ul></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">2.10</span> Summary</a></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">2.11</span> Further reading</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">2.9</span> Summary</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">2.10</span> Further reading</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/02-outbreak-data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -707,18 +701,6 @@ window.Quarto = {
 <td>dates of onset (or hospitalisation) and report</td>
 <td><a href="#sec-nowcasting" class="quarto-xref"><span>Section 2.7</span></a></td>
 </tr>
-<tr class="even">
-<td>Is transmission increasing or decreasing?</td>
-<td>time-varying reproduction number <span class="math inline">\(R_t\)</span></td>
-<td>incidence and serial interval</td>
-<td><a href="#sec-rt" class="quarto-xref"><span>Section 2.9.1</span></a> (bonus)</td>
-</tr>
-<tr class="odd">
-<td>How many cases are expected in the coming weeks?</td>
-<td>short-term projection</td>
-<td><span class="math inline">\(R_t\)</span>, incidence, serial interval</td>
-<td><a href="#sec-projections" class="quarto-xref"><span>Section 2.9.2</span></a> (bonus)</td>
-</tr>
 </tbody>
 </table>
 <p>The answers depend critically on the quality of the <strong>line list</strong>, i.e., a table with one row per case and the relevant dates (exposure, symptom onset, hospitalisation, report, outcome). The early establishment of a standardised line list - with a data dictionary, agreed case definitions and consistent date formats - is therefore one of the most valuable investments of an outbreak response.</p>
@@ -754,17 +736,17 @@ Figure&nbsp;2.1: Example of a line list, in the common form of a spreadsheet wit
 <img src="02-outbreak-data_files/figure-html/fig-censoring-truncation-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-censoring-truncation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.2: Censoring and right truncation, illustrated with six hypothetical cases analysed on day 24 (dashed vertical line). Dot = true (unobserved) instant of exposure; triangle = true (unobserved) instant of onset; coloured bars = the day-level windows actually recorded for each (censoring). Case 1’s onset has not yet occurred by the analysis date: its delay is not observed at all (right truncation, grey arrow), not because of a data-quality problem but because it has not yet happened.
+Figure&nbsp;2.2: Censoring and right truncation, illustrated with six hypothetical cases analysed on day 24 (dashed vertical line). Dot = true (unobserved) instant of exposure; triangle = true (unobserved) instant of onset; coloured bars = the day-level windows actually recorded for each (censoring). Case 6’s onset has not yet occurred by the analysis date: its delay is not observed at all (right truncation, grey arrow), not because of a data-quality problem but because it has not yet happened.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>A convenient way to see why right truncation occurs is to arrange cases in a <strong>reporting triangle</strong>: a table with the date of the primary event in the rows and the delay (in days) to the secondary event in the columns. At any analysis date <span class="math inline">\(T\)</span>, a case with primary event on day <span class="math inline">\(t\)</span> can only have been observed if its delay <span class="math inline">\(d\)</span> satisfies <span class="math inline">\(t + d \le T\)</span>; cells with <span class="math inline">\(t + d &gt; T\)</span> are not missing data in the usual sense, they simply have not happened yet. Plotted as a matrix, the observed cells form a triangle, not a complete square — the shorter the time since day <span class="math inline">\(t\)</span>, the fewer of its delays can yet have been observed. This same triangle, and the problem of completing it, reappears this afternoon under <strong>nowcasting</strong> (<a href="#sec-nowcasting" class="quarto-xref"><span>Section 2.7</span></a>).</p>
+<p>A convenient way to see why right truncation occurs is to arrange cases in a <strong>reporting triangle</strong>: a table with the date of the primary event in the rows and the delay (in days) to the secondary event in the columns. At any analysis date <span class="math inline">\(T\)</span>, a case with primary event on day <span class="math inline">\(t\)</span> can only have been observed if its delay <span class="math inline">\(d\)</span> satisfies <span class="math inline">\(t + d \le T\)</span>; cells with <span class="math inline">\(t + d &gt; T\)</span> are not missing data in the usual sense, they simply have not happened yet. Plotted as a matrix, the observed cells form a triangle, not a complete square — the shorter the time since day <span class="math inline">\(t\)</span>, the fewer of its delays can yet have been observed. This same triangle, and the problem of completing it, reappears in the following section under <strong>nowcasting</strong> (<a href="#sec-nowcasting" class="quarto-xref"><span>Section 2.7</span></a>).</p>
 </section>
 <section id="incubation-period" class="level3">
 <h3 class="anchored" data-anchor-id="incubation-period">Incubation period</h3>
-<p>The incubation period determines the duration of follow-up of contacts and of quarantine, and is required to reconstruct the timing of infection. It is estimated from cases with a known (or narrowly bounded) date of exposure. For illustration, a simulated Ebola line list from the <code>outbreaks</code> package is used, in which the date of infection is recorded for each case; being simulated, it does not itself exhibit the censoring and truncation just described, but the same <code>fitdist()</code> approach shown below is also the starting point for the more complete methods that do account for them, implemented for example in the R packages <code>epidist</code> and <code>EpiNow2</code>.</p>
+<p>The incubation period determines the duration of follow-up of contacts and of quarantine, and is required to reconstruct the timing of infection. It is estimated from cases with a known (or narrowly bounded) date of exposure. For illustration, a simulated Ebola line list from the <code>outbreaks</code> package is used, in which the date of infection is recorded for each case; being simulated, it does not itself exhibit the censoring and truncation just described, but the same <code>fitdist()</code> approach shown below is also the starting point for the more complete methods that do account for them, implemented for example in the R packages <code>epidist</code> and <code>EpiNow2</code>. For delay distributions using methods that adjust for censoring, you can look at https://epidist.epinowcast.org/articles/epidist.html and go through one of their examples (bonus).</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -786,7 +768,7 @@ Figure&nbsp;2.2: Censoring and right truncation, illustrated with six hypothetic
 ##    1.00    4.00    8.00   10.08   14.00   62.00</code></pre>
 </div>
 </div>
-<p>The three distributions are fitted by maximum likelihood with <code>fitdist()</code> and compared using the Akaike information criterion (AIC; lower values indicate a better fit).</p>
+<p>Three distributions are fitted by maximum likelihood with <code>fitdist()</code> and compared using the Akaike information criterion (AIC; lower values indicate a better fit).</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -837,8 +819,8 @@ Figure&nbsp;2.3: Distribution of the incubation period in a simulated Ebola outb
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>hagelloch <span class="ot">&lt;-</span> measles_hagelloch_1861</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pairs <span class="ot">&lt;-</span> hagelloch <span class="sc">|&gt;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(case_ID, infector, <span class="at">onset =</span> date_of_prodrome) <span class="sc">|&gt;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(hagelloch <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="at">infector =</span> case_ID, <span class="at">onset_infector =</span> date_of_prodrome),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(case_ID, infector, <span class="at">onset =</span> date_of_prodrome) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(hagelloch <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="at">infector =</span> case_ID, <span class="at">onset_infector =</span> date_of_prodrome),</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">by =</span> <span class="st">"infector"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">serial_interval =</span> <span class="fu">as.numeric</span>(onset <span class="sc">-</span> onset_infector)) <span class="sc">|&gt;</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(serial_interval <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
@@ -919,6 +901,7 @@ Figure&nbsp;2.6: Early determination of the unbiased case fatality ratio of SARS
 </figcaption>
 </figure>
 </div>
+<p>Now, let us look at the CFR for our simulated Ebola dataset. The final overall value at the end of the outbreak:</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -977,7 +960,7 @@ Figure&nbsp;2.7: Estimates of the case fatality ratio over the course of a simul
 </section>
 <section id="sec-ob-p1" class="level2" data-number="2.5">
 <h2 data-number="2.5" class="anchored" data-anchor-id="sec-ob-p1"><span class="header-section-number">2.5</span> Practical: describing an outbreak line list</h2>
-<p>The simulated Ebola line list <code>ebola_sim_clean$linelist</code>, already used earlier in this chapter to illustrate delay distributions and the case fatality ratio, is used again here to produce the descriptive outputs that follow directly from Lecture 1. Because the production of epidemiological tables and graphs is one of the skills addressed here, the code is displayed in full. (A raw, uncleaned version of the same outbreak is used in the bonus exercise at the end of this practical, for those who want to practise the data-cleaning step itself.)</p>
+<p>The simulated Ebola line list <code>ebola_sim_clean$linelist</code>, already used earlier in this chapter to illustrate delay distributions and the case fatality ratio, is used again here to produce the descriptive outputs that follow directly from the lecture. Because the production of epidemiological tables and graphs is one of the skills addressed here, the code is displayed in full. (A raw, uncleaned version of the same outbreak is used in the bonus exercise at the end of this practical, for those who want to practise the data-cleaning step itself.)</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1048,8 +1031,8 @@ Figure&nbsp;2.7: Estimates of the case fatality ratio over the course of a simul
 </div>
 </div>
 </section>
-<section id="delay-from-onset-to-hospitalisation" class="level3">
-<h3 class="anchored" data-anchor-id="delay-from-onset-to-hospitalisation">Delay from onset to hospitalisation</h3>
+<section id="delay-distribution-from-onset-to-hospitalisation" class="level3">
+<h3 class="anchored" data-anchor-id="delay-distribution-from-onset-to-hospitalisation">Delay distribution (from onset to hospitalisation)</h3>
 <p>The interval from symptom onset to hospitalisation determines the duration of community transmission, and is an indicator of the performance of case finding.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
@@ -1099,8 +1082,8 @@ Figure&nbsp;2.7: Estimates of the case fatality ratio over the course of a simul
 </div>
 </div>
 </section>
-<section id="time-series" class="level3">
-<h3 class="anchored" data-anchor-id="time-series">Time series</h3>
+<section id="growth-factor" class="level3">
+<h3 class="anchored" data-anchor-id="growth-factor">Growth factor</h3>
 <p>Most analyses and models use complete time series, in which days without cases are represented by zeros. A 7-day rolling mean smooths day-to-day variation.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
@@ -1586,6 +1569,7 @@ Figure&nbsp;2.8: A reporting triangle. Each row is a day on which cases occurred
 <span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>The basic nowcast <span class="math display">\[\hat{n}_t = \frac{n_t^{\text{reported by } T}}{F(T - t)}\]</span> corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor <span class="math inline">\(1/F\)</span> is large. This is the simplest member of a family of nowcasting methods, all of which work from the same reporting triangle but differ in how much structure they add to it. This simple approach also assumes that the delay distribution is constant. In this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-nowcast" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1600,8 +1584,9 @@ Figure&nbsp;2.9: Nowcast of HUS hospitalisations during the 2011 STEC O104:H4 ou
 </div>
 </div>
 </div>
-<p>The nowcast corrects most of the apparent decline, but becomes very uncertain for the last few days, when only a small fraction of cases has been reported and the correction factor <span class="math inline">\(1/F\)</span> is large. This simple approach also assumes that the delay distribution is constant; in this outbreak the median delay decreased from 11 to 5 days after the outbreak was recognised, so that nowcasts based on early delays over-correct the most recent counts <span class="citation" data-cites="hohle2014">(<a href="references.html#ref-hohle2014" role="doc-biblioref">Höhle and Heiden 2014</a>)</span>. Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages <code>surveillance</code>, <code>EpiNow2</code> and <code>baselinenowcast</code>.</p>
-<p>The division-by-<span class="math inline">\(F\)</span> approach above is the simplest member of a family of nowcasting methods, all of which work from the same reporting triangle but differ in how much structure they add to it. <span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="references.html#ref-hohle2014" role="doc-biblioref">2014</a>)</span>’s own analysis of this same STEC outbreak went further, replacing the fixed delay distribution with a <strong>discrete-time survival model</strong> fitted jointly with a smooth curve for the underlying epidemic, in a Bayesian hierarchical model: this let the delay distribution itself change over the course of the outbreak, rather than being estimated once and held fixed. A further step, taken by <span class="citation" data-cites="bastos2019"><span class="nocase">Bastos et al.</span> (<a href="references.html#ref-bastos2019" role="doc-biblioref">2019</a>)</span> for dengue surveillance in Brazil, models the whole reporting triangle directly as a Bayesian hierarchical model estimated by fast approximate inference, producing a nowcast with a full uncertainty interval at every date rather than a single corrected number. The choice between these is again a question of parsimony (<a href="09-project-design.html#sec-pd-structure" class="quarto-xref"><span>Section 9.3</span></a>): the simple correction is transparent and easy to compute by hand, which matters when a real-time decision cannot wait for a more elaborate model to be fitted; the hierarchical approaches are preferable once the delay distribution is known or suspected to be changing, as is common once control measures are introduced.</p>
+<p>Methods that estimate time-varying delays and quantify uncertainty are implemented in the R packages <code>surveillance</code>, <code>EpiNow2</code> and <code>baselinenowcast</code>.</p>
+<p><!-- @hohle2014's own analysis of this same STEC outbreak went further, replacing the fixed delay distribution with a **discrete-time survival model** fitted jointly with a smooth curve for the underlying epidemic, in a Bayesian hierarchical model: this let the delay distribution itself change over the course of the outbreak, rather than being estimated once and held fixed. A further step, taken by @bastos2019 for dengue surveillance in Brazil, models the whole reporting triangle directly as a Bayesian hierarchical model estimated by fast approximate inference, producing a nowcast with a full uncertainty interval at every date rather than a single corrected number. --></p>
+<p>The choice between these is again a question of parsimony (<a href="09-project-design.html#sec-pd-structure" class="quarto-xref"><span>Section 9.3</span></a>): the simple correction is transparent and easy to compute by hand, which matters when a real-time decision cannot wait for a more elaborate model to be fitted; the hierarchical approaches are preferable once the delay distribution is known or suspected to be changing, as is common once control measures are introduced.</p>
 <p>A practical middle ground is the R package <code>baselinenowcast</code>, used as the baseline model in the German COVID-19 Nowcast Hub <span class="citation" data-cites="wolffram2023">(<a href="references.html#ref-wolffram2023" role="doc-biblioref"><span class="nocase">Wolffram et al.</span> 2023</a>)</span>. It applies the same chain-ladder idea as the correction above (estimating <span class="math inline">\(F\)</span> from the reporting triangle), but adds uncertainty by checking, retrospectively, how far past nowcasts at each delay were from what was eventually reported. The result is not a single corrected number but a set of plausible draws, summarised here by their median and a 90% interval. It needs only the same line list already used above, reshaped into one row per reference date, report date and case count.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
@@ -1707,7 +1692,11 @@ Figure&nbsp;2.10: Nowcast of HUS hospitalisations as of 5 June 2011, using <code
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Repeat the nowcast of the STEC O104:H4 outbreak as of 25 May and as of 5 June 2011, using the simple division-by-<span class="math inline">\(F\)</span> correction from the lecture. Compare each nowcast with the final counts: on which date is the nowcast most accurate, and why? Then try <code>baselinenowcast</code> at the same two dates, reusing <code>build_triangle()</code> from the lecture. What happens at 25 May, and what does this tell you about the data such a method needs?</p>
+<p>A different outbreak: <code>outbreaks::mers_korea_2015$linelist</code> records, for each case of the 2015 MERS-CoV outbreak in South Korea, a date of symptom onset (<code>dt_onset</code>) and a date of report (<code>dt_report</code>). Restrict to cases with both dates known and a non-negative delay between them.</p>
+<ol type="1">
+<li>Using the simple division-by-<span class="math inline">\(F\)</span> correction from the lecture, nowcast the daily number of cases by date of onset as of 5 June 2015 and again as of 12 June 2015. Then do the same with <code>baselinenowcast</code>, building a reporting triangle the same way as <code>build_triangle()</code> does in the lecture (reference date = date of onset, delay = days to report). Plot, for each analysis date, the observed counts so far, both nowcasts, and the eventual final counts.</li>
+<li>Compare the two analysis dates. For which days, and on which date, is the simple correction most obviously wrong? Does <code>baselinenowcast</code> fail in the same way, or differently? Which of the two nowcasts would you trust more for a decision made in real time, and why?</li>
+</ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -1845,342 +1834,89 @@ Figure&nbsp;2.10: Nowcast of HUS hospitalisations as of 5 June 2011, using <code
 ## [5,] "2014-07-27" "0.5"    "0.45"     
 ## [6,] "2014-08-10" "0.51"   "0.46"</code></pre>
 </div>
+</div>
+<div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.10 - simple correction</span></span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>nowcast_at <span class="ot">&lt;-</span> <span class="cf">function</span>(now) {</span>
-<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  reported <span class="ot">&lt;-</span> <span class="fu">filter</span>(ehec, date_report <span class="sc">&lt;=</span> now)</span>
-<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  F_delay <span class="ot">&lt;-</span> <span class="fu">ecdf</span>(reported<span class="sc">$</span>delay)</span>
-<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">date =</span> <span class="fu">seq</span>(now <span class="sc">-</span> <span class="dv">20</span>, now <span class="sc">-</span> <span class="dv">1</span>, <span class="at">by =</span> <span class="st">"day"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">observed =</span> <span class="fu">map_int</span>(date, <span class="cf">function</span>(d) <span class="fu">sum</span>(reported<span class="sc">$</span>date_hospitalisation <span class="sc">==</span> d)),</span>
-<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">nowcast =</span> observed <span class="sc">/</span> <span class="fu">F_delay</span>(<span class="fu">as.numeric</span>(now <span class="sc">-</span> date)),</span>
-<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">final =</span> <span class="fu">map_int</span>(date, <span class="cf">function</span>(d) <span class="fu">sum</span>(ehec<span class="sc">$</span>date_hospitalisation <span class="sc">==</span> d)),</span>
-<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">analysis_date =</span> now)</span>
-<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>nc_compare <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">list</span>(<span class="fu">as.Date</span>(<span class="st">"2011-05-25"</span>), <span class="fu">as.Date</span>(<span class="st">"2011-06-05"</span>)), nowcast_at)</span>
-<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>nc_compare <span class="sc">|&gt;</span></span>
-<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(analysis_date) <span class="sc">|&gt;</span></span>
-<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_abs_error =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(nowcast <span class="sc">-</span> final)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.10</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>mers <span class="ot">&lt;-</span> mers_korea_2015<span class="sc">$</span>linelist <span class="sc">|&gt;</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(dt_onset), <span class="sc">!</span><span class="fu">is.na</span>(dt_report), dt_report <span class="sc">&gt;=</span> dt_onset) <span class="sc">|&gt;</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">date_of_onset =</span> dt_onset, <span class="at">date_report =</span> dt_report,</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">delay =</span> <span class="fu">as.numeric</span>(dt_report <span class="sc">-</span> dt_onset))</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>build_triangle_mers <span class="ot">&lt;-</span> <span class="cf">function</span>(reported, now, <span class="at">max_delay =</span> <span class="dv">15</span>) {</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>  reported <span class="sc">|&gt;</span></span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(<span class="at">reference_date =</span> date_of_onset, delay, <span class="at">name =</span> <span class="st">"count"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">complete</span>(<span class="at">reference_date =</span> <span class="fu">seq</span>(<span class="fu">min</span>(mers<span class="sc">$</span>date_of_onset), now, <span class="at">by =</span> <span class="st">"day"</span>),</span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">delay =</span> <span class="dv">0</span><span class="sc">:</span>max_delay, <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">0</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">report_date =</span> reference_date <span class="sc">+</span> delay) <span class="sc">|&gt;</span></span>
+<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(report_date <span class="sc">&lt;=</span> now) <span class="sc">|&gt;</span></span>
+<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(reference_date, report_date, count)</span>
+<span id="cb62-15"><a href="#cb62-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb62-16"><a href="#cb62-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-17"><a href="#cb62-17" aria-hidden="true" tabindex="-1"></a>nowcast_mers_at <span class="ot">&lt;-</span> <span class="cf">function</span>(now) {</span>
+<span id="cb62-18"><a href="#cb62-18" aria-hidden="true" tabindex="-1"></a>  now <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(now)</span>
+<span id="cb62-19"><a href="#cb62-19" aria-hidden="true" tabindex="-1"></a>  reported <span class="ot">&lt;-</span> <span class="fu">filter</span>(mers, date_report <span class="sc">&lt;=</span> now)</span>
+<span id="cb62-20"><a href="#cb62-20" aria-hidden="true" tabindex="-1"></a>  F_delay <span class="ot">&lt;-</span> <span class="fu">ecdf</span>(reported<span class="sc">$</span>delay)</span>
+<span id="cb62-21"><a href="#cb62-21" aria-hidden="true" tabindex="-1"></a>  simple <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">date =</span> <span class="fu">seq</span>(now <span class="sc">-</span> <span class="dv">13</span>, now, <span class="at">by =</span> <span class="st">"day"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb62-22"><a href="#cb62-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">observed =</span> <span class="fu">map_int</span>(date, <span class="cf">function</span>(d) <span class="fu">sum</span>(reported<span class="sc">$</span>date_of_onset <span class="sc">==</span> d)),</span>
+<span id="cb62-23"><a href="#cb62-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">nowcast_simple =</span> observed <span class="sc">/</span> <span class="fu">F_delay</span>(<span class="fu">as.numeric</span>(now <span class="sc">-</span> date)),</span>
+<span id="cb62-24"><a href="#cb62-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">final =</span> <span class="fu">map_int</span>(date, <span class="cf">function</span>(d) <span class="fu">sum</span>(mers<span class="sc">$</span>date_of_onset <span class="sc">==</span> d)))</span>
+<span id="cb62-25"><a href="#cb62-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-26"><a href="#cb62-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb62-27"><a href="#cb62-27" aria-hidden="true" tabindex="-1"></a>  bl <span class="ot">&lt;-</span> <span class="fu">baselinenowcast</span>(<span class="fu">build_triangle_mers</span>(reported, now), <span class="at">output_type =</span> <span class="st">"samples"</span>, <span class="at">draws =</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb62-28"><a href="#cb62-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(<span class="at">date =</span> reference_date) <span class="sc">|&gt;</span></span>
+<span id="cb62-29"><a href="#cb62-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">nowcast_bl =</span> <span class="fu">median</span>(pred_count),</span>
+<span id="cb62-30"><a href="#cb62-30" aria-hidden="true" tabindex="-1"></a>              <span class="at">lower =</span> <span class="fu">quantile</span>(pred_count, <span class="fl">0.05</span>),</span>
+<span id="cb62-31"><a href="#cb62-31" aria-hidden="true" tabindex="-1"></a>              <span class="at">upper =</span> <span class="fu">quantile</span>(pred_count, <span class="fl">0.95</span>), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb62-32"><a href="#cb62-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(date <span class="sc">&gt;=</span> now <span class="sc">-</span> <span class="dv">13</span>, date <span class="sc">&lt;=</span> now)</span>
+<span id="cb62-33"><a href="#cb62-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-34"><a href="#cb62-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(simple, bl, <span class="at">by =</span> <span class="st">"date"</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">analysis_date =</span> now)</span>
+<span id="cb62-35"><a href="#cb62-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb62-36"><a href="#cb62-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-37"><a href="#cb62-37" aria-hidden="true" tabindex="-1"></a>nc_mers <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">list</span>(<span class="st">"2015-06-05"</span>, <span class="st">"2015-06-12"</span>), nowcast_mers_at)</span>
+<span id="cb62-38"><a href="#cb62-38" aria-hidden="true" tabindex="-1"></a>nc_mers <span class="sc">|&gt;</span></span>
+<span id="cb62-39"><a href="#cb62-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(analysis_date) <span class="sc">|&gt;</span></span>
+<span id="cb62-40"><a href="#cb62-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_abs_error_simple =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(nowcast_simple <span class="sc">-</span> final)),</span>
+<span id="cb62-41"><a href="#cb62-41" aria-hidden="true" tabindex="-1"></a>            <span class="at">mean_abs_error_bl =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(nowcast_bl <span class="sc">-</span> final)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>## # A tibble: 2 × 2
-##   analysis_date mean_abs_error
-##   &lt;date&gt;                 &lt;dbl&gt;
-## 1 2011-05-25              9.66
-## 2 2011-06-05              2.63</code></pre>
+<pre><code>## # A tibble: 2 × 3
+##   analysis_date mean_abs_error_simple mean_abs_error_bl
+##   &lt;date&gt;                        &lt;dbl&gt;             &lt;dbl&gt;
+## 1 2015-06-05                     3.83              4.29
+## 2 2015-06-12                     3.83              9.21</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.10 - baselinenowcast</span></span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tryCatch</span>(</span>
-<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">baselinenowcast</span>(<span class="fu">build_triangle</span>(<span class="fu">filter</span>(ehec, date_report <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">"2011-05-25"</span>)), <span class="fu">as.Date</span>(<span class="st">"2011-05-25"</span>)),</span>
-<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">output_type =</span> <span class="st">"point"</span>),</span>
-<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">cat</span>(<span class="st">"Failed at 25 May:"</span>, <span class="fu">conditionMessage</span>(e), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(nc_mers, <span class="fu">aes</span>(date)) <span class="sc">+</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="fu">aes</span>(<span class="at">y =</span> observed), <span class="at">fill =</span> <span class="st">"grey75"</span>) <span class="sc">+</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), <span class="at">fill =</span> <span class="st">"#D55E00"</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> nowcast_bl), <span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> nowcast_simple), <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> final), <span class="at">size =</span> <span class="fl">1.8</span>) <span class="sc">+</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> analysis_date, <span class="at">scales =</span> <span class="st">"free_x"</span>) <span class="sc">+</span></span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date of onset"</span>, <span class="at">y =</span> <span class="st">"Cases"</span>,</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"Bars: observed so far · dashed blue: simple correction · orange: baselinenowcast (median, 90% interval) · points: final count"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>##            reference_date   pred_count draw output_type nowcast
-## 2011-05-07     2011-05-07 1.000000e+00    1       point   FALSE
-## 2011-05-08     2011-05-08 0.000000e+00    1       point   FALSE
-## 2011-05-09     2011-05-09 0.000000e+00    1       point   FALSE
-## 2011-05-10     2011-05-10 0.000000e+00    1       point   FALSE
-## 2011-05-11     2011-05-11 0.000000e+00    1       point    TRUE
-## 2011-05-12     2011-05-12 1.000000e+00    1       point    TRUE
-## 2011-05-13     2011-05-13 8.500009e+00    1       point    TRUE
-## 2011-05-14     2011-05-14 2.000003e+00    1       point    TRUE
-## 2011-05-15     2011-05-15 4.533372e+01    1       point    TRUE
-## 2011-05-16     2011-05-16 1.046675e+02    1       point    TRUE
-## 2011-05-17     2011-05-17 1.148039e+03    1       point    TRUE
-## 2011-05-18     2011-05-18 8.021166e+02    1       point    TRUE
-## 2011-05-19     2011-05-19 9.672709e+03    1       point    TRUE
-## 2011-05-20     2011-05-20 1.746820e+04    1       point    TRUE
-## 2011-05-21     2011-05-21 5.241525e+04    1       point    TRUE
-## 2011-05-22     2011-05-22 9.784649e+04    1       point    TRUE
-## 2011-05-23     2011-05-23 1.467726e+05    1       point    TRUE
-## 2011-05-24     2011-05-24 7.338934e+05    1       point    TRUE
-## 2011-05-25     2011-05-25 2.201697e+06    1       point    TRUE</code></pre>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="02-outbreak-data_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="864"></p>
+</figure>
+</div>
 </div>
 </div>
 <p>Exercise 2.8: the CFR does not differ materially by gender, but it does rise from the earlier to the later period (53% before 1 October versus 58% from 1 October). In real outbreaks, differences by gender may reflect exposure (e.g.&nbsp;caring for patients, funeral practices), access to care and case ascertainment rather than biological susceptibility. The apparent rise over time, however, is a good candidate for the <strong>same bias</strong> already met in this chapter rather than a genuine change in severity: restricting to cases with a <em>known</em> outcome favours deaths among the more recent cases, because death is typically confirmed faster than recovery, so among the most recent onsets, the ones already known to be resolved are disproportionately the quicker, fatal ones. A real change in severity cannot be ruled out, but it cannot be concluded from this comparison alone.</p>
 <p>Exercise 2.9: a shorter assumed delay implies that more of the recent cases should already have died; the expected number of deaths is larger, and the delay-adjusted CFR is therefore lower. The correction is most important during the growth phase, when a large proportion of cases is recent.</p>
-<p>Exercise 2.10: the simple correction as of 5 June, which uses more reporting experience and is applied to cases that are already somewhat older, tends to have a lower mean absolute error than the one as of 25 May. The reporting delay in this outbreak itself shortened after the outbreak was recognised (<a href="#sec-nowcasting" class="quarto-xref"><span>Section 2.7</span></a>), so a nowcast computed earlier, when the delay distribution was based on only the longest, earliest-reported delays, under-corrects more than one computed later, after the delay distribution has adjusted to the faster reporting. <code>baselinenowcast</code> makes the same point more starkly: at 25 May, only 19 days of reporting history are available, too few to estimate both a delay distribution and its uncertainty, and the function fails outright rather than returning a number. By 5 June — the date used in the lecture figure — the same code runs and gives usable, if still wide, prediction intervals. The simple correction’s willingness to always return <em>a</em> number, right or wrong, is therefore not purely a weakness: early in an outbreak it may be the only estimate available, and its bias is at least well understood, whereas a method that requires more history simply cannot be run yet.</p>
-</div>
-</div>
-</div>
-<div class="session-marker">
-<p>Bonus topics</p>
-</div>
-</section>
-<section id="sec-ob-bonus" class="level2" data-number="2.9">
-<h2 data-number="2.9" class="anchored" data-anchor-id="sec-ob-bonus"><span class="header-section-number">2.9</span> Bonus: real-time R(t) and projections</h2>
-<p>The following topics are not part of the core programme of Module 1. They extend the analysis of outbreak data and may be covered in follow-up (virtual) sessions.</p>
-<section id="sec-rt" class="level3">
-<h3 class="anchored" data-anchor-id="sec-rt">Real-time estimation of R(t)</h3>
-<p>The <strong>time-varying reproduction number</strong> <span class="math inline">\(R_t\)</span> indicates whether transmission is increasing or decreasing, and whether control measures are effective. The method of <span class="citation" data-cites="cori2013">Cori et al. (<a href="references.html#ref-cori2013" role="doc-biblioref">2013</a>)</span>, implemented in <code>EpiEstim</code>, is based on the <strong>renewal equation</strong>: the expected number of new cases on day <span class="math inline">\(t\)</span> equals <span class="math inline">\(R_t\)</span> multiplied by the total infectiousness of past cases, weighted by the serial interval distribution <span class="math inline">\(w_s\)</span>:</p>
-<p><span class="math display">\[
-E[I_t] = R_t \sum_{s \geq 1} w_s I_{t-s}.
-\]</span></p>
-<p><span class="math inline">\(R_t\)</span> is estimated over sliding time windows (by default of 7 days), within which it is assumed to be constant.</p>
-<p>In May 2026 an outbreak of Ebola disease caused by Bundibugyo virus was declared in Ituri province, Democratic Republic of the Congo. The Institut National de Recherche Biomédicale (INRB) published situation reports with the cumulative number of confirmed cases per health zone. The data used here were derived from these reports; the dates are <strong>dates of report</strong>, not dates of symptom onset (<a href="#fig-ebola-2026" class="quarto-xref">Figure&nbsp;<span>2.11</span></a>).</p>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>ebola <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ebola_bdbv_2026_drc_daily.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div id="fig-ebola-2026" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ebola-2026-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="02-outbreak-data_files/figure-html/fig-ebola-2026-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ebola-2026-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.11: Daily number of newly confirmed cases of Ebola disease (Bundibugyo virus) by date of report, Democratic Republic of the Congo, May–September 2026. Source: INRB situation reports (<a href="https://github.com/INRB-UMIE/BDBV2026-Data" class="uri">https://github.com/INRB-UMIE/BDBV2026-Data</a>).
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>The daily series contains many zeros followed by large counts, because situation reports were not published every day and cases were reported in batches. A wider estimation window (14 days) is therefore used.</p>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>T_days <span class="ot">&lt;-</span> <span class="fu">nrow</span>(ebola)</span>
-<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>window <span class="ot">&lt;-</span> <span class="dv">14</span></span>
-<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>config <span class="ot">&lt;-</span> <span class="fu">make_config</span>(<span class="fu">list</span>(</span>
-<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean_si =</span> <span class="fl">15.3</span>, <span class="at">std_si =</span> <span class="fl">9.3</span>,              <span class="co"># serial interval of Ebola virus disease</span></span>
-<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">t_start =</span> <span class="fu">seq</span>(<span class="dv">2</span>, T_days <span class="sc">-</span> window <span class="sc">+</span> <span class="dv">1</span>),</span>
-<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">t_end   =</span> <span class="fu">seq</span>(window <span class="sc">+</span> <span class="dv">1</span>, T_days)</span>
-<span id="cb67-7"><a href="#cb67-7" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb67-8"><a href="#cb67-8" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">estimate_R</span>(<span class="at">incid =</span> <span class="fu">data.frame</span>(<span class="at">dates =</span> ebola<span class="sc">$</span>date, <span class="at">I =</span> ebola<span class="sc">$</span>cases),</span>
-<span id="cb67-9"><a href="#cb67-9" aria-hidden="true" tabindex="-1"></a>                  <span class="at">method =</span> <span class="st">"parametric_si"</span>, <span class="at">config =</span> config)</span>
-<span id="cb67-10"><a href="#cb67-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb67-11"><a href="#cb67-11" aria-hidden="true" tabindex="-1"></a>rt <span class="ot">&lt;-</span> res<span class="sc">$</span>R <span class="sc">|&gt;</span></span>
-<span id="cb67-12"><a href="#cb67-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">date =</span> ebola<span class="sc">$</span>date[t_end],</span>
-<span id="cb67-13"><a href="#cb67-13" aria-hidden="true" tabindex="-1"></a>            <span class="at">mean =</span> <span class="st">`</span><span class="at">Mean(R)</span><span class="st">`</span>, <span class="at">lower =</span> <span class="st">`</span><span class="at">Quantile.0.025(R)</span><span class="st">`</span>, <span class="at">upper =</span> <span class="st">`</span><span class="at">Quantile.0.975(R)</span><span class="st">`</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div id="fig-rt-ebola" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-rt-ebola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="02-outbreak-data_files/figure-html/fig-rt-ebola-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rt-ebola-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.12: Estimated time-varying reproduction number <span class="math inline">\(R_t\)</span> (posterior mean and 95% credible interval, 14-day windows) for Ebola disease in the Democratic Republic of the Congo, 2026.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Interpretation of R(t)
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li><strong>Type of date.</strong> The use of report dates instead of onset dates shifts and smooths <span class="math inline">\(R_t\)</span>; changes in reporting delays may be misinterpreted as changes in transmission.</li>
-<li><strong>Ascertainment.</strong> The early increase partly reflects the scale-up of testing.</li>
-<li><strong>Serial interval.</strong> The serial interval of Bundibugyo virus disease is poorly characterised, and the estimates of <span class="math inline">\(R_t\)</span> depend on it.</li>
-<li><strong>Right truncation.</strong> The most recent counts are incomplete; <span class="math inline">\(R_t\)</span> at the end of the series is underestimated unless the data are nowcast.</li>
-<li><strong>Early estimates</strong> are based on few cases and are highly uncertain <span class="citation" data-cites="gostic2020">(<a href="references.html#ref-gostic2020" role="doc-biblioref"><span class="nocase">Gostic et al.</span> 2020</a>)</span>.</li>
-</ul>
-</div>
-</div>
-</section>
-<section id="sec-projections" class="level3">
-<h3 class="anchored" data-anchor-id="sec-projections">Short-term projections</h3>
-<p>The renewal equation can also be used <em>forward</em> in time to project incidence over the following weeks. A single projection that simply freezes <span class="math inline">\(R_t\)</span> at its most recent estimate invites being read as <em>the</em> forecast, when in reality that “no change” assumption is just one of several plausible futures - and real-time forecast evaluations show that such projections degrade quickly beyond one or two weeks, even when well calibrated at short horizons <span class="citation" data-cites="funk2019">(<a href="references.html#ref-funk2019" role="doc-biblioref">Funk et al. 2019</a>)</span>. Reporting standards for epidemic forecasting therefore recommend presenting a small number of named <strong>scenarios</strong> with their uncertainty, rather than a single projected curve <span class="citation" data-cites="pollett2021">(<a href="references.html#ref-pollett2021" role="doc-biblioref"><span class="nocase">Pollett et al.</span> 2021</a>)</span>; this is also the approach taken by operational efforts such as the US COVID-19 Scenario Modeling Hub <span class="citation" data-cites="borchering2021">(<a href="references.html#ref-borchering2021" role="doc-biblioref"><span class="nocase">Borchering et al.</span> 2021</a>)</span>. Three scenarios are used here: <span class="math inline">\(R_t\)</span> continuing to fall, staying level, or rising.</p>
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>project_cases <span class="ot">&lt;-</span> <span class="cf">function</span>(incidence, si_distr, R_samples, <span class="at">horizon =</span> <span class="dv">28</span>) {</span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  n_sim <span class="ot">&lt;-</span> <span class="fu">length</span>(R_samples)</span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  sims <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, n_sim, horizon)</span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n_sim) {</span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>    inc <span class="ot">&lt;-</span> incidence</span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (h <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>horizon) {</span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>      past <span class="ot">&lt;-</span> <span class="fu">rev</span>(<span class="fu">tail</span>(inc, <span class="fu">length</span>(si_distr) <span class="sc">-</span> <span class="dv">1</span>))           <span class="co"># I[t-1], I[t-2], ...</span></span>
-<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>      lambda <span class="ot">&lt;-</span> <span class="fu">sum</span>(si_distr[<span class="dv">2</span><span class="sc">:</span>(<span class="fu">length</span>(past) <span class="sc">+</span> <span class="dv">1</span>)] <span class="sc">*</span> past)    <span class="co"># total infectiousness</span></span>
-<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>      inc <span class="ot">&lt;-</span> <span class="fu">c</span>(inc, <span class="fu">rpois</span>(<span class="dv">1</span>, R_samples[i] <span class="sc">*</span> lambda))</span>
-<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>    sims[i, ] <span class="ot">&lt;-</span> <span class="fu">tail</span>(inc, horizon)</span>
-<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>  sims</span>
-<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>scenario_R <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"R falling (0.8)"</span> <span class="ot">=</span> <span class="fl">0.8</span>, <span class="st">"R level (1.0)"</span> <span class="ot">=</span> <span class="fl">1.0</span>, <span class="st">"R rising (1.2)"</span> <span class="ot">=</span> <span class="fl">1.2</span>)</span>
-<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4</span>)</span>
-<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a>projection_scenarios <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">names</span>(scenario_R), <span class="cf">function</span>(nm) {</span>
-<span id="cb68-19"><a href="#cb68-19" aria-hidden="true" tabindex="-1"></a>  sims <span class="ot">&lt;-</span> <span class="fu">project_cases</span>(ebola<span class="sc">$</span>cases, res<span class="sc">$</span>si_distr, <span class="fu">rep</span>(scenario_R[[nm]], <span class="dv">500</span>))</span>
-<span id="cb68-20"><a href="#cb68-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">date =</span> <span class="fu">max</span>(ebola<span class="sc">$</span>date) <span class="sc">+</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">28</span>, <span class="at">scenario =</span> nm,</span>
-<span id="cb68-21"><a href="#cb68-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">median =</span> <span class="fu">apply</span>(sims, <span class="dv">2</span>, median),</span>
-<span id="cb68-22"><a href="#cb68-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">lo50 =</span> <span class="fu">apply</span>(sims, <span class="dv">2</span>, quantile, <span class="fl">0.25</span>), <span class="at">hi50 =</span> <span class="fu">apply</span>(sims, <span class="dv">2</span>, quantile, <span class="fl">0.75</span>))</span>
-<span id="cb68-23"><a href="#cb68-23" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="cell-output-display">
-<div id="fig-projection" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="02-outbreak-data_files/figure-html/fig-projection-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.13: Four-week projection of daily confirmed cases of Ebola disease under three scenarios for <span class="math inline">\(R_t\)</span>: median and 50% prediction interval of 500 simulations per scenario. Line: observed counts in the preceding 60 days.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>Projections assume that current conditions persist; presenting several scenarios side by side, rather than one central curve, turns that assumption from a hidden caveat into something the reader can see and reason about directly. They are useful for planning resources (beds, staff, vaccine doses) over a few weeks, but their reliability decreases rapidly with the projection horizon, which is itself a reason to keep the horizon short and to revisit the scenarios often as new data arrive.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Discussion: does this projection make sense?
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><a href="#fig-projection" class="quarto-xref">Figure&nbsp;<span>2.13</span></a> already shows three scenarios rather than one, but it is still worth asking: is <em>any</em> of them plausible for <em>this</em> outbreak? An active response typically changes transmission as it scales up (case isolation, contact tracing, vaccination; <a href="01-introduction.html#sec-intro-interventions" class="quarto-xref"><span>Section 1.6.3</span></a>), so the “R level” and “R rising” scenarios may be more relevant for planning than the single “most likely” value might suggest, and all three should be revised as the response develops. A set of scenarios is a statement about <em>possible</em> futures conditional on stated assumptions, not a forecast of what will happen.</p>
-</div>
-</div>
-</section>
-<section id="bonus-exercises" class="level3">
-<h3 class="anchored" data-anchor-id="bonus-exercises">Bonus exercises</h3>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Exercise 2.12 (bonus) - Sensitivity of <span class="math inline">\(R_t\)</span> estimates
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ol type="1">
-<li>Repeat the estimation of <span class="math inline">\(R_t\)</span> with a serial interval of mean 10 days and standard deviation 6 days. How do the estimates change, and why?</li>
-<li>Repeat the estimation with the default 7-day windows. What happens to the width of the credible intervals?</li>
-</ol>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Exercise 2.13 (bonus) - <span class="math inline">\(R_t\)</span> of measles in Hagelloch
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Estimate <span class="math inline">\(R_t\)</span> for the Hagelloch measles outbreak from the daily number of cases by date of prodrome, using the serial interval estimated in <a href="#sec-delays" class="quarto-xref"><span>Section 2.2</span></a> (<code>si_mean</code>, <code>si_sd</code>) and 7-day windows. When did <span class="math inline">\(R_t\)</span> fall below 1? Compare the mean <span class="math inline">\(R_t\)</span> in the first two weeks with the mean number of secondary cases per case calculated in <a href="01-introduction.html#sec-intro-p1" class="quarto-xref"><span>Section 1.10</span></a>.</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Exercise 2.14 (bonus) - Projection scenarios
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Using <code>project_cases()</code>, project the Ebola cases for four weeks under three scenarios: <span class="math inline">\(R\)</span> fixed at 0.8, at 1.0 and at 1.2 (use <code>R_samples &lt;- rep(R, 500)</code>). Calculate the median and 90% interval of the total number of cases over the four weeks in each scenario, and discuss how such scenarios could support planning of treatment-centre capacity.</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Solutions (bonus exercises)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.12</span></span>
-<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>res_short <span class="ot">&lt;-</span> <span class="fu">estimate_R</span>(<span class="at">incid =</span> <span class="fu">data.frame</span>(<span class="at">dates =</span> ebola<span class="sc">$</span>date, <span class="at">I =</span> ebola<span class="sc">$</span>cases),</span>
-<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">method =</span> <span class="st">"parametric_si"</span>,</span>
-<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">config =</span> <span class="fu">make_config</span>(<span class="fu">list</span>(<span class="at">mean_si =</span> <span class="dv">10</span>, <span class="at">std_si =</span> <span class="dv">6</span>,</span>
-<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">t_start =</span> config<span class="sc">$</span>t_start,</span>
-<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">t_end =</span> config<span class="sc">$</span>t_end)))</span>
-<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(res<span class="sc">$</span>R<span class="sc">$</span><span class="st">`</span><span class="at">Mean(R)</span><span class="st">`</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
-##  0.5327  0.9569  1.1738  1.5388  1.6163  6.8213       1</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(res_short<span class="sc">$</span>R<span class="sc">$</span><span class="st">`</span><span class="at">Mean(R)</span><span class="st">`</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-##  0.4919  0.9486  1.1098  1.2956  1.3692  4.7714</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.13</span></span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a>measles_daily <span class="ot">&lt;-</span> hagelloch <span class="sc">|&gt;</span></span>
-<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(<span class="at">date =</span> date_of_prodrome, <span class="at">name =</span> <span class="st">"I"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="at">date =</span> <span class="fu">seq</span>(<span class="fu">min</span>(date), <span class="fu">max</span>(date), <span class="at">by =</span> <span class="st">"day"</span>), <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">I =</span> <span class="dv">0</span>))</span>
-<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>rt_measles <span class="ot">&lt;-</span> <span class="fu">estimate_R</span>(<span class="at">incid =</span> measles_daily <span class="sc">|&gt;</span> <span class="fu">rename</span>(<span class="at">dates =</span> date), <span class="at">method =</span> <span class="st">"parametric_si"</span>,</span>
-<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a>                         <span class="at">config =</span> <span class="fu">make_config</span>(<span class="fu">list</span>(<span class="at">mean_si =</span> si_mean, <span class="at">std_si =</span> si_sd)))</span>
-<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(rt_measles<span class="sc">$</span>R[, <span class="fu">c</span>(<span class="st">"t_start"</span>, <span class="st">"t_end"</span>, <span class="st">"Mean(R)"</span>, <span class="st">"Quantile.0.025(R)"</span>, <span class="st">"Quantile.0.975(R)"</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>##   t_start t_end  Mean(R) Quantile.0.025(R) Quantile.0.975(R)
-## 1       2     8       NA                NA                NA
-## 2       3     9       NA                NA                NA
-## 3       4    10       NA                NA                NA
-## 4       5    11 4.577324         1.2471666         10.032661
-## 5       6    12 3.155826         0.8598565          6.916998
-## 6       7    13 3.663032         1.3442682          7.123579</code></pre>
-</div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exercise 2.14</span></span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8</span>)</span>
-<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>projections <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.8</span>, <span class="dv">1</span>, <span class="fl">1.2</span>), <span class="cf">function</span>(R) {</span>
-<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>  totals <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(<span class="fu">project_cases</span>(ebola<span class="sc">$</span>cases, res<span class="sc">$</span>si_distr, <span class="fu">rep</span>(R, <span class="dv">500</span>)))</span>
-<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="fu">quantile</span>(totals, <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>)))</span>
-<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb75-7"><a href="#cb75-7" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(projections) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"R = 0.8"</span>, <span class="st">"R = 1.0"</span>, <span class="st">"R = 1.2"</span>)</span>
-<span id="cb75-8"><a href="#cb75-8" aria-hidden="true" tabindex="-1"></a>projections</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>##     R = 0.8 R = 1.0 R = 1.2
-## 5%     1263    1805    2489
-## 50%    1364    1931    2648
-## 95%    1454    2063    2802</code></pre>
-</div>
-</div>
-<p>With a shorter serial interval the estimates of <span class="math inline">\(R_t\)</span> move closer to 1: the same growth over a shorter generation implies fewer secondary cases per case. With 7-day instead of 14-day windows, the credible intervals widen, because each window uses fewer cases.</p>
-<p>Exercise 2.13: <code>rt_measles$R</code> can be inspected to find the first window whose 97.5% credible limit for <span class="math inline">\(R_t\)</span> falls below 1 (<code>filter(rt_measles$R, Quantile.0.975.R. &lt; 1) |&gt; slice(1)</code>); this happens a few weeks after the peak, once susceptibles have been depleted. The mean <span class="math inline">\(R_t\)</span> over the first two weeks is close to, but not identical to, the mean number of secondary cases per case calculated directly from <code>offspring</code> in <a href="01-introduction.html#sec-intro-p1" class="quarto-xref"><span>Section 1.10</span></a>: the two are estimates of the same quantity from different data (aggregated daily counts versus individual transmission pairs), so some disagreement, especially with few early cases, is expected.</p>
-<p>Exercise 2.14: the median and 90% interval of the four-week total rise steeply from <span class="math inline">\(R\)</span> = 0.8 to <span class="math inline">\(R\)</span> = 1.2; even over a modest planning horizon the choice between control scenarios corresponds to a very different number of beds or vaccine doses to plan for, which is the practical reason to present several scenarios rather than a single projection.</p>
+<p>Exercise 2.10: at both analysis dates, the simple correction is most obviously wrong on the one or two most recent days, where it has seen essentially no reports yet: on 5 June it returns exactly <strong>0</strong> cases for 3, 4 and 5 June, when 7, 12 and 9 cases had actually occurred - not a small underestimate but a confident, flatly wrong answer, because dividing an observed count of 0 by anything still gives 0. <code>baselinenowcast</code> does not fail in the same way: for those same three days it returns 6, 30 and 34 with 90% intervals of [1, 16], [3, 113] and [0, 326] - wide, but all three contain the eventual count. The same pattern recurs a week later (12 June): the simple correction again collapses towards 0 on the final day, while <code>baselinenowcast</code>’s interval remains wide but honest.</p>
+<p>This is not, however, a simple story of one method being “more accurate”: comparing mean absolute error, the simple correction is <em>lower</em> on both dates (3.8 on 5 June, 3.8 on 12 June) than <code>baselinenowcast</code>’s point estimate (4.3 and 9.2 respectively), because <code>baselinenowcast</code>’s median is pulled upward by a right-skewed predictive distribution once the reporting triangle has very few reference days to estimate from - visible in the plot as the sharp upward flare of the orange band in the last day or two of each panel. A smaller mean absolute error for a method that sometimes states “0” with complete confidence is therefore not a reason to prefer it: for a real-time decision, the simple correction gives no indication that its estimate for the most recent days should not be trusted, whereas <code>baselinenowcast</code>’s width is itself the warning sign. The right comparison is not which point estimate is closer on average, but which method tells you, in real time and without the benefit of hindsight, how much to trust the number it has just given you.</p>
 </div>
 </div>
 </div>
 </section>
-</section>
-<section id="summary" class="level2" data-number="2.10">
-<h2 data-number="2.10" class="anchored" data-anchor-id="summary"><span class="header-section-number">2.10</span> Summary</h2>
+<section id="summary" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="summary"><span class="header-section-number">2.9</span> Summary</h2>
 <ul>
 <li>The early phase of an outbreak requires estimates of delay distributions, growth and severity, which depend on a well-maintained line list.</li>
 <li>Line lists typically require harmonisation of categories, checks of date consistency and explicit handling of missing values before analysis (bonus exercise).</li>
@@ -2190,14 +1926,13 @@ Figure&nbsp;2.13: Four-week projection of daily confirmed cases of Ebola disease
 <li>Recent counts by date of onset are incomplete because of reporting delay; nowcasting completes the same reporting triangle, with methods ranging from a simple correction factor to Bayesian hierarchical models, and is itself uncertain when the delay distribution is changing.</li>
 </ul>
 </section>
-<section id="further-reading" class="level2" data-number="2.11">
-<h2 data-number="2.11" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">2.11</span> Further reading</h2>
+<section id="further-reading" class="level2" data-number="2.10">
+<h2 data-number="2.10" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">2.10</span> Further reading</h2>
 <ul>
 <li><span class="citation" data-cites="cori2017"><span class="nocase">Cori et al.</span> (<a href="references.html#ref-cori2017" role="doc-biblioref">2017</a>)</span>: key data for outbreak evaluation, based on the experience of the West African Ebola epidemic.</li>
 <li><span class="citation" data-cites="charniga2024"><span class="nocase">Charniga et al.</span> (<a href="references.html#ref-charniga2024" role="doc-biblioref">2024</a>)</span>: a checklist and flowchart for estimating and reporting epidemiological delay distributions, covering censoring and right truncation in more depth than this chapter.</li>
 <li><span class="citation" data-cites="nishiura2009">Nishiura et al. (<a href="references.html#ref-nishiura2009" role="doc-biblioref">2009</a>)</span> on the estimation of the case fatality ratio during an outbreak; <span class="citation" data-cites="ghani2005"><span class="nocase">Ghani et al.</span> (<a href="references.html#ref-ghani2005" role="doc-biblioref">2005</a>)</span> on an alternative, competing-risks approach, applied in real time during the 2003 SARS epidemic.</li>
 <li><span class="citation" data-cites="hohle2014">Höhle and Heiden (<a href="references.html#ref-hohle2014" role="doc-biblioref">2014</a>)</span> on nowcasting during the 2011 STEC O104:H4 outbreak, including the hierarchical model behind <a href="#fig-nowcast" class="quarto-xref">Figure&nbsp;<span>2.9</span></a>; <span class="citation" data-cites="bastos2019"><span class="nocase">Bastos et al.</span> (<a href="references.html#ref-bastos2019" role="doc-biblioref">2019</a>)</span> on a Bayesian hierarchical approach to the same problem, applied to dengue surveillance in Brazil; <span class="citation" data-cites="wolffram2023"><span class="nocase">Wolffram et al.</span> (<a href="references.html#ref-wolffram2023" role="doc-biblioref">2023</a>)</span> on the German COVID-19 Nowcast Hub, whose baseline model is used in <a href="#fig-nowcast-baselinenowcast" class="quarto-xref">Figure&nbsp;<span>2.10</span></a>.</li>
-<li><span class="citation" data-cites="cori2013">Cori et al. (<a href="references.html#ref-cori2013" role="doc-biblioref">2013</a>)</span> and <span class="citation" data-cites="gostic2020"><span class="nocase">Gostic et al.</span> (<a href="references.html#ref-gostic2020" role="doc-biblioref">2020</a>)</span> on <span class="math inline">\(R_t\)</span> (bonus topic); <span class="citation" data-cites="funk2019">Funk et al. (<a href="references.html#ref-funk2019" role="doc-biblioref">2019</a>)</span> on evaluating real-time forecasts (Ebola, Sierra Leone), <span class="citation" data-cites="pollett2021"><span class="nocase">Pollett et al.</span> (<a href="references.html#ref-pollett2021" role="doc-biblioref">2021</a>)</span> on reporting standards for epidemic forecasts, and <span class="citation" data-cites="borchering2021"><span class="nocase">Borchering et al.</span> (<a href="references.html#ref-borchering2021" role="doc-biblioref">2021</a>)</span> on scenario-based projection in practice.</li>
 <li><span class="citation" data-cites="britton2019">Britton and Scalia Tomba (<a href="references.html#ref-britton2019" role="doc-biblioref">2019</a>)</span> on the biases that follow from using the serial interval as a proxy for the generation interval.</li>
 <li><em>The Epidemiologist R Handbook</em>: <a href="https://www.epirhandbook.com" class="uri">https://www.epirhandbook.com</a> - chapters on data cleaning, de-duplication, epidemic curves and time series.</li>
 <li>Epiverse-TRACE tutorials (<code>epiparameter</code>, <code>cfr</code>, <code>EpiNow2</code>, <code>EpiEstim</code> and others): <a href="https://epiverse-trace.github.io/tutorials/" class="uri">https://epiverse-trace.github.io/tutorials/</a>.</li>
@@ -2209,9 +1944,6 @@ Figure&nbsp;2.13: Four-week projection of daily confirmed cases of Ebola disease
 <div id="ref-bastos2019" class="csl-entry" role="listitem">
 <span class="nocase">Bastos, Leonardo S. et al.</span> 2019. <span>“A Modelling Approach for Correcting Reporting Delays in Disease Surveillance Data.”</span> <em>Statistics in Medicine</em> 38 (22): 4363–77. <a href="https://doi.org/10.1002/sim.8303">https://doi.org/10.1002/sim.8303</a>.
 </div>
-<div id="ref-borchering2021" class="csl-entry" role="listitem">
-<span class="nocase">Borchering, Rebecca K. et al.</span> 2021. <span>“Modeling of Future <span>COVID-19</span> Cases, Hospitalizations, and Deaths, by Vaccination Rates and Nonpharmaceutical Intervention Scenarios - United States, April-September 2021.”</span> <em>MMWR Morbidity and Mortality Weekly Report</em> 70 (19): 719–24. <a href="https://doi.org/10.15585/mmwr.mm7019e3">https://doi.org/10.15585/mmwr.mm7019e3</a>.
-</div>
 <div id="ref-britton2019" class="csl-entry" role="listitem">
 Britton, Tom, and Gianpaolo Scalia Tomba. 2019. <span>“Estimation in Emerging Epidemics: Biases and Remedies.”</span> <em>Journal of the Royal Society Interface</em> 16 (150): 20180670. <a href="https://doi.org/10.1098/rsif.2018.0670">https://doi.org/10.1098/rsif.2018.0670</a>.
 </div>
@@ -2221,26 +1953,14 @@ Britton, Tom, and Gianpaolo Scalia Tomba. 2019. <span>“Estimation in Emerging 
 <div id="ref-cori2017" class="csl-entry" role="listitem">
 <span class="nocase">Cori, Anne, Christl A. Donnelly, Ilaria Dorigatti, et al.</span> 2017. <span>“Key Data for Outbreak Evaluation: Building on the <span>E</span>bola Experience.”</span> <em>Philosophical Transactions of the Royal Society B</em> 372: 20160371.
 </div>
-<div id="ref-cori2013" class="csl-entry" role="listitem">
-Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12.
-</div>
-<div id="ref-funk2019" class="csl-entry" role="listitem">
-Funk, Sebastian, Anton Camacho, Adam J. Kucharski, Rachel Lowe, Rosalind M. Eggo, and W. John Edmunds. 2019. <span>“Assessing the Performance of Real-Time Epidemic Forecasts: A Case Study of <span>Ebola</span> in the <span>Western</span> <span>Area</span> Region of <span>Sierra</span> <span>Leone</span>, 2014-15.”</span> <em>PLOS Computational Biology</em> 15 (2): e1006785. <a href="https://doi.org/10.1371/journal.pcbi.1006785">https://doi.org/10.1371/journal.pcbi.1006785</a>.
-</div>
 <div id="ref-ghani2005" class="csl-entry" role="listitem">
 <span class="nocase">Ghani, Azra C. et al.</span> 2005. <span>“Methods for Estimating the Case Fatality Ratio for a Novel, Emerging Infectious Disease.”</span> <em>American Journal of Epidemiology</em> 162 (5): 479–86. <a href="https://doi.org/10.1093/aje/kwi230">https://doi.org/10.1093/aje/kwi230</a>.
-</div>
-<div id="ref-gostic2020" class="csl-entry" role="listitem">
-<span class="nocase">Gostic, Katelyn M. et al.</span> 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span>R</span>t.”</span> <em>PLoS Computational Biology</em> 16 (12): e1008409.
 </div>
 <div id="ref-hohle2014" class="csl-entry" role="listitem">
 Höhle, Michael, and Matthias an der Heiden. 2014. <span>“Bayesian Nowcasting During the <span>STEC</span> <span>O104:H4</span> Outbreak in <span>G</span>ermany, 2011.”</span> <em>Biometrics</em> 70 (4): 993–1002.
 </div>
 <div id="ref-nishiura2009" class="csl-entry" role="listitem">
 Nishiura, Hiroshi, Don Klinkenberg, Mick Roberts, and Johan A. P. Heesterbeek. 2009. <span>“Early Epidemiological Assessment of the Virulence of Emerging Infectious Diseases: A Case Study of an Influenza Pandemic.”</span> <em>PLoS ONE</em> 4 (8): e6852.
-</div>
-<div id="ref-pollett2021" class="csl-entry" role="listitem">
-<span class="nocase">Pollett, Simon et al.</span> 2021. <span>“Recommended Reporting Items for Epidemic Forecasting and Prediction Research: The <span>EPIFORGE</span> 2020 Guidelines.”</span> <em>PLoS Medicine</em> 18 (10): e1003793.
 </div>
 <div id="ref-wolffram2023" class="csl-entry" role="listitem">
 <span class="nocase">Wolffram, Daniel, Sam Abbott, Matthias an der Heiden, et al.</span> 2023. <span>“Collaborative Nowcasting of <span>COVID</span>-19 Hospitalization Incidences in <span>G</span>ermany.”</span> <em>PLOS Computational Biology</em> 19 (8): e1011394. <a href="https://doi.org/10.1371/journal.pcbi.1011394">https://doi.org/10.1371/journal.pcbi.1011394</a>.
