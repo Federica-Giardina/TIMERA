@@ -518,7 +518,12 @@ ebola <- ode(y = c(S = 1e5 - 5, I = 5, R = 0), times = 0:500,
   as.data.frame()
 c(peak_day = ebola$time[which.max(ebola$I)], infections = round(tail(ebola$R, 1)))
 ```
-In the boarding school, $\beta = 1.7$ and $\gamma = 0.45$ per day correspond to $R_0 \approx 3.8$ and a mean infectious period of about 2.2 days, and the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, matching `final_size()` closely; the model final size reaches (almost) zero once immunity exceeds the herd immunity threshold $1 - 1/R_0 = 60\%$ for $R_0 = 2.5$. In the measles example the effective reproduction number remains above 1 despite 85% coverage. In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and the model ignores the latent period, deaths and heterogeneity of contacts.
+
+- In the boarding school, $\beta = 1.7$ and $\gamma = 0.45$ per day correspond to $R_0 \approx 3.8$ and a mean infectious period of about 2.2 days, and the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, matching `final_size()` closely; the model final size reaches (almost) zero once immunity exceeds the herd immunity threshold $1 - 1/R_0 = 60\%$ for $R_0 = 2.5$. 
+
+- In the measles example the effective reproduction number remains above 1 despite 85% coverage. 
+
+- In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, 1) behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and 2) the model ignores the latent period, deaths and heterogeneity of contacts.
 :::
 
 ## Summary

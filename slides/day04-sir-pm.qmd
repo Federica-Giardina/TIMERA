@@ -227,7 +227,7 @@ patchwork::wrap_plots(p_low, p_high)
 ```
 
 ::: key
-Orange = infected · blue = vaccinated · white = **not vaccinated, but never exposed**. The *same two extra contacts* vaccinated in the right-hand panel block both onward branches, so four further people are protected indirectly - without having been vaccinated themselves. *Who* is vaccinated, not only *how many*, matters [@brittonball2020].
+Orange = infected · blue = vaccinated · white = **not vaccinated, but never exposed**. The *same two extra contacts* vaccinated in the right-hand panel block both onward branches, so four further people are protected indirectly - without having been vaccinated themselves. 
 :::
 
 ## Critical vaccination coverage
@@ -250,7 +250,7 @@ Measles requires ≥ 95% coverage with **two doses**; outbreaks follow quickly w
 - Brought under control only by an emergency mass-vaccination campaign (> 77,000 doses in two weeks)
 
 ::: key
-The formula $p_c = 1-1/R_0$ is not just theoretical: Samoa shows what happens on the wrong side of it. The simple formula also assumes **homogeneous mixing**; with realistic variation in contacts and susceptibility the true threshold can be lower, and *who* is immune matters as well as how many [@brittonball2020; @fine2011].
+The formula $p_c = 1-1/R_0$ assumes **homogeneous mixing**. With realistic variation in contacts and susceptibility the true threshold can be lower, and who is immune also matters. [@brittonball2020].
 :::
 
 ## Application: influenza in a boarding school, 1978
