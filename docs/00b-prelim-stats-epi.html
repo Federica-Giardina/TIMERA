@@ -1,12 +1,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
-<meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
-
+<meta charset="UTF-8">
+<meta name="generator" content="quarto-1.11.9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>P2 Statistical and epidemiological concepts – Infectious Disease Modelling for Epidemic Response</title>
 <style>
 /* Default styles provided by pandoc.
@@ -82,7 +78,6 @@ div.csl-indent {
   margin-left: 2em;
 }</style>
 
-
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
@@ -95,19 +90,19 @@ div.csl-indent {
 <link href="./images/timera-icon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="site_libs/bootstrap/bootstrap-06d6bd6e489181030889a02c125f20ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-b3dafd8cc5e5d05e6459be86de5c37a4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-06d6bd6e489181030889a02c125f20ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -133,12 +128,7 @@ div.csl-indent {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
 const typesetMath = (el) => {
   if (window.MathJax) {
     // MathJax Typeset
@@ -163,12 +153,9 @@ const typesetMath = (el) => {
 window.Quarto = {
   typesetMath
 };
-</script>
-
-<link rel="stylesheet" href="styles.css">
+</script><link rel="stylesheet" href="styles.css">
 </head>
-
-<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -191,6 +178,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -220,13 +208,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -320,6 +314,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -333,35 +328,27 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./00-prelim.html">Preliminary learning</a></li><li class="breadcrumb-item"><a href="./00b-prelim-stats-epi.html">P2 Statistical and epidemiological concepts</a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./00-prelim.html">Preliminary learning</a></li><li class="breadcrumb-item"><a href="./00b-prelim-stats-epi.html">P2 Statistical and epidemiological concepts</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
-      </a>
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Infectious Disease Modelling for Epidemic Response</a> 
         <div class="sidebar-tools-main">
     <a href="https://github.com/Federica-Giardina/TIMERA" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
     </div>
       </div>
@@ -372,7 +359,7 @@ window.Quarto = {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -387,13 +374,13 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./00-prelim.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Preliminary learning</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Preliminary learning</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Preliminary learning">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./00a-prelim-r.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">P1 Introduction to R</span></a>
@@ -412,17 +399,17 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./module1.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Module 1 - Foundations</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Module 1 - Foundations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Module 1 - Foundations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></a>
@@ -483,17 +470,14 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Appendices</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./A-setup.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation of R, RStudio and the course materials</span></span></a>
@@ -524,18 +508,16 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#p2.1-measures-of-disease-frequency" id="toc-p2.1-measures-of-disease-frequency" class="nav-link active" data-scroll-target="#p2.1-measures-of-disease-frequency">P2.1 Measures of disease frequency</a></li>
+<li><a href="#p2.1-measures-of-disease-frequency" id="toc-p2.1-measures-of-disease-frequency" class="nav-link active" data-scroll-target="#p2.1-measures-of-disease-frequency">P2.1 Measures of disease frequency</a></li>
   <li><a href="#p2.2-characteristics-of-surveillance-data" id="toc-p2.2-characteristics-of-surveillance-data" class="nav-link" data-scroll-target="#p2.2-characteristics-of-surveillance-data">P2.2 Characteristics of surveillance data</a></li>
   <li><a href="#p2.3-probability-distributions" id="toc-p2.3-probability-distributions" class="nav-link" data-scroll-target="#p2.3-probability-distributions">P2.3 Probability distributions</a></li>
   <li><a href="#p2.4-estimation-and-confidence-intervals" id="toc-p2.4-estimation-and-confidence-intervals" class="nav-link" data-scroll-target="#p2.4-estimation-and-confidence-intervals">P2.4 Estimation and confidence intervals</a></li>
@@ -543,15 +525,10 @@ window.Quarto = {
   <li><a href="#p2.6-regression-models-for-count-data" id="toc-p2.6-regression-models-for-count-data" class="nav-link" data-scroll-target="#p2.6-regression-models-for-count-data">P2.6 Regression models for count data</a></li>
   <li><a href="#p2.7-self-assessment" id="toc-p2.7-self-assessment" class="nav-link" data-scroll-target="#p2.7-self-assessment">P2.7 Self-assessment</a></li>
   <li><a href="#p2.8-additional-resources" id="toc-p2.8-additional-resources" class="nav-link" data-scroll-target="#p2.8-additional-resources">P2.8 Additional resources</a></li>
-  </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/00b-prelim-stats-epi.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/00b-prelim-stats-epi.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
-
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./00-prelim.html">Preliminary learning</a></li><li class="breadcrumb-item"><a href="./00b-prelim-stats-epi.html">P2 Statistical and epidemiological concepts</a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./00-prelim.html">Preliminary learning</a></li><li class="breadcrumb-item"><a href="./00b-prelim-stats-epi.html">P2 Statistical and epidemiological concepts</a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-prelim-stats" class="quarto-section-identifier">P2 Statistical and epidemiological concepts</span></h1>
 </div>
 
@@ -566,10 +543,7 @@ window.Quarto = {
   
 
 
-</header>
-
-
-<p><em>Preliminary learning - statistics and epidemiology</em></p>
+</header><p><em>Preliminary learning - statistics and epidemiology</em></p>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -592,29 +566,25 @@ window.Quarto = {
 </div>
 </div>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<section id="p2.1-measures-of-disease-frequency" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.1-measures-of-disease-frequency">P2.1 Measures of disease frequency</h2>
+<section id="p2.1-measures-of-disease-frequency" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.1-measures-of-disease-frequency">P2.1 Measures of disease frequency</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
 <col style="width: 33%">
 <col style="width: 33%">
 </colgroup>
-<thead>
-<tr class="header">
+<thead><tr class="header">
 <th>Measure</th>
 <th>Definition</th>
 <th>Example</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
-<td><strong>Risk</strong> (cumulative incidence)</td>
+<td>
+<strong>Risk</strong> (cumulative incidence)</td>
 <td>number of new cases during a period ÷ population at risk at the start of the period</td>
 <td>proportion of children infected during a measles outbreak</td>
 </tr>
@@ -661,41 +631,36 @@ window.Quarto = {
 \]</span></p>
 <p>This relationship reappears in compartmental models, where the number of individuals in a compartment equals the inflow multiplied by the mean time spent in it.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Attack rate in the 1978 boarding school influenza outbreak</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>attack_rate <span class="ot">&lt;-</span> <span class="dv">512</span> <span class="sc">/</span> <span class="dv">763</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>attack_rate</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Attack rate in the 1978 boarding school influenza outbreak</span></span>
+<span><span class="va">attack_rate</span> <span class="op">&lt;-</span> <span class="fl">512</span> <span class="op">/</span> <span class="fl">763</span></span>
+<span><span class="va">attack_rate</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.6710354</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prevalence from incidence and duration: 150 cases per 100,000 per year,</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># mean duration of untreated tuberculosis about 2 years</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dv">150</span> <span class="sc">/</span> <span class="fl">1e5</span> <span class="sc">*</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fl">1e5</span>     <span class="co"># prevalent cases per 100,000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Prevalence from incidence and duration: 150 cases per 100,000 per year,</span></span>
+<span><span class="co"># mean duration of untreated tuberculosis about 2 years</span></span>
+<span><span class="fl">150</span> <span class="op">/</span> <span class="fl">1e5</span> <span class="op">*</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">1e5</span>     <span class="co"># prevalent cases per 100,000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 300</code></pre>
 </div>
 </div>
 <p>The CFR is a property of <em>detected cases</em> and depends on the case definition and on the intensity of testing: if mild cases are not detected, the CFR overestimates the risk of death per infection. During an outbreak, the CFR calculated from reported cases is also biased by the delay between onset and death (<a href="02-outbreak-data.html#sec-cfr" class="quarto-xref"><span>Severity: the case fatality ratio</span></a>).</p>
-</section>
-<section id="p2.2-characteristics-of-surveillance-data" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.2-characteristics-of-surveillance-data">P2.2 Characteristics of surveillance data</h2>
+</section><section id="p2.2-characteristics-of-surveillance-data" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.2-characteristics-of-surveillance-data">P2.2 Characteristics of surveillance data</h2>
 <p>Models are frequently fitted to routine surveillance data, which have several characteristics that must be taken into account <span class="citation" data-cites="cdc2012">(<a href="references.html#ref-cdc2012" role="doc-biblioref">Centers for Disease Control and Prevention 2012</a>)</span>:</p>
 <ul>
-<li><strong>Case definitions</strong> distinguish suspected, probable and confirmed cases; changes in the case definition change the reported numbers.</li>
-<li><strong>Under-ascertainment</strong>: only a proportion of infections results in symptoms, care seeking, testing and notification. This proportion may change over time, for instance when testing capacity increases.</li>
-<li><strong>Reporting delays</strong>: cases are reported days or weeks after symptom onset, so that the most recent counts are incomplete (<a href="02-outbreak-data.html#sec-nowcasting" class="quarto-xref"><span>Reporting delays and nowcasting</span></a>).</li>
-<li><strong>Type of date</strong>: date of infection, symptom onset, consultation, sampling, laboratory confirmation or report. Each date implies a different delay with respect to infection.</li>
-<li><strong>Aggregation</strong>: Integrated Disease Surveillance and Response (IDSR) systems and DHIS2 typically report weekly counts by district; line lists contain one row per case.</li>
+<li>
+<strong>Case definitions</strong> distinguish suspected, probable and confirmed cases; changes in the case definition change the reported numbers.</li>
+<li>
+<strong>Under-ascertainment</strong>: only a proportion of infections results in symptoms, care seeking, testing and notification. This proportion may change over time, for instance when testing capacity increases.</li>
+<li>
+<strong>Reporting delays</strong>: cases are reported days or weeks after symptom onset, so that the most recent counts are incomplete (<a href="02-outbreak-data.html#sec-nowcasting" class="quarto-xref"><span>Reporting delays and nowcasting</span></a>).</li>
+<li>
+<strong>Type of date</strong>: date of infection, symptom onset, consultation, sampling, laboratory confirmation or report. Each date implies a different delay with respect to infection.</li>
+<li>
+<strong>Aggregation</strong>: Integrated Disease Surveillance and Response (IDSR) systems and DHIS2 typically report weekly counts by district; line lists contain one row per case.</li>
 </ul>
 <p>The <strong>epidemic curve</strong> - the number of cases by date of onset - is the basic description of an outbreak and the principal input for transmission models. Descriptive epidemiology by time, place and person is treated in detail by <span class="citation" data-cites="cdc2012">Centers for Disease Control and Prevention (<a href="references.html#ref-cdc2012" role="doc-biblioref">2012</a>)</span>, lessons 1 and 4–6.</p>
-</section>
-<section id="p2.3-probability-distributions" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.3-probability-distributions">P2.3 Probability distributions</h2>
+</section><section id="p2.3-probability-distributions" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.3-probability-distributions">P2.3 Probability distributions</h2>
 <p>Probability distributions describe the variability of counts and durations. The following are used repeatedly in this book:</p>
 <table class="caption-top table">
 <colgroup>
@@ -705,67 +670,74 @@ window.Quarto = {
 <col style="width: 22%">
 <col style="width: 32%">
 </colgroup>
-<thead>
-<tr class="header">
+<thead><tr class="header">
 <th>Distribution</th>
 <th>Type</th>
 <th>Mean</th>
 <th>Variance</th>
 <th>Typical use in modelling</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
-<td><strong>Binomial</strong>(<span class="math inline">\(n\)</span>, <span class="math inline">\(p\)</span>)</td>
-<td>counts from 0 to <span class="math inline">\(n\)</span></td>
+<td>
+<strong>Binomial</strong>(<span class="math inline">\(n\)</span>, <span class="math inline">\(p\)</span>)</td>
+<td>counts from 0 to <span class="math inline">\(n\)</span>
+</td>
 <td><span class="math inline">\(np\)</span></td>
 <td><span class="math inline">\(np(1-p)\)</span></td>
 <td>number infected among <span class="math inline">\(n\)</span> contacts; number seropositive in a survey</td>
 </tr>
 <tr class="even">
-<td><strong>Poisson</strong>(<span class="math inline">\(\lambda\)</span>)</td>
+<td>
+<strong>Poisson</strong>(<span class="math inline">\(\lambda\)</span>)</td>
 <td>counts ≥ 0</td>
 <td><span class="math inline">\(\lambda\)</span></td>
 <td><span class="math inline">\(\lambda\)</span></td>
 <td>number of cases per day or week</td>
 </tr>
 <tr class="odd">
-<td><strong>Negative binomial</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(k\)</span>)</td>
+<td>
+<strong>Negative binomial</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(k\)</span>)</td>
 <td>counts ≥ 0</td>
 <td><span class="math inline">\(\mu\)</span></td>
 <td><span class="math inline">\(\mu + \mu^2/k\)</span></td>
 <td>overdispersed counts; number of secondary cases (superspreading)</td>
 </tr>
 <tr class="even">
-<td><strong>Exponential</strong>(rate <span class="math inline">\(r\)</span>)</td>
+<td>
+<strong>Exponential</strong>(rate <span class="math inline">\(r\)</span>)</td>
 <td>durations &gt; 0</td>
 <td><span class="math inline">\(1/r\)</span></td>
 <td><span class="math inline">\(1/r^2\)</span></td>
 <td>time spent in a compartment of an ODE model</td>
 </tr>
 <tr class="odd">
-<td><strong>Gamma</strong>(shape <span class="math inline">\(a\)</span>, rate <span class="math inline">\(b\)</span>)</td>
+<td>
+<strong>Gamma</strong>(shape <span class="math inline">\(a\)</span>, rate <span class="math inline">\(b\)</span>)</td>
 <td>durations &gt; 0</td>
 <td><span class="math inline">\(a/b\)</span></td>
 <td><span class="math inline">\(a/b^2\)</span></td>
 <td>incubation period, serial and generation intervals, reporting delays</td>
 </tr>
 <tr class="even">
-<td><strong>Lognormal</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span>)</td>
+<td>
+<strong>Lognormal</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span>)</td>
 <td>durations &gt; 0</td>
 <td><span class="math inline">\(e^{\mu + \sigma^2/2}\)</span></td>
 <td><span class="math inline">\((e^{\sigma^2} - 1)\, e^{2\mu + \sigma^2}\)</span></td>
 <td>incubation period</td>
 </tr>
 <tr class="odd">
-<td><strong>Normal</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span>)</td>
+<td>
+<strong>Normal</strong>(<span class="math inline">\(\mu\)</span>, <span class="math inline">\(\sigma\)</span>)</td>
 <td>continuous</td>
 <td><span class="math inline">\(\mu\)</span></td>
 <td><span class="math inline">\(\sigma^2\)</span></td>
 <td>approximations; prior distributions</td>
 </tr>
 <tr class="even">
-<td><strong>Beta</strong>(<span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>)</td>
+<td>
+<strong>Beta</strong>(<span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span>)</td>
 <td>proportions in (0, 1)</td>
 <td><span class="math inline">\(\dfrac{a}{a+b}\)</span></td>
 <td><span class="math inline">\(\dfrac{ab}{(a+b)^2(a+b+1)}\)</span></td>
@@ -773,34 +745,22 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>In R, each distribution has four functions: <code>d...</code> (probability or density), <code>p...</code> (cumulative distribution function), <code>q...</code> (quantile function) and <code>r...</code> (random draws), e.g.&nbsp;<code>dpois()</code>, <code>ppois()</code>, <code>qpois()</code>, <code>rpois()</code>.</p>
+<p>In R, each distribution has four functions: <code>d...</code> (probability or density), <code>p...</code> (cumulative distribution function), <code>q...</code> (quantile function) and <code>r...</code> (random draws), e.g.&nbsp;<code><a href="https://rdrr.io/r/stats/Poisson.html">dpois()</a></code>, <code><a href="https://rdrr.io/r/stats/Poisson.html">ppois()</a></code>, <code><a href="https://rdrr.io/r/stats/Poisson.html">qpois()</a></code>, <code><a href="https://rdrr.io/r/stats/Poisson.html">rpois()</a></code>.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dbinom</span>(<span class="dv">3</span>, <span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)       <span class="co"># P(3 of 20 contacts infected)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">dbinom</a></span><span class="op">(</span><span class="fl">3</span>, size <span class="op">=</span> <span class="fl">20</span>, prob <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>       <span class="co"># P(3 of 20 contacts infected)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.1901199</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ppois</span>(<span class="dv">10</span>, <span class="at">lambda =</span> <span class="dv">6</span>)                  <span class="co"># P(at most 10 cases in a week with mean 6)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html">ppois</a></span><span class="op">(</span><span class="fl">10</span>, lambda <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>                  <span class="co"># P(at most 10 cases in a week with mean 6)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.9573791</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qgamma</span>(<span class="fl">0.95</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">rate =</span> <span class="fl">0.4</span>)    <span class="co"># 95th percentile of a gamma delay with mean 10 days</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">qgamma</a></span><span class="op">(</span><span class="fl">0.95</span>, shape <span class="op">=</span> <span class="fl">4</span>, rate <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span>    <span class="co"># 95th percentile of a gamma delay with mean 10 days</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 19.38414</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pexp</span>(<span class="dv">5</span>, <span class="at">rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>)                  <span class="co"># P(leaving a compartment within its mean duration)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">pexp</a></span><span class="op">(</span><span class="fl">5</span>, rate <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>                  <span class="co"># P(leaving a compartment within its mean duration)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.6321206</code></pre>
 </div>
 </div>
@@ -808,57 +768,42 @@ window.Quarto = {
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-exp-gamma" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-exp-gamma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-exp-gamma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="00b-prelim-stats-epi_files/figure-html/fig-exp-gamma-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-exp-gamma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Exponential and gamma distributions with the same mean duration of 5 days. The exponential distribution, implied by a single compartment in an ODE model, assigns high probability to very short and very long durations.
-</figcaption>
-</figure>
+</figcaption></figure>
 </div>
 </div>
 </div>
 <p>The negative binomial distribution includes a <strong>dispersion parameter</strong> <span class="math inline">\(k\)</span>; as <span class="math inline">\(k\)</span> increases, it approaches the Poisson distribution. Small values of <span class="math inline">\(k\)</span> correspond to counts that are more variable than expected under a Poisson model (<strong>overdispersion</strong>), which is common in surveillance data and in the number of secondary cases per case (<em>Module 2</em>).</p>
-</section>
-<section id="p2.4-estimation-and-confidence-intervals" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.4-estimation-and-confidence-intervals">P2.4 Estimation and confidence intervals</h2>
+</section><section id="p2.4-estimation-and-confidence-intervals" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.4-estimation-and-confidence-intervals">P2.4 Estimation and confidence intervals</h2>
 <p>A sample statistic, such as a proportion, estimates an unknown population value with sampling error. A <strong>95% confidence interval</strong> is constructed such that, in repeated samples, 95% of such intervals would include the true value.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Seroprevalence: 34 positive of 120 tested (exact binomial confidence interval)</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">34</span>, <span class="dv">120</span>)<span class="sc">$</span>conf.int</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Seroprevalence: 34 positive of 120 tested (exact binomial confidence interval)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span><span class="fl">34</span>, <span class="fl">120</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.2048557 0.3728205
 ## attr(,"conf.level")
 ## [1] 0.95</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Incidence rate: 45 cases in 30,000 person-years (exact Poisson confidence interval)</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">poisson.test</span>(<span class="dv">45</span>, <span class="at">T =</span> <span class="dv">30000</span>)<span class="sc">$</span>conf.int <span class="sc">*</span> <span class="fl">1e5</span>    <span class="co"># per 100,000 person-years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Incidence rate: 45 cases in 30,000 person-years (exact Poisson confidence interval)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/poisson.test.html">poisson.test</a></span><span class="op">(</span><span class="fl">45</span>, T <span class="op">=</span> <span class="fl">30000</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span> <span class="op">*</span> <span class="fl">1e5</span>    <span class="co"># per 100,000 person-years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 109.4110 200.7118
 ## attr(,"conf.level")
 ## [1] 0.95</code></pre>
 </div>
 </div>
 <p>Confidence intervals reflect random sampling error only; they do not account for systematic errors such as selection bias, misclassification or under-ascertainment.</p>
-</section>
-<section id="p2.5-likelihood" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.5-likelihood">P2.5 Likelihood</h2>
+</section><section id="p2.5-likelihood" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.5-likelihood">P2.5 Likelihood</h2>
 <p>The <strong>likelihood</strong> expresses how probable the observed data are for a given value of a parameter. For 34 positives among 120 tested, the likelihood of a seroprevalence <span class="math inline">\(p\)</span> is the binomial probability <span class="math inline">\(L(p) = \binom{120}{34} p^{34} (1-p)^{86}\)</span>. The <strong>maximum likelihood estimate (MLE)</strong> is the value of <span class="math inline">\(p\)</span> that maximises <span class="math inline">\(L(p)\)</span>; here it equals the observed proportion <span class="math inline">\(34/120\)</span>. In practice the logarithm of the likelihood is used, as it is numerically more convenient.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>log_lik <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">dbinom</span>(<span class="dv">34</span>, <span class="at">size =</span> <span class="dv">120</span>, <span class="at">prob =</span> p, <span class="at">log =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>mle <span class="ot">&lt;-</span> <span class="fu">optimize</span>(log_lik, <span class="at">interval =</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.999</span>), <span class="at">maximum =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>maximum</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mle =</span> mle, <span class="at">observed =</span> <span class="dv">34</span> <span class="sc">/</span> <span class="dv">120</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">log_lik</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">dbinom</a></span><span class="op">(</span><span class="fl">34</span>, size <span class="op">=</span> <span class="fl">120</span>, prob <span class="op">=</span> <span class="va">p</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">mle</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/optimize.html">optimize</a></span><span class="op">(</span><span class="va">log_lik</span>, interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.999</span><span class="op">)</span>, maximum <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">maximum</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>mle <span class="op">=</span> <span class="va">mle</span>, observed <span class="op">=</span> <span class="fl">34</span> <span class="op">/</span> <span class="fl">120</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>##       mle  observed 
 ## 0.2833345 0.2833333</code></pre>
 </div>
@@ -866,51 +811,41 @@ Figure&nbsp;1: Exponential and gamma distributions with the same mean duration o
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-likelihood" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-likelihood-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-likelihood-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="00b-prelim-stats-epi_files/figure-html/fig-likelihood-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-likelihood-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Log-likelihood of the seroprevalence <span class="math inline">\(p\)</span> given 34 positives among 120 tested, relative to its maximum. The maximum likelihood estimate is indicated by the vertical line; values above the dashed line form an approximate 95% confidence interval.
-</figcaption>
-</figure>
+</figcaption></figure>
 </div>
 </div>
 </div>
 <p>The same principle is used to estimate the parameters of transmission models: the model predicts the expected number of cases, and the parameters that maximise the likelihood of the observed counts are selected (<a href="06-fitting.html" class="quarto-xref"><span>6&nbsp; Extending simple models: data and heterogeneous mixing</span></a>). Values of the parameter for which the log-likelihood is within 1.92 units of its maximum form an approximate 95% confidence interval (<a href="#fig-likelihood" class="quarto-xref">Figure&nbsp;<span>2</span></a>). In <strong>Bayesian</strong> inference, the likelihood is combined with a prior distribution (<em>Module 2</em>).</p>
-</section>
-<section id="p2.6-regression-models-for-count-data" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.6-regression-models-for-count-data">P2.6 Regression models for count data</h2>
+</section><section id="p2.6-regression-models-for-count-data" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.6-regression-models-for-count-data">P2.6 Regression models for count data</h2>
 <p><strong>Poisson regression</strong> models the logarithm of the expected count as a linear function of explanatory variables. An <strong>offset</strong> equal to the logarithm of the population (or person-time) converts counts into rates; exponentiated coefficients are <strong>rate ratios</strong>.</p>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>districts <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">district =</span> <span class="fu">paste</span>(<span class="st">"District"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>),</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">population =</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">12</span>, <span class="dv">50000</span>, <span class="dv">300000</span>)),</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">coverage =</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">12</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span>), <span class="dv">2</span>)            <span class="co"># vaccination coverage</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cases =</span> <span class="fu">rpois</span>(<span class="dv">12</span>, <span class="at">lambda =</span> population <span class="sc">*</span> <span class="fl">2e-4</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="dv">3</span> <span class="sc">*</span> (coverage <span class="sc">-</span> <span class="fl">0.7</span>))))</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(cases <span class="sc">~</span> coverage <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(population)), <span class="at">family =</span> poisson, <span class="at">data =</span> districts)</span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>coefficients</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">districts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>  district <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"District"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span>,</span>
+<span>  population <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">50000</span>, <span class="fl">300000</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  coverage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">0.5</span>, <span class="fl">0.95</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>            <span class="co"># vaccination coverage</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>cases <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html">rpois</a></span><span class="op">(</span><span class="fl">12</span>, lambda <span class="op">=</span> <span class="va">population</span> <span class="op">*</span> <span class="fl">2e-4</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span> <span class="op">*</span> <span class="op">(</span><span class="va">coverage</span> <span class="op">-</span> <span class="fl">0.7</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">cases</span> <span class="op">~</span> <span class="va">coverage</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/offset.html">offset</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">population</span><span class="op">)</span><span class="op">)</span>, family <span class="op">=</span> <span class="va">poisson</span>, data <span class="op">=</span> <span class="va">districts</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>##              Estimate Std. Error    z value     Pr(&gt;|z|)
 ## (Intercept) -6.566844  0.3575204 -18.367747 2.380913e-75
 ## coverage    -2.773596  0.4703854  -5.896434 3.714418e-09</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(fit)[[<span class="st">"coverage"</span>]] <span class="sc">*</span> <span class="fl">0.1</span>)     <span class="co"># rate ratio per 10-percentage-point increase in coverage</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"coverage"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">0.1</span><span class="op">)</span>     <span class="co"># rate ratio per 10-percentage-point increase in coverage</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.7577819</code></pre>
 </div>
 </div>
 <p>Here, a 10-percentage-point increase in vaccination coverage is associated with a rate ratio of 0.76, i.e.&nbsp;a 24% reduction in the case rate, holding population size fixed through the offset.</p>
-<p>Poisson regression on time is also used to estimate the <strong>growth rate</strong> of an epidemic from early case counts (<a href="06-fitting.html#sec-growth-rate" class="quarto-xref"><span>Estimation of the reproduction number from the growth rate</span></a>). When counts are overdispersed, the standard errors of a Poisson model are too small; a <strong>quasi-Poisson</strong> (<code>family = quasipoisson</code>) or <strong>negative binomial</strong> model (<code>MASS::glm.nb()</code>) should then be used.</p>
+<p>Poisson regression on time is also used to estimate the <strong>growth rate</strong> of an epidemic from early case counts (<a href="06-fitting.html#sec-growth-rate" class="quarto-xref"><span>Estimation of the reproduction number from the growth rate</span></a>). When counts are overdispersed, the standard errors of a Poisson model are too small; a <strong>quasi-Poisson</strong> (<code>family = quasipoisson</code>) or <strong>negative binomial</strong> model (<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html">MASS::glm.nb()</a></code>) should then be used.</p>
 <div class="callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -923,7 +858,7 @@ Figure&nbsp;2: Log-likelihood of the seroprevalence <span class="math inline">\(
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li>In a district of 80,000 inhabitants, 240 cholera cases and 6 deaths are reported during an outbreak lasting 10 weeks. Calculate the attack rate per 1,000 inhabitants and the CFR, with 95% confidence intervals.</li>
-<li>Using <code>rnbinom()</code>, simulate 1,000 weekly counts with mean 10 and dispersion <span class="math inline">\(k\)</span> = 2, and compare their variance with that of 1,000 Poisson counts with mean 10.</li>
+<li>Using <code><a href="https://rdrr.io/r/stats/NegBinomial.html">rnbinom()</a></code>, simulate 1,000 weekly counts with mean 10 and dispersion <span class="math inline">\(k\)</span> = 2, and compare their variance with that of 1,000 Poisson counts with mean 10.</li>
 <li>A gamma distribution has mean 9 days and standard deviation 5 days. Calculate its shape and rate parameters, and the proportion of delays longer than 21 days. (Hint: shape = mean²/SD², rate = mean/SD².)</li>
 </ol>
 </div>
@@ -941,38 +876,26 @@ Figure&nbsp;2: Log-likelihood of the seroprevalence <span class="math inline">\(
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">240</span>, <span class="dv">80000</span>)<span class="sc">$</span>conf.int <span class="sc">*</span> <span class="dv">1000</span>    <span class="co"># attack rate per 1,000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span><span class="fl">240</span>, <span class="fl">80000</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span> <span class="op">*</span> <span class="fl">1000</span>    <span class="co"># attack rate per 1,000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 2.632897 3.403844
 ## attr(,"conf.level")
 ## [1] 0.95</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">6</span>, <span class="dv">240</span>)<span class="sc">$</span>conf.int               <span class="co"># CFR</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html">binom.test</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">240</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span>               <span class="co"># CFR</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>## [1] 0.009228601 0.053617475
 ## attr(,"conf.level")
 ## [1] 0.95</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">negbin =</span> <span class="fu">var</span>(<span class="fu">rnbinom</span>(<span class="dv">1000</span>, <span class="at">mu =</span> <span class="dv">10</span>, <span class="at">size =</span> <span class="dv">2</span>)), <span class="at">poisson =</span> <span class="fu">var</span>(<span class="fu">rpois</span>(<span class="dv">1000</span>, <span class="dv">10</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>negbin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html">rnbinom</a></span><span class="op">(</span><span class="fl">1000</span>, mu <span class="op">=</span> <span class="fl">10</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span>, poisson <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html">rpois</a></span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>##    negbin   poisson 
 ## 61.016792  9.199243</code></pre>
 </div>
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>shape <span class="ot">&lt;-</span> <span class="dv">9</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="dv">5</span><span class="sc">^</span><span class="dv">2</span>; rate <span class="ot">&lt;-</span> <span class="dv">9</span> <span class="sc">/</span> <span class="dv">5</span><span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">shape =</span> shape, <span class="at">rate =</span> rate, <span class="at">p_over_21 =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">pgamma</span>(<span class="dv">21</span>, shape, rate))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">shape</span> <span class="op">&lt;-</span> <span class="fl">9</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">5</span><span class="op">^</span><span class="fl">2</span>; <span class="va">rate</span> <span class="op">&lt;-</span> <span class="fl">9</span> <span class="op">/</span> <span class="fl">5</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="va">shape</span>, rate <span class="op">=</span> <span class="va">rate</span>, p_over_21 <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">pgamma</a></span><span class="op">(</span><span class="fl">21</span>, <span class="va">shape</span>, <span class="va">rate</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
 <pre><code>##      shape       rate  p_over_21 
 ## 3.24000000 0.36000000 0.02580851</code></pre>
 </div>
@@ -980,9 +903,7 @@ Figure&nbsp;2: Log-likelihood of the seroprevalence <span class="math inline">\(
 </div>
 </div>
 </div>
-</section>
-<section id="p2.7-self-assessment" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.7-self-assessment">P2.7 Self-assessment</h2>
+</section><section id="p2.7-self-assessment" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.7-self-assessment">P2.7 Self-assessment</h2>
 <ul class="task-list">
 <li><label><input type="checkbox">Distinguish risk, incidence rate and prevalence, and calculate each from data.</label></li>
 <li><label><input type="checkbox">Explain why the case fatality ratio depends on case ascertainment.</label></li>
@@ -991,17 +912,19 @@ Figure&nbsp;2: Log-likelihood of the seroprevalence <span class="math inline">\(
 <li><label><input type="checkbox">Interpret a 95% confidence interval.</label></li>
 <li><label><input type="checkbox">Explain what a likelihood and a maximum likelihood estimate are.</label></li>
 <li><label><input type="checkbox">Interpret the coefficient of a Poisson regression model as a rate ratio.</label></li>
-</ul>
-</section>
-<section id="p2.8-additional-resources" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="p2.8-additional-resources">P2.8 Additional resources</h2>
+</ul></section><section id="p2.8-additional-resources" class="level2 unnumbered"><h2 class="unnumbered anchored" data-anchor-id="p2.8-additional-resources">P2.8 Additional resources</h2>
 <ul>
-<li><span class="citation" data-cites="cdc2012">Centers for Disease Control and Prevention (<a href="references.html#ref-cdc2012" role="doc-biblioref">2012</a>)</span>: <em>Principles of Epidemiology in Public Health Practice</em>, a free self-study course of the US Centers for Disease Control and Prevention (lessons 1–3 and 5 are particularly relevant).</li>
-<li><span class="citation" data-cites="giesecke2017">Giesecke (<a href="references.html#ref-giesecke2017" role="doc-biblioref">2017</a>)</span>: <em>Modern Infectious Disease Epidemiology</em> - an introduction to the epidemiology of infectious diseases, including outbreak investigation and basic transmission concepts.</li>
-<li><span class="citation" data-cites="rothman2012">Rothman (<a href="references.html#ref-rothman2012" role="doc-biblioref">2012</a>)</span>: <em>Epidemiology: An Introduction</em> - measures of disease frequency and effect.</li>
-<li><span class="citation" data-cites="kirkwood2003">Kirkwood and Sterne (<a href="references.html#ref-kirkwood2003" role="doc-biblioref">2003</a>)</span>: <em>Essential Medical Statistics</em> - confidence intervals, rates, Poisson regression and likelihood (chapters on rates and on likelihood).</li>
+<li>
+<span class="citation" data-cites="cdc2012">Centers for Disease Control and Prevention (<a href="references.html#ref-cdc2012" role="doc-biblioref">2012</a>)</span>: <em>Principles of Epidemiology in Public Health Practice</em>, a free self-study course of the US Centers for Disease Control and Prevention (lessons 1–3 and 5 are particularly relevant).</li>
+<li>
+<span class="citation" data-cites="giesecke2017">Giesecke (<a href="references.html#ref-giesecke2017" role="doc-biblioref">2017</a>)</span>: <em>Modern Infectious Disease Epidemiology</em> - an introduction to the epidemiology of infectious diseases, including outbreak investigation and basic transmission concepts.</li>
+<li>
+<span class="citation" data-cites="rothman2012">Rothman (<a href="references.html#ref-rothman2012" role="doc-biblioref">2012</a>)</span>: <em>Epidemiology: An Introduction</em> - measures of disease frequency and effect.</li>
+<li>
+<span class="citation" data-cites="kirkwood2003">Kirkwood and Sterne (<a href="references.html#ref-kirkwood2003" role="doc-biblioref">2003</a>)</span>: <em>Essential Medical Statistics</em> - confidence intervals, rates, Poisson regression and likelihood (chapters on rates and on likelihood).</li>
 <li>OpenStax, <em>Introductory Statistics 2e</em> - a free introductory statistics textbook, with applications from healthcare among other fields (<a href="https://openstax.org/details/books/introductory-statistics-2e" class="uri">https://openstax.org/details/books/introductory-statistics-2e</a>).</li>
-<li><span class="citation" data-cites="pawitan2001">Pawitan (<a href="references.html#ref-pawitan2001" role="doc-biblioref">2001</a>)</span>: <em>In All Likelihood</em> - an advanced treatment of likelihood-based inference.</li>
+<li>
+<span class="citation" data-cites="pawitan2001">Pawitan (<a href="references.html#ref-pawitan2001" role="doc-biblioref">2001</a>)</span>: <em>In All Likelihood</em> - an advanced treatment of likelihood-based inference.</li>
 <li>PATH/MACEPA <em>Foundational Epidemiology Knowledge</em> (<a href="https://path-global-health.github.io/df-foundational-epi-skills/" class="uri">https://path-global-health.github.io/df-foundational-epi-skills/</a>) - a short refresher on measures of disease frequency and association, study designs, measures of disease detection, standardisation and confounding, with a quiz and problem sets.</li>
 </ul>
 
@@ -1023,22 +946,54 @@ Pawitan, Yudi. 2001. <em>In All Likelihood: Statistical Modelling and Inference 
 Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford University Press.
 </div>
 </div>
-</section>
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1117,7 +1072,8 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1126,8 +1082,69 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1141,6 +1158,7 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1303,44 +1321,54 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1438,9 +1466,9 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
       }
     }
   });
-  </script>
-<nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="./00a-prelim-r.html" class="pagination-link" aria-label="P1 Introduction to R">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">P1 Introduction to R</span>
       </a>          
@@ -1452,7 +1480,6 @@ Rothman, Kenneth J. 2012. <em>Epidemiology: An Introduction</em>. 2nd ed. Oxford
   </div>
 </nav>
 </div> <!-- /content -->
-
 
 
 
