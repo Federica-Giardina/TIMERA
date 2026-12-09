@@ -100,9 +100,9 @@ div.csl-indent {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-06d6bd6e489181030889a02c125f20ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b3dafd8cc5e5d05e6459be86de5c37a4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-06d6bd6e489181030889a02c125f20ad.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="site_libs/bootstrap/bootstrap-6e72ec287ee66efa3d50f1b0da24ac16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-286d76f00d1603fbd2c0a44e9aeb3bfe.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-6e72ec287ee66efa3d50f1b0da24ac16.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -1392,7 +1392,11 @@ Figure&nbsp;4.6: Number of boys confined to bed during the 1978 influenza outbre
 ##        118      73246</code></pre>
 </div>
 </div>
-<p>In the boarding school, <span class="math inline">\(\beta = 1.7\)</span> and <span class="math inline">\(\gamma = 0.45\)</span> per day correspond to <span class="math inline">\(R_0 \approx 3.8\)</span> and a mean infectious period of about 2.2 days, and the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, matching <code>final_size()</code> closely; the model final size reaches (almost) zero once immunity exceeds the herd immunity threshold <span class="math inline">\(1 - 1/R_0 = 60\%\)</span> for <span class="math inline">\(R_0 = 2.5\)</span>. In the measles example the effective reproduction number remains above 1 despite 85% coverage. In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and the model ignores the latent period, deaths and heterogeneity of contacts.</p>
+<ul>
+<li><p>In the boarding school, <span class="math inline">\(\beta = 1.7\)</span> and <span class="math inline">\(\gamma = 0.45\)</span> per day correspond to <span class="math inline">\(R_0 \approx 3.8\)</span> and a mean infectious period of about 2.2 days, and the model predicts that approximately 97% of the boys were infected; not all infected boys were sufficiently ill to be confined to bed, and some may have been immune. The required vaccination coverage exceeds 100%, so vaccination alone could not have prevented the outbreak. Pre-existing immunity reduces the final size, matching <code>final_size()</code> closely; the model final size reaches (almost) zero once immunity exceeds the herd immunity threshold <span class="math inline">\(1 - 1/R_0 = 60\%\)</span> for <span class="math inline">\(R_0 = 2.5\)</span>.</p></li>
+<li><p>In the measles example the effective reproduction number remains above 1 despite 85% coverage.</p></li>
+<li><p>In the Ebola example the peak occurs after about four months and some 73,000 persons are infected; in practice, 1) behavioural change, contact tracing, isolation and safe burials reduce transmission long before this point, and 2) the model ignores the latent period, deaths and heterogeneity of contacts.</p></li>
+</ul>
 </div>
 </div>
 </div>
