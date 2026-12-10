@@ -1,0 +1,70 @@
+﻿quarto.exe : 
+At line:6 char:1
++ & $quarto render day06-fitting-am.qmd *> ..\render_am2.log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+processing file: day06-fitting-am.qmd
+1/15                  
+2/15 [unnamed-chunk-1]
+3/15                  
+4/15 [unnamed-chunk-2]
+5/15                  
+6/15 [unnamed-chunk-3]
+7/15                  
+8/15 [unnamed-chunk-4]
+9/15                  
+10/15 [unnamed-chunk-5]
+11/15                  
+12/15 [unnamed-chunk-6]
+13/15                  
+14/15 [unnamed-chunk-7]
+15/15                  
+output file: day06-fitting-am.knit.md
+
+pandoc 
+  to: revealjs
+  output-file: day06-fitting-am.html
+  standalone: true
+  wrap: none
+  default-image-extension: png
+  html-math-method: mathjax
+  slide-level: 2
+  
+metadata
+  link-citations: true
+  width: 1280
+  height: 720
+  margin: 0.06
+  center: false
+  navigationMode: linear
+  controlsLayout: edges
+  controlsTutorial: false
+  hash: true
+  history: true
+  hashOneBasedIndex: false
+  fragmentInURL: false
+  transition: none
+  backgroundTransition: none
+  pdfSeparateFragments: false
+  lang: en
+  auto-stretch: true
+  bibliography:
+    - ../references.bib
+  csl-hanging-indent: false
+  theme:
+    - simple
+    - timera.scss
+  slideNumber: c/t
+  footer: TIMERA · Module 1
+  logo: ../images/timera-logo.png
+  previewLinks: auto
+  title: Linking models to data
+  subtitle: Module 1 · Day 6 · Morning
+  author: TIMERA - Training Initiative for Modelling Epidemic Response in Africa
+  
+Output created: day06-fitting-am.html
+
+EXIT:0

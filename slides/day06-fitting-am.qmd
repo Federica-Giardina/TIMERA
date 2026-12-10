@@ -10,7 +10,10 @@ source("_setup.R")
 library(outbreaks)
 school <- influenza_england_1978_school |> mutate(time = as.numeric(date - min(date)) + 1)
 predict_I <- function(beta, gamma, times = school$time) {
-  ode(c(S = 762, I = 1, R = 0), c(0, times), sir_model, c(beta = beta, gamma = gamma))[-1, "I"]
+  invisible(capture.output(
+    out <- ode(c(S = 762, I = 1, R = 0), c(0, times), sir_model, c(beta = beta, gamma = gamma))
+  ))
+  out[-1, "I"]
 }
 nll <- function(lp) -sum(dpois(school$in_bed, predict_I(exp(lp[1]), exp(lp[2])), log = TRUE))
 fit_ml <- optim(log(c(1.5, 0.5)), nll)
@@ -33,8 +36,8 @@ posterior <- tibble(beta = exp(chain[, 1]), gamma = exp(chain[, 2])) |>
 |---|---|
 | **Lecture 1** | Data and model, maximum likelihood, Bayesian inference, simulation-based inference, identifiability |
 | **Practical 1** | Fitting the SIR model and incidence data |
-| Lecture 2 | Age structure, contact matrices and seasonality |
-| Practical 2 | Age-structured and seasonal models |
+| Lecture 2 | Age structure and contact matrices |
+| Practical 2 | Age-structured models |
 
 ## Learning objectives
 
@@ -168,13 +171,6 @@ patchwork::wrap_plots(pA, pB)
 
 Posterior mean $R_0$ = `r round(mean(posterior$R0), 2)` (95% credible interval `r round(quantile(posterior$R0, .025), 2)`–`r round(quantile(posterior$R0, .975), 2)`); dashed line: maximum-likelihood estimate
 
-## A short extension: the SEIR model
-
-- Same approach, more parameters: add a latent period, rate $\sigma$ out of E
-- Simulate a dataset with **known true** $(\beta, \sigma, \gamma)$ and 30% reporting, then run the same Metropolis–Hastings sampler on three parameters instead of two
-- Posterior means recover the true values reasonably closely
-- More parameters → typically more iterations and a longer burn-in needed, but the same machinery applies unchanged
-
 ## More complex models: simulation-based inference
 
 - ML and Bayesian inference above both need a likelihood that is cheap to compute - true for a **deterministic** model
@@ -259,7 +255,7 @@ Ebola, mean infectious period 15.3 days [@who2014ebola]: $R \approx$ `r round(R_
 ## Summary
 
 - Match the **model output** to the **type of data**, and specify an **observation model**
-- Maximum likelihood gives a point estimate; **Bayesian inference and MCMC** give a full posterior and credible interval, for the SIR and, with more parameters, the SEIR model
+- Maximum likelihood gives a point estimate; **Bayesian inference and MCMC** give a full posterior and credible interval
 - When the likelihood is intractable (stochastic models), **ABC** compares simulated and observed data directly instead
 - Identifiability and the pitfalls of surveillance data apply whichever method is used
 - (Bonus) $T_d = \ln2/r$; for an exponential infectious period, $R = 1+rD$ and its confidence interval transforms exactly
@@ -271,16 +267,16 @@ Ebola, mean infectious period 15.3 days [@who2014ebola]: $R \approx$ `r round(R_
 
 - Starting values; fixing a parameter (Exercises 6.1–6.2)
 - A Bayesian credible interval (Exercise 6.3)
-- Identifiability of $\rho$ and $R_0$; reporting fraction and negative binomial dispersion (Exercises 6.4–6.5)
-- Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.6)
+- Reporting fraction and negative binomial dispersion (Exercise 6.4)
+- Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.5)
 
-Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1–6.6)
+Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1–6.5)
 :::
 
 ## This afternoon
 
-- **Lecture 2**: age-structured models (contact matrices, the next-generation matrix) and seasonality
-- **Practical 2**: an age-structured measles model, a school closure, seasonal forcing
+- **Lecture 2**: age-structured models (contact matrices, the next-generation matrix)
+- **Practical 2**: an age-structured measles model, a school closure, heterogeneous susceptibility
 
 ## References {.smaller}
 
