@@ -138,7 +138,7 @@ Course book: Practical "A cholera model" (Exercise 7.2)
 
 ## Case study: the 2026 Bundibugyo virus outbreak
 
-- Ituri province, DRC, from May 2026, the source of the data behind Exercise 6.7's growth-rate estimate [@ebengo2026]
+- Ituri province, DRC, from May 2026, the source of the data behind Exercise 6.6's growth-rate estimate [@ebengo2026]
 - Two techniques from this course, applied to a **real, recent** outbreak:
   - growth-rate estimation (Day 6), corrected for reporting delay
   - a **spatial** extension of the next-generation matrix (Day 6): health zones instead of age groups, linked by a **mobility matrix** instead of a contact matrix

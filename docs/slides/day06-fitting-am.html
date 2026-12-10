@@ -6,14 +6,14 @@
 <script src="day06-fitting-am_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="day06-fitting-am_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="day06-fitting-am_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="day06-fitting-am_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="day06-fitting-am_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
 
   <meta name="author" content="TIMERA - Training Initiative for Modelling Epidemic Response in Africa">
   <title>Linking models to data</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
   <link rel="stylesheet" href="day06-fitting-am_files/libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="day06-fitting-am_files/libs/revealjs/dist/reveal.css">
   <style>
@@ -54,7 +54,7 @@
     div.csl-indent {
       margin-left: 2em;
     }  </style>
-  <link rel="stylesheet" href="day06-fitting-am_files/libs/revealjs/dist/theme/quarto-5cb8385e2671f49d5c37e5472d26d8f8.css">
+  <link rel="stylesheet" href="day06-fitting-am_files/libs/revealjs/dist/theme/quarto-5c80df39c7061f31f331cbeb0f1401be.css">
   <link href="day06-fitting-am_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="day06-fitting-am_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="day06-fitting-am_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -167,6 +167,10 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="programme-of-the-day" class="slide level2">
 <h2>Programme of the day</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Session</th>
@@ -176,7 +180,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <tbody>
 <tr class="odd">
 <td><strong>Lecture 1</strong></td>
-<td>Data, likelihood, identifiability and growth rates</td>
+<td>Data and model, maximum likelihood, Bayesian inference, simulation-based inference, identifiability</td>
 </tr>
 <tr class="even">
 <td><strong>Practical 1</strong></td>
@@ -197,16 +201,16 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h2>Learning objectives</h2>
 <p>By the end of this lecture, participants should be able to:</p>
 <ol type="1">
-<li>Identify which model output corresponds to a given type of surveillance data, and specify an observation model.</li>
-<li>Fit a compartmental model to data by least squares and by maximum likelihood using <code>optim()</code>.</li>
-<li>Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.</li>
-<li>Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.</li>
-<li>Recognise the principal sources of bias in fitting models to surveillance data.</li>
+<li>Identify which model output corresponds to a given type of surveillance data, specify an observation model, and fit a compartmental model by maximum likelihood.</li>
+<li>Explain the Bayesian principle and MCMC, and use it to obtain a posterior and a credible interval for a model’s parameters.</li>
+<li>Explain why simulation-based methods such as ABC are used when a likelihood cannot be written down directly.</li>
+<li>Recognise identifiability problems and the principal sources of bias in fitting models to surveillance data.</li>
+<li>(Bonus) Estimate the epidemic growth rate by regression and propagate its uncertainty into a reproduction number.</li>
 </ol>
 </section>
 <section>
-<section id="lecture-1---data-likelihood-identifiability-and-growth-rates" class="title-slide slide level1 center">
-<h1>Lecture 1 - Data, likelihood, identifiability and growth rates</h1>
+<section id="lecture-1---fitting-models-to-data" class="title-slide slide level1 center">
+<h1>Lecture 1 - Fitting models to data</h1>
 
 </section>
 <section id="from-a-model-to-an-estimate" class="slide level2">
@@ -278,17 +282,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Unknown: <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span></li>
 </ul>
 </section>
-<section id="least-squares" class="slide level2">
-<h2>Least squares</h2>
-<p>Choose the parameters that minimise</p>
-<p><span class="math display">\[
-SS(\beta, \gamma) = \sum_t \big(y_t - \hat{I}(t; \beta, \gamma)\big)^2
-\]</span></p>
-<ul>
-<li>Simple and intuitive</li>
-<li>Gives equal weight to all deviations, though counts vary more when they are large</li>
-</ul>
-</section>
 <section id="likelihood" class="slide level2">
 <h2>Likelihood</h2>
 <p>The <strong>likelihood</strong> is the probability of the observed data, given the parameters:</p>
@@ -323,6 +316,50 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 
 <img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>MLE: <span class="math inline">\(\beta\)</span> = 1.69, <span class="math inline">\(\gamma\)</span> = 0.48 per day → <span class="math inline">\(R_0\)</span> = 3.55, infectious period 2.1 days</p>
 </section>
+<section id="the-bayesian-principle" class="slide level2">
+<h2>The Bayesian principle</h2>
+<p>Maximum likelihood gives a single best value, with no direct statement of uncertainty.</p>
+<p><strong>Bayesian inference</strong> targets a full <strong>posterior distribution</strong>:</p>
+<p><span class="math display">\[
+p(\theta \mid \text{data}) \propto L(\theta)\, p(\theta)
+\]</span></p>
+<ul>
+<li><span class="math inline">\(p(\theta)\)</span>: <strong>prior</strong> - what is known before seeing the data</li>
+<li>Posterior rarely available in closed form → sampled via <strong>Markov chain Monte Carlo (MCMC)</strong></li>
+<li><strong>Metropolis–Hastings</strong>: propose a small random change, accept or reject so the chain visits each region in proportion to its posterior probability</li>
+<li>In practice: <code>MCMCpack::MCMCmetrop1R()</code> - just supply a log-posterior function, it handles the sampling (and tunes the proposal) automatically</li>
+</ul>
+</section>
+<section id="example-posterior-for-the-sir-model" class="slide level2">
+<h2>Example: posterior for the SIR model</h2>
+
+<img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Posterior mean <span class="math inline">\(R_0\)</span> = 3.55 (95% credible interval 3.4–3.7); dashed line: maximum-likelihood estimate</p>
+</section>
+<section id="a-short-extension-the-seir-model" class="slide level2">
+<h2>A short extension: the SEIR model</h2>
+<ul>
+<li>Same approach, more parameters: add a latent period, rate <span class="math inline">\(\sigma\)</span> out of E</li>
+<li>Simulate a dataset with <strong>known true</strong> <span class="math inline">\((\beta, \sigma, \gamma)\)</span> and 30% reporting, then run the same Metropolis–Hastings sampler on three parameters instead of two</li>
+<li>Posterior means recover the true values reasonably closely</li>
+<li>More parameters → typically more iterations and a longer burn-in needed, but the same machinery applies unchanged</li>
+</ul>
+</section>
+<section id="more-complex-models-simulation-based-inference" class="slide level2">
+<h2>More complex models: simulation-based inference</h2>
+<ul>
+<li>ML and Bayesian inference above both need a likelihood that is cheap to compute - true for a <strong>deterministic</strong> model</li>
+<li><strong>Stochastic</strong> models (e.g.&nbsp;Reed–Frost, Day 3) have no single predicted curve: each run differs, and the likelihood of the data requires averaging over every possible realisation - rarely tractable</li>
+<li><strong>Approximate Bayesian Computation (ABC)</strong>: never evaluate a likelihood; compare <em>simulated</em> data with <em>observed</em> data directly</li>
+</ul>
+<p><strong>Rejection ABC:</strong></p>
+<ol type="1">
+<li>Draw a parameter from the prior</li>
+<li>Simulate a dataset with it</li>
+<li>Compute a <strong>distance</strong> to the observed data</li>
+<li><strong>Accept</strong> if distance &lt; tolerance; repeat many times</li>
+</ol>
+<p>Smaller tolerance → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.</p>
+</section>
 <section id="identifiability" class="slide level2">
 <h2>Identifiability</h2>
 <p>A parameter is <strong>identifiable</strong> if different values give different predictions.</p>
@@ -333,60 +370,11 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 </ul></li>
 <li><strong>Transmission rate and duration of infectiousness</strong>: <span class="math inline">\(r = \gamma(R_0-1)\)</span> can be reproduced by many <span class="math inline">\((\beta, \gamma)\)</span> pairs</li>
 </ul>
-<p><strong>Signs</strong>: flat likelihood as a parameter varies, estimates that depend on starting values, strong correlation between estimates</p>
-</section>
-<section id="growth-rate-and-doubling-time" class="slide level2">
-<h2>Growth rate and doubling time</h2>
-<p>Early in an epidemic: <span class="math inline">\(\text{cases}(t) \approx C e^{r t}\)</span></p>
-<ul>
-<li><span class="math inline">\(\log(\text{cases})\)</span> is linear in time, slope <span class="math inline">\(r\)</span></li>
-<li>Estimated by <strong>Poisson regression</strong> of counts on time</li>
-<li><strong>Doubling time</strong> <span class="math inline">\(T_d = \ln 2 / r\)</span></li>
-</ul>
-</section>
-<section id="example-ebola-virus-disease-sierra-leone-2014" class="slide level2">
-<h2>Example: Ebola virus disease, Sierra Leone 2014</h2>
-
-<img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="math inline">\(r\)</span> = 0.023 per day → doubling time ≈ 30 days</p>
-</section>
-<section id="from-growth-rate-to-reproduction-number" class="slide level2">
-<h2>From growth rate to reproduction number</h2>
-<p>The relationship depends on the <strong>generation interval</strong> <span class="citation" data-cites="wallinga2007">(<a href="#/references" role="doc-biblioref" onclick="">Wallinga and Lipsitch 2007</a>)</span>:</p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Generation interval</th>
-<th><span class="math inline">\(R\)</span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Exponential, mean <span class="math inline">\(D\)</span> (SIR)</td>
-<td><span class="math inline">\(1 + rD\)</span></td>
-</tr>
-<tr class="even">
-<td>Latent <span class="math inline">\(1/\sigma\)</span> + infectious <span class="math inline">\(1/\gamma\)</span> (SEIR)</td>
-<td><span class="math inline">\((1 + r/\sigma)(1 + r/\gamma)\)</span></td>
-</tr>
-<tr class="odd">
-<td>Gamma, mean <span class="math inline">\(T_g\)</span>, SD <span class="math inline">\(s\)</span></td>
-<td><span class="math inline">\((1 + r s^2/T_g)^{T_g^2/s^2}\)</span></td>
-</tr>
-</tbody>
-</table>
-<p>Ebola, <span class="math inline">\(T_g\)</span> = 15.3 days, SD 9.3 days <span class="citation" data-cites="who2014ebola">(<a href="#/references" role="doc-biblioref" onclick="">WHO Ebola Response Team 2014</a>)</span> → <span class="math inline">\(R \approx\)</span> 1.4</p>
-</section>
-<section id="same-growth-different-r" class="slide level2">
-<h2>Same growth, different R</h2>
-
-<img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>A doubling time of 14 days means <span class="math inline">\(R \approx 1.2\)</span> for influenza-like generation times, but <span class="math inline">\(R &gt; 2\)</span> for long generation times (e.g.&nbsp;tuberculosis, HIV)</p>
+<p><strong>Signs under ML</strong>: flat likelihood, estimates depending on starting values, strong correlation between estimates <strong>Under Bayesian inference</strong>: same problem shows as a wide, correlated posterior, barely narrower than the prior</p>
 </section>
 <section id="pitfalls-of-surveillance-data" class="slide level2">
 <h2>Pitfalls of surveillance data</h2>
+<p>These apply whichever fitting method is used:</p>
 <ul>
 <li><strong>Ascertainment changes</strong>: more testing → more cases</li>
 <li><strong>Reporting delays</strong>: recent counts incomplete (Day 2)</li>
@@ -395,14 +383,41 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <li><strong>Identifiability</strong> and <strong>local optima</strong> (above)</li>
 </ul>
 </section>
+<section id="bonus-growth-rate-and-doubling-time" class="slide level2">
+<h2>Bonus: growth rate and doubling time</h2>
+<p>Early in an epidemic: <span class="math inline">\(\text{cases}(t) \approx C e^{r t}\)</span></p>
+<ul>
+<li><span class="math inline">\(\log(E[\text{cases}])\)</span> is linear in time, slope <span class="math inline">\(r\)</span> - same structure as the negative binomial regression used earlier</li>
+<li>A <strong>negative binomial regression</strong> of the counts on time keeps zero-count weeks and estimates overdispersion from the data</li>
+<li><code>confint()</code> still returns a (profile-likelihood) confidence interval for <span class="math inline">\(r\)</span></li>
+<li><strong>Doubling time</strong> <span class="math inline">\(T_d = \ln 2 / r\)</span></li>
+</ul>
+</section>
+<section id="bonus-example-ebola-virus-disease-sierra-leone-2014" class="slide level2">
+<h2>Bonus: example, Ebola virus disease, Sierra Leone 2014</h2>
+
+<img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="math inline">\(r\)</span> = 0.02 per day (95% CI 0.015–0.025) → doubling time ≈ 34 days</p>
+</section>
+<section id="bonus-from-growth-rate-to-reproduction-number-with-uncertainty" class="slide level2">
+<h2>Bonus: from growth rate to reproduction number, with uncertainty</h2>
+<p>For an SIR model with an <strong>exponentially distributed infectious period</strong>, mean <span class="math inline">\(D\)</span> <span class="citation" data-cites="wallinga2007">(<a href="#/references" role="doc-biblioref" onclick="">Wallinga and Lipsitch 2007</a>)</span>:</p>
+<p><span class="math display">\[
+R = 1 + rD
+\]</span></p>
+<p>Ebola, mean infectious period 15.3 days <span class="citation" data-cites="who2014ebola">(<a href="#/references" role="doc-biblioref" onclick="">WHO Ebola Response Team 2014</a>)</span>: <span class="math inline">\(R \approx\)</span> 1.31 (95% CI 1.24–1.38)</p>
+<ul>
+<li><span class="math inline">\(R = 1 + rD\)</span> is <strong>linear, increasing</strong> in <span class="math inline">\(r\)</span> → the CI for <span class="math inline">\(R\)</span> is the CI for <span class="math inline">\(r\)</span> transformed directly, <strong>exactly</strong>, no delta method needed</li>
+<li>Breaks down once <span class="math inline">\(D\)</span> is itself uncertain, or the generation interval is not exponential</li>
+</ul>
+</section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
 <li>Match the <strong>model output</strong> to the <strong>type of data</strong>, and specify an <strong>observation model</strong></li>
-<li>Estimate parameters by maximising the <strong>likelihood</strong>; numerical optimisation needs several starting values</li>
-<li>Early data identify the <strong>growth rate</strong>, not every parameter (e.g.&nbsp;not <span class="math inline">\(\rho\)</span> alone, not <span class="math inline">\(R_0\)</span> and <span class="math inline">\(D\)</span> separately)</li>
-<li><span class="math inline">\(T_d = \ln2/r\)</span>; converting <span class="math inline">\(r\)</span> to <span class="math inline">\(R\)</span> needs the generation interval</li>
-<li>Always question the data-generating process before trusting an estimate</li>
+<li>Maximum likelihood gives a point estimate; <strong>Bayesian inference and MCMC</strong> give a full posterior and credible interval, for the SIR and, with more parameters, the SEIR model</li>
+<li>When the likelihood is intractable (stochastic models), <strong>ABC</strong> compares simulated and observed data directly instead</li>
+<li>Identifiability and the pitfalls of surveillance data apply whichever method is used</li>
+<li>(Bonus) <span class="math inline">\(T_d = \ln2/r\)</span>; for an exponential infectious period, <span class="math inline">\(R = 1+rD\)</span> and its confidence interval transforms exactly</li>
 </ul>
 </section>
 <section id="practical-fitting-the-sir-model-and-incidence-data" class="slide level2 practical-slide">
@@ -410,12 +425,12 @@ L(\beta, \gamma) = \prod_t P\big(y_t \mid \hat{I}(t; \beta, \gamma)\big), \qquad
 <div class="practical">
 <p><strong>Fitting the SIR model and incidence data</strong></p>
 <ul>
-<li>Least squares versus maximum likelihood; sensitivity to starting values; fixing a parameter; negative binomial likelihood (Exercises 6.1–6.4)</li>
-<li>Fitting to incidence data with under-reporting: identifiability of <span class="math inline">\(\rho\)</span> and <span class="math inline">\(R_0\)</span> (Exercise 6.5)</li>
-<li>Growth rate and reproduction number for Ebola in Sierra Leone (Exercise 6.6)</li>
-<li>Ebola virus disease, DRC 2026: early growth (Exercise 6.7)</li>
+<li>Starting values; fixing a parameter (Exercises 6.1–6.2)</li>
+<li>A Bayesian credible interval (Exercise 6.3)</li>
+<li>Identifiability of <span class="math inline">\(\rho\)</span> and <span class="math inline">\(R_0\)</span>; reporting fraction and negative binomial dispersion (Exercises 6.4–6.5)</li>
+<li>Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.6)</li>
 </ul>
-<p>Course book: Practical “Fitting the SIR model and incidence data” (Exercises 6.1–6.7)</p>
+<p>Course book: Practical “Fitting the SIR model and incidence data” (Exercises 6.1–6.6)</p>
 </div>
 </section>
 <section id="this-afternoon" class="slide level2">
@@ -473,7 +488,7 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
 'smaller': false,
  
         // Display controls in the bottom right corner
@@ -654,42 +669,80 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
       });
     </script>
     
+
     <script>
+
       // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
       // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
       // slide changes (different for each slide format).
+
       (function () {
+
         // dispatch for htmlwidgets
+
         function fireSlideEnter() {
+
           const event = window.document.createEvent("Event");
+
           event.initEvent("slideenter", true, true);
+
           window.document.dispatchEvent(event);
+
         }
+
+    
 
         function fireSlideChanged(previousSlide, currentSlide) {
+
           fireSlideEnter();
 
+    
+
           // dispatch for shiny
+
           if (window.jQuery) {
+
             if (previousSlide) {
+
               window.jQuery(previousSlide).trigger("hidden");
+
             }
+
             if (currentSlide) {
+
               window.jQuery(currentSlide).trigger("shown");
+
             }
+
           }
+
         }
+
+    
 
         // hookup for slidy
+
         if (window.w3c_slidy) {
+
           window.w3c_slidy.add_observer(function (slide_num) {
+
             // slide_num starts at position 1
+
             fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
           });
+
         }
 
+    
+
       })();
+
     </script>
+
+    
 
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -766,8 +819,7 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }
           // Inspect non-navigation links and adorn them if external
-          window.quartoDecorateExternalLinks = function (root) {
-         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
           for (var i=0; i<links.length; i++) {
             const link = links[i];
             if (!isInternal(link.href)) {
@@ -776,69 +828,8 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
               if (link.dataset.originalHref !== undefined) {
                 link.href = link.dataset.originalHref;
               }
-              if (!link.classList.contains('no-external-icon')) {
-              }
             }
           }
-          };
-          window.quartoDecorateExternalLinks(window.document);
-        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-        const hideOnEscAndFocusOut = {
-          name: 'hideOnEscAndFocusOut',
-          defaultValue: true,
-          fn(instance) {
-            const dismiss = () => {
-              // A show scheduled by the trigger delay would otherwise reopen it
-              instance.clearDelayTimeouts();
-              instance.hide();
-            };
-            const onKeyDown = (event) => {
-              if (event.key !== 'Escape') {
-                return;
-              }
-              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-              // except an open reveal.js slide menu, which Esc should close too.
-              // The menu handles keys only when its keyboard option is on.
-              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-                window.Reveal.getConfig().menu?.keyboard !== false;
-              if (!menuHandlesEsc) {
-                event.stopPropagation();
-              }
-              if (instance.popper.contains(window.document.activeElement)) {
-                // Disabled while refocusing so the focus trigger does not reopen it
-                instance.disable();
-                instance.reference.focus();
-                instance.enable();
-              }
-              dismiss();
-            };
-            const onFocusOut = (event) => {
-              const target = event.relatedTarget;
-              if (target && !instance.reference.contains(target) &&
-                  !instance.popper.contains(target)) {
-                dismiss();
-              }
-            };
-            // On the trigger too: a click trigger (code-annotations: select) has no
-            // blur handling. Attached for the instance's lifetime so leaving the
-            // trigger also cancels a show still pending on the trigger delay.
-            instance.reference.addEventListener('focusout', onFocusOut);
-            return {
-              onShow() {
-                window.document.addEventListener('keydown', onKeyDown, true);
-                instance.popper.addEventListener('focusout', onFocusOut);
-              },
-              onHide() {
-                window.document.removeEventListener('keydown', onKeyDown, true);
-                instance.popper.removeEventListener('focusout', onFocusOut);
-              },
-              onDestroy() {
-                instance.reference.removeEventListener('focusout', onFocusOut);
-              },
-            };
-          },
-        };
         function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
           const config = {
             allowHTML: true,
@@ -852,7 +843,6 @@ WHO Ebola Response Team. 2014. <span>“Ebola Virus Disease in <span>W</span>est
             interactiveBorder: 10,
             theme: 'light-border',
             placement: 'bottom-start',
-            plugins: [hideOnEscAndFocusOut],
           };
           if (contentFn) {
             config.content = contentFn;

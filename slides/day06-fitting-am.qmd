@@ -15,13 +15,23 @@ predict_I <- function(beta, gamma, times = school$time) {
 nll <- function(lp) -sum(dpois(school$in_bed, predict_I(exp(lp[1]), exp(lp[2])), log = TRUE))
 fit_ml <- optim(log(c(1.5, 0.5)), nll)
 est <- exp(fit_ml$par)
+
+log_posterior <- function(lp) {
+  ll <- tryCatch(-nll(lp), error = function(e) NA, warning = function(w) NA)
+  if (is.na(ll)) -Inf else ll
+}
+set.seed(1)
+chain <- MCMCpack::MCMCmetrop1R(log_posterior, theta.init = log(c(1.5, 0.5)),
+                                 burnin = 2000, mcmc = 20000, verbose = 0, logfun = TRUE)
+posterior <- tibble(beta = exp(chain[, 1]), gamma = exp(chain[, 2])) |>
+  mutate(R0 = beta / gamma)
 ```
 
 ## Programme of the day
 
 | Session | Content |
 |---|---|
-| **Lecture 1** | Data, likelihood, identifiability and growth rates |
+| **Lecture 1** | Data and model, maximum likelihood, Bayesian inference, simulation-based inference, identifiability |
 | **Practical 1** | Fitting the SIR model and incidence data |
 | Lecture 2 | Age structure, contact matrices and seasonality |
 | Practical 2 | Age-structured and seasonal models |
@@ -30,13 +40,13 @@ est <- exp(fit_ml$par)
 
 By the end of this lecture, participants should be able to:
 
-1. Identify which model output corresponds to a given type of surveillance data, and specify an observation model.
-2. Fit a compartmental model to data by least squares and by maximum likelihood using `optim()`.
-3. Recognise identifiability problems, in particular between the transmission rate and the reporting fraction.
-4. Estimate the epidemic growth rate and doubling time, and convert the growth rate into a reproduction number using the generation interval.
-5. Recognise the principal sources of bias in fitting models to surveillance data.
+1. Identify which model output corresponds to a given type of surveillance data, specify an observation model, and fit a compartmental model by maximum likelihood.
+2. Explain the Bayesian principle and MCMC, and use it to obtain a posterior and a credible interval for a model's parameters.
+3. Explain why simulation-based methods such as ABC are used when a likelihood cannot be written down directly.
+4. Recognise identifiability problems and the principal sources of bias in fitting models to surveillance data.
+5. (Bonus) Estimate the epidemic growth rate by regression and propagate its uncertainty into a reproduction number.
 
-# Lecture 1 - Data, likelihood, identifiability and growth rates
+# Lecture 1 - Fitting models to data
 
 ## From a model to an estimate
 
@@ -78,17 +88,6 @@ ggplot(school, aes(time, in_bed)) + geom_point(size = 3) +
 
 - 763 boys; number in bed each day ≈ prevalence $I(t)$, the same outbreak fitted on Day 4
 - Unknown: $\beta$ and $\gamma$
-
-## Least squares
-
-Choose the parameters that minimise
-
-$$
-SS(\beta, \gamma) = \sum_t \big(y_t - \hat{I}(t; \beta, \gamma)\big)^2
-$$
-
-- Simple and intuitive
-- Gives equal weight to all deviations, though counts vary more when they are large
 
 ## Likelihood
 
@@ -137,6 +136,60 @@ ggplot() +
 
 MLE: $\beta$ = `r round(est[1], 2)`, $\gamma$ = `r round(est[2], 2)` per day → $R_0$ = `r round(est[1] / est[2], 2)`, infectious period `r round(1 / est[2], 1)` days
 
+## The Bayesian principle
+
+Maximum likelihood gives a single best value, with no direct statement of uncertainty.
+
+**Bayesian inference** targets a full **posterior distribution**:
+
+$$
+p(\theta \mid \text{data}) \propto L(\theta)\, p(\theta)
+$$
+
+- $p(\theta)$: **prior** - what is known before seeing the data
+- Posterior rarely available in closed form → sampled via **Markov chain Monte Carlo (MCMC)**
+- **Metropolis–Hastings**: propose a small random change, accept or reject so the chain visits each region in proportion to its posterior probability
+- In practice: `MCMCpack::MCMCmetrop1R()` - just supply a log-posterior function, it handles the sampling (and tunes the proposal) automatically
+
+## Example: posterior for the SIR model
+
+```{r}
+#| fig-height: 4.2
+pA <- ggplot(tibble(iteration = seq_len(nrow(chain)), beta = exp(chain[, 1])), aes(iteration, beta)) +
+  geom_line(linewidth = 0.3, colour = "#0072B2") +
+  geom_hline(yintercept = est[1], linetype = 2) +
+  labs(x = "Iteration", y = expression(beta), title = "Trace plot")
+pB <- ggplot(posterior, aes(R0)) +
+  geom_histogram(bins = 30, fill = "#0072B2", alpha = 0.6, colour = "white") +
+  geom_vline(xintercept = est[1] / est[2], linetype = 2) +
+  labs(x = expression(R[0]), y = "Posterior samples", title = "Posterior")
+patchwork::wrap_plots(pA, pB)
+```
+
+Posterior mean $R_0$ = `r round(mean(posterior$R0), 2)` (95% credible interval `r round(quantile(posterior$R0, .025), 2)`–`r round(quantile(posterior$R0, .975), 2)`); dashed line: maximum-likelihood estimate
+
+## A short extension: the SEIR model
+
+- Same approach, more parameters: add a latent period, rate $\sigma$ out of E
+- Simulate a dataset with **known true** $(\beta, \sigma, \gamma)$ and 30% reporting, then run the same Metropolis–Hastings sampler on three parameters instead of two
+- Posterior means recover the true values reasonably closely
+- More parameters → typically more iterations and a longer burn-in needed, but the same machinery applies unchanged
+
+## More complex models: simulation-based inference
+
+- ML and Bayesian inference above both need a likelihood that is cheap to compute - true for a **deterministic** model
+- **Stochastic** models (e.g. Reed–Frost, Day 3) have no single predicted curve: each run differs, and the likelihood of the data requires averaging over every possible realisation - rarely tractable
+- **Approximate Bayesian Computation (ABC)**: never evaluate a likelihood; compare *simulated* data with *observed* data directly
+
+**Rejection ABC:**
+
+1. Draw a parameter from the prior
+2. Simulate a dataset with it
+3. Compute a **distance** to the observed data
+4. **Accept** if distance < tolerance; repeat many times
+
+Smaller tolerance → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.
+
 ## Identifiability
 
 A parameter is **identifiable** if different values give different predictions.
@@ -145,57 +198,12 @@ A parameter is **identifiable** if different values give different predictions.
   - information on $\rho$ comes from the **peak** (susceptible depletion) or from **serology**
 - **Transmission rate and duration of infectiousness**: $r = \gamma(R_0-1)$ can be reproduced by many $(\beta, \gamma)$ pairs
 
-**Signs**: flat likelihood as a parameter varies, estimates that depend on starting values, strong correlation between estimates
-
-## Growth rate and doubling time
-
-Early in an epidemic: $\text{cases}(t) \approx C e^{r t}$
-
-- $\log(\text{cases})$ is linear in time, slope $r$
-- Estimated by **Poisson regression** of counts on time
-- **Doubling time** $T_d = \ln 2 / r$
-
-## Example: Ebola virus disease, Sierra Leone 2014
-
-```{r}
-ebola_sl <- ebola_sierraleone_2014 |>
-  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
-  count(week, name = "cases") |> mutate(t = as.numeric(week - min(week)) / 7)
-early <- filter(ebola_sl, week >= as.Date("2014-06-01"), week < as.Date("2014-10-01"))
-g <- glm(cases ~ t, family = poisson, data = early)
-r_day <- coef(g)[["t"]] / 7
-ggplot(ebola_sl, aes(week, cases)) + geom_col(fill = "grey70") +
-  geom_line(data = early |> mutate(fit = fitted(g)), aes(y = fit), colour = "#D55E00", linewidth = 1.3) +
-  scale_y_log10() + labs(x = "Week of onset", y = "Cases (log scale)")
-```
-
-$r$ = `r round(r_day, 3)` per day → doubling time ≈ `r round(log(2) / r_day)` days
-
-## From growth rate to reproduction number
-
-The relationship depends on the **generation interval** [@wallinga2007]:
-
-| Generation interval | $R$ |
-|---|---|
-| Exponential, mean $D$ (SIR) | $1 + rD$ |
-| Latent $1/\sigma$ + infectious $1/\gamma$ (SEIR) | $(1 + r/\sigma)(1 + r/\gamma)$ |
-| Gamma, mean $T_g$, SD $s$ | $(1 + r s^2/T_g)^{T_g^2/s^2}$ |
-
-Ebola, $T_g$ = 15.3 days, SD 9.3 days [@who2014ebola] → $R \approx$ `r round((1 + r_day * 9.3^2 / 15.3)^(15.3^2 / 9.3^2), 2)`
-
-## Same growth, different R
-
-```{r}
-#| fig-height: 3.8
-tibble(Tg = seq(2, 30, 0.5)) |>
-  mutate(R = (1 + 0.05 * (Tg * 0.5)^2 / Tg)^(Tg^2 / (Tg * 0.5)^2)) |>
-  ggplot(aes(Tg, R)) + geom_line(linewidth = 1.3, colour = "#0072B2") +
-  labs(x = "Mean generation time (days)", y = "R for r = 0.05/day")
-```
-
-A doubling time of 14 days means $R \approx 1.2$ for influenza-like generation times, but $R > 2$ for long generation times (e.g. tuberculosis, HIV)
+**Signs under ML**: flat likelihood, estimates depending on starting values, strong correlation between estimates
+**Under Bayesian inference**: same problem shows as a wide, correlated posterior, barely narrower than the prior
 
 ## Pitfalls of surveillance data
+
+These apply whichever fitting method is used:
 
 - **Ascertainment changes**: more testing → more cases
 - **Reporting delays**: recent counts incomplete (Day 2)
@@ -203,25 +211,70 @@ A doubling time of 14 days means $R \approx 1.2$ for influenza-like generation t
 - **Interventions and behaviour change** during the observation period; a model with constant parameters then fits poorly or gives biased estimates
 - **Identifiability** and **local optima** (above)
 
+## Bonus: growth rate and doubling time
+
+Early in an epidemic: $\text{cases}(t) \approx C e^{r t}$
+
+- $\log(E[\text{cases}])$ is linear in time, slope $r$ - same structure as the negative binomial regression used earlier
+- A **negative binomial regression** of the counts on time keeps zero-count weeks and estimates overdispersion from the data
+- `confint()` still returns a (profile-likelihood) confidence interval for $r$
+- **Doubling time** $T_d = \ln 2 / r$
+
+## Bonus: example, Ebola virus disease, Sierra Leone 2014
+
+```{r}
+#| message: false
+ebola_sl <- ebola_sierraleone_2014 |>
+  mutate(week = floor_date(date_of_onset, "week", week_start = 1)) |>
+  count(week, name = "cases") |> mutate(t = as.numeric(week - min(week)) / 7)
+early <- filter(ebola_sl, week >= as.Date("2014-06-01"), week < as.Date("2014-10-01"))
+fit_growth <- MASS::glm.nb(cases ~ t, data = early)
+r_day <- coef(fit_growth)[["t"]] / 7
+ci_r_day <- confint(fit_growth)["t", ] / 7
+ggplot(ebola_sl, aes(week, cases)) + geom_col(fill = "grey70") +
+  geom_line(data = early |> mutate(fit = fitted(fit_growth)), aes(y = fit), colour = "#D55E00", linewidth = 1.3) +
+  scale_y_log10() + labs(x = "Week of onset", y = "Cases (log scale)")
+```
+
+$r$ = `r round(r_day, 3)` per day (95% CI `r round(ci_r_day[1], 3)`–`r round(ci_r_day[2], 3)`) → doubling time ≈ `r round(log(2) / r_day)` days
+
+## Bonus: from growth rate to reproduction number, with uncertainty
+
+For an SIR model with an **exponentially distributed infectious period**, mean $D$ [@wallinga2007]:
+
+$$
+R = 1 + rD
+$$
+
+```{r}
+R_hat <- 1 + r_day * 15.3
+R_ci <- 1 + ci_r_day * 15.3
+```
+
+Ebola, mean infectious period 15.3 days [@who2014ebola]: $R \approx$ `r round(R_hat, 2)` (95% CI `r round(R_ci[1], 2)`–`r round(R_ci[2], 2)`)
+
+- $R = 1 + rD$ is **linear, increasing** in $r$ → the CI for $R$ is the CI for $r$ transformed directly, **exactly**, no delta method needed
+- Breaks down once $D$ is itself uncertain, or the generation interval is not exponential
+
 ## Summary
 
 - Match the **model output** to the **type of data**, and specify an **observation model**
-- Estimate parameters by maximising the **likelihood**; numerical optimisation needs several starting values
-- Early data identify the **growth rate**, not every parameter (e.g. not $\rho$ alone, not $R_0$ and $D$ separately)
-- $T_d = \ln2/r$; converting $r$ to $R$ needs the generation interval
-- Always question the data-generating process before trusting an estimate
+- Maximum likelihood gives a point estimate; **Bayesian inference and MCMC** give a full posterior and credible interval, for the SIR and, with more parameters, the SEIR model
+- When the likelihood is intractable (stochastic models), **ABC** compares simulated and observed data directly instead
+- Identifiability and the pitfalls of surveillance data apply whichever method is used
+- (Bonus) $T_d = \ln2/r$; for an exponential infectious period, $R = 1+rD$ and its confidence interval transforms exactly
 
 ## Practical: fitting the SIR model and incidence data {.practical-slide}
 
 ::: {.practical}
 **Fitting the SIR model and incidence data**
 
-- Least squares versus maximum likelihood; sensitivity to starting values; fixing a parameter; negative binomial likelihood (Exercises 6.1–6.4)
-- Fitting to incidence data with under-reporting: identifiability of $\rho$ and $R_0$ (Exercise 6.5)
-- Growth rate and reproduction number for Ebola in Sierra Leone (Exercise 6.6)
-- Ebola virus disease, DRC 2026: early growth (Exercise 6.7)
+- Starting values; fixing a parameter (Exercises 6.1–6.2)
+- A Bayesian credible interval (Exercise 6.3)
+- Identifiability of $\rho$ and $R_0$; reporting fraction and negative binomial dispersion (Exercises 6.4–6.5)
+- Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.6)
 
-Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1–6.7)
+Course book: Practical "Fitting the SIR model and incidence data" (Exercises 6.1–6.6)
 :::
 
 ## This afternoon

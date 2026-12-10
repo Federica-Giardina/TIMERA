@@ -1350,11 +1350,11 @@ Same epidemics, **shifted in time**: each one peaks shortly after transmission d
 ::: {.practical}
 **Age-structured and seasonal models**
 
-- Which age groups contribute most measles cases, and why? Compare Ethiopia and Mozambique contact matrices (Exercise 6.8)
-- A school closure: effect on $R_0$ and on cases, by age group (Exercise 6.9)
-- Seasonal forcing: amplitude, regularity and timing of annual epidemics (Exercise 6.10)
+- Which age groups contribute most measles cases, and why? Compare Ethiopia and Mozambique contact matrices (Exercise 6.7)
+- A school closure: effect on $R_0$ and on cases, by age group (Exercise 6.8)
+- Seasonal forcing: amplitude, regularity and timing of annual epidemics (Exercise 6.9)
 
-Course book: Practical "Age-structured and seasonal models" (Exercises 6.8–6.10)
+Course book: Practical "Age-structured and seasonal models" (Exercises 6.7–6.9)
 :::
 
 ## References {.smaller}

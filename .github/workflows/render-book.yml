@@ -1,21 +1,6 @@
 name: Render book
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "**.qmd"
-      - "_quarto.yml"
-      - "_common.R"
-      - "references.bib"
-      - "styles.css"
-      - "**.lua"
-      - "images/**"
-      - "data/**"
-      - "datasets/**"
-      - "slides/**"
-      - "DESCRIPTION"
-      - ".github/workflows/render-book.yml"
   workflow_dispatch: {}
 
 permissions:
