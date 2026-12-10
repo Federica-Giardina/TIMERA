@@ -49,7 +49,7 @@ By the end of this lecture, participants should be able to:
   - infectiousness not immediate → **latency** (today)
   - no external reservoir → an **external force of infection** (today)
   - no births/deaths → **demography** (today)
-  - constant transmission → **seasonality** (today, a first look; Day 6 in full)
+  - constant transmission → **seasonality** (today, a first look)
   - lifelong immunity → **waning immunity** (this afternoon)
 
 ## Building a compartmental model in four steps
@@ -95,7 +95,7 @@ patchwork::wrap_plots(pA, pB, guides = "collect") & theme(legend.position = "bot
 ## Why the latent period matters
 
 - The observed **growth rate** depends on $R_0$ **and** the generation interval
-  - same growth rate ≠ same $R_0$ (Day 6)
+  - same growth rate ≠ same $R_0$ 
 - The latent period is a **window for contact tracing and quarantine**
   - quarantine of contacts prevents onward transmission before infectiousness starts
 - Example: Ebola virus disease, with a latent period of about 9 days, underlying the 21-day quarantine period used in practice
@@ -166,9 +166,6 @@ Two mechanisms sustain recurrent epidemics in **real** populations, rather than 
 - **Seasonality**: the transmission rate itself varies over the year, for example with school terms (measles, influenza), rainfall (malaria, cholera), the dry season (meningitis belt), or cold/rainy seasons (RSV). A periodically forced transmission rate keeps perturbing the system, preventing it from settling at equilibrium.
 - **Stochastic effects**: chance variation in who infects whom, especially important when few people are infectious (Module 2)
 
-::: key
-Seasonality is developed further, with a worked seasonally-forced model, on Day 6.
-:::
 
 ## The mean age at infection
 

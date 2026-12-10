@@ -43,11 +43,10 @@ posterior <- tibble(beta = exp(chain[, 1]), gamma = exp(chain[, 2])) |>
 
 By the end of this lecture, participants should be able to:
 
-1. Identify which model output corresponds to a given type of surveillance data, specify an observation model, and fit a compartmental model by maximum likelihood.
-2. Explain the Bayesian principle and MCMC, and use it to obtain a posterior and a credible interval for a model's parameters.
-3. Explain why simulation-based methods such as ABC are used when a likelihood cannot be written down directly.
-4. Recognise identifiability problems and the principal sources of bias in fitting models to surveillance data.
-5. (Bonus) Estimate the epidemic growth rate by regression and propagate its uncertainty into a reproduction number.
+1. Identify which model output corresponds to a given type of surveillance data, specify an observation model.
+2. Identify the suitable method to fit a compartmental model.
+3. Recognise identifiability problems and the principal sources of bias in fitting models to surveillance data.
+4. (Bonus) Estimate the reproduction number from epidemic growth rate.
 
 # Lecture 1 - Fitting models to data
 
@@ -177,14 +176,20 @@ Posterior mean $R_0$ = `r round(mean(posterior$R0), 2)` (95% credible interval `
 - **Stochastic** models (e.g. Reed–Frost, Day 3) have no single predicted curve: each run differs, and the likelihood of the data requires averaging over every possible realisation - rarely tractable
 - **Approximate Bayesian Computation (ABC)**: never evaluate a likelihood; compare *simulated* data with *observed* data directly
 
-**Rejection ABC:**
+## Rejection ABC
 
-1. Draw a parameter from the prior
-2. Simulate a dataset with it
-3. Compute a **distance** to the observed data
-4. **Accept** if distance < tolerance; repeat many times
+1. Draw a candidate $\theta^*$ from the prior $p(\theta)$
+2. Simulate a dataset $y^*$ from the model using $\theta^*$
+3. Compute a **distance** $d(y^*, y_{\text{obs}})$ to the observed data
+4. **Accept** $\theta^*$ if $d(y^*, y_{\text{obs}}) \le \varepsilon$, for a tolerance $\varepsilon$; repeat many times
 
-Smaller tolerance → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.
+Smaller $\varepsilon$ → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.
+
+## Rejection ABC: the principle
+
+![](day06-figures/abc-diagram.svg){width="85%"}
+
+Each pass draws a candidate $\theta^*$ from the prior, simulates the **SIR-type model** to get $y^*$, and keeps $\theta^*$ only if it's close enough to the observed data ($d(y^*, y_{\text{obs}}) \le \varepsilon$). Repeating this many times builds an approximate posterior sample $\{\theta^*\}$
 
 ## Identifiability
 
