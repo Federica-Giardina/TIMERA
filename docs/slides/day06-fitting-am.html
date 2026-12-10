@@ -188,11 +188,11 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </tr>
 <tr class="odd">
 <td>Lecture 2</td>
-<td>Age structure, contact matrices and seasonality</td>
+<td>Age structure and contact matrices</td>
 </tr>
 <tr class="even">
 <td>Practical 2</td>
-<td>Age-structured and seasonal models</td>
+<td>Age-structured models</td>
 </tr>
 </tbody>
 </table>
@@ -201,11 +201,10 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <h2>Learning objectives</h2>
 <p>By the end of this lecture, participants should be able to:</p>
 <ol type="1">
-<li>Identify which model output corresponds to a given type of surveillance data, specify an observation model, and fit a compartmental model by maximum likelihood.</li>
-<li>Explain the Bayesian principle and MCMC, and use it to obtain a posterior and a credible interval for a model’s parameters.</li>
-<li>Explain why simulation-based methods such as ABC are used when a likelihood cannot be written down directly.</li>
+<li>Identify which model output corresponds to a given type of surveillance data, specify an observation model.</li>
+<li>Identify the suitable method to fit a compartmental model.</li>
 <li>Recognise identifiability problems and the principal sources of bias in fitting models to surveillance data.</li>
-<li>(Bonus) Estimate the epidemic growth rate by regression and propagate its uncertainty into a reproduction number.</li>
+<li>(Bonus) Estimate the reproduction number from epidemic growth rate.</li>
 </ol>
 </section>
 <section>
@@ -335,15 +334,6 @@ p(\theta \mid \text{data}) \propto L(\theta)\, p(\theta)
 
 <img data-src="day06-fitting-am_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>Posterior mean <span class="math inline">\(R_0\)</span> = 3.55 (95% credible interval 3.4–3.7); dashed line: maximum-likelihood estimate</p>
 </section>
-<section id="a-short-extension-the-seir-model" class="slide level2">
-<h2>A short extension: the SEIR model</h2>
-<ul>
-<li>Same approach, more parameters: add a latent period, rate <span class="math inline">\(\sigma\)</span> out of E</li>
-<li>Simulate a dataset with <strong>known true</strong> <span class="math inline">\((\beta, \sigma, \gamma)\)</span> and 30% reporting, then run the same Metropolis–Hastings sampler on three parameters instead of two</li>
-<li>Posterior means recover the true values reasonably closely</li>
-<li>More parameters → typically more iterations and a longer burn-in needed, but the same machinery applies unchanged</li>
-</ul>
-</section>
 <section id="more-complex-models-simulation-based-inference" class="slide level2">
 <h2>More complex models: simulation-based inference</h2>
 <ul>
@@ -351,14 +341,21 @@ p(\theta \mid \text{data}) \propto L(\theta)\, p(\theta)
 <li><strong>Stochastic</strong> models (e.g.&nbsp;Reed–Frost, Day 3) have no single predicted curve: each run differs, and the likelihood of the data requires averaging over every possible realisation - rarely tractable</li>
 <li><strong>Approximate Bayesian Computation (ABC)</strong>: never evaluate a likelihood; compare <em>simulated</em> data with <em>observed</em> data directly</li>
 </ul>
-<p><strong>Rejection ABC:</strong></p>
+</section>
+<section id="rejection-abc" class="slide level2">
+<h2>Rejection ABC</h2>
 <ol type="1">
-<li>Draw a parameter from the prior</li>
-<li>Simulate a dataset with it</li>
-<li>Compute a <strong>distance</strong> to the observed data</li>
-<li><strong>Accept</strong> if distance &lt; tolerance; repeat many times</li>
+<li>Draw a candidate <span class="math inline">\(\theta^*\)</span> from the prior <span class="math inline">\(p(\theta)\)</span></li>
+<li>Simulate a dataset <span class="math inline">\(y^*\)</span> from the model using <span class="math inline">\(\theta^*\)</span></li>
+<li>Compute a <strong>distance</strong> <span class="math inline">\(d(y^*, y_{\text{obs}})\)</span> to the observed data</li>
+<li><strong>Accept</strong> <span class="math inline">\(\theta^*\)</span> if <span class="math inline">\(d(y^*, y_{\text{obs}}) \le \varepsilon\)</span>, for a tolerance <span class="math inline">\(\varepsilon\)</span>; repeat many times</li>
 </ol>
-<p>Smaller tolerance → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.</p>
+<p>Smaller <span class="math inline">\(\varepsilon\)</span> → more accurate, but more simulations rejected. ABC-MCMC, ABC-SMC and particle filters refine this; not covered further here.</p>
+</section>
+<section id="rejection-abc-the-principle" class="slide level2">
+<h2>Rejection ABC: the principle</h2>
+
+<img data-src="day06-figures/abc-diagram.svg" style="width:85.0%" class="r-stretch"><p>Each pass draws a candidate <span class="math inline">\(\theta^*\)</span> from the prior, simulates the <strong>SIR-type model</strong> to get <span class="math inline">\(y^*\)</span>, and keeps <span class="math inline">\(\theta^*\)</span> only if it’s close enough to the observed data (<span class="math inline">\(d(y^*, y_{\text{obs}}) \le \varepsilon\)</span>). Repeating this many times builds an approximate posterior sample <span class="math inline">\(\{\theta^*\}\)</span></p>
 </section>
 <section id="identifiability" class="slide level2">
 <h2>Identifiability</h2>
@@ -414,7 +411,7 @@ R = 1 + rD
 <h2>Summary</h2>
 <ul>
 <li>Match the <strong>model output</strong> to the <strong>type of data</strong>, and specify an <strong>observation model</strong></li>
-<li>Maximum likelihood gives a point estimate; <strong>Bayesian inference and MCMC</strong> give a full posterior and credible interval, for the SIR and, with more parameters, the SEIR model</li>
+<li>Maximum likelihood gives a point estimate; <strong>Bayesian inference and MCMC</strong> give a full posterior and credible interval</li>
 <li>When the likelihood is intractable (stochastic models), <strong>ABC</strong> compares simulated and observed data directly instead</li>
 <li>Identifiability and the pitfalls of surveillance data apply whichever method is used</li>
 <li>(Bonus) <span class="math inline">\(T_d = \ln2/r\)</span>; for an exponential infectious period, <span class="math inline">\(R = 1+rD\)</span> and its confidence interval transforms exactly</li>
@@ -427,17 +424,17 @@ R = 1 + rD
 <ul>
 <li>Starting values; fixing a parameter (Exercises 6.1–6.2)</li>
 <li>A Bayesian credible interval (Exercise 6.3)</li>
-<li>Identifiability of <span class="math inline">\(\rho\)</span> and <span class="math inline">\(R_0\)</span>; reporting fraction and negative binomial dispersion (Exercises 6.4–6.5)</li>
-<li>Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.6)</li>
+<li>Reporting fraction and negative binomial dispersion (Exercise 6.4)</li>
+<li>Bonus: Ebola virus disease, DRC 2026, growth rate by negative binomial regression (Exercise 6.5)</li>
 </ul>
-<p>Course book: Practical “Fitting the SIR model and incidence data” (Exercises 6.1–6.6)</p>
+<p>Course book: Practical “Fitting the SIR model and incidence data” (Exercises 6.1–6.5)</p>
 </div>
 </section>
 <section id="this-afternoon" class="slide level2">
 <h2>This afternoon</h2>
 <ul>
-<li><strong>Lecture 2</strong>: age-structured models (contact matrices, the next-generation matrix) and seasonality</li>
-<li><strong>Practical 2</strong>: an age-structured measles model, a school closure, seasonal forcing</li>
+<li><strong>Lecture 2</strong>: age-structured models (contact matrices, the next-generation matrix)</li>
+<li><strong>Practical 2</strong>: an age-structured measles model, a school closure, heterogeneous susceptibility</li>
 </ul>
 </section>
 <section id="references" class="slide level2 smaller scrollable">
