@@ -1,4 +1,5 @@
-# TIMERA — Infectious Disease Modelling for Epidemic Response
+# TIMERA — Infectious Disease Modelling for Epidemic Response 
+# 
 
 Course book (Quarto) for the **Training Initiative for Modelling Epidemic Response in Africa (TIMERA)**: lecture notes and hands-on R exercises for Modules 1. 
 
