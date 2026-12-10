@@ -4,6 +4,7 @@ project:
   resources:
     - "slides/*.html"
     - "slides/*_files/**"
+    - "slides/*-figures/**"
     - "images/*.svg"
     - "images/timera-logo.png"
 
