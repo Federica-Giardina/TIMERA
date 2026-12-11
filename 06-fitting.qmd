@@ -722,7 +722,7 @@ Exercise 6.6: cases concentrate in the age groups with the most contacts among t
 
 Exercise 6.7: halving contacts among school-age children reduces $R_0$ and the total number of cases, with the largest reduction concentrated in the school-age groups themselves; younger and older age groups benefit indirectly, through reduced transmission from school-age children, but less than the school-age groups do directly.
 
-Exercise 6.8: making children four times as susceptible per contact as adults, while leaving adults' $q$ untouched, raises $R_0$ by less than doubling $q$ for everyone does, because it strengthens transmission in only part of the contact network. It nonetheless shifts the eigenvector further towards children than the uniform doubling does, which leaves the eigenvector unchanged entirely (@sec-ar-heterogeneous): the age distribution of early cases is driven by *where* transmission is concentrated, not only by how much $R_0$ changes overall.
+Exercise 6.8: making children four times as susceptible per contact as adults, while leaving adults' $q$ untouched, raises $R_0$ *more* than doubling $q$ for everyone does ($R_0 = 55$ vs $30$), because children already account for most of the contacts in this matrix, so concentrating the increase there has an outsized effect on the dominant eigenvalue compared with a smaller, uniform increase spread across the whole population, including low-contact adults. It also shifts the eigenvector further towards children than the uniform doubling does, which leaves the eigenvector unchanged entirely (@sec-ar-heterogeneous): the age distribution of early cases is driven by *where* transmission is concentrated, not only by how much $R_0$ changes overall.
 :::
 
 ## Summary
