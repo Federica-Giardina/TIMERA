@@ -213,7 +213,6 @@ Comparing the negative log-likelihood, at the best-fitting $R_0$, for several *f
 
 ```{r}
 #| label: fig-identifiability
-#| echo: false
 #| fig-height: 3
 #| fig-cap: "Negative log-likelihood (profiled over $R_0$) for three fixed values of the reporting fraction $\\rho$, using only the first 25 days of data (the early, exponential phase) or all 150 days (the full epidemic, including the peak and decline). With 25 days, the three values of $\\rho$ fit almost equally well - a flat profile: $\\rho$ is not identifiable. With 150 days, they are clearly distinguished, because the size and timing of the peak depend on susceptible depletion, which is informative about $\\rho$."
 nll_at <- function(rho, days) {
@@ -290,7 +289,6 @@ c(r_per_day = r_day, doubling_time_days = log(2) / r_day)
 
 ```{r}
 #| label: fig-ebola-growth
-#| echo: false
 #| fig-height: 3.2
 #| fig-cap: "Weekly number of Ebola virus disease cases by week of onset, Sierra Leone 2014 (data from the R package `outbreaks`), on a logarithmic scale. The line shows the negative binomial regression fitted to June–September."
 ggplot(ebola_sl, aes(week, cases)) +
@@ -697,10 +695,10 @@ C <- C_eth; N_age <- N_age_eth; q <- 15 / R0_from_q(1, D)   # restore Ethiopia
 
 # Exercise 6.7
 C_original <- C
+no_closure <- run_measles(0.6)                     # baseline, before the closure
 C[2:4, 2:4] <- 0.5 * C[2:4, 2:4]
 R0_closure <- R0_from_q(q, D)
 closure <- run_measles(0.6)
-no_closure <- run_measles(0.6)
 C <- C_original                                   # restore the original matrix
 c(R0_without = R0_from_q(q, D), R0_with_closure = R0_closure)
 c(cases_without = round(sum(no_closure$cases)), cases_with_closure = round(sum(closure$cases)))
