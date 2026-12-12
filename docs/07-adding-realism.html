@@ -926,8 +926,8 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 <div class="callout-body-container callout-body">
 <p>Dengue is transmitted by <em>Aedes</em> mosquitoes; infected humans have a latent period of about 5 days and are infectious for about 5 days, and mosquitoes become infectious after an extrinsic incubation period of about 10 days and remain infectious for life.</p>
 <ol type="1">
-<li>Draw the flow diagram of a model with SEIR compartments for humans and SEI compartments for mosquitoes, indicating the cross-species transmission (compare with <a href="#fig-malaria-flow" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>).</li>
-<li>Using the dengue equations given above (or your own, if you prefer to derive them from the flow diagram yourself), implement the model with <code>ode()</code>.</li>
+<li>Compare <a href="#fig-dengue-flow" class="quarto-xref">Figure&nbsp;<span>7.3</span></a> with <a href="#fig-malaria-flow" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>: what structural difference gives dengue’s humans lasting immunity (S → E → I → R) while malaria’s follow an SIS pattern (S → I → S)? Why do mosquitoes move S → E → I with no recovery arrow in both models?</li>
+<li>Using the dengue equations given above (or your own, derived from <a href="#fig-dengue-flow" class="quarto-xref">Figure&nbsp;<span>7.3</span></a>), implement the model with <code>ode()</code>.</li>
 <li>Which interventions (e.g.&nbsp;larval source reduction, insecticide spraying, repellents and bed nets, vaccination) act on which parameters or compartments of the model?</li>
 </ol>
 </div>
@@ -945,7 +945,7 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Flow diagram (question 1): as in <a href="#fig-malaria-flow" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>, with two linked sub-diagrams. Humans move S → E → I → R (latent period 5 days, infectious period 5 days); mosquitoes move S → E → I, with no removal from I other than death (extrinsic incubation period 10 days, infectious for life). A dashed arrow runs from the human I compartment to the mosquito S → E transition (susceptible mosquitoes are infected by biting infectious humans), and a second dashed arrow runs from the mosquito I compartment to the human S → E transition (susceptible humans are infected by bites from infectious mosquitoes).</p>
+<p>Question 1: dengue’s humans move S → E → I → R because infection confers lasting immunity to that serotype, giving an SEIR structure (latent period 5 days, infectious period 5 days); malaria’s humans instead cycle S → I → S because infection does not confer lasting immunity. Mosquitoes follow S → E → I with no recovery arrow in <em>both</em> models, because once infectious they remain so for the rest of their short life - the extrinsic incubation period (10 days for dengue) only delays the S → E → I progression, it does not create a route back to S. The two models are otherwise structurally identical: a dashed arrow runs from the human I compartment to the mosquito S → E transition (susceptible mosquitoes are infected by biting infectious humans), and a second dashed arrow runs from the mosquito I compartment to the human S → E transition (susceptible humans are infected by bites from infectious mosquitoes). Dengue is written in counts and malaria in proportions purely by convention; substituting <span class="math inline">\(N_h\)</span>, <span class="math inline">\(N_m\)</span> into the malaria equations recovers exactly the dengue force-of-infection terms <span class="math inline">\(\lambda_h\)</span> and <span class="math inline">\(\lambda_m\)</span> above.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
