@@ -317,27 +317,33 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 </ul></li>
 </ul>
 </section>
+<section id="how-the-growth-rate-was-estimated" class="slide level2">
+<h2>How the growth rate was estimated</h2>
+
+<img data-src="../images/bvd-growth-pipeline.svg" class="diagram r-stretch quarto-figure-center" style="width:92.0%"><p class="caption"><span class="citation" data-cites="ebengo2026"><span class="nocase">Ebengo et al.</span> (<a href="#/references" role="doc-biblioref" onclick="">2026</a>)</span>’s pipeline: fit the onset-to-sample delay distribution, use it to impute missing onsets and nowcast samples not yet reported, then regress.</p></section>
 <section id="report-dates-versus-onset-dates" class="slide level2">
 <h2>Report dates versus onset dates</h2>
-<div class="cell" data-layout-align="center">
+
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="cell" data-layout-align="center">
 <div class="cell-output cell-output-stdout">
 <pre><code>##          r_per_day doubling_time_days 
-##         0.03738924        18.53867932</code></pre>
+##         0.04355313        15.91497832</code></pre>
 </div>
 </div>
 <ul>
-<li>Report-date doubling time here: ≈ 19 days</li>
+<li>Report-date doubling time here (negative binomial regression, first 5 weeks): ≈ 16 days</li>
 <li>Published doubling time, onset dates with delay correction <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span>: <strong>9.8 days</strong> (95% CI 7.9–12.6)</li>
 </ul>
 <div class="key">
-<p>Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is more than twice the published doubling time, implying a very different sense of urgency.</p>
+<p>Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is around 60% longer than the published doubling time, implying a very different sense of urgency.</p>
 </div>
 </section>
-<section id="a-spatial-next-generation-matrix" class="slide level2">
-<h2>A spatial next-generation matrix</h2>
-<ul>
+<section id="a-spatial-risk-assessment-pipeline" class="slide level2">
+<h2>A spatial risk-assessment pipeline</h2>
+
+<img data-src="../images/bvd-spatial-pipeline.svg" class="diagram r-stretch quarto-figure-center" style="width:92.0%"><p class="caption">Mirrors the next-generation-matrix logic of Day 6, but calibrated end to end on real case and mobility data <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span>.</p><ul>
 <li>Population divided into <strong>health zones</strong>, linked by a mobility matrix from mobile-phone location data</li>
-<li>Same eigenvalue logic as Day 6’s age-structured next-generation matrix; only the “groups” and the “mixing matrix” change</li>
+<li>Step 2’s eigenvalue logic is the same as Day 6’s age-structured next-generation matrix; only the “groups” and the “mixing matrix” change</li>
 <li>Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span></li>
 </ul>
 </section>
@@ -390,7 +396,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="combining-interventions" class="slide level2">
 <h2>Combining interventions</h2>
 
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="safe-burials-and-ipc-alone-are-not-enough" class="slide level2">
 <h2>Safe burials and IPC alone are not enough</h2>
 <ul>
@@ -444,7 +450,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Which setting contributes most to <span class="math inline">\(R_0\)</span> without intervention?</li>
 <li><span class="math inline">\(R\)</span> under both interventions (80% reduction of funeral and hospital transmission): is it below 1?</li>
 <li>Which parameters do contact tracing, ring vaccination and community engagement each modify?</li>
-<li>Add faster isolation (shorter <code>onset_end</code> from day 60): which combination brings <span class="math inline">\(R\)</span> below 1?</li>
+<li>Add faster isolation (shorter <code>community_period</code> from day 60): which combination brings <span class="math inline">\(R\)</span> below 1?</li>
 </ul>
 <p>Course book: Bonus exercise 7.3</p>
 </div>

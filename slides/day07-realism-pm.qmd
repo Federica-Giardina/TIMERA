@@ -27,17 +27,17 @@ ebola_model <- function(time, state, parms) {
     bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
     lambda <- (beta_I * I + bH * H + bF * F) / N
     dS <- -lambda * S
-    dE <-  lambda * S - E / latent
-    dI <-  E / latent - I / onset_end
-    dH <-  p_hosp * I / onset_end - H / hosp_end
-    dF <-  cfr * ((1 - p_hosp) * I / onset_end + H / hosp_end) - F / funeral
-    dR <-  (1 - cfr) * ((1 - p_hosp) * I / onset_end + H / hosp_end)
-    dB <-  F / funeral
+    dE <-  lambda * S - E / latent_period
+    dI <-  E / latent_period - I / community_period
+    dH <-  p_hosp * I / community_period - H / hospital_period
+    dF <-  cfr * ((1 - p_hosp) * I / community_period + H / hospital_period) - F / funeral_period
+    dR <-  (1 - cfr) * ((1 - p_hosp) * I / community_period + H / hospital_period)
+    dB <-  F / funeral_period
     list(c(dS, dE, dI, dH, dF, dR, dB))
   })
 }
-parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5, latent = 9, onset_end = 5,
-                 hosp_end = 7, funeral = 2, p_hosp = 0.5, cfr = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
+parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5, latent_period = 9, community_period = 5,
+                 hospital_period = 7, funeral_period = 2, p_hosp = 0.5, cfr = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
 ```
 
 ## Programme of the day
@@ -143,26 +143,43 @@ Course book: Practical "A cholera model" (Exercise 7.2)
   - growth-rate estimation (Day 6), corrected for reporting delay
   - a **spatial** extension of the next-generation matrix (Day 6): health zones instead of age groups, linked by a **mobility matrix** instead of a contact matrix
 
+## How the growth rate was estimated
+
+![@ebengo2026's pipeline: fit the onset-to-sample delay distribution, use it to impute missing onsets and nowcast samples not yet reported, then regress.](../images/bvd-growth-pipeline.svg){.diagram fig-align="center" width="92%"}
+
 ## Report dates versus onset dates
 
 ```{r}
+#| fig-height: 3.2
 drc <- read_csv("../data/ebola_bdbv_2026_drc_weekly.csv", show_col_types = FALSE) |>
   mutate(t = row_number() - 1)
-g <- glm(cases ~ t, family = quasipoisson, data = filter(drc, t < 5))
+g <- MASS::glm.nb(cases ~ t, data = filter(drc, t < 5))
+pred <- tibble(t = seq(0, 4, length.out = 50)) |>
+  mutate(cases = predict(g, newdata = tibble(t = t), type = "response"))
+ggplot(drc, aes(t, cases)) +
+  geom_col(fill = "grey75") +
+  geom_line(data = pred, colour = "#c0504d", linewidth = 1.1) +
+  geom_vline(xintercept = 4.5, linetype = 2) +
+  labs(x = "Week since first report", y = "Confirmed cases (by week of report)")
+```
+
+```{r}
 c(r_per_day = coef(g)[["t"]] / 7, doubling_time_days = 7 * log(2) / coef(g)[["t"]])
 ```
 
-- Report-date doubling time here: ≈ 19 days
+- Report-date doubling time here (negative binomial regression, first 5 weeks): ≈ 16 days
 - Published doubling time, onset dates with delay correction [@ebengo2026]: **9.8 days** (95% CI 7.9–12.6)
 
 ::: key
-Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is more than twice the published doubling time, implying a very different sense of urgency.
+Report dates mix the growth of transmission with changes in reporting speed and testing capacity; the resulting estimate here is around 60% longer than the published doubling time, implying a very different sense of urgency.
 :::
 
-## A spatial next-generation matrix
+## A spatial risk-assessment pipeline
+
+![Mirrors the next-generation-matrix logic of Day 6, but calibrated end to end on real case and mobility data [@ebengo2026].](../images/bvd-spatial-pipeline.svg){.diagram fig-align="center" width="92%"}
 
 - Population divided into **health zones**, linked by a mobility matrix from mobile-phone location data
-- Same eigenvalue logic as Day 6's age-structured next-generation matrix; only the "groups" and the "mixing matrix" change
+- Step 2's eigenvalue logic is the same as Day 6's age-structured next-generation matrix; only the "groups" and the "mixing matrix" change
 - Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) [@ebengo2026]
 
 ## Discussion (small groups)
@@ -195,9 +212,9 @@ Contribution of each setting = transmission rate × expected time spent in it:
 
 ```{r}
 R0_parts <- with(as.list(parms_ebola), c(
-  community = beta_I * onset_end,
-  hospital  = p_hosp * beta_H * hosp_end,
-  funeral   = cfr * beta_F * funeral
+  community = beta_I * community_period,
+  hospital  = p_hosp * beta_H * hospital_period,
+  funeral   = cfr * beta_F * funeral_period
 ))
 round(R0_parts, 2); round(sum(R0_parts), 2)
 ```
@@ -250,7 +267,7 @@ Decomposing $R_0$ by setting shows **which combination** of interventions can br
 - Which setting contributes most to $R_0$ without intervention?
 - $R$ under both interventions (80% reduction of funeral and hospital transmission): is it below 1?
 - Which parameters do contact tracing, ring vaccination and community engagement each modify?
-- Add faster isolation (shorter `onset_end` from day 60): which combination brings $R$ below 1?
+- Add faster isolation (shorter `community_period` from day 60): which combination brings $R$ below 1?
 
 Course book: Bonus exercise 7.3
 :::
