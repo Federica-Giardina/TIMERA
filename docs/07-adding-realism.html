@@ -673,6 +673,34 @@ Figure&nbsp;7.1: Flow diagram of the Ross–Macdonald model for malaria. Humans 
 <p><span class="math display">\[
 R_0 = \frac{ma^2bc}{r\mu} \cdot \frac{\sigma}{\sigma+\mu}.
 \]</span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Deriving the malaria <span class="math inline">\(R_0\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(R_0\)</span> is the expected number of secondary human cases arising from one human case, traced across the full human-mosquito-human cycle:</p>
+<ol type="1">
+<li><strong>Human to mosquitoes.</strong> With <span class="math inline">\(m\)</span> mosquitoes per human, the one infectious human is bitten at total rate <span class="math inline">\(ma\)</span> (each of the <span class="math inline">\(m\)</span> mosquitoes bites humans at rate <span class="math inline">\(a\)</span>, and this human receives its share). Each bite infects the biting mosquito with probability <span class="math inline">\(c\)</span>. Over the human’s infectious period of mean duration <span class="math inline">\(1/r\)</span>, the expected number of mosquitoes infected is <span class="math display">\[
+mac \cdot \frac{1}{r}.
+\]</span></li>
+<li><strong>Surviving the incubation period.</strong> A newly infected mosquito progresses to infectious at rate <span class="math inline">\(\sigma\)</span> but dies at rate <span class="math inline">\(\mu\)</span> throughout; with these as competing exponential risks, the probability it survives long enough to become infectious is <span class="math display">\[
+\frac{\sigma}{\sigma+\mu}.
+\]</span></li>
+<li><strong>Mosquitoes to humans.</strong> An infectious mosquito remains so for the rest of its life, with mean infectious lifetime <span class="math inline">\(1/\mu\)</span>, biting humans at rate <span class="math inline">\(a\)</span> and transmitting with probability <span class="math inline">\(b\)</span> per bite. The expected number of humans it infects is <span class="math display">\[
+ab \cdot \frac{1}{\mu}.
+\]</span></li>
+</ol>
+<p>Multiplying the three steps gives <span class="math inline">\(R_0 = mac/r \cdot \sigma/(\sigma+\mu) \cdot ab/\mu = \dfrac{ma^2bc}{r\mu}\cdot\dfrac{\sigma}{\sigma+\mu}\)</span>.</p>
+</div>
+</div>
+</div>
 <p>The factor <span class="math inline">\(\sigma/(\sigma+\mu)\)</span> is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as <span class="math inline">\(\mu\)</span> increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate <span class="math inline">\(a\)</span> alone - is such an effective lever for malaria control. <span class="citation" data-cites="smith2012">Smith et al. (<a href="references.html#ref-smith2012" role="doc-biblioref">2012</a>)</span> give a modern synthesis of the Ross-Macdonald framework and its extensions, and note that <span class="math inline">\(R_0\)</span> estimated this way can be very large (tens to hundreds) in the most intensely exposed, holoendemic settings.</p>
 <p><strong>Outbreak or endemic equilibrium?</strong> Unlike the SIR model, this model does not deplete a pool of susceptibles that never refills: humans return to <span class="math inline">\(x=0\)</span> on recovery (no lasting immunity) and mosquitoes are replaced by new, susceptible ones as they die. When <span class="math inline">\(R_0&gt;1\)</span>, the system therefore settles into a stable <strong>endemic equilibrium</strong> <span class="math inline">\((x^*, e^*, z^*)\)</span> rather than a single self-limiting outbreak, with human prevalence <span class="math inline">\(x^*\)</span> determined by setting all three derivatives to zero. <a href="#fig-malaria-equilibrium" class="quarto-xref">Figure&nbsp;<span>7.2</span></a> illustrates this by simulating the model from a low initial prevalence to equilibrium.</p>
 <div class="cell" data-layout-align="center">
@@ -726,7 +754,7 @@ Figure&nbsp;7.2: Convergence of the Ross-Macdonald model to its endemic equilibr
 <img src="images/dengue.svg" class="diagram img-fluid figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dengue-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.3: Flow diagram of a dengue model with SEIR compartments for humans and SEI compartments for mosquitoes, after the structural review of <span class="citation" data-cites="andraud2012">Andraud et al. (<a href="references.html#ref-andraud2012" role="doc-biblioref">2012</a>)</span>. Dashed arrows indicate that infection of mosquitoes depends on the number of infectious humans, and infection of humans on the number of infectious mosquitoes.
+Figure&nbsp;7.3: Flow diagram of a dengue model with SEIR compartments for humans and SEI compartments for mosquitoes. Dashed arrows indicate that infection of mosquitoes depends on the number of infectious humans, and infection of humans on the number of infectious mosquitoes.
 </figcaption>
 </figure>
 </div>
@@ -746,6 +774,34 @@ Figure&nbsp;7.3: Flow diagram of a dengue model with SEIR compartments for human
 R_0 = \frac{a^2bc}{\gamma_h \mu_m} \cdot \frac{N_m}{N_h} \cdot \frac{\sigma_m}{\sigma_m+\mu_m},
 \]</span></p>
 <p>exactly parallel to the malaria formula, with <span class="math inline">\(N_m/N_h\)</span> playing the role of <span class="math inline">\(m\)</span> and the human recovery rate <span class="math inline">\(\gamma_h\)</span> playing the role of <span class="math inline">\(r\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Deriving the dengue <span class="math inline">\(R_0\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The same three-step argument as for malaria, now in counts rather than proportions:</p>
+<ol type="1">
+<li><strong>Human to mosquitoes.</strong> One infectious human is bitten at total rate <span class="math inline">\(a\,N_m/N_h\)</span> (each of the <span class="math inline">\(N_m\)</span> mosquitoes bites at rate <span class="math inline">\(a\)</span>, shared across <span class="math inline">\(N_h\)</span> humans), infecting the biting mosquito with probability <span class="math inline">\(c\)</span>. Over the infectious period of mean duration <span class="math inline">\(1/\gamma_h\)</span>, the expected number of mosquitoes infected is <span class="math display">\[
+a\,\frac{N_m}{N_h}\,c \cdot \frac{1}{\gamma_h}.
+\]</span></li>
+<li><strong>Surviving the extrinsic incubation period</strong>, exactly as for malaria: <span class="math display">\[
+\frac{\sigma_m}{\sigma_m+\mu_m}.
+\]</span></li>
+<li><strong>Mosquitoes to humans.</strong> An infectious mosquito lives on average <span class="math inline">\(1/\mu_m\)</span> days, biting humans at rate <span class="math inline">\(a\)</span> and transmitting with probability <span class="math inline">\(b\)</span> per bite: <span class="math display">\[
+ab \cdot \frac{1}{\mu_m}.
+\]</span></li>
+</ol>
+<p>Multiplying the three steps gives <span class="math inline">\(R_0 = \dfrac{a^2bc}{\gamma_h\mu_m}\cdot\dfrac{N_m}{N_h}\cdot\dfrac{\sigma_m}{\sigma_m+\mu_m}\)</span>.</p>
+</div>
+</div>
+</div>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -878,7 +934,7 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 </div>
 <p>Those who finish early can start reading ahead into the case study at the end of this chapter (<a href="#sec-ar-case-bvd" class="quarto-xref"><span>Section 7.6</span></a>), or go back to finish Day 6’s practicals (<a href="06-fitting.html#sec-fit-p1" class="quarto-xref"><span>Section 6.8</span></a>, <a href="06-fitting.html#sec-fit-p2" class="quarto-xref"><span>Section 6.10</span></a>) if time ran short then.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -887,7 +943,7 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Flow diagram (question 1): as in <a href="#fig-malaria-flow" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>, with two linked sub-diagrams. Humans move S → E → I → R (latent period 5 days, infectious period 5 days); mosquitoes move S → E → I, with no removal from I other than death (extrinsic incubation period 10 days, infectious for life). A dashed arrow runs from the human I compartment to the mosquito S → E transition (susceptible mosquitoes are infected by biting infectious humans), and a second dashed arrow runs from the mosquito I compartment to the human S → E transition (susceptible humans are infected by bites from infectious mosquitoes).</p>
 <div class="cell" data-layout-align="center">
@@ -960,6 +1016,29 @@ Figure&nbsp;7.6: Flow diagram of the SIWR model for cholera. Susceptible individ
 \end{aligned}
 \]</span></p>
 <p>In this formulation <span class="math inline">\(R_0 = (\beta_I + \beta_W)/\gamma\)</span>: direct and waterborne transmission contribute additively.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Deriving the cholera <span class="math inline">\(R_0\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Consider one infectious individual introduced into an otherwise susceptible population (<span class="math inline">\(S \approx N\)</span>), and count the secondary infections caused through each route.</p>
+<p><strong>Direct transmission.</strong> The force of infection from this one case is <span class="math inline">\(\beta_I/N\)</span> per susceptible, so the population-wide rate of new direct infections is <span class="math inline">\(\beta_I I/N \cdot N = \beta_I\)</span> (with <span class="math inline">\(I=1\)</span>). Over the infectious period of mean duration <span class="math inline">\(1/\gamma\)</span>, this gives <span class="math inline">\(\beta_I/\gamma\)</span> secondary infections - the usual SIR result.</p>
+<p><strong>Waterborne transmission.</strong> While infectious, this individual sheds into the water compartment: with <span class="math inline">\(I(t) = e^{-\gamma t}\)</span> for the single case and <span class="math inline">\(W(0)=0\)</span>, <span class="math display">\[
+\frac{dW}{dt} = \frac{\xi}{N} e^{-\gamma t} - \xi W \quad\Longrightarrow\quad W(t) = \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+\]</span> New infections via water occur at population-wide rate <span class="math inline">\(\beta_W W \cdot N\)</span>, so the total over all time is <span class="math display">\[
+\int_0^\infty \beta_W N\, W(t)\,dt = \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) = \frac{\beta_W}{\gamma}.
+\]</span> The environmental turnover rate <span class="math inline">\(\xi\)</span> cancels exactly: however fast or slowly the water compartment equilibrates, the <em>total</em> number of infections it eventually causes from one case’s shedding is fixed by <span class="math inline">\(\beta_W\)</span> and the shedding duration <span class="math inline">\(1/\gamma\)</span> alone. This is precisely why <span class="math inline">\(W\)</span> is scaled to the same units as <span class="math inline">\(I/N\)</span> in the model equations above.</p>
+<p>Adding the two routes: <span class="math inline">\(R_0 = \beta_I/\gamma + \beta_W/\gamma = (\beta_I+\beta_W)/\gamma\)</span>.</p>
+</div>
+</div>
+</div>
 <p><strong>Outbreak or endemic equilibrium?</strong> As written, this model is of SIR type: <span class="math inline">\(R\)</span> is permanent, susceptibles are depleted, and the outbreak dies out once they run low, exactly as in <a href="#fig-cholera" class="quarto-xref">Figure&nbsp;<span>7.8</span></a> below. Cholera is nonetheless endemic in parts of the world, such as the Ganges delta and the Lake Chad basin - a pattern <span class="citation" data-cites="codeco2001">Codeço (<a href="references.html#ref-codeco2001" role="doc-biblioref">2001</a>)</span> attributes to the environmental reservoir itself, which lets the pathogen persist and re-seed transmission even where human immunity is short-lived. Adding <strong>waning immunity</strong> (rate <span class="math inline">\(\omega\)</span>) and <strong>demographic turnover</strong> (births and deaths at rate <span class="math inline">\(\mu\)</span>, replacing recovered individuals with susceptible ones) extends the SIWR model to a stable endemic equilibrium, without changing the invasion threshold <span class="math inline">\(R_0 = (\beta_I+\beta_W)/\gamma\)</span> above:</p>
 <p><span class="math display">\[
 \frac{dS}{dt} = \mu N - \left(\beta_I \frac{I}{N} + \beta_W W\right) S + \omega R - \mu S, \qquad
@@ -1087,7 +1166,7 @@ Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the 
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1096,7 +1175,7 @@ Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Question 3: on <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>, <strong>oral cholera vaccination</strong> acts on the arrow from S out of the compartment (removing susceptible individuals directly, independently of either transmission route); <strong>WASH</strong> acts on the dashed arrow from <span class="math inline">\(W\)</span> into S (the waterborne exposure arrow, by reducing <span class="math inline">\(\beta_W\)</span>); <strong>case management</strong> acts on the dashed arrow from I into <span class="math inline">\(W\)</span> (the shedding arrow), by reducing the rate at which treated cases contaminate the water.</p>
 <div class="cell" data-layout-align="center">
@@ -1187,6 +1266,30 @@ Figure&nbsp;7.9: Flow diagram of a model of Ebola virus disease with community, 
 </details>
 </div>
 <p>The contribution of each setting to <span class="math inline">\(R_0\)</span> equals the transmission rate in that setting multiplied by the expected time spent in it:</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Deriving the Ebola <span class="math inline">\(R_0\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Every newly infected individual passes through <span class="math inline">\(I\)</span> (the community-infectious compartment) with probability 1, mean duration <code>onset_end</code>, contributing to the force of infection at rate <span class="math inline">\(\beta_I\)</span> per unit time while there. The expected number of secondary infections from community transmission alone is therefore <span class="math display">\[
+\beta_I \times \texttt{onset\_end}.
+\]</span> A proportion <code>p_hosp</code> of cases are then hospitalised, spending mean duration <code>hosp_end</code> in <span class="math inline">\(H\)</span> and contributing at rate <span class="math inline">\(\beta_H\)</span> while there - but only for the fraction <code>p_hosp</code> of cases that actually reach <span class="math inline">\(H\)</span>, so the expected contribution is <span class="math display">\[
+\texttt{p\_hosp} \times \beta_H \times \texttt{hosp\_end}.
+\]</span> A proportion <code>cfr</code> of cases (reached either directly from <span class="math inline">\(I\)</span> or via <span class="math inline">\(H\)</span>) die and pass through the funeral compartment <span class="math inline">\(F\)</span>, spending mean duration <code>funeral</code> there and contributing at rate <span class="math inline">\(\beta_F\)</span> while there, for the fraction <code>cfr</code> of cases that reach it: <span class="math display">\[
+\texttt{cfr} \times \beta_F \times \texttt{funeral}.
+\]</span> Because the three settings are visited in sequence by mutually exclusive (and, for <span class="math inline">\(H\)</span> and <span class="math inline">\(F\)</span>, partial) subsets of cases, their contributions to <span class="math inline">\(R_0\)</span> simply add: <span class="math display">\[
+R_0 = \beta_I\cdot\texttt{onset\_end} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hosp\_end} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral}.
+\]</span></p>
+</div>
+</div>
+</div>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1269,7 +1372,7 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1278,7 +1381,7 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell" data-layout-align="center">
 <details class="code-fold">

@@ -63,6 +63,26 @@ $$
 R_0 = \frac{ma^2bc}{r\mu} \cdot \frac{\sigma}{\sigma+\mu}.
 $$
 
+::: {.callout-note collapse="true"}
+## Deriving the malaria $R_0$
+$R_0$ is the expected number of secondary human cases arising from one human case, traced across the full human-mosquito-human cycle:
+
+1. **Human to mosquitoes.** With $m$ mosquitoes per human, the one infectious human is bitten at total rate $ma$ (each of the $m$ mosquitoes bites humans at rate $a$, and this human receives its share). Each bite infects the biting mosquito with probability $c$. Over the human's infectious period of mean duration $1/r$, the expected number of mosquitoes infected is
+$$
+mac \cdot \frac{1}{r}.
+$$
+2. **Surviving the incubation period.** A newly infected mosquito progresses to infectious at rate $\sigma$ but dies at rate $\mu$ throughout; with these as competing exponential risks, the probability it survives long enough to become infectious is
+$$
+\frac{\sigma}{\sigma+\mu}.
+$$
+3. **Mosquitoes to humans.** An infectious mosquito remains so for the rest of its life, with mean infectious lifetime $1/\mu$, biting humans at rate $a$ and transmitting with probability $b$ per bite. The expected number of humans it infects is
+$$
+ab \cdot \frac{1}{\mu}.
+$$
+
+Multiplying the three steps gives $R_0 = mac/r \cdot \sigma/(\sigma+\mu) \cdot ab/\mu = \dfrac{ma^2bc}{r\mu}\cdot\dfrac{\sigma}{\sigma+\mu}$.
+:::
+
 The factor $\sigma/(\sigma+\mu)$ is the probability that a mosquito survives long enough to complete the extrinsic incubation period and become infectious: it falls sharply as $\mu$ increases, which is exactly why shortening mosquito lifespan - rather than, say, reducing the biting rate $a$ alone - is such an effective lever for malaria control. @smith2012 give a modern synthesis of the Ross-Macdonald framework and its extensions, and note that $R_0$ estimated this way can be very large (tens to hundreds) in the most intensely exposed, holoendemic settings.
 
 **Outbreak or endemic equilibrium?** Unlike the SIR model, this model does not deplete a pool of susceptibles that never refills: humans return to $x=0$ on recovery (no lasting immunity) and mosquitoes are replaced by new, susceptible ones as they die. When $R_0>1$, the system therefore settles into a stable **endemic equilibrium** $(x^*, e^*, z^*)$ rather than a single self-limiting outbreak, with human prevalence $x^*$ determined by setting all three derivatives to zero. @fig-malaria-equilibrium illustrates this by simulating the model from a low initial prevalence to equilibrium.
@@ -104,7 +124,7 @@ malaria_eq |>
 
 **Dengue** is transmitted by *Aedes aegypti* and, in some settings, *Aedes albopictus* mosquitoes, and is an increasingly important arbovirus in Africa, with outbreaks reported in several countries in recent years. It is modelled with the same cross-species structure as malaria, but usually with SEIR compartments for humans (latent period of about 5 days, infectious for about 5 days, and lasting immunity to that serotype) and SEI compartments for mosquitoes (extrinsic incubation period of about 10 days, infectious for life), as in @fig-dengue-flow.
 
-![Flow diagram of a dengue model with SEIR compartments for humans and SEI compartments for mosquitoes, after the structural review of @andraud2012. Dashed arrows indicate that infection of mosquitoes depends on the number of infectious humans, and infection of humans on the number of infectious mosquitoes.](images/dengue.svg){#fig-dengue-flow .diagram width=85%}
+![Flow diagram of a dengue model with SEIR compartments for humans and SEI compartments for mosquitoes. Dashed arrows indicate that infection of mosquitoes depends on the number of infectious humans, and infection of humans on the number of infectious mosquitoes.](images/dengue.svg){#fig-dengue-flow .diagram width=85%}
 
 $$
 \begin{aligned}
@@ -125,6 +145,26 @@ R_0 = \frac{a^2bc}{\gamma_h \mu_m} \cdot \frac{N_m}{N_h} \cdot \frac{\sigma_m}{\
 $$
 
 exactly parallel to the malaria formula, with $N_m/N_h$ playing the role of $m$ and the human recovery rate $\gamma_h$ playing the role of $r$.
+
+::: {.callout-note collapse="true"}
+## Deriving the dengue $R_0$
+The same three-step argument as for malaria, now in counts rather than proportions:
+
+1. **Human to mosquitoes.** One infectious human is bitten at total rate $a\,N_m/N_h$ (each of the $N_m$ mosquitoes bites at rate $a$, shared across $N_h$ humans), infecting the biting mosquito with probability $c$. Over the infectious period of mean duration $1/\gamma_h$, the expected number of mosquitoes infected is
+$$
+a\,\frac{N_m}{N_h}\,c \cdot \frac{1}{\gamma_h}.
+$$
+2. **Surviving the extrinsic incubation period**, exactly as for malaria:
+$$
+\frac{\sigma_m}{\sigma_m+\mu_m}.
+$$
+3. **Mosquitoes to humans.** An infectious mosquito lives on average $1/\mu_m$ days, biting humans at rate $a$ and transmitting with probability $b$ per bite:
+$$
+ab \cdot \frac{1}{\mu_m}.
+$$
+
+Multiplying the three steps gives $R_0 = \dfrac{a^2bc}{\gamma_h\mu_m}\cdot\dfrac{N_m}{N_h}\cdot\dfrac{\sigma_m}{\sigma_m+\mu_m}$.
+:::
 
 ```{r}
 parms_dengue_main <- c(a = 0.3, b = 0.4, c = 0.4, sigma_h = 1 / 5, gamma_h = 1 / 5,
@@ -281,6 +321,25 @@ $$
 $$
 
 In this formulation $R_0 = (\beta_I + \beta_W)/\gamma$: direct and waterborne transmission contribute additively.
+
+::: {.callout-note collapse="true"}
+## Deriving the cholera $R_0$
+Consider one infectious individual introduced into an otherwise susceptible population ($S \approx N$), and count the secondary infections caused through each route.
+
+**Direct transmission.** The force of infection from this one case is $\beta_I/N$ per susceptible, so the population-wide rate of new direct infections is $\beta_I I/N \cdot N = \beta_I$ (with $I=1$). Over the infectious period of mean duration $1/\gamma$, this gives $\beta_I/\gamma$ secondary infections - the usual SIR result.
+
+**Waterborne transmission.** While infectious, this individual sheds into the water compartment: with $I(t) = e^{-\gamma t}$ for the single case and $W(0)=0$,
+$$
+\frac{dW}{dt} = \frac{\xi}{N} e^{-\gamma t} - \xi W \quad\Longrightarrow\quad W(t) = \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+$$
+New infections via water occur at population-wide rate $\beta_W W \cdot N$, so the total over all time is
+$$
+\int_0^\infty \beta_W N\, W(t)\,dt = \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) = \frac{\beta_W}{\gamma}.
+$$
+The environmental turnover rate $\xi$ cancels exactly: however fast or slowly the water compartment equilibrates, the *total* number of infections it eventually causes from one case's shedding is fixed by $\beta_W$ and the shedding duration $1/\gamma$ alone. This is precisely why $W$ is scaled to the same units as $I/N$ in the model equations above.
+
+Adding the two routes: $R_0 = \beta_I/\gamma + \beta_W/\gamma = (\beta_I+\beta_W)/\gamma$.
+:::
 
 **Outbreak or endemic equilibrium?** As written, this model is of SIR type: $R$ is permanent, susceptibles are depleted, and the outbreak dies out once they run low, exactly as in @fig-cholera below. Cholera is nonetheless endemic in parts of the world, such as the Ganges delta and the Lake Chad basin - a pattern @codeco2001 attributes to the environmental reservoir itself, which lets the pathogen persist and re-seed transmission even where human immunity is short-lived. Adding **waning immunity** (rate $\omega$) and **demographic turnover** (births and deaths at rate $\mu$, replacing recovered individuals with susceptible ones) extends the SIWR model to a stable endemic equilibrium, without changing the invasion threshold $R_0 = (\beta_I+\beta_W)/\gamma$ above:
 
@@ -442,6 +501,26 @@ parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5,
 ```
 
 The contribution of each setting to $R_0$ equals the transmission rate in that setting multiplied by the expected time spent in it:
+
+::: {.callout-note collapse="true"}
+## Deriving the Ebola $R_0$
+Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration `onset_end`, contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
+$$
+\beta_I \times \texttt{onset\_end}.
+$$
+A proportion `p_hosp` of cases are then hospitalised, spending mean duration `hosp_end` in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction `p_hosp` of cases that actually reach $H$, so the expected contribution is
+$$
+\texttt{p\_hosp} \times \beta_H \times \texttt{hosp\_end}.
+$$
+A proportion `cfr` of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration `funeral` there and contributing at rate $\beta_F$ while there, for the fraction `cfr` of cases that reach it:
+$$
+\texttt{cfr} \times \beta_F \times \texttt{funeral}.
+$$
+Because the three settings are visited in sequence by mutually exclusive (and, for $H$ and $F$, partial) subsets of cases, their contributions to $R_0$ simply add:
+$$
+R_0 = \beta_I\cdot\texttt{onset\_end} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hosp\_end} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral}.
+$$
+:::
 
 ```{r}
 R0_parts <- with(as.list(parms_ebola), c(
