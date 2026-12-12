@@ -485,11 +485,21 @@ where $q$ is the probability of transmission per contact. Each age group has its
 
 The model below uses the 16 five-year age groups of the contact matrix. The value of $q$ is chosen such that $R_0$ takes the desired value. The function `R0_from_q()` calculates $R_0$ for a given value of $q$ from the next-generation matrix, which is explained below (@sec-ar-ngm).
 
+Contact-survey matrices such as @fig-contacts rarely satisfy **reciprocity** exactly: the total number of contacts reported from age group $i$ to age group $j$ should equal the total reported the other way round, $N_i C_{ij} = N_j C_{ji}$, but survey noise and demographic projection mean this does not hold precisely. The matrix is therefore symmetrised by averaging each pair of reports (Wallinga, Teunis and Kretzschmar, 2006) before it is used below.
+
 ```{r}
 pop <- read_csv("data/population_wpp2017_2015.csv", show_col_types = FALSE) |>
   filter(country == "Ethiopia")
 N_age <- pop$population / sum(pop$population) * 1e6     # scaled to 1 million persons
 n <- length(N_age)
+
+# enforce reciprocity (N_i * C_ij = N_j * C_ji) by averaging each pair of reports
+symmetrize_contacts <- function(C, N_age) {
+  total <- N_age * C                    # total[i,j] = N_i * C_ij
+  total_sym <- (total + t(total)) / 2   # enforce N_i*C_ij = N_j*C_ji exactly
+  total_sym / N_age                     # back to per-capita contacts
+}
+C <- symmetrize_contacts(C, N_age)
 
 # R0 of the age-structured model for a given q (next-generation matrix, see below)
 R0_from_q <- function(q, D) {
@@ -684,8 +694,9 @@ round(rowSums(C)[1:6], 1)                          # Ethiopia, for comparison
 pop_moz <- read_csv("data/population_wpp2017_2015.csv", show_col_types = FALSE) |>
   filter(country == "Mozambique")
 C_eth <- C; N_age_eth <- N_age                     # keep the Ethiopian versions
-C <- as.matrix(contacts_moz[, -1]); dimnames(C) <- list(age_groups, age_groups)
 N_age <- pop_moz$population / sum(pop_moz$population) * 1e6
+C <- as.matrix(contacts_moz[, -1]); dimnames(C) <- list(age_groups, age_groups)
+C <- symmetrize_contacts(C, N_age)                 # enforce reciprocity, as for Ethiopia
 q_moz <- 15 / R0_from_q(1, D)
 q <- q_moz
 scen_moz <- bind_rows(`60% immune` = run_measles(0.6), `90% immune` = run_measles(0.9),
