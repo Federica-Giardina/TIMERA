@@ -190,7 +190,30 @@ Report dates mix the growth of transmission with changes in reporting speed and 
 3. A ten-day doubling time means cases increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?
 :::
 
-[@ebengo2026 is freely available at the DOI in Further Reading.]{.small}
+## Data sources
+
+| | |
+|---|---|
+| **Case data** | laboratory line-list, Ituri province (INRB, Kinshasa + Bunia) |
+| **Administrative / demographic** | health-zone boundaries (HDX), WorldPop, GRID3 health facilities |
+| **Mobility** | Flowminder: Vodacom call-detail records + short-term presence data |
+| **Geography** | OSRM travel times; great-circle distances between centroids |
+| **Other** | OpenStreetMap (refugee/IDP sites); population-dynamics embeddings |
+
+::: key
+A published outbreak analysis, like the exercises in this course, is only as good as the data behind it — here, routine surveillance plus an unusual, rapidly-available mobility data source.
+:::
+
+## Reproducibility
+
+- Growth-rate analysis: R (≥ 4.4), `MASS::glm.nb`, the `epidist` package for delay-distribution fitting — the same tools used in this course
+- All datasets aggregated in one open-access GitHub repository (INRB, INOHA, INSP), with a harmonised geoJSON file at health-zone resolution
+- Code and data permanently archived on Zenodo; a live dashboard tracks the outbreak as it evolves
+- [@ebengo2026 is freely available at the DOI in Further Reading.]{.small}
+
+::: key
+The full pipeline, from raw line-list to risk map, is public and re-runnable: a model of how methods from this course scale to a real emergency response.
+:::
 
 # Bonus - Ebola and viral haemorrhagic fevers
 

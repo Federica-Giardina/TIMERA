@@ -356,7 +356,52 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>A ten-day doubling time means cases increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?</li>
 </ol>
 </div>
-<p><span class="small"><span class="citation" data-cites="ebengo2026"><span class="nocase">Ebengo et al.</span> (<a href="#/references" role="doc-biblioref" onclick="">2026</a>)</span> is freely available at the DOI in Further Reading.</span></p>
+</section>
+<section id="data-sources" class="slide level2">
+<h2>Data sources</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td><strong>Case data</strong></td>
+<td>laboratory line-list, Ituri province (INRB, Kinshasa + Bunia)</td>
+</tr>
+<tr class="even">
+<td><strong>Administrative / demographic</strong></td>
+<td>health-zone boundaries (HDX), WorldPop, GRID3 health facilities</td>
+</tr>
+<tr class="odd">
+<td><strong>Mobility</strong></td>
+<td>Flowminder: Vodacom call-detail records + short-term presence data</td>
+</tr>
+<tr class="even">
+<td><strong>Geography</strong></td>
+<td>OSRM travel times; great-circle distances between centroids</td>
+</tr>
+<tr class="odd">
+<td><strong>Other</strong></td>
+<td>OpenStreetMap (refugee/IDP sites); population-dynamics embeddings</td>
+</tr>
+</tbody>
+</table>
+<div class="key">
+<p>A published outbreak analysis, like the exercises in this course, is only as good as the data behind it — here, routine surveillance plus an unusual, rapidly-available mobility data source.</p>
+</div>
+</section>
+<section id="reproducibility" class="slide level2">
+<h2>Reproducibility</h2>
+<ul>
+<li>Growth-rate analysis: R (≥ 4.4), <code>MASS::glm.nb</code>, the <code>epidist</code> package for delay-distribution fitting — the same tools used in this course</li>
+<li>All datasets aggregated in one open-access GitHub repository (INRB, INOHA, INSP), with a harmonised geoJSON file at health-zone resolution</li>
+<li>Code and data permanently archived on Zenodo; a live dashboard tracks the outbreak as it evolves</li>
+<li><span class="small"><span class="citation" data-cites="ebengo2026"><span class="nocase">Ebengo et al.</span> (<a href="#/references" role="doc-biblioref" onclick="">2026</a>)</span> is freely available at the DOI in Further Reading.</span></li>
+</ul>
+<div class="key">
+<p>The full pipeline, from raw line-list to risk map, is public and re-runnable: a model of how methods from this course scale to a real emergency response.</p>
+</div>
 </section></section>
 <section>
 <section id="bonus---ebola-and-viral-haemorrhagic-fevers" class="title-slide slide level1 center">
