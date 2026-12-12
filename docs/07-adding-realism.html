@@ -1031,9 +1031,15 @@ Figure&nbsp;7.6: Flow diagram of the SIWR model for cholera. Susceptible individ
 <p>Consider one infectious individual introduced into an otherwise susceptible population (<span class="math inline">\(S \approx N\)</span>), and count the secondary infections caused through each route.</p>
 <p><strong>Direct transmission.</strong> The force of infection from this one case is <span class="math inline">\(\beta_I/N\)</span> per susceptible, so the population-wide rate of new direct infections is <span class="math inline">\(\beta_I I/N \cdot N = \beta_I\)</span> (with <span class="math inline">\(I=1\)</span>). Over the infectious period of mean duration <span class="math inline">\(1/\gamma\)</span>, this gives <span class="math inline">\(\beta_I/\gamma\)</span> secondary infections - the usual SIR result.</p>
 <p><strong>Waterborne transmission.</strong> While infectious, this individual sheds into the water compartment: with <span class="math inline">\(I(t) = e^{-\gamma t}\)</span> for the single case and <span class="math inline">\(W(0)=0\)</span>, <span class="math display">\[
-\frac{dW}{dt} = \frac{\xi}{N} e^{-\gamma t} - \xi W \quad\Longrightarrow\quad W(t) = \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+\begin{aligned}
+\frac{dW}{dt} &amp;= \frac{\xi}{N} e^{-\gamma t} - \xi W, \\
+W(t) &amp;= \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+\end{aligned}
 \]</span> New infections via water occur at population-wide rate <span class="math inline">\(\beta_W W \cdot N\)</span>, so the total over all time is <span class="math display">\[
-\int_0^\infty \beta_W N\, W(t)\,dt = \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) = \frac{\beta_W}{\gamma}.
+\begin{aligned}
+\int_0^\infty \beta_W N\, W(t)\,dt &amp;= \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) \\
+&amp;= \frac{\beta_W}{\gamma}.
+\end{aligned}
 \]</span> The environmental turnover rate <span class="math inline">\(\xi\)</span> cancels exactly: however fast or slowly the water compartment equilibrates, the <em>total</em> number of infections it eventually causes from one case’s shedding is fixed by <span class="math inline">\(\beta_W\)</span> and the shedding duration <span class="math inline">\(1/\gamma\)</span> alone. This is precisely why <span class="math inline">\(W\)</span> is scaled to the same units as <span class="math inline">\(I/N\)</span> in the model equations above.</p>
 <p>Adding the two routes: <span class="math inline">\(R_0 = \beta_I/\gamma + \beta_W/\gamma = (\beta_I+\beta_W)/\gamma\)</span>.</p>
 </div>
@@ -1249,19 +1255,19 @@ Figure&nbsp;7.9: Flow diagram of a model of Ebola virus disease with community, 
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent <span class="sc">-</span> I <span class="sc">/</span> onset_end                       <span class="co"># leave I after onset_end days</span></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> onset_end <span class="sc">-</span> H <span class="sc">/</span> hosp_end            <span class="co"># a proportion is hospitalised</span></span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> onset_end <span class="sc">+</span> H <span class="sc">/</span> hosp_end) <span class="sc">-</span> F <span class="sc">/</span> funeral</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> onset_end <span class="sc">+</span> H <span class="sc">/</span> hosp_end)</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral                                      <span class="co"># buried</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent_period</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent_period <span class="sc">-</span> I <span class="sc">/</span> community_period              <span class="co"># leave I after community_period days</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">-</span> H <span class="sc">/</span> hospital_period  <span class="co"># a proportion is hospitalised</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">+</span> H <span class="sc">/</span> hospital_period) <span class="sc">-</span> F <span class="sc">/</span> funeral_period</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">+</span> H <span class="sc">/</span> hospital_period)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral_period                                    <span class="co"># buried</span></span>
 <span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
 <span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  })</span>
 <span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative parameter values (days); fitted values are reported by Legrand et al. (2007)</span></span>
 <span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>parms_ebola <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.18</span>, <span class="at">beta_H =</span> <span class="fl">0.06</span>, <span class="at">beta_F =</span> <span class="fl">0.5</span>,</span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>                 <span class="at">latent =</span> <span class="dv">9</span>, <span class="at">onset_end =</span> <span class="dv">5</span>, <span class="at">hosp_end =</span> <span class="dv">7</span>, <span class="at">funeral =</span> <span class="dv">2</span>,</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>                 <span class="at">latent_period =</span> <span class="dv">9</span>, <span class="at">community_period =</span> <span class="dv">5</span>, <span class="at">hospital_period =</span> <span class="dv">7</span>, <span class="at">funeral_period =</span> <span class="dv">2</span>,</span>
 <span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>                 <span class="at">p_hosp =</span> <span class="fl">0.5</span>, <span class="at">cfr =</span> <span class="fl">0.6</span>, <span class="at">t_int =</span> <span class="dv">60</span>, <span class="at">safe_burial =</span> <span class="dv">0</span>, <span class="at">ipc =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
@@ -1278,14 +1284,14 @@ Figure&nbsp;7.9: Flow diagram of a model of Ebola virus disease with community, 
 </div>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Every newly infected individual passes through <span class="math inline">\(I\)</span> (the community-infectious compartment) with probability 1, mean duration <code>onset_end</code>, contributing to the force of infection at rate <span class="math inline">\(\beta_I\)</span> per unit time while there. The expected number of secondary infections from community transmission alone is therefore <span class="math display">\[
-\beta_I \times \texttt{onset\_end}.
-\]</span> A proportion <code>p_hosp</code> of cases are then hospitalised, spending mean duration <code>hosp_end</code> in <span class="math inline">\(H\)</span> and contributing at rate <span class="math inline">\(\beta_H\)</span> while there - but only for the fraction <code>p_hosp</code> of cases that actually reach <span class="math inline">\(H\)</span>, so the expected contribution is <span class="math display">\[
-\texttt{p\_hosp} \times \beta_H \times \texttt{hosp\_end}.
-\]</span> A proportion <code>cfr</code> of cases (reached either directly from <span class="math inline">\(I\)</span> or via <span class="math inline">\(H\)</span>) die and pass through the funeral compartment <span class="math inline">\(F\)</span>, spending mean duration <code>funeral</code> there and contributing at rate <span class="math inline">\(\beta_F\)</span> while there, for the fraction <code>cfr</code> of cases that reach it: <span class="math display">\[
-\texttt{cfr} \times \beta_F \times \texttt{funeral}.
+<p>Every newly infected individual passes through <span class="math inline">\(I\)</span> (the community-infectious compartment) with probability 1, mean duration <code>community_period</code>, contributing to the force of infection at rate <span class="math inline">\(\beta_I\)</span> per unit time while there. The expected number of secondary infections from community transmission alone is therefore <span class="math display">\[
+\beta_I \times \texttt{community\_period}.
+\]</span> A proportion <code>p_hosp</code> of cases are then hospitalised, spending mean duration <code>hospital_period</code> in <span class="math inline">\(H\)</span> and contributing at rate <span class="math inline">\(\beta_H\)</span> while there - but only for the fraction <code>p_hosp</code> of cases that actually reach <span class="math inline">\(H\)</span>, so the expected contribution is <span class="math display">\[
+\texttt{p\_hosp} \times \beta_H \times \texttt{hospital\_period}.
+\]</span> A proportion <code>cfr</code> of cases (reached either directly from <span class="math inline">\(I\)</span> or via <span class="math inline">\(H\)</span>) die and pass through the funeral compartment <span class="math inline">\(F\)</span>, spending mean duration <code>funeral_period</code> there and contributing at rate <span class="math inline">\(\beta_F\)</span> while there, for the fraction <code>cfr</code> of cases that reach it: <span class="math display">\[
+\texttt{cfr} \times \beta_F \times \texttt{funeral\_period}.
 \]</span> Because the three settings are visited in sequence by mutually exclusive (and, for <span class="math inline">\(H\)</span> and <span class="math inline">\(F\)</span>, partial) subsets of cases, their contributions to <span class="math inline">\(R_0\)</span> simply add: <span class="math display">\[
-R_0 = \beta_I\cdot\texttt{onset\_end} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hosp\_end} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral}.
+R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hospital\_period} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral\_period}.
 \]</span></p>
 </div>
 </div>
@@ -1294,9 +1300,9 @@ R_0 = \beta_I\cdot\texttt{onset\_end} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>R0_parts <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> onset_end,</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> hosp_end,</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> funeral</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> hospital_period,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> funeral_period</span>
 <span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>))</span>
 <span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>R0_parts</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
@@ -1367,7 +1373,7 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <li>Which setting contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions (<code>R0_parts</code>)?</li>
 <li>Calculate the reproduction number under both interventions (80% reduction of funeral and of hospital transmission) by multiplying the corresponding contributions by <span class="math inline">\(1 - 0.8\)</span>. Is the result below 1?</li>
 <li>Which parameters of the model would be modified by (a) contact tracing with early isolation of cases, (b) ring vaccination of contacts and (c) community engagement to promote safe burials?</li>
-<li>Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (<code>onset_end</code>) from 5 to 3 days from day 60. Modify <code>ebola_model()</code> so that <code>onset_end</code> changes on day 60, and simulate the outbreak. Which combination of interventions reduces <span class="math inline">\(R\)</span> below 1?</li>
+<li>Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (<code>community_period</code>) from 5 to 3 days from day 60. Modify <code>ebola_model()</code> so that <code>community_period</code> changes on day 60, and simulate the outbreak. Which combination of interventions reduces <span class="math inline">\(R\)</span> below 1?</li>
 </ol>
 </div>
 </div>
@@ -1404,9 +1410,9 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 2</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> onset_end,</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> hosp_end,</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> funeral</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> hospital_period,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> funeral_period</span>
 <span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>)) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
@@ -1420,44 +1426,44 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> H <span class="sc">+</span> R</span>
 <span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    bF <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial), beta_F)</span>
 <span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    oe <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, onset_end_fast, onset_end)  <span class="co"># faster isolation from t_int</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    community_dur <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, community_period_fast, community_period)  <span class="co"># faster isolation from t_int</span></span>
 <span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
 <span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent</span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent <span class="sc">-</span> I <span class="sc">/</span> oe</span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> oe <span class="sc">-</span> H <span class="sc">/</span> hosp_end</span>
-<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> oe <span class="sc">+</span> H <span class="sc">/</span> hosp_end) <span class="sc">-</span> F <span class="sc">/</span> funeral</span>
-<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> oe <span class="sc">+</span> H <span class="sc">/</span> hosp_end)</span>
-<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent_period</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent_period <span class="sc">-</span> I <span class="sc">/</span> community_dur</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">-</span> H <span class="sc">/</span> hospital_period</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">+</span> H <span class="sc">/</span> hospital_period) <span class="sc">-</span> F <span class="sc">/</span> funeral_period</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">+</span> H <span class="sc">/</span> hospital_period)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral_period</span>
 <span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
 <span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>  })</span>
 <span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>parms_ebola3 <span class="ot">&lt;-</span> <span class="fu">c</span>(parms_ebola, <span class="at">safe_burial =</span> <span class="fl">0.8</span>, <span class="at">ipc =</span> <span class="fl">0.8</span>, <span class="at">onset_end_fast =</span> <span class="dv">3</span>)</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>parms_ebola3 <span class="ot">&lt;-</span> <span class="fu">modifyList</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">list</span>(<span class="at">safe_burial =</span> <span class="fl">0.8</span>, <span class="at">ipc =</span> <span class="fl">0.8</span>, <span class="at">community_period_fast =</span> <span class="dv">3</span>))</span>
 <span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>ebola3 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init_ebola, <span class="dv">0</span><span class="sc">:</span><span class="dv">600</span>, ebola_model3, parms_ebola3) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
 <span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">deaths =</span> <span class="fu">round</span>(<span class="fu">last</span>(ebola3<span class="sc">$</span>B) <span class="sc">+</span> <span class="fu">last</span>(ebola3<span class="sc">$</span>F)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## deaths 
-##  85813</code></pre>
+##    139</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>R0_all_three <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola3), <span class="fu">c</span>(</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> onset_end_fast,</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc) <span class="sc">*</span> hosp_end,</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial) <span class="sc">*</span> funeral</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period_fast,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc) <span class="sc">*</span> hospital_period,</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial) <span class="sc">*</span> funeral_period</span>
 <span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>))</span>
 <span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>R0_all_three; <span class="fu">sum</span>(R0_all_three)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## community  hospital   funeral 
-##      0.54      0.21      0.60</code></pre>
+##     0.540     0.042     0.120</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>## [1] 1.35</code></pre>
+<pre><code>## [1] 0.702</code></pre>
 </div>
 </div>
-<p>Question 1: community transmission contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes <span class="math inline">\(R = 0.9\)</span>. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e.&nbsp;reduces <code>onset_end</code> (equivalently, reduces <code>beta_I</code> if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases <code>safe_burial</code>, the parameter already used for the intervention above. Question 4: adding faster isolation (<code>onset_end</code> from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.</p>
+<p>Question 1: community transmission contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes <span class="math inline">\(R = 0.9\)</span>. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e.&nbsp;reduces <code>community_period</code> (equivalently, reduces <code>beta_I</code> if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases <code>safe_burial</code>, the parameter already used for the intervention above. Question 4: adding faster isolation (<code>community_period</code> from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.</p>
 </div>
 </div>
 </div>

@@ -330,11 +330,17 @@ Consider one infectious individual introduced into an otherwise susceptible popu
 
 **Waterborne transmission.** While infectious, this individual sheds into the water compartment: with $I(t) = e^{-\gamma t}$ for the single case and $W(0)=0$,
 $$
-\frac{dW}{dt} = \frac{\xi}{N} e^{-\gamma t} - \xi W \quad\Longrightarrow\quad W(t) = \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+\begin{aligned}
+\frac{dW}{dt} &= \frac{\xi}{N} e^{-\gamma t} - \xi W, \\
+W(t) &= \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
+\end{aligned}
 $$
 New infections via water occur at population-wide rate $\beta_W W \cdot N$, so the total over all time is
 $$
-\int_0^\infty \beta_W N\, W(t)\,dt = \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) = \frac{\beta_W}{\gamma}.
+\begin{aligned}
+\int_0^\infty \beta_W N\, W(t)\,dt &= \beta_W N \cdot \frac{\xi/N}{\xi-\gamma}\left(\frac{1}{\gamma}-\frac{1}{\xi}\right) \\
+&= \frac{\beta_W}{\gamma}.
+\end{aligned}
 $$
 The environmental turnover rate $\xi$ cancels exactly: however fast or slowly the water compartment equilibrates, the *total* number of infections it eventually causes from one case's shedding is fixed by $\beta_W$ and the shedding duration $1/\gamma$ alone. This is precisely why $W$ is scaled to the same units as $I/N$ in the model equations above.
 
@@ -484,19 +490,19 @@ ebola_model <- function(time, state, parms) {
     bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
     lambda <- (beta_I * I + bH * H + bF * F) / N
     dS <- -lambda * S
-    dE <-  lambda * S - E / latent
-    dI <-  E / latent - I / onset_end                       # leave I after onset_end days
-    dH <-  p_hosp * I / onset_end - H / hosp_end            # a proportion is hospitalised
-    dF <-  cfr * ((1 - p_hosp) * I / onset_end + H / hosp_end) - F / funeral
-    dR <-  (1 - cfr) * ((1 - p_hosp) * I / onset_end + H / hosp_end)
-    dB <-  F / funeral                                      # buried
+    dE <-  lambda * S - E / latent_period
+    dI <-  E / latent_period - I / community_period              # leave I after community_period days
+    dH <-  p_hosp * I / community_period - H / hospital_period  # a proportion is hospitalised
+    dF <-  cfr * ((1 - p_hosp) * I / community_period + H / hospital_period) - F / funeral_period
+    dR <-  (1 - cfr) * ((1 - p_hosp) * I / community_period + H / hospital_period)
+    dB <-  F / funeral_period                                    # buried
     list(c(dS, dE, dI, dH, dF, dR, dB))
   })
 }
 
 # Illustrative parameter values (days); fitted values are reported by Legrand et al. (2007)
 parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5,
-                 latent = 9, onset_end = 5, hosp_end = 7, funeral = 2,
+                 latent_period = 9, community_period = 5, hospital_period = 7, funeral_period = 2,
                  p_hosp = 0.5, cfr = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
 ```
 
@@ -504,29 +510,29 @@ The contribution of each setting to $R_0$ equals the transmission rate in that s
 
 ::: {.callout-note collapse="true"}
 ## Deriving the Ebola $R_0$
-Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration `onset_end`, contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
+Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration `community_period`, contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
 $$
-\beta_I \times \texttt{onset\_end}.
+\beta_I \times \texttt{community\_period}.
 $$
-A proportion `p_hosp` of cases are then hospitalised, spending mean duration `hosp_end` in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction `p_hosp` of cases that actually reach $H$, so the expected contribution is
+A proportion `p_hosp` of cases are then hospitalised, spending mean duration `hospital_period` in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction `p_hosp` of cases that actually reach $H$, so the expected contribution is
 $$
-\texttt{p\_hosp} \times \beta_H \times \texttt{hosp\_end}.
+\texttt{p\_hosp} \times \beta_H \times \texttt{hospital\_period}.
 $$
-A proportion `cfr` of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration `funeral` there and contributing at rate $\beta_F$ while there, for the fraction `cfr` of cases that reach it:
+A proportion `cfr` of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration `funeral_period` there and contributing at rate $\beta_F$ while there, for the fraction `cfr` of cases that reach it:
 $$
-\texttt{cfr} \times \beta_F \times \texttt{funeral}.
+\texttt{cfr} \times \beta_F \times \texttt{funeral\_period}.
 $$
 Because the three settings are visited in sequence by mutually exclusive (and, for $H$ and $F$, partial) subsets of cases, their contributions to $R_0$ simply add:
 $$
-R_0 = \beta_I\cdot\texttt{onset\_end} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hosp\_end} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral}.
+R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hospital\_period} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral\_period}.
 $$
 :::
 
 ```{r}
 R0_parts <- with(as.list(parms_ebola), c(
-  community = beta_I * onset_end,
-  hospital  = p_hosp * beta_H * hosp_end,
-  funeral   = cfr * beta_F * funeral
+  community = beta_I * community_period,
+  hospital  = p_hosp * beta_H * hospital_period,
+  funeral   = cfr * beta_F * funeral_period
 ))
 R0_parts
 sum(R0_parts)
@@ -566,7 +572,7 @@ ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
 1. Which setting contributes most to $R_0$ in the absence of interventions (`R0_parts`)?
 2. Calculate the reproduction number under both interventions (80% reduction of funeral and of hospital transmission) by multiplying the corresponding contributions by $1 - 0.8$. Is the result below 1?
 3. Which parameters of the model would be modified by (a) contact tracing with early isolation of cases, (b) ring vaccination of contacts and (c) community engagement to promote safe burials?
-4. Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (`onset_end`) from 5 to 3 days from day 60. Modify `ebola_model()` so that `onset_end` changes on day 60, and simulate the outbreak. Which combination of interventions reduces $R$ below 1?
+4. Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (`community_period`) from 5 to 3 days from day 60. Modify `ebola_model()` so that `community_period` changes on day 60, and simulate the outbreak. Which combination of interventions reduces $R$ below 1?
 :::
 
 ::: {.callout-note collapse="true"}
@@ -579,9 +585,9 @@ names(R0_parts)[which.max(R0_parts)]
 
 # Question 2
 with(as.list(parms_ebola), c(
-  community = beta_I * onset_end,
-  hospital  = p_hosp * beta_H * (1 - 0.8) * hosp_end,
-  funeral   = cfr * beta_F * (1 - 0.8) * funeral
+  community = beta_I * community_period,
+  hospital  = p_hosp * beta_H * (1 - 0.8) * hospital_period,
+  funeral   = cfr * beta_F * (1 - 0.8) * funeral_period
 )) |> sum()
 
 # Question 4
@@ -590,30 +596,30 @@ ebola_model3 <- function(time, state, parms) {
     N <- S + E + I + H + R
     bF <- ifelse(time >= t_int, beta_F * (1 - safe_burial), beta_F)
     bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
-    oe <- ifelse(time >= t_int, onset_end_fast, onset_end)  # faster isolation from t_int
+    community_dur <- ifelse(time >= t_int, community_period_fast, community_period)  # faster isolation from t_int
     lambda <- (beta_I * I + bH * H + bF * F) / N
     dS <- -lambda * S
-    dE <-  lambda * S - E / latent
-    dI <-  E / latent - I / oe
-    dH <-  p_hosp * I / oe - H / hosp_end
-    dF <-  cfr * ((1 - p_hosp) * I / oe + H / hosp_end) - F / funeral
-    dR <-  (1 - cfr) * ((1 - p_hosp) * I / oe + H / hosp_end)
-    dB <-  F / funeral
+    dE <-  lambda * S - E / latent_period
+    dI <-  E / latent_period - I / community_dur
+    dH <-  p_hosp * I / community_dur - H / hospital_period
+    dF <-  cfr * ((1 - p_hosp) * I / community_dur + H / hospital_period) - F / funeral_period
+    dR <-  (1 - cfr) * ((1 - p_hosp) * I / community_dur + H / hospital_period)
+    dB <-  F / funeral_period
     list(c(dS, dE, dI, dH, dF, dR, dB))
   })
 }
-parms_ebola3 <- c(parms_ebola, safe_burial = 0.8, ipc = 0.8, onset_end_fast = 3)
+parms_ebola3 <- modifyList(as.list(parms_ebola), list(safe_burial = 0.8, ipc = 0.8, community_period_fast = 3))
 ebola3 <- ode(init_ebola, 0:600, ebola_model3, parms_ebola3) |> as.data.frame()
 c(deaths = round(last(ebola3$B) + last(ebola3$F)))
 
 R0_all_three <- with(as.list(parms_ebola3), c(
-  community = beta_I * onset_end_fast,
-  hospital  = p_hosp * beta_H * (1 - ipc) * hosp_end,
-  funeral   = cfr * beta_F * (1 - safe_burial) * funeral
+  community = beta_I * community_period_fast,
+  hospital  = p_hosp * beta_H * (1 - ipc) * hospital_period,
+  funeral   = cfr * beta_F * (1 - safe_burial) * funeral_period
 ))
 R0_all_three; sum(R0_all_three)
 ```
-Question 1: community transmission contributes most to $R_0$ in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes $R = 0.9$. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e. reduces `onset_end` (equivalently, reduces `beta_I` if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases `safe_burial`, the parameter already used for the intervention above. Question 4: adding faster isolation (`onset_end` from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.
+Question 1: community transmission contributes most to $R_0$ in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes $R = 0.9$. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e. reduces `community_period` (equivalently, reduces `beta_I` if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases `safe_burial`, the parameter already used for the intervention above. Question 4: adding faster isolation (`community_period` from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.
 :::
 
 ## Case study: the 2026 Bundibugyo virus disease outbreak {#sec-ar-case-bvd}
