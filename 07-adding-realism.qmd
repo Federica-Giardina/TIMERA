@@ -587,15 +587,15 @@ The contribution of each setting to $R_0$ equals the transmission rate in that s
 
 ::: {.callout-note collapse="true"}
 ## Deriving the Ebola $R_0$
-Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration $1/\gamma_I$ (the code's `gamma_I`), contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
+Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration $1/\gamma_I$, contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
 $$
 \beta_I \times \frac{1}{\gamma_I}.
 $$
-A proportion $p_H$ (`p_H`) of cases are then hospitalised, spending mean duration $1/\gamma_H$ (`gamma_H`) in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction $p_H$ of cases that actually reach $H$, so the expected contribution is
+A proportion $p_H$ of cases are then hospitalised, spending mean duration $1/\gamma_H$ in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction $p_H$ of cases that actually reach $H$, so the expected contribution is
 $$
 p_H \times \beta_H \times \frac{1}{\gamma_H}.
 $$
-A proportion $\delta$ (`delta`, the case fatality ratio) of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration $1/\gamma_F$ (`gamma_F`) there and contributing at rate $\beta_F$ while there, for the fraction $\delta$ of cases that reach it:
+A proportion $\delta$ (the case fatality ratio) of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration $1/\gamma_F$ there and contributing at rate $\beta_F$ while there, for the fraction $\delta$ of cases that reach it:
 $$
 \delta \times \beta_F \times \frac{1}{\gamma_F}.
 $$
