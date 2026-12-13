@@ -539,6 +539,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#sec-ar-vector-epi" id="toc-sec-ar-vector-epi" class="nav-link" data-scroll-target="#sec-ar-vector-epi">Epidemiology and transmission dynamics</a></li>
   <li><a href="#sec-ar-vector-control" id="toc-sec-ar-vector-control" class="nav-link" data-scroll-target="#sec-ar-vector-control">Control interventions: what they are and their impact</a></li>
+  <li><a href="#sec-ar-seasonality" id="toc-sec-ar-seasonality" class="nav-link" data-scroll-target="#sec-ar-seasonality">Seasonal vector abundance</a></li>
   </ul></li>
   <li><a href="#sec-ar-p1" id="toc-sec-ar-p1" class="nav-link" data-scroll-target="#sec-ar-p1"><span class="header-section-number">7.2</span> Practical: a vector-borne disease model</a></li>
   <li><a href="#sec-ar-cholera" id="toc-sec-ar-cholera" class="nav-link" data-scroll-target="#sec-ar-cholera"><span class="header-section-number">7.3</span> Environmental transmission: cholera</a>
@@ -634,10 +635,7 @@ window.Quarto = {
 <ol type="1">
 <li>Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in <span class="math inline">\(R_0\)</span>.</li>
 <li>Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.</li>
-<li>Distinguish an outbreak that depletes susceptibles and dies out from a disease that persists at a stable endemic equilibrium, and identify which structural features of a model (demography, waning immunity, multiple serotypes) are needed for the latter.</li>
-<li>Describe the main classes of control intervention for vector-borne and environmentally transmitted diseases, which parameter or compartment each acts on, and summarise the evidence for their real-world impact.</li>
 <li>Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.</li>
-<li>Relate a published spatial analysis of a real outbreak to the compartmental models of this course.</li>
 </ol>
 </div>
 </div>
@@ -907,6 +905,54 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 </div>
 </div>
 <p>In this illustrative scenario, raising <span class="math inline">\(\mu_m\)</span> from 1/14 to 1/5 per day pushes dengue’s <span class="math inline">\(R_0\)</span> below 1, essentially preventing the outbreak - unlike the malaria scenario above, where even strong vector control alone left <span class="math inline">\(R_0\)</span> above 1. The difference is a matter of transmission intensity, not biology: dengue’s <span class="math inline">\(R_0\)</span> here starts closer to the threshold, so the same relative reduction in mosquito survival is enough to cross it, while malaria’s holoendemic <span class="math inline">\(R_0\)</span> is high enough that <span class="citation" data-cites="griffin2010"><span class="nocase">Griffin et al.</span> (<a href="references.html#ref-griffin2010" role="doc-biblioref">2010</a>)</span>’s point - that combinations of interventions are needed - still applies.</p>
+</section>
+<section id="sec-ar-seasonality" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ar-seasonality">Seasonal vector abundance</h3>
+<p>Malaria and dengue transmission is rarely constant through the year. Rainfall creates breeding sites for both <em>Anopheles</em> and <em>Aedes</em> mosquitoes, so the mosquito-to-human ratio <span class="math inline">\(m\)</span> rises after the rains and falls in the dry season; temperature also affects the biting rate <span class="math inline">\(a\)</span> and the extrinsic incubation rate <span class="math inline">\(\sigma\)</span>, though more gradually. A simple way to represent this extends the seasonally forced transmission rate introduced for direct transmission on Day 5 (<a href="05-extending-models.html#sec-ext-seasonal" class="quarto-xref"><span>Section 5.3.1</span></a>), but applied to vector density rather than to the contact rate itself:</p>
+<p><span class="math display">\[
+m(t) = m_0\left(1 + a_s\cos\left(\frac{2\pi(t-\phi)}{365}\right)\right),
+\]</span></p>
+<p>where <span class="math inline">\(a_s\)</span> is the seasonal amplitude (<span class="math inline">\(a_s = 0\)</span>: no seasonality) and <span class="math inline">\(\phi\)</span> the day of the year on which vector density peaks. Because <span class="math inline">\(m\)</span> only scales how many infectious bites the human population receives, seasonal forcing enters the human equation of the Ross-Macdonald model alone; the mosquito equations for <span class="math inline">\(e\)</span> and <span class="math inline">\(z\)</span> are unchanged:</p>
+<p><span class="math display">\[
+\frac{dx}{dt} = m(t)\,abz(1-x) - rx.
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ross_macdonald_seasonal <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    m_t <span class="ot">&lt;-</span> m0 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> a_s <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> (time <span class="sc">-</span> phi) <span class="sc">/</span> <span class="dv">365</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    dx <span class="ot">&lt;-</span> m_t <span class="sc">*</span> a <span class="sc">*</span> b <span class="sc">*</span> z <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x) <span class="sc">-</span> r <span class="sc">*</span> x</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    de <span class="ot">&lt;-</span> a <span class="sc">*</span> c <span class="sc">*</span> x <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> e <span class="sc">-</span> z) <span class="sc">-</span> (sigma <span class="sc">+</span> mu) <span class="sc">*</span> e</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    dz <span class="ot">&lt;-</span> sigma <span class="sc">*</span> e <span class="sc">-</span> mu <span class="sc">*</span> z</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dx, de, dz))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>parms_malaria_seasonal <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">a =</span> <span class="fl">0.3</span>, <span class="at">b =</span> <span class="fl">0.5</span>, <span class="at">c =</span> <span class="fl">0.5</span>, <span class="at">r =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">100</span>, <span class="at">sigma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">10</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>                            <span class="at">mu =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">10</span>, <span class="at">m0 =</span> <span class="dv">1</span>, <span class="at">a_s =</span> <span class="fl">0.6</span>, <span class="at">phi =</span> <span class="dv">0</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>malaria_seasonal <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.6</span>), <span class="cf">function</span>(a_s_val) {</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_malaria_seasonal; p[<span class="st">"a_s"</span>] <span class="ot">&lt;-</span> a_s_val</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">x =</span> <span class="fl">0.01</span>, <span class="at">e =</span> <span class="dv">0</span>, <span class="at">z =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="dv">365</span>), ross_macdonald_seasonal, p) <span class="sc">|&gt;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">seasonality =</span> <span class="fu">paste</span>(<span class="st">"a_s ="</span>, a_s_val))</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-malaria-seasonal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-malaria-seasonal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="07-adding-realism_files/figure-html/fig-malaria-seasonal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-malaria-seasonal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7.6: Human prevalence in the Ross-Macdonald model with constant (a_s = 0) versus seasonally forced (a_s = 0.6) mosquito density m(t).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With constant vector density, prevalence converges to a stable equilibrium; with seasonally forced density, it instead settles into sustained annual epidemics (<a href="#fig-malaria-seasonal" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>) - the same qualitative signature already seen for seasonally forced direct transmission in <a href="05-extending-models.html#sec-ext-seasonal" class="quarto-xref"><span>Section 5.3.1</span></a>, but now driven by a concrete biological mechanism (rainfall-dependent mosquito breeding) rather than an abstract seasonal contact rate. This is also why malaria programmes often concentrate interventions such as seasonal malaria chemoprevention in the months before the expected peak in vector density, rather than spreading them evenly across the year.</p>
 <div class="session-marker">
 <p>Practical 1</p>
 </div>
@@ -949,40 +995,105 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>seir_sei_dengue <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    Nh <span class="ot">&lt;-</span> Sh <span class="sc">+</span> Eh <span class="sc">+</span> Ih <span class="sc">+</span> Rh</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    Nm <span class="ot">&lt;-</span> Sm <span class="sc">+</span> Em <span class="sc">+</span> Im</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    lambda_h <span class="ot">&lt;-</span> b <span class="sc">*</span> beta_mh <span class="sc">*</span> Im <span class="sc">/</span> Nm     <span class="co"># force of infection on humans, from infectious mosquitoes</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    lambda_m <span class="ot">&lt;-</span> b <span class="sc">*</span> beta_hm <span class="sc">*</span> Ih <span class="sc">/</span> Nh     <span class="co"># force of infection on mosquitoes, from infectious humans</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    dSh <span class="ot">&lt;-</span> <span class="sc">-</span>lambda_h <span class="sc">*</span> Sh</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    dEh <span class="ot">&lt;-</span>  lambda_h <span class="sc">*</span> Sh <span class="sc">-</span> Eh <span class="sc">/</span> latent_h</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    dIh <span class="ot">&lt;-</span>  Eh <span class="sc">/</span> latent_h <span class="sc">-</span> Ih <span class="sc">/</span> infectious_h</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    dRh <span class="ot">&lt;-</span>  Ih <span class="sc">/</span> infectious_h</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    dSm <span class="ot">&lt;-</span>  mu_m <span class="sc">*</span> Nm <span class="sc">-</span> lambda_m <span class="sc">*</span> Sm <span class="sc">-</span> mu_m <span class="sc">*</span> Sm</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    dEm <span class="ot">&lt;-</span>  lambda_m <span class="sc">*</span> Sm <span class="sc">-</span> Em <span class="sc">/</span> eip <span class="sc">-</span> mu_m <span class="sc">*</span> Em</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    dIm <span class="ot">&lt;-</span>  Em <span class="sc">/</span> eip <span class="sc">-</span> mu_m <span class="sc">*</span> Im          <span class="co"># no recovery; mosquitoes remain infectious until death</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dSh, dEh, dIh, dRh, dSm, dEm, dIm))</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>parms_dengue <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">b =</span> <span class="fl">0.5</span>, <span class="at">beta_mh =</span> <span class="fl">0.3</span>, <span class="at">beta_hm =</span> <span class="fl">0.3</span>,</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>                  <span class="at">latent_h =</span> <span class="dv">5</span>, <span class="at">infectious_h =</span> <span class="dv">5</span>, <span class="at">eip =</span> <span class="dv">10</span>, <span class="at">mu_m =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">14</span>)</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>dengue_sim <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">Sh =</span> <span class="dv">9999</span>, <span class="at">Eh =</span> <span class="dv">0</span>, <span class="at">Ih =</span> <span class="dv">1</span>, <span class="at">Rh =</span> <span class="dv">0</span>, <span class="at">Sm =</span> <span class="dv">49990</span>, <span class="at">Em =</span> <span class="dv">0</span>, <span class="at">Im =</span> <span class="dv">10</span>),</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">0</span><span class="sc">:</span><span class="dv">200</span>, seir_sei_dengue, parms_dengue) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dengue_sim, <span class="fu">aes</span>(time)) <span class="sc">+</span></span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> Ih, <span class="at">colour =</span> <span class="st">"Infectious humans"</span>)) <span class="sc">+</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> Im <span class="sc">/</span> <span class="dv">5</span>, <span class="at">colour =</span> <span class="st">"Infectious mosquitoes / 5"</span>)) <span class="sc">+</span></span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Day"</span>, <span class="at">y =</span> <span class="st">"Number"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>seir_sei_dengue <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    Nh <span class="ot">&lt;-</span> Sh <span class="sc">+</span> Eh <span class="sc">+</span> Ih <span class="sc">+</span> Rh</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    Nm <span class="ot">&lt;-</span> Sm <span class="sc">+</span> Em <span class="sc">+</span> Im</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    lambda_h <span class="ot">&lt;-</span> b <span class="sc">*</span> beta_mh <span class="sc">*</span> Im <span class="sc">/</span> Nm     <span class="co"># force of infection on humans, from infectious mosquitoes</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    lambda_m <span class="ot">&lt;-</span> b <span class="sc">*</span> beta_hm <span class="sc">*</span> Ih <span class="sc">/</span> Nh     <span class="co"># force of infection on mosquitoes, from infectious humans</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    dSh <span class="ot">&lt;-</span> <span class="sc">-</span>lambda_h <span class="sc">*</span> Sh</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    dEh <span class="ot">&lt;-</span>  lambda_h <span class="sc">*</span> Sh <span class="sc">-</span> Eh <span class="sc">/</span> latent_h</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    dIh <span class="ot">&lt;-</span>  Eh <span class="sc">/</span> latent_h <span class="sc">-</span> Ih <span class="sc">/</span> infectious_h</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    dRh <span class="ot">&lt;-</span>  Ih <span class="sc">/</span> infectious_h</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    dSm <span class="ot">&lt;-</span>  mu_m <span class="sc">*</span> Nm <span class="sc">-</span> lambda_m <span class="sc">*</span> Sm <span class="sc">-</span> mu_m <span class="sc">*</span> Sm</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    dEm <span class="ot">&lt;-</span>  lambda_m <span class="sc">*</span> Sm <span class="sc">-</span> Em <span class="sc">/</span> eip <span class="sc">-</span> mu_m <span class="sc">*</span> Em</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    dIm <span class="ot">&lt;-</span>  Em <span class="sc">/</span> eip <span class="sc">-</span> mu_m <span class="sc">*</span> Im          <span class="co"># no recovery; mosquitoes remain infectious until death</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dSh, dEh, dIh, dRh, dSm, dEm, dIm))</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>parms_dengue <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">b =</span> <span class="fl">0.5</span>, <span class="at">beta_mh =</span> <span class="fl">0.3</span>, <span class="at">beta_hm =</span> <span class="fl">0.3</span>,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>                  <span class="at">latent_h =</span> <span class="dv">5</span>, <span class="at">infectious_h =</span> <span class="dv">5</span>, <span class="at">eip =</span> <span class="dv">10</span>, <span class="at">mu_m =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">14</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>dengue_sim <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">Sh =</span> <span class="dv">9999</span>, <span class="at">Eh =</span> <span class="dv">0</span>, <span class="at">Ih =</span> <span class="dv">1</span>, <span class="at">Rh =</span> <span class="dv">0</span>, <span class="at">Sm =</span> <span class="dv">49990</span>, <span class="at">Em =</span> <span class="dv">0</span>, <span class="at">Im =</span> <span class="dv">10</span>),</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">0</span><span class="sc">:</span><span class="dv">200</span>, seir_sei_dengue, parms_dengue) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dengue_sim, <span class="fu">aes</span>(time)) <span class="sc">+</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> Ih, <span class="at">colour =</span> <span class="st">"Infectious humans"</span>)) <span class="sc">+</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> Im <span class="sc">/</span> <span class="dv">5</span>, <span class="at">colour =</span> <span class="st">"Infectious mosquitoes / 5"</span>)) <span class="sc">+</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Day"</span>, <span class="at">y =</span> <span class="st">"Number"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="07-adding-realism_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+<p><img src="07-adding-realism_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Question 3: <strong>larval source reduction</strong> and <strong>indoor residual spraying/adulticiding</strong> reduce the mosquito population and shorten mosquito survival, i.e.&nbsp;increase <code>mu_m</code>, which lowers <span class="math inline">\(R_0\)</span> strongly because mosquito survival enters the force of infection both directly and through the probability of surviving the extrinsic incubation period <code>eip</code>. <strong>Repellents and bed nets</strong> reduce the effective biting rate <code>b</code>. <strong>Vaccination</strong> moves susceptible humans directly into <code>Rh</code> (or reduces their susceptibility), analogous to the reactive vaccination used for cholera below.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 7.2 - Seasonal malaria transmission
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using <code>ross_macdonald_seasonal()</code> above:</p>
+<ol type="1">
+<li>Simulate with seasonal amplitude <span class="math inline">\(a_s\)</span> = 0, 0.3 and 0.6 for 10 years, keeping <span class="math inline">\(\phi = 0\)</span>. How does increasing the amplitude affect the size of the annual swings in prevalence?</li>
+<li>Change <span class="math inline">\(\phi\)</span> to 180 (vector density now peaks six months later): does the long-run range of prevalence change, or only the timing of the peak?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Solution (Exercise 7.2)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>seasonal_amplitudes <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>), <span class="cf">function</span>(a_s_val) {</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_malaria_seasonal; p[<span class="st">"a_s"</span>] <span class="ot">&lt;-</span> a_s_val</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">x =</span> <span class="fl">0.01</span>, <span class="at">e =</span> <span class="dv">0</span>, <span class="at">z =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="dv">365</span>), ross_macdonald_seasonal, p) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(time <span class="sc">&gt;</span> <span class="dv">8</span> <span class="sc">*</span> <span class="dv">365</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">amplitude =</span> a_s_val, <span class="at">min_x =</span> <span class="fu">min</span>(x), <span class="at">max_x =</span> <span class="fu">max</span>(x))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>seasonal_amplitudes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>##   amplitude     min_x     max_x
+## 1       0.0 0.8039216 0.8039216
+## 2       0.3 0.7423963 0.8433445
+## 3       0.6 0.6401593 0.8701586</code></pre>
+</div>
+</div>
+<p>Question 1: with no seasonality (<span class="math inline">\(a_s = 0\)</span>) prevalence sits at a constant equilibrium (x ≈ 0.80); increasing the amplitude widens the annual swing around that level (x ranges 0.74-0.84 at <span class="math inline">\(a_s = 0.3\)</span>, and 0.64-0.87 at <span class="math inline">\(a_s = 0.6\)</span>) without changing its centre very much.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>p_phi180 <span class="ot">&lt;-</span> parms_malaria_seasonal; p_phi180[<span class="st">"a_s"</span>] <span class="ot">&lt;-</span> <span class="fl">0.6</span>; p_phi180[<span class="st">"phi"</span>] <span class="ot">&lt;-</span> <span class="dv">180</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>seasonal_phi180 <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">x =</span> <span class="fl">0.01</span>, <span class="at">e =</span> <span class="dv">0</span>, <span class="at">z =</span> <span class="dv">0</span>), <span class="dv">0</span><span class="sc">:</span>(<span class="dv">10</span> <span class="sc">*</span> <span class="dv">365</span>),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                       ross_macdonald_seasonal, p_phi180) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(<span class="fu">filter</span>(seasonal_phi180, time <span class="sc">&gt;</span> <span class="dv">8</span> <span class="sc">*</span> <span class="dv">365</span>)<span class="sc">$</span>x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.6401593 0.8701586</code></pre>
+</div>
+</div>
+<p>Question 2: the long-run range of prevalence is unchanged (0.64-0.87, same as <span class="math inline">\(\phi = 0\)</span>) - only the timing of the peak shifts, by about six months. <span class="math inline">\(\phi\)</span> sets <em>when</em> in the year vector density (and so prevalence) peaks; it does not affect how large the seasonal swing is.</p>
 </div>
 </div>
 </div>
@@ -995,14 +1106,14 @@ Figure&nbsp;7.5: Impact of vector control (e.g.&nbsp;Wolbachia deployment) on a 
 <p>Cholera is transmitted both directly (within households and through food) and through <strong>contaminated water</strong>. Infected individuals shed <em>Vibrio cholerae</em> into the environment, where the bacteria can survive for several weeks. This section sets out the model structure and the conditions under which cholera settles into a stable endemic equilibrium rather than a single outbreak (<a href="#sec-ar-cholera-epi" class="quarto-xref"><span>Section 7.3.1</span></a>), then the interventions used against it and their impact (<a href="#sec-ar-cholera-control" class="quarto-xref"><span>Section 7.3.2</span></a>).</p>
 <section id="sec-ar-cholera-epi" class="level3">
 <h3 class="anchored" data-anchor-id="sec-ar-cholera-epi">Epidemiology and transmission dynamics</h3>
-<p>A widely used structure is the <strong>SIWR</strong> model, which includes an environmental compartment <span class="math inline">\(W\)</span> <span class="citation" data-cites="codeco2001">(<a href="references.html#ref-codeco2001" role="doc-biblioref">Codeço 2001</a>)</span> (<a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>); <span class="citation" data-cites="fung2014">Fung (<a href="references.html#ref-fung2014" role="doc-biblioref">2014</a>)</span> reviews this and related structures for public health practitioners.</p>
+<p>A widely used structure is the <strong>SIWR</strong> model, which includes an environmental compartment <span class="math inline">\(W\)</span> <span class="citation" data-cites="codeco2001">(<a href="references.html#ref-codeco2001" role="doc-biblioref">Codeço 2001</a>)</span> (<a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.7</span></a>); <span class="citation" data-cites="fung2014">Fung (<a href="references.html#ref-fung2014" role="doc-biblioref">2014</a>)</span> reviews this and related structures for public health practitioners.</p>
 <div id="fig-siwr" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-siwr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="images/siwr.svg" class="diagram img-fluid figure-img" style="width:80.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-siwr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.6: Flow diagram of the SIWR model for cholera. Susceptible individuals are infected through contact with infectious individuals (rate <span class="math inline">\(\beta_I I/N\)</span>) or through contaminated water (rate <span class="math inline">\(\beta_W W\)</span>). Infectious individuals shed vibrios into the water, from which they are removed at rate <span class="math inline">\(\xi\)</span> (dashed arrows denote shedding and environmental exposure).
+Figure&nbsp;7.7: Flow diagram of the SIWR model for cholera. Susceptible individuals are infected through contact with infectious individuals (rate <span class="math inline">\(\beta_I I/N\)</span>) or through contaminated water (rate <span class="math inline">\(\beta_W W\)</span>). Infectious individuals shed vibrios into the water, from which they are removed at rate <span class="math inline">\(\xi\)</span> (dashed arrows denote shedding and environmental exposure).
 </figcaption>
 </figure>
 </div>
@@ -1017,7 +1128,7 @@ Figure&nbsp;7.6: Flow diagram of the SIWR model for cholera. Susceptible individ
 \]</span></p>
 <p>In this formulation <span class="math inline">\(R_0 = (\beta_I + \beta_W)/\gamma\)</span>: direct and waterborne transmission contribute additively.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1026,7 +1137,7 @@ Figure&nbsp;7.6: Flow diagram of the SIWR model for cholera. Susceptible individ
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Consider one infectious individual introduced into an otherwise susceptible population (<span class="math inline">\(S \approx N\)</span>), and count the secondary infections caused through each route.</p>
 <p><strong>Direct transmission.</strong> The force of infection from this one case is <span class="math inline">\(\beta_I/N\)</span> per susceptible, so the population-wide rate of new direct infections is <span class="math inline">\(\beta_I I/N \cdot N = \beta_I\)</span> (with <span class="math inline">\(I=1\)</span>). Over the infectious period of mean duration <span class="math inline">\(1/\gamma\)</span>, this gives <span class="math inline">\(\beta_I/\gamma\)</span> secondary infections - the usual SIR result.</p>
@@ -1045,30 +1156,30 @@ W(t) &amp;= \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
 </div>
 </div>
 </div>
-<p><strong>Outbreak or endemic equilibrium?</strong> As written, this model is of SIR type: <span class="math inline">\(R\)</span> is permanent, susceptibles are depleted, and the outbreak dies out once they run low, exactly as in <a href="#fig-cholera" class="quarto-xref">Figure&nbsp;<span>7.8</span></a> below. Cholera is nonetheless endemic in parts of the world, such as the Ganges delta and the Lake Chad basin - a pattern <span class="citation" data-cites="codeco2001">Codeço (<a href="references.html#ref-codeco2001" role="doc-biblioref">2001</a>)</span> attributes to the environmental reservoir itself, which lets the pathogen persist and re-seed transmission even where human immunity is short-lived. Adding <strong>waning immunity</strong> (rate <span class="math inline">\(\omega\)</span>) and <strong>demographic turnover</strong> (births and deaths at rate <span class="math inline">\(\mu\)</span>, replacing recovered individuals with susceptible ones) extends the SIWR model to a stable endemic equilibrium, without changing the invasion threshold <span class="math inline">\(R_0 = (\beta_I+\beta_W)/\gamma\)</span> above:</p>
+<p><strong>Outbreak or endemic equilibrium?</strong> As written, this model is of SIR type: <span class="math inline">\(R\)</span> is permanent, susceptibles are depleted, and the outbreak dies out once they run low, exactly as in <a href="#fig-cholera" class="quarto-xref">Figure&nbsp;<span>7.9</span></a> below. Cholera is nonetheless endemic in parts of the world, such as the Ganges delta and the Lake Chad basin - a pattern <span class="citation" data-cites="codeco2001">Codeço (<a href="references.html#ref-codeco2001" role="doc-biblioref">2001</a>)</span> attributes to the environmental reservoir itself, which lets the pathogen persist and re-seed transmission even where human immunity is short-lived. Adding <strong>waning immunity</strong> (rate <span class="math inline">\(\omega\)</span>) and <strong>demographic turnover</strong> (births and deaths at rate <span class="math inline">\(\mu\)</span>, replacing recovered individuals with susceptible ones) extends the SIWR model to a stable endemic equilibrium, without changing the invasion threshold <span class="math inline">\(R_0 = (\beta_I+\beta_W)/\gamma\)</span> above:</p>
 <p><span class="math display">\[
 \frac{dS}{dt} = \mu N - \left(\beta_I \frac{I}{N} + \beta_W W\right) S + \omega R - \mu S, \qquad
 \frac{dR}{dt} = \gamma I - \omega R - \mu R,
 \]</span></p>
-<p>with <span class="math inline">\(dI/dt\)</span> and <span class="math inline">\(dW/dt\)</span> as before. <a href="#fig-cholera-endemic" class="quarto-xref">Figure&nbsp;<span>7.7</span></a> simulates this extended model over 20 years with a 2-year average duration of immunity, illustrating how the same outbreak that burns out in <a href="#fig-cholera" class="quarto-xref">Figure&nbsp;<span>7.8</span></a> instead settles into a low, sustained endemic prevalence once recovered individuals become susceptible again.</p>
+<p>with <span class="math inline">\(dI/dt\)</span> and <span class="math inline">\(dW/dt\)</span> as before. <a href="#fig-cholera-endemic" class="quarto-xref">Figure&nbsp;<span>7.8</span></a> simulates this extended model over 20 years with a 2-year average duration of immunity, illustrating how the same outbreak that burns out in <a href="#fig-cholera" class="quarto-xref">Figure&nbsp;<span>7.9</span></a> instead settles into a low, sustained endemic prevalence once recovered individuals become susceptible again.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>siwr_endemic <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta_I <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">+</span> beta_W <span class="sc">*</span> W</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> mu <span class="sc">*</span> N <span class="sc">-</span> lambda <span class="sc">*</span> S <span class="sc">+</span> omega <span class="sc">*</span> R <span class="sc">-</span> mu <span class="sc">*</span> S</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> I</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span> xi <span class="sc">*</span> (I <span class="sc">/</span> N <span class="sc">-</span> W)</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> omega <span class="sc">*</span> R <span class="sc">-</span> mu <span class="sc">*</span> R</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dW, dR))</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>parms_endemic <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.1</span>, <span class="at">beta_W =</span> <span class="fl">0.3</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">xi =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>,</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>                   <span class="at">omega =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="dv">365</span>), <span class="at">mu =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>))</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>cholera_endemic <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">W =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>),</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>                       <span class="dv">0</span><span class="sc">:</span>(<span class="dv">20</span> <span class="sc">*</span> <span class="dv">365</span>), siwr_endemic, parms_endemic) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>siwr_endemic <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta_I <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">+</span> beta_W <span class="sc">*</span> W</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> mu <span class="sc">*</span> N <span class="sc">-</span> lambda <span class="sc">*</span> S <span class="sc">+</span> omega <span class="sc">*</span> R <span class="sc">-</span> mu <span class="sc">*</span> S</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span> lambda <span class="sc">*</span> S <span class="sc">-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> mu <span class="sc">*</span> I</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span> xi <span class="sc">*</span> (I <span class="sc">/</span> N <span class="sc">-</span> W)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span> gamma <span class="sc">*</span> I <span class="sc">-</span> omega <span class="sc">*</span> R <span class="sc">-</span> mu <span class="sc">*</span> R</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dW, dR))</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>parms_endemic <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.1</span>, <span class="at">beta_W =</span> <span class="fl">0.3</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">xi =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>                   <span class="at">omega =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="dv">365</span>), <span class="at">mu =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">30</span> <span class="sc">*</span> <span class="dv">365</span>))</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>cholera_endemic <span class="ot">&lt;-</span> <span class="fu">ode</span>(<span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">W =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>),</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>                       <span class="dv">0</span><span class="sc">:</span>(<span class="dv">20</span> <span class="sc">*</span> <span class="dv">365</span>), siwr_endemic, parms_endemic) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell" data-layout-align="center">
@@ -1079,7 +1190,7 @@ W(t) &amp;= \frac{\xi/N}{\xi-\gamma}\left(e^{-\gamma t} - e^{-\xi t}\right).
 <img src="07-adding-realism_files/figure-html/fig-cholera-endemic-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cholera-endemic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.7: Endemic cholera: the SIWR model extended with waning immunity and demographic turnover settles into a stable, low endemic prevalence after initial, damped epidemic waves, rather than dying out.
+Figure&nbsp;7.8: Endemic cholera: the SIWR model extended with waning immunity and demographic turnover settles into a stable, low endemic prevalence after initial, damped epidemic waves, rather than dying out.
 </figcaption>
 </figure>
 </div>
@@ -1088,40 +1199,40 @@ Figure&nbsp;7.7: Endemic cholera: the SIWR model extended with waning immunity a
 </section>
 <section id="sec-ar-cholera-control" class="level3">
 <h3 class="anchored" data-anchor-id="sec-ar-cholera-control">Control interventions: what they are and their impact</h3>
-<p>The SIWR structure of <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a> allows the comparison of interventions acting on different routes: <strong>water, sanitation and hygiene (WASH)</strong> interventions reduce <span class="math inline">\(\beta_W\)</span>, <strong>oral cholera vaccination (OCV)</strong> reduces the number of susceptible individuals, and <strong>case management</strong> (oral and intravenous rehydration, antibiotics) reduces mortality and shedding rather than transmission itself. In a major outbreak in Guinea, <span class="citation" data-cites="luquero2014"><span class="nocase">Luquero et al.</span> (<a href="references.html#ref-luquero2014" role="doc-biblioref">2014</a>)</span> evaluated a reactive OCV campaign and found it both feasible to deploy within weeks of outbreak declaration and associated with a substantial reduction in the attack rate among those vaccinated - real-world evidence for the reactive-vaccination scenario simulated below and in Exercise 7.2.</p>
+<p>The SIWR structure of <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.7</span></a> allows the comparison of interventions acting on different routes: <strong>water, sanitation and hygiene (WASH)</strong> interventions reduce <span class="math inline">\(\beta_W\)</span>, <strong>oral cholera vaccination (OCV)</strong> reduces the number of susceptible individuals, and <strong>case management</strong> (oral and intravenous rehydration, antibiotics) reduces mortality and shedding rather than transmission itself. In a major outbreak in Guinea, <span class="citation" data-cites="luquero2014"><span class="nocase">Luquero et al.</span> (<a href="references.html#ref-luquero2014" role="doc-biblioref">2014</a>)</span> evaluated a reactive OCV campaign and found it both feasible to deploy within weeks of outbreak declaration and associated with a substantial reduction in the attack rate among those vaccinated - real-world evidence for the reactive-vaccination scenario simulated below and in Exercise 7.3.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>siwr_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    wash <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, <span class="dv">1</span> <span class="sc">-</span> wash_effect, <span class="dv">1</span>)   <span class="co"># WASH reduces waterborne transmission</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta_I <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">+</span> beta_W <span class="sc">*</span> wash <span class="sc">*</span> W</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span>  xi <span class="sc">*</span> (I <span class="sc">/</span> N <span class="sc">-</span> W)</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dW, dR))</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>parms_cholera <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.1</span>, <span class="at">beta_W =</span> <span class="fl">0.3</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">xi =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>,</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">t_int =</span> <span class="dv">30</span>, <span class="at">wash_effect =</span> <span class="dv">0</span>)</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>(parms_cholera[[<span class="st">"beta_I"</span>]] <span class="sc">+</span> parms_cholera[[<span class="st">"beta_W"</span>]]) <span class="sc">/</span> parms_cholera[[<span class="st">"gamma"</span>]]  <span class="co"># R0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>siwr_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> I <span class="sc">+</span> R</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    wash <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, <span class="dv">1</span> <span class="sc">-</span> wash_effect, <span class="dv">1</span>)   <span class="co"># WASH reduces waterborne transmission</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> beta_I <span class="sc">*</span> I <span class="sc">/</span> N <span class="sc">+</span> beta_W <span class="sc">*</span> wash <span class="sc">*</span> W</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> gamma <span class="sc">*</span> I</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    dW <span class="ot">&lt;-</span>  xi <span class="sc">*</span> (I <span class="sc">/</span> N <span class="sc">-</span> W)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  gamma <span class="sc">*</span> I</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dI, dW, dR))</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>parms_cholera <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.1</span>, <span class="at">beta_W =</span> <span class="fl">0.3</span>, <span class="at">gamma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">xi =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>,</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">t_int =</span> <span class="dv">30</span>, <span class="at">wash_effect =</span> <span class="dv">0</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>(parms_cholera[[<span class="st">"beta_I"</span>]] <span class="sc">+</span> parms_cholera[[<span class="st">"beta_W"</span>]]) <span class="sc">/</span> parms_cholera[[<span class="st">"gamma"</span>]]  <span class="co"># R0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## [1] 2</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>init <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">W =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>cholera <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>), <span class="cf">function</span>(eff) {</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_cholera; p[<span class="st">"wash_effect"</span>] <span class="ot">&lt;-</span> eff</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p) <span class="sc">|&gt;</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">WASH =</span> <span class="fu">paste0</span>(eff <span class="sc">*</span> <span class="dv">100</span>, <span class="st">"% reduction"</span>))</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>cholera <span class="sc">|&gt;</span> <span class="fu">group_by</span>(WASH) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">attack_rate_first_year =</span> scales<span class="sc">::</span><span class="fu">percent</span>(<span class="fu">last</span>(R) <span class="sc">/</span> <span class="fl">1e5</span>, <span class="fl">0.1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>init <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="fl">1e5</span> <span class="sc">-</span> <span class="dv">10</span>, <span class="at">I =</span> <span class="dv">10</span>, <span class="at">W =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>cholera <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>), <span class="cf">function</span>(eff) {</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_cholera; p[<span class="st">"wash_effect"</span>] <span class="ot">&lt;-</span> eff</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p) <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">WASH =</span> <span class="fu">paste0</span>(eff <span class="sc">*</span> <span class="dv">100</span>, <span class="st">"% reduction"</span>))</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>cholera <span class="sc">|&gt;</span> <span class="fu">group_by</span>(WASH) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">attack_rate_first_year =</span> scales<span class="sc">::</span><span class="fu">percent</span>(<span class="fu">last</span>(R) <span class="sc">/</span> <span class="fl">1e5</span>, <span class="fl">0.1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## # A tibble: 3 × 2
@@ -1140,7 +1251,7 @@ Figure&nbsp;7.7: Endemic cholera: the SIWR model extended with waning immunity a
 <img src="07-adding-realism_files/figure-html/fig-cholera-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cholera-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the SIWR model (<span class="math inline">\(R_0\)</span> = 2), without intervention and with a WASH intervention from day 30 that reduces waterborne transmission by 30% or 60%.
+Figure&nbsp;7.9: Cholera outbreak in a population of 100,000 simulated with the SIWR model (<span class="math inline">\(R_0\)</span> = 2), without intervention and with a WASH intervention from day 30 that reduces waterborne transmission by 30% or 60%.
 </figcaption>
 </figure>
 </div>
@@ -1159,42 +1270,42 @@ Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the 
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Exercise 7.2 - Cholera interventions
+<span class="screen-reader-only">Tip</span>Exercise 7.3 - Cholera interventions
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Explain why the epidemic declines slowly after the WASH intervention begins. (Hint: consider the parameter <span class="math inline">\(\xi\)</span> and <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>.)</li>
+<li>Explain why the epidemic declines slowly after the WASH intervention begins. (Hint: consider the parameter <span class="math inline">\(\xi\)</span> and <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.7</span></a>.)</li>
 <li>Run the model with a WASH intervention starting on day 10 or day 60 instead of day 30 (change <code>t_int</code> in a copy of <code>parms_cholera</code>). How important is the timing of the intervention?</li>
-<li>Oral cholera vaccination reduces the number of susceptible individuals, whereas WASH reduces <span class="math inline">\(\beta_W\)</span>. On <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>, indicate where each intervention acts, and where case management (which reduces shedding by treated cases) would act.</li>
+<li>Oral cholera vaccination reduces the number of susceptible individuals, whereas WASH reduces <span class="math inline">\(\beta_W\)</span>. On <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.7</span></a>, indicate where each intervention acts, and where case management (which reduces shedding by treated cases) would act.</li>
 <li>Add a reactive oral cholera vaccination campaign: on day 30, transfer 50% of the remaining susceptible individuals to R (coverage multiplied by vaccine effectiveness). Use the <code>events</code> argument of <code>ode()</code> (see <code>?events</code>) or run the model in two consecutive parts. Compare the effect with that of the WASH intervention.</li>
 </ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Solutions (Exercise 7.2)
+<span class="screen-reader-only">Note</span>Solutions (Exercise 7.3)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Question 3: on <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>, <strong>oral cholera vaccination</strong> acts on the arrow from S out of the compartment (removing susceptible individuals directly, independently of either transmission route); <strong>WASH</strong> acts on the dashed arrow from <span class="math inline">\(W\)</span> into S (the waterborne exposure arrow, by reducing <span class="math inline">\(\beta_W\)</span>); <strong>case management</strong> acts on the dashed arrow from I into <span class="math inline">\(W\)</span> (the shedding arrow), by reducing the rate at which treated cases contaminate the water.</p>
+<p>Question 3: on <a href="#fig-siwr" class="quarto-xref">Figure&nbsp;<span>7.7</span></a>, <strong>oral cholera vaccination</strong> acts on the arrow from S out of the compartment (removing susceptible individuals directly, independently of either transmission route); <strong>WASH</strong> acts on the dashed arrow from <span class="math inline">\(W\)</span> into S (the waterborne exposure arrow, by reducing <span class="math inline">\(\beta_W\)</span>); <strong>case management</strong> acts on the dashed arrow from I into <span class="math inline">\(W\)</span> (the shedding arrow), by reducing the rate at which treated cases contaminate the water.</p>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>timing <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">60</span>), <span class="cf">function</span>(day) {</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_cholera</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  p[<span class="st">"t_int"</span>] <span class="ot">&lt;-</span> day</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  p[<span class="st">"wash_effect"</span>] <span class="ot">&lt;-</span> <span class="fl">0.6</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p))</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">start_of_WASH =</span> day, <span class="at">attack_rate =</span> <span class="fu">last</span>(out<span class="sc">$</span>R) <span class="sc">/</span> <span class="fl">1e5</span>)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>timing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>timing <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">60</span>), <span class="cf">function</span>(day) {</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_cholera</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  p[<span class="st">"t_int"</span>] <span class="ot">&lt;-</span> day</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  p[<span class="st">"wash_effect"</span>] <span class="ot">&lt;-</span> <span class="fl">0.6</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p))</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">start_of_WASH =</span> day, <span class="at">attack_rate =</span> <span class="fu">last</span>(out<span class="sc">$</span>R) <span class="sc">/</span> <span class="fl">1e5</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>timing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## # A tibble: 3 × 2
@@ -1208,15 +1319,15 @@ Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the 
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run until day 30, vaccinate 50% of susceptibles, continue until day 365</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> parms_cholera</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>part1 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">30</span>, siwr_model, p0)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>state30 <span class="ot">&lt;-</span> part1[<span class="fu">nrow</span>(part1), <span class="sc">-</span><span class="dv">1</span>]                  <span class="co"># state on day 30 (without the time column)</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"R"</span>] <span class="ot">&lt;-</span> state30[<span class="st">"R"</span>] <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]  <span class="co"># vaccinated persons become immune</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"S"</span>] <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>part2 <span class="ot">&lt;-</span> <span class="fu">ode</span>(state30, <span class="dv">30</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p0)</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">no_intervention =</span> <span class="fu">filter</span>(cholera, WASH <span class="sc">==</span> <span class="st">"0% reduction"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(R) <span class="sc">|&gt;</span> <span class="fu">last</span>(),</span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">vaccination =</span> <span class="fu">last</span>(part2[, <span class="st">"R"</span>])) <span class="sc">|&gt;</span> <span class="fu">round</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run until day 30, vaccinate 50% of susceptibles, continue until day 365</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> parms_cholera</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>part1 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init, <span class="dv">0</span><span class="sc">:</span><span class="dv">30</span>, siwr_model, p0)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>state30 <span class="ot">&lt;-</span> part1[<span class="fu">nrow</span>(part1), <span class="sc">-</span><span class="dv">1</span>]                  <span class="co"># state on day 30 (without the time column)</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"R"</span>] <span class="ot">&lt;-</span> state30[<span class="st">"R"</span>] <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]  <span class="co"># vaccinated persons become immune</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>state30[<span class="st">"S"</span>] <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> state30[<span class="st">"S"</span>]</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>part2 <span class="ot">&lt;-</span> <span class="fu">ode</span>(state30, <span class="dv">30</span><span class="sc">:</span><span class="dv">365</span>, siwr_model, p0)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">no_intervention =</span> <span class="fu">filter</span>(cholera, WASH <span class="sc">==</span> <span class="st">"0% reduction"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(R) <span class="sc">|&gt;</span> <span class="fu">last</span>(),</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">vaccination =</span> <span class="fu">last</span>(part2[, <span class="st">"R"</span>])) <span class="sc">|&gt;</span> <span class="fu">round</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## no_intervention     vaccination 
@@ -1233,47 +1344,47 @@ Figure&nbsp;7.8: Cholera outbreak in a population of 100,000 simulated with the 
 </section>
 <section id="sec-ar-ebola" class="level2" data-number="7.5">
 <h2 data-number="7.5" class="anchored" data-anchor-id="sec-ar-ebola"><span class="header-section-number">7.5</span> Bonus: Ebola and viral haemorrhagic fevers</h2>
-<p>This topic is not part of the core programme of Day 7, but is taken up again in the case study below. Ebola virus disease, Marburg virus disease and related viral haemorrhagic fevers are <strong>zoonotic</strong>: the virus persists in an animal reservoir (fruit bats are suspected for several ebolaviruses) and occasionally spills over into humans, after which it is transmitted from person to person through direct contact with body fluids. Transmission occurs in the <strong>community</strong>, in <strong>health facilities</strong> with inadequate infection prevention and control, and at <strong>funerals</strong>, where relatives may wash and touch the body of the deceased. <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="references.html#ref-legrand2007" role="doc-biblioref">2007</a>)</span> developed a model in which infectious individuals may be hospitalised (H) and deceased individuals pass through a funeral compartment (F) before burial. Each setting is characterised by its own transmission rate, so that the contribution of each setting to <span class="math inline">\(R_0\)</span>, and the effect of safe burials or improved infection control, can be evaluated (<a href="#fig-ebola-flow" class="quarto-xref">Figure&nbsp;<span>7.9</span></a>).</p>
+<p>This topic is not part of the core programme of Day 7, but is taken up again in the case study below. Ebola virus disease, Marburg virus disease and related viral haemorrhagic fevers are <strong>zoonotic</strong>: the virus persists in an animal reservoir (fruit bats are suspected for several ebolaviruses) and occasionally spills over into humans, after which it is transmitted from person to person through direct contact with body fluids. Transmission occurs in the <strong>community</strong>, in <strong>health facilities</strong> with inadequate infection prevention and control, and at <strong>funerals</strong>, where relatives may wash and touch the body of the deceased. <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="references.html#ref-legrand2007" role="doc-biblioref">2007</a>)</span> developed a model in which infectious individuals may be hospitalised (H) and deceased individuals pass through a funeral compartment (F) before burial. Each setting is characterised by its own transmission rate, so that the contribution of each setting to <span class="math inline">\(R_0\)</span>, and the effect of safe burials or improved infection control, can be evaluated (<a href="#fig-ebola-flow" class="quarto-xref">Figure&nbsp;<span>7.10</span></a>).</p>
 <div id="fig-ebola-flow" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ebola-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="images/ebola.svg" class="diagram img-fluid figure-img" style="width:90.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ebola-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.9: Flow diagram of a model of Ebola virus disease with community, hospital and funeral transmission, after <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="references.html#ref-legrand2007" role="doc-biblioref">2007</a>)</span>. Infected individuals (E) become infectious in the community (I); a proportion is hospitalised (H). Fatal cases pass through the funeral compartment (F) before burial, and survivors recover (R). The force of infection combines transmission in the three settings.
+Figure&nbsp;7.10: Flow diagram of a model of Ebola virus disease with community, hospital and funeral transmission, after <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="references.html#ref-legrand2007" role="doc-biblioref">2007</a>)</span>. Infected individuals (E) become infectious in the community (I); a proportion is hospitalised (H). Fatal cases pass through the funeral compartment (F) before burial, and survivors recover (R). The force of infection combines transmission in the three settings.
 </figcaption>
 </figure>
 </div>
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ebola_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> H <span class="sc">+</span> R</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># interventions from day t_int: safe burials and infection prevention and control</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    bF <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial), beta_F)</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent_period</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent_period <span class="sc">-</span> I <span class="sc">/</span> community_period              <span class="co"># leave I after community_period days</span></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">-</span> H <span class="sc">/</span> hospital_period  <span class="co"># a proportion is hospitalised</span></span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">+</span> H <span class="sc">/</span> hospital_period) <span class="sc">-</span> F <span class="sc">/</span> funeral_period</span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_period <span class="sc">+</span> H <span class="sc">/</span> hospital_period)</span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral_period                                    <span class="co"># buried</span></span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative parameter values (days); fitted values are reported by Legrand et al. (2007)</span></span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>parms_ebola <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.18</span>, <span class="at">beta_H =</span> <span class="fl">0.06</span>, <span class="at">beta_F =</span> <span class="fl">0.5</span>,</span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>                 <span class="at">latent_period =</span> <span class="dv">9</span>, <span class="at">community_period =</span> <span class="dv">5</span>, <span class="at">hospital_period =</span> <span class="dv">7</span>, <span class="at">funeral_period =</span> <span class="dv">2</span>,</span>
-<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>                 <span class="at">p_hosp =</span> <span class="fl">0.5</span>, <span class="at">cfr =</span> <span class="fl">0.6</span>, <span class="at">t_int =</span> <span class="dv">60</span>, <span class="at">safe_burial =</span> <span class="dv">0</span>, <span class="at">ipc =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>ebola_model <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> H <span class="sc">+</span> R</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># interventions from day t_int: safe burials and infection prevention and control</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    bF <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial), beta_F)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> sigma <span class="sc">*</span> E</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  sigma <span class="sc">*</span> E <span class="sc">-</span> gamma_I <span class="sc">*</span> I                  <span class="co"># leave I at rate gamma_I</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_H <span class="sc">*</span> gamma_I <span class="sc">*</span> I <span class="sc">-</span> gamma_H <span class="sc">*</span> H          <span class="co"># a proportion p_H is hospitalised</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  delta <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_H) <span class="sc">*</span> gamma_I <span class="sc">*</span> I <span class="sc">+</span> gamma_H <span class="sc">*</span> H) <span class="sc">-</span> gamma_F <span class="sc">*</span> F</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> delta) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_H) <span class="sc">*</span> gamma_I <span class="sc">*</span> I <span class="sc">+</span> gamma_H <span class="sc">*</span> H)</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  gamma_F <span class="sc">*</span> F                               <span class="co"># buried</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Illustrative parameter values (per day); fitted values are reported by Legrand et al. (2007)</span></span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>parms_ebola <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">beta_I =</span> <span class="fl">0.18</span>, <span class="at">beta_H =</span> <span class="fl">0.06</span>, <span class="at">beta_F =</span> <span class="fl">0.5</span>,</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>                 <span class="at">sigma =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">9</span>, <span class="at">gamma_I =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">5</span>, <span class="at">gamma_H =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">7</span>, <span class="at">gamma_F =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>                 <span class="at">p_H =</span> <span class="fl">0.5</span>, <span class="at">delta =</span> <span class="fl">0.6</span>, <span class="at">t_int =</span> <span class="dv">60</span>, <span class="at">safe_burial =</span> <span class="dv">0</span>, <span class="at">ipc =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>The contribution of each setting to <span class="math inline">\(R_0\)</span> equals the transmission rate in that setting multiplied by the expected time spent in it:</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1282,16 +1393,16 @@ Figure&nbsp;7.9: Flow diagram of a model of Ebola virus disease with community, 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Every newly infected individual passes through <span class="math inline">\(I\)</span> (the community-infectious compartment) with probability 1, mean duration <code>community_period</code>, contributing to the force of infection at rate <span class="math inline">\(\beta_I\)</span> per unit time while there. The expected number of secondary infections from community transmission alone is therefore <span class="math display">\[
-\beta_I \times \texttt{community\_period}.
-\]</span> A proportion <code>p_hosp</code> of cases are then hospitalised, spending mean duration <code>hospital_period</code> in <span class="math inline">\(H\)</span> and contributing at rate <span class="math inline">\(\beta_H\)</span> while there - but only for the fraction <code>p_hosp</code> of cases that actually reach <span class="math inline">\(H\)</span>, so the expected contribution is <span class="math display">\[
-\texttt{p\_hosp} \times \beta_H \times \texttt{hospital\_period}.
-\]</span> A proportion <code>cfr</code> of cases (reached either directly from <span class="math inline">\(I\)</span> or via <span class="math inline">\(H\)</span>) die and pass through the funeral compartment <span class="math inline">\(F\)</span>, spending mean duration <code>funeral_period</code> there and contributing at rate <span class="math inline">\(\beta_F\)</span> while there, for the fraction <code>cfr</code> of cases that reach it: <span class="math display">\[
-\texttt{cfr} \times \beta_F \times \texttt{funeral\_period}.
+<p>Every newly infected individual passes through <span class="math inline">\(I\)</span> (the community-infectious compartment) with probability 1, mean duration <span class="math inline">\(1/\gamma_I\)</span> (the code’s <code>gamma_I</code>), contributing to the force of infection at rate <span class="math inline">\(\beta_I\)</span> per unit time while there. The expected number of secondary infections from community transmission alone is therefore <span class="math display">\[
+\beta_I \times \frac{1}{\gamma_I}.
+\]</span> A proportion <span class="math inline">\(p_H\)</span> (<code>p_H</code>) of cases are then hospitalised, spending mean duration <span class="math inline">\(1/\gamma_H\)</span> (<code>gamma_H</code>) in <span class="math inline">\(H\)</span> and contributing at rate <span class="math inline">\(\beta_H\)</span> while there - but only for the fraction <span class="math inline">\(p_H\)</span> of cases that actually reach <span class="math inline">\(H\)</span>, so the expected contribution is <span class="math display">\[
+p_H \times \beta_H \times \frac{1}{\gamma_H}.
+\]</span> A proportion <span class="math inline">\(\delta\)</span> (<code>delta</code>, the case fatality ratio) of cases (reached either directly from <span class="math inline">\(I\)</span> or via <span class="math inline">\(H\)</span>) die and pass through the funeral compartment <span class="math inline">\(F\)</span>, spending mean duration <span class="math inline">\(1/\gamma_F\)</span> (<code>gamma_F</code>) there and contributing at rate <span class="math inline">\(\beta_F\)</span> while there, for the fraction <span class="math inline">\(\delta\)</span> of cases that reach it: <span class="math display">\[
+\delta \times \beta_F \times \frac{1}{\gamma_F}.
 \]</span> Because the three settings are visited in sequence by mutually exclusive (and, for <span class="math inline">\(H\)</span> and <span class="math inline">\(F\)</span>, partial) subsets of cases, their contributions to <span class="math inline">\(R_0\)</span> simply add: <span class="math display">\[
-R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hospital\_period} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral\_period}.
+R_0 = \frac{\beta_I}{\gamma_I} + p_H\cdot\frac{\beta_H}{\gamma_H} + \delta\cdot\frac{\beta_F}{\gamma_F}.
 \]</span></p>
 </div>
 </div>
@@ -1299,12 +1410,12 @@ R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>R0_parts <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period,</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> hospital_period,</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> funeral_period</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>R0_parts</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>R0_parts <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">/</span> gamma_I,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_H <span class="sc">*</span> beta_H <span class="sc">/</span> gamma_H,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> delta <span class="sc">*</span> beta_F <span class="sc">/</span> gamma_F</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>R0_parts</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## community  hospital   funeral 
@@ -1312,7 +1423,7 @@ R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(R0_parts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(R0_parts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## [1] 1.71</code></pre>
@@ -1321,20 +1432,20 @@ R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>init_ebola <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="fl">2e5</span> <span class="sc">-</span> <span class="dv">5</span>, <span class="at">E =</span> <span class="dv">0</span>, <span class="at">I =</span> <span class="dv">5</span>, <span class="at">H =</span> <span class="dv">0</span>, <span class="at">F =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>, <span class="at">B =</span> <span class="dv">0</span>)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>scen_ebola <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>scenario,                                  <span class="sc">~</span>safe_burial, <span class="sc">~</span>ipc,</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"No intervention"</span>,                          <span class="dv">0</span>,            <span class="dv">0</span>,</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Safe burials (80%)"</span>,                       <span class="fl">0.8</span>,          <span class="dv">0</span>,</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Safe burials and infection control (80%)"</span>, <span class="fl">0.8</span>,          <span class="fl">0.8</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>ebola_runs <span class="ot">&lt;-</span> <span class="fu">pmap_dfr</span>(scen_ebola, <span class="cf">function</span>(scenario, safe_burial, ipc) {</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_ebola; p[<span class="st">"safe_burial"</span>] <span class="ot">&lt;-</span> safe_burial; p[<span class="st">"ipc"</span>] <span class="ot">&lt;-</span> ipc</span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(init_ebola, <span class="dv">0</span><span class="sc">:</span><span class="dv">600</span>, ebola_model, p) <span class="sc">|&gt;</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">scenario =</span> scenario)</span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>ebola_runs <span class="sc">|&gt;</span> <span class="fu">group_by</span>(scenario) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">deaths =</span> <span class="fu">round</span>(<span class="fu">last</span>(B) <span class="sc">+</span> <span class="fu">last</span>(F)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>init_ebola <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">S =</span> <span class="fl">2e5</span> <span class="sc">-</span> <span class="dv">5</span>, <span class="at">E =</span> <span class="dv">0</span>, <span class="at">I =</span> <span class="dv">5</span>, <span class="at">H =</span> <span class="dv">0</span>, <span class="at">F =</span> <span class="dv">0</span>, <span class="at">R =</span> <span class="dv">0</span>, <span class="at">B =</span> <span class="dv">0</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>scen_ebola <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>scenario,                                  <span class="sc">~</span>safe_burial, <span class="sc">~</span>ipc,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"No intervention"</span>,                          <span class="dv">0</span>,            <span class="dv">0</span>,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Safe burials (80%)"</span>,                       <span class="fl">0.8</span>,          <span class="dv">0</span>,</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Safe burials and infection control (80%)"</span>, <span class="fl">0.8</span>,          <span class="fl">0.8</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>ebola_runs <span class="ot">&lt;-</span> <span class="fu">pmap_dfr</span>(scen_ebola, <span class="cf">function</span>(scenario, safe_burial, ipc) {</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> parms_ebola; p[<span class="st">"safe_burial"</span>] <span class="ot">&lt;-</span> safe_burial; p[<span class="st">"ipc"</span>] <span class="ot">&lt;-</span> ipc</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ode</span>(init_ebola, <span class="dv">0</span><span class="sc">:</span><span class="dv">600</span>, ebola_model, p) <span class="sc">|&gt;</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">scenario =</span> scenario)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>ebola_runs <span class="sc">|&gt;</span> <span class="fu">group_by</span>(scenario) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">deaths =</span> <span class="fu">round</span>(<span class="fu">last</span>(B) <span class="sc">+</span> <span class="fu">last</span>(F)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## # A tibble: 3 × 2
@@ -1353,7 +1464,7 @@ R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot
 <img src="07-adding-realism_files/figure-html/fig-ebola-model-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ebola-model-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with community, hospital and funeral transmission. From day 60, safe and dignified burials prevent 80% of funeral transmission, and infection prevention and control prevents 80% of hospital transmission.
+Figure&nbsp;7.11: Simulated Ebola outbreak in a population of 200,000 with community, hospital and funeral transmission. From day 60, safe and dignified burials prevent 80% of funeral transmission, and infection prevention and control prevents 80% of hospital transmission.
 </figcaption>
 </figure>
 </div>
@@ -1365,7 +1476,7 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Exercise 7.3 (bonus) - Ebola transmission settings
+<span class="screen-reader-only">Tip</span>Exercise 7.4 (bonus) - Ebola transmission settings
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1373,27 +1484,27 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <li>Which setting contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions (<code>R0_parts</code>)?</li>
 <li>Calculate the reproduction number under both interventions (80% reduction of funeral and of hospital transmission) by multiplying the corresponding contributions by <span class="math inline">\(1 - 0.8\)</span>. Is the result below 1?</li>
 <li>Which parameters of the model would be modified by (a) contact tracing with early isolation of cases, (b) ring vaccination of contacts and (c) community engagement to promote safe burials?</li>
-<li>Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (<code>community_period</code>) from 5 to 3 days from day 60. Modify <code>ebola_model()</code> so that <code>community_period</code> changes on day 60, and simulate the outbreak. Which combination of interventions reduces <span class="math inline">\(R\)</span> below 1?</li>
+<li>Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which increases the rate of leaving the community-infectious compartment, <span class="math inline">\(\gamma_I\)</span> (<code>gamma_I</code>), from 1/5 to 1/3 per day (equivalently, shortens the mean time spent infectious in the community from 5 to 3 days) from day 60. Modify <code>ebola_model()</code> so that <span class="math inline">\(\gamma_I\)</span> changes on day 60, and simulate the outbreak. Which combination of interventions reduces <span class="math inline">\(R\)</span> below 1?</li>
 </ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Solution (Exercise 7.3, bonus)
+<span class="screen-reader-only">Note</span>Solution (Exercise 7.4, bonus)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 1</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>R0_parts</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 1</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>R0_parts</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## community  hospital   funeral 
@@ -1401,46 +1512,46 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(R0_parts)[<span class="fu">which.max</span>(R0_parts)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(R0_parts)[<span class="fu">which.max</span>(R0_parts)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## [1] "community"</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 2</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period,</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> hospital_period,</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">*</span> funeral_period</span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>)) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 2</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">c</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">/</span> gamma_I,</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_H <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">/</span> gamma_H,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> delta <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span>) <span class="sc">/</span> gamma_F</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>)) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## [1] 1.062</code></pre>
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 4</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>ebola_model3 <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> H <span class="sc">+</span> R</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    bF <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial), beta_F)</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    community_dur <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, community_period_fast, community_period)  <span class="co"># faster isolation from t_int</span></span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> E <span class="sc">/</span> latent_period</span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  E <span class="sc">/</span> latent_period <span class="sc">-</span> I <span class="sc">/</span> community_dur</span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_hosp <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">-</span> H <span class="sc">/</span> hospital_period</span>
-<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  cfr <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">+</span> H <span class="sc">/</span> hospital_period) <span class="sc">-</span> F <span class="sc">/</span> funeral_period</span>
-<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> cfr) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_hosp) <span class="sc">*</span> I <span class="sc">/</span> community_dur <span class="sc">+</span> H <span class="sc">/</span> hospital_period)</span>
-<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  F <span class="sc">/</span> funeral_period</span>
-<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
-<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>parms_ebola3 <span class="ot">&lt;-</span> <span class="fu">modifyList</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">list</span>(<span class="at">safe_burial =</span> <span class="fl">0.8</span>, <span class="at">ipc =</span> <span class="fl">0.8</span>, <span class="at">community_period_fast =</span> <span class="dv">3</span>))</span>
-<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>ebola3 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init_ebola, <span class="dv">0</span><span class="sc">:</span><span class="dv">600</span>, ebola_model3, parms_ebola3) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
-<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">deaths =</span> <span class="fu">round</span>(<span class="fu">last</span>(ebola3<span class="sc">$</span>B) <span class="sc">+</span> <span class="fu">last</span>(ebola3<span class="sc">$</span>F)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Question 4</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>ebola_model3 <span class="ot">&lt;-</span> <span class="cf">function</span>(time, state, parms) {</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">as.list</span>(<span class="fu">c</span>(state, parms)), {</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    N <span class="ot">&lt;-</span> S <span class="sc">+</span> E <span class="sc">+</span> I <span class="sc">+</span> H <span class="sc">+</span> R</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    bF <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial), beta_F)</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    bH <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc), beta_H)</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    gamma_I_dyn <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(time <span class="sc">&gt;=</span> t_int, gamma_I_fast, gamma_I)  <span class="co"># faster isolation from t_int</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    lambda <span class="ot">&lt;-</span> (beta_I <span class="sc">*</span> I <span class="sc">+</span> bH <span class="sc">*</span> H <span class="sc">+</span> bF <span class="sc">*</span> F) <span class="sc">/</span> N</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    dS <span class="ot">&lt;-</span> <span class="sc">-</span>lambda <span class="sc">*</span> S</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    dE <span class="ot">&lt;-</span>  lambda <span class="sc">*</span> S <span class="sc">-</span> sigma <span class="sc">*</span> E</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    dI <span class="ot">&lt;-</span>  sigma <span class="sc">*</span> E <span class="sc">-</span> gamma_I_dyn <span class="sc">*</span> I</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    dH <span class="ot">&lt;-</span>  p_H <span class="sc">*</span> gamma_I_dyn <span class="sc">*</span> I <span class="sc">-</span> gamma_H <span class="sc">*</span> H</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    dF <span class="ot">&lt;-</span>  delta <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_H) <span class="sc">*</span> gamma_I_dyn <span class="sc">*</span> I <span class="sc">+</span> gamma_H <span class="sc">*</span> H) <span class="sc">-</span> gamma_F <span class="sc">*</span> F</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>    dR <span class="ot">&lt;-</span>  (<span class="dv">1</span> <span class="sc">-</span> delta) <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> p_H) <span class="sc">*</span> gamma_I_dyn <span class="sc">*</span> I <span class="sc">+</span> gamma_H <span class="sc">*</span> H)</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>    dB <span class="ot">&lt;-</span>  gamma_F <span class="sc">*</span> F</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">list</span>(<span class="fu">c</span>(dS, dE, dI, dH, dF, dR, dB))</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>parms_ebola3 <span class="ot">&lt;-</span> <span class="fu">modifyList</span>(<span class="fu">as.list</span>(parms_ebola), <span class="fu">list</span>(<span class="at">safe_burial =</span> <span class="fl">0.8</span>, <span class="at">ipc =</span> <span class="fl">0.8</span>, <span class="at">gamma_I_fast =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">3</span>))</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>ebola3 <span class="ot">&lt;-</span> <span class="fu">ode</span>(init_ebola, <span class="dv">0</span><span class="sc">:</span><span class="dv">600</span>, ebola_model3, parms_ebola3) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">deaths =</span> <span class="fu">round</span>(<span class="fu">last</span>(ebola3<span class="sc">$</span>B) <span class="sc">+</span> <span class="fu">last</span>(ebola3<span class="sc">$</span>F)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## deaths 
@@ -1448,12 +1559,12 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 </div>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>R0_all_three <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola3), <span class="fu">c</span>(</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">*</span> community_period_fast,</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_hosp <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc) <span class="sc">*</span> hospital_period,</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> cfr <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial) <span class="sc">*</span> funeral_period</span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>))</span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>R0_all_three; <span class="fu">sum</span>(R0_all_three)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>R0_all_three <span class="ot">&lt;-</span> <span class="fu">with</span>(<span class="fu">as.list</span>(parms_ebola3), <span class="fu">c</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">community =</span> beta_I <span class="sc">/</span> gamma_I_fast,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">hospital  =</span> p_H <span class="sc">*</span> beta_H <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> ipc) <span class="sc">/</span> gamma_H,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funeral   =</span> delta <span class="sc">*</span> beta_F <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> safe_burial) <span class="sc">/</span> gamma_F</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>R0_all_three; <span class="fu">sum</span>(R0_all_three)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>## community  hospital   funeral 
@@ -1463,7 +1574,7 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <pre><code>## [1] 0.702</code></pre>
 </div>
 </div>
-<p>Question 1: community transmission contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes <span class="math inline">\(R = 0.9\)</span>. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e.&nbsp;reduces <code>community_period</code> (equivalently, reduces <code>beta_I</code> if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases <code>safe_burial</code>, the parameter already used for the intervention above. Question 4: adding faster isolation (<code>community_period</code> from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.</p>
+<p>Question 1: community transmission contributes most to <span class="math inline">\(R_0\)</span> in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes <span class="math inline">\(R = 0.9\)</span>. Question 3: (a) contact tracing with early isolation increases the rate of leaving the community-infectious compartment, <span class="math inline">\(\gamma_I\)</span> (equivalently, reduces <code>beta_I</code> if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases <code>safe_burial</code>, the parameter already used for the intervention above. Question 4: adding faster isolation (<span class="math inline">\(\gamma_I\)</span> from 1/5 to 1/3 per day) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.</p>
 </div>
 </div>
 </div>
@@ -1475,10 +1586,10 @@ Figure&nbsp;7.10: Simulated Ebola outbreak in a population of 200,000 with commu
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>drc <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ebola_bdbv_2026_drc_weekly.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">t =</span> <span class="fu">row_number</span>() <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">glm.nb</span>(cases <span class="sc">~</span> t, <span class="at">data =</span> <span class="fu">filter</span>(drc, t <span class="sc">&lt;</span> <span class="dv">5</span>))</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">r_per_day =</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]] <span class="sc">/</span> <span class="dv">7</span>, <span class="at">doubling_time_days =</span> <span class="dv">7</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>drc <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/ebola_bdbv_2026_drc_weekly.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">t =</span> <span class="fu">row_number</span>() <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">glm.nb</span>(cases <span class="sc">~</span> t, <span class="at">data =</span> <span class="fu">filter</span>(drc, t <span class="sc">&lt;</span> <span class="dv">5</span>))</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">r_per_day =</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]] <span class="sc">/</span> <span class="dv">7</span>, <span class="at">doubling_time_days =</span> <span class="dv">7</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">/</span> <span class="fu">coef</span>(g)[[<span class="st">"t"</span>]])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>##          r_per_day doubling_time_days 

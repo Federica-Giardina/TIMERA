@@ -204,7 +204,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li><strong>Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in <span class="math inline">\(R_0\)</span>.</strong></li>
 <li>Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.</li>
 <li>Implement and compare interventions in a vector-borne disease model (begun this morning) and in an environmental transmission model for cholera.</li>
-<li>Relate a published spatial analysis of a real outbreak to the compartmental models of this course.</li>
 </ol>
 </section>
 <section>
@@ -232,8 +231,11 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <ul>
 <li><span class="math inline">\(W\)</span> represents pathogen concentration in the water, not a group of people</li>
 <li>Two new parameters relative to a direct-transmission model: <strong>shedding</strong> (infectious → W) and <strong>decay/removal</strong> <span class="math inline">\(\xi\)</span> (mean persistence <span class="math inline">\(1/\xi\)</span>)</li>
-<li><span class="math inline">\(R_0 = (\beta_I + \beta_W)/\gamma\)</span> <span class="citation" data-cites="codeco2001">(<a href="#/references" role="doc-biblioref" onclick="">Codeço 2001</a>)</span>: direct and waterborne routes contribute <strong>additively</strong></li>
 </ul>
+<p><span class="math display">\[
+R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma}}}_{\text{direct contact}} + \underbrace{\color[rgb]{0.18,0.545,0.596}{\dfrac{\beta_W}{\gamma}}}_{\text{waterborne}}
+\]</span></p>
+<p>direct and waterborne routes contribute <strong>additively</strong> <span class="citation" data-cites="codeco2001">(<a href="#/references" role="doc-biblioref" onclick="">Codeço 2001</a>)</span></p>
 <div class="key">
 <p>Decomposing <span class="math inline">\(R_0\)</span> by route, exactly as for Ebola’s settings below, indicates which intervention acts on which route.</p>
 </div>
@@ -293,10 +295,58 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>WASH, vaccination and case management act on three different parts of the model; an intervention on <span class="math inline">\(\beta_W\)</span> only acts with a lag set by <span class="math inline">\(\xi\)</span></li>
 </ul>
 </section>
+<section id="a-zoonotic-viral-haemorrhagic-fever" class="slide level2">
+<h2>A zoonotic viral haemorrhagic fever</h2>
+<ul>
+<li>Ebola, Marburg and related viruses: virus persists in an <strong>animal reservoir</strong> (fruit bats suspected for several ebolaviruses), spilling over occasionally into humans</li>
+<li>From there, transmission is person to person via <strong>direct contact with body fluids</strong>, in three distinct settings:
+<ul>
+<li><strong>community</strong></li>
+<li><strong>health facilities</strong> (inadequate infection prevention and control)</li>
+<li><strong>funerals</strong> (washing and touching the body of the deceased)</li>
+</ul></li>
+</ul>
+</section>
+<section id="the-legrand2007-model" class="slide level2">
+<h2>The <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="#/references" role="doc-biblioref" onclick="">2007</a>)</span> model</h2>
+
+<img data-src="../images/ebola.svg" class="diagram r-stretch quarto-figure-center" style="width:82.0%"><p class="caption">Infected (E) become infectious in the community (I); a proportion is hospitalised (H). Fatal cases pass through a funeral compartment (F) before burial; survivors recover (R).</p></section>
+<section id="decomposing-r0-by-setting" class="slide level2">
+<h2>Decomposing R0 by setting</h2>
+<p>Contribution of each setting = transmission rate × expected time spent in it:</p>
+<p><span class="math display">\[
+R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma_I}}}_{\text{community}} + \underbrace{\color[rgb]{0.18,0.545,0.596}{p_H\cdot\dfrac{\beta_H}{\gamma_H}}}_{\text{hospital}} + \underbrace{\color[rgb]{0.753,0.314,0.302}{\delta\cdot\dfrac{\beta_F}{\gamma_F}}}_{\text{funeral}}
+\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output cell-output-stdout">
+<pre><code>## community  hospital   funeral 
+##      0.90      0.21      0.60</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>## [1] 1.71</code></pre>
+</div>
+</div>
+<p>Illustrative values; fitted values are reported by <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="#/references" role="doc-biblioref" onclick="">2007</a>)</span></p>
+</section>
+<section id="combining-interventions" class="slide level2">
+<h2>Combining interventions</h2>
+
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<section id="safe-burials-and-ipc-alone-are-not-enough" class="slide level2">
+<h2>Safe burials and IPC alone are not enough</h2>
+<ul>
+<li>Safe burials (80%) <strong>+</strong> infection control (80%): <span class="math inline">\(R \approx 1.06\)</span>, <strong>still above 1</strong></li>
+<li>Community transmission alone already contributes <span class="math inline">\(R \approx 0.9\)</span></li>
+<li><strong>Also needed</strong>: early isolation (shortens time infectious in the community), contact tracing, ring vaccination (for Zaire ebolavirus)</li>
+</ul>
+<div class="key">
+<p>Decomposing <span class="math inline">\(R_0\)</span> by setting shows <strong>which combination</strong> of interventions can bring <span class="math inline">\(R\)</span> below 1, the same logic as cholera’s direct/waterborne decomposition above.</p>
+</div>
+</section>
 <section id="practical-a-cholera-model" class="slide level2 practical-slide">
 <h2>Practical: a cholera model</h2>
 <div class="practical">
-<p><strong>Cholera interventions (Exercise 7.2)</strong></p>
+<p><strong>Cholera interventions (Exercise 7.3)</strong></p>
 <ul>
 <li>Why the epidemic declines slowly after a WASH intervention (role of <span class="math inline">\(\xi\)</span>)</li>
 <li>Timing of the intervention (day 10, 30 or 60): how much does it matter?</li>
@@ -324,7 +374,7 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="report-dates-versus-onset-dates" class="slide level2">
 <h2>Report dates versus onset dates</h2>
 
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="cell" data-layout-align="center">
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="cell" data-layout-align="center">
 <div class="cell-output cell-output-stdout">
 <pre><code>##          r_per_day doubling_time_days 
 ##         0.04355313        15.91497832</code></pre>
@@ -346,16 +396,6 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <li>Step 2’s eigenvalue logic is the same as Day 6’s age-structured next-generation matrix; only the “groups” and the “mixing matrix” change</li>
 <li>Models using recent mobility data discriminated almost perfectly between health zones that went on to report cases and those that did not (AUC 0.96) <span class="citation" data-cites="ebengo2026">(<a href="#/references" role="doc-biblioref" onclick=""><span class="nocase">Ebengo et al.</span> 2026</a>)</span></li>
 </ul>
-</section>
-<section id="discussion-small-groups" class="slide level2">
-<h2>Discussion (small groups)</h2>
-<div class="key">
-<ol type="1">
-<li>Why might report-date and onset-date (delay-corrected) growth estimates differ so much? What would this mean for decisions made early in an outbreak?</li>
-<li>The mobility-based model out-performed distance or population size alone. How does this compare to the role of the contact matrix in Day 6’s age-structured model?</li>
-<li>A ten-day doubling time means cases increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?</li>
-</ol>
-</div>
 </section>
 <section id="data-sources" class="slide level2">
 <h2>Data sources</h2>
@@ -402,56 +442,21 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <div class="key">
 <p>The full pipeline, from raw line-list to risk map, is public and re-runnable: a model of how methods from this course scale to a real emergency response.</p>
 </div>
+</section>
+<section id="discussion-small-groups" class="slide level2">
+<h2>Discussion (small groups)</h2>
+<div class="key">
+<ol type="1">
+<li>Why might report-date and onset-date (delay-corrected) growth estimates differ so much? What would this mean for decisions made early in an outbreak?</li>
+<li>The mobility-based model out-performed distance or population size alone. How does this compare to the role of the contact matrix in Day 6’s age-structured model?</li>
+<li>A ten-day doubling time means cases increase roughly tenfold every five weeks if unchecked. What does this imply for the speed required of an outbreak response?</li>
+</ol>
+</div>
 </section></section>
 <section>
 <section id="bonus---ebola-and-viral-haemorrhagic-fevers" class="title-slide slide level1 center">
 <h1>Bonus - Ebola and viral haemorrhagic fevers</h1>
 
-</section>
-<section id="a-zoonotic-viral-haemorrhagic-fever" class="slide level2">
-<h2>A zoonotic viral haemorrhagic fever</h2>
-<ul>
-<li>Ebola, Marburg and related viruses: virus persists in an <strong>animal reservoir</strong> (fruit bats suspected for several ebolaviruses), spilling over occasionally into humans</li>
-<li>From there, transmission is person to person via <strong>direct contact with body fluids</strong>, in three distinct settings:
-<ul>
-<li><strong>community</strong></li>
-<li><strong>health facilities</strong> (inadequate infection prevention and control)</li>
-<li><strong>funerals</strong> (washing and touching the body of the deceased)</li>
-</ul></li>
-</ul>
-</section>
-<section id="the-legrand2007-model" class="slide level2">
-<h2>The <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="#/references" role="doc-biblioref" onclick="">2007</a>)</span> model</h2>
-
-<img data-src="../images/ebola.svg" class="diagram r-stretch quarto-figure-center" style="width:82.0%"><p class="caption">Infected (E) become infectious in the community (I); a proportion is hospitalised (H). Fatal cases pass through a funeral compartment (F) before burial; survivors recover (R).</p></section>
-<section id="decomposing-r0-by-setting" class="slide level2">
-<h2>Decomposing R0 by setting</h2>
-<p>Contribution of each setting = transmission rate × expected time spent in it:</p>
-<div class="cell" data-layout-align="center">
-<div class="cell-output cell-output-stdout">
-<pre><code>## community  hospital   funeral 
-##      0.90      0.21      0.60</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code>## [1] 1.71</code></pre>
-</div>
-</div>
-<p>Illustrative values; fitted values are reported by <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="#/references" role="doc-biblioref" onclick="">2007</a>)</span></p>
-</section>
-<section id="combining-interventions" class="slide level2">
-<h2>Combining interventions</h2>
-
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
-<section id="safe-burials-and-ipc-alone-are-not-enough" class="slide level2">
-<h2>Safe burials and IPC alone are not enough</h2>
-<ul>
-<li>Safe burials (80%) <strong>+</strong> infection control (80%): <span class="math inline">\(R \approx 1.06\)</span>, <strong>still above 1</strong></li>
-<li>Community transmission alone already contributes <span class="math inline">\(R \approx 0.9\)</span></li>
-<li><strong>Also needed</strong>: early isolation (shortens time infectious in the community), contact tracing, ring vaccination (for Zaire ebolavirus)</li>
-</ul>
-<div class="key">
-<p>Decomposing <span class="math inline">\(R_0\)</span> by setting shows <strong>which combination</strong> of interventions can bring <span class="math inline">\(R\)</span> below 1, the same logic as cholera’s direct/waterborne decomposition above.</p>
-</div>
 </section>
 <section id="summary-bonus" class="slide level2">
 <h2>Summary (bonus)</h2>
@@ -490,12 +495,12 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <section id="bonus-exercise" class="slide level2">
 <h2>Bonus exercise</h2>
 <div class="practical">
-<p><strong>Ebola transmission settings (Exercise 7.3, bonus)</strong></p>
+<p><strong>Ebola transmission settings (Exercise 7.4, bonus)</strong></p>
 <ul>
 <li>Which setting contributes most to <span class="math inline">\(R_0\)</span> without intervention?</li>
 <li><span class="math inline">\(R\)</span> under both interventions (80% reduction of funeral and hospital transmission): is it below 1?</li>
 <li>Which parameters do contact tracing, ring vaccination and community engagement each modify?</li>
-<li>Add faster isolation (shorter <code>community_period</code> from day 60): which combination brings <span class="math inline">\(R\)</span> below 1?</li>
+<li>Add faster isolation (higher <span class="math inline">\(\gamma_I\)</span> from day 60): which combination brings <span class="math inline">\(R\)</span> below 1?</li>
 </ul>
 <p>Course book: Bonus exercise 7.3</p>
 </div>

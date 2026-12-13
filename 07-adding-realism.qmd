@@ -25,10 +25,7 @@ By the end of this chapter, participants should be able to:
 
 1. Describe the model structures typically used for vector-borne diseases (malaria, dengue) and justify the role of vector survival in $R_0$.
 2. Describe environmental transmission through a contaminated water reservoir, and the roles of pathogen shedding and decay.
-3. Distinguish an outbreak that depletes susceptibles and dies out from a disease that persists at a stable endemic equilibrium, and identify which structural features of a model (demography, waning immunity, multiple serotypes) are needed for the latter.
-4. Describe the main classes of control intervention for vector-borne and environmentally transmitted diseases, which parameter or compartment each acts on, and summarise the evidence for their real-world impact.
-5. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
-6. Relate a published spatial analysis of a real outbreak to the compartmental models of this course.
+3. Implement and compare interventions in a vector-borne disease model and in an environmental transmission model for cholera.
 :::
 
 Real infections differ from the SIR model in ways that are relevant to their control. This chapter treats two groups of diseases that spread beyond direct human-to-human contact: **vector-borne diseases**, transmitted by mosquitoes, and diseases transmitted through an **environmental reservoir**, such as contaminated water. Tuberculosis is covered in depth in the KNCV case study on Day 8 (@sec-kncv-tb); age structure, heterogeneous mixing and the next-generation matrix were introduced on Day 6 (@sec-ar-age - @sec-ar-ngm), which also apply to the diseases of this chapter. Ebola virus disease and other zoonotic viral haemorrhagic fevers, with their community, hospital and funeral settings of transmission, are treated as a bonus topic (@sec-ar-ebola) and in the case study of this chapter (@sec-ar-case-bvd).
@@ -244,6 +241,52 @@ ggplot(dengue_control, aes(time, Ih, colour = scenario)) +
 
 In this illustrative scenario, raising $\mu_m$ from 1/14 to 1/5 per day pushes dengue's $R_0$ below 1, essentially preventing the outbreak - unlike the malaria scenario above, where even strong vector control alone left $R_0$ above 1. The difference is a matter of transmission intensity, not biology: dengue's $R_0$ here starts closer to the threshold, so the same relative reduction in mosquito survival is enough to cross it, while malaria's holoendemic $R_0$ is high enough that @griffin2010's point - that combinations of interventions are needed - still applies.
 
+### Seasonal vector abundance {#sec-ar-seasonality}
+
+Malaria and dengue transmission is rarely constant through the year. Rainfall creates breeding sites for both *Anopheles* and *Aedes* mosquitoes, so the mosquito-to-human ratio $m$ rises after the rains and falls in the dry season; temperature also affects the biting rate $a$ and the extrinsic incubation rate $\sigma$, though more gradually. A simple way to represent this extends the seasonally forced transmission rate introduced for direct transmission on Day 5 (@sec-ext-seasonal), but applied to vector density rather than to the contact rate itself:
+
+$$
+m(t) = m_0\left(1 + a_s\cos\left(\frac{2\pi(t-\phi)}{365}\right)\right),
+$$
+
+where $a_s$ is the seasonal amplitude ($a_s = 0$: no seasonality) and $\phi$ the day of the year on which vector density peaks. Because $m$ only scales how many infectious bites the human population receives, seasonal forcing enters the human equation of the Ross-Macdonald model alone; the mosquito equations for $e$ and $z$ are unchanged:
+
+$$
+\frac{dx}{dt} = m(t)\,abz(1-x) - rx.
+$$
+
+```{r}
+ross_macdonald_seasonal <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    m_t <- m0 * (1 + a_s * cos(2 * pi * (time - phi) / 365))
+    dx <- m_t * a * b * z * (1 - x) - r * x
+    de <- a * c * x * (1 - e - z) - (sigma + mu) * e
+    dz <- sigma * e - mu * z
+    list(c(dx, de, dz))
+  })
+}
+parms_malaria_seasonal <- c(a = 0.3, b = 0.5, c = 0.5, r = 1 / 100, sigma = 1 / 10,
+                            mu = 1 / 10, m0 = 1, a_s = 0.6, phi = 0)
+malaria_seasonal <- map_dfr(c(0, 0.6), function(a_s_val) {
+  p <- parms_malaria_seasonal; p["a_s"] <- a_s_val
+  ode(c(x = 0.01, e = 0, z = 0), 0:(10 * 365), ross_macdonald_seasonal, p) |>
+    as.data.frame() |>
+    mutate(seasonality = paste("a_s =", a_s_val))
+})
+```
+
+```{r}
+#| label: fig-malaria-seasonal
+#| echo: false
+#| fig-height: 3.2
+#| fig-cap: "Human prevalence in the Ross-Macdonald model with constant (a_s = 0) versus seasonally forced (a_s = 0.6) mosquito density m(t)."
+ggplot(malaria_seasonal, aes(time / 365, x, colour = seasonality)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Years", y = "Human prevalence (x)", colour = NULL)
+```
+
+With constant vector density, prevalence converges to a stable equilibrium; with seasonally forced density, it instead settles into sustained annual epidemics (@fig-malaria-seasonal) - the same qualitative signature already seen for seasonally forced direct transmission in @sec-ext-seasonal, but now driven by a concrete biological mechanism (rainfall-dependent mosquito breeding) rather than an abstract seasonal contact rate. This is also why malaria programmes often concentrate interventions such as seasonal malaria chemoprevention in the months before the expected peak in vector density, rather than spreading them evenly across the year.
+
 ::: {.session-marker}
 Practical 1
 :::
@@ -293,6 +336,40 @@ ggplot(dengue_sim, aes(time)) +
   labs(x = "Day", y = "Number", colour = NULL)
 ```
 Question 3: **larval source reduction** and **indoor residual spraying/adulticiding** reduce the mosquito population and shorten mosquito survival, i.e. increase `mu_m`, which lowers $R_0$ strongly because mosquito survival enters the force of infection both directly and through the probability of surviving the extrinsic incubation period `eip`. **Repellents and bed nets** reduce the effective biting rate `b`. **Vaccination** moves susceptible humans directly into `Rh` (or reduces their susceptibility), analogous to the reactive vaccination used for cholera below.
+:::
+
+::: {.callout-tip icon="false"}
+## Exercise 7.2 - Seasonal malaria transmission
+Using `ross_macdonald_seasonal()` above:
+
+1. Simulate with seasonal amplitude $a_s$ = 0, 0.3 and 0.6 for 10 years, keeping $\phi = 0$. How does increasing the amplitude affect the size of the annual swings in prevalence?
+2. Change $\phi$ to 180 (vector density now peaks six months later): does the long-run range of prevalence change, or only the timing of the peak?
+:::
+
+::: {.callout-note collapse="true"}
+## Solution (Exercise 7.2)
+
+```{r}
+seasonal_amplitudes <- map_dfr(c(0, 0.3, 0.6), function(a_s_val) {
+  p <- parms_malaria_seasonal; p["a_s"] <- a_s_val
+  ode(c(x = 0.01, e = 0, z = 0), 0:(10 * 365), ross_macdonald_seasonal, p) |>
+    as.data.frame() |>
+    filter(time > 8 * 365) |>
+    summarise(amplitude = a_s_val, min_x = min(x), max_x = max(x))
+})
+seasonal_amplitudes
+```
+
+Question 1: with no seasonality ($a_s = 0$) prevalence sits at a constant equilibrium (x ≈ 0.80); increasing the amplitude widens the annual swing around that level (x ranges 0.74-0.84 at $a_s = 0.3$, and 0.64-0.87 at $a_s = 0.6$) without changing its centre very much.
+
+```{r}
+p_phi180 <- parms_malaria_seasonal; p_phi180["a_s"] <- 0.6; p_phi180["phi"] <- 180
+seasonal_phi180 <- ode(c(x = 0.01, e = 0, z = 0), 0:(10 * 365),
+                       ross_macdonald_seasonal, p_phi180) |> as.data.frame()
+range(filter(seasonal_phi180, time > 8 * 365)$x)
+```
+
+Question 2: the long-run range of prevalence is unchanged (0.64-0.87, same as $\phi = 0$) - only the timing of the peak shifts, by about six months. $\phi$ sets *when* in the year vector density (and so prevalence) peaks; it does not affect how large the seasonal swing is.
 :::
 
 ::: {.session-marker}
@@ -386,7 +463,7 @@ ggplot(cholera_endemic, aes(time / 365, I)) +
 
 ### Control interventions: what they are and their impact {#sec-ar-cholera-control}
 
-The SIWR structure of @fig-siwr allows the comparison of interventions acting on different routes: **water, sanitation and hygiene (WASH)** interventions reduce $\beta_W$, **oral cholera vaccination (OCV)** reduces the number of susceptible individuals, and **case management** (oral and intravenous rehydration, antibiotics) reduces mortality and shedding rather than transmission itself. In a major outbreak in Guinea, @luquero2014 evaluated a reactive OCV campaign and found it both feasible to deploy within weeks of outbreak declaration and associated with a substantial reduction in the attack rate among those vaccinated - real-world evidence for the reactive-vaccination scenario simulated below and in Exercise 7.2.
+The SIWR structure of @fig-siwr allows the comparison of interventions acting on different routes: **water, sanitation and hygiene (WASH)** interventions reduce $\beta_W$, **oral cholera vaccination (OCV)** reduces the number of susceptible individuals, and **case management** (oral and intravenous rehydration, antibiotics) reduces mortality and shedding rather than transmission itself. In a major outbreak in Guinea, @luquero2014 evaluated a reactive OCV campaign and found it both feasible to deploy within weeks of outbreak declaration and associated with a substantial reduction in the attack rate among those vaccinated - real-world evidence for the reactive-vaccination scenario simulated below and in Exercise 7.3.
 
 ```{r}
 siwr_model <- function(time, state, parms) {
@@ -434,7 +511,7 @@ Practical 2
 ## Practical: a cholera model {#sec-ar-p2}
 
 ::: {.callout-tip icon="false"}
-## Exercise 7.2 - Cholera interventions
+## Exercise 7.3 - Cholera interventions
 1. Explain why the epidemic declines slowly after the WASH intervention begins. (Hint: consider the parameter $\xi$ and @fig-siwr.)
 2. Run the model with a WASH intervention starting on day 10 or day 60 instead of day 30 (change `t_int` in a copy of `parms_cholera`). How important is the timing of the intervention?
 3. Oral cholera vaccination reduces the number of susceptible individuals, whereas WASH reduces $\beta_W$. On @fig-siwr, indicate where each intervention acts, and where case management (which reduces shedding by treated cases) would act.
@@ -442,7 +519,7 @@ Practical 2
 :::
 
 ::: {.callout-note collapse="true"}
-## Solutions (Exercise 7.2)
+## Solutions (Exercise 7.3)
 
 Question 3: on @fig-siwr, **oral cholera vaccination** acts on the arrow from S out of the compartment (removing susceptible individuals directly, independently of either transmission route); **WASH** acts on the dashed arrow from $W$ into S (the waterborne exposure arrow, by reducing $\beta_W$); **case management** acts on the dashed arrow from I into $W$ (the shedding arrow), by reducing the rate at which treated cases contaminate the water.
 
@@ -490,49 +567,49 @@ ebola_model <- function(time, state, parms) {
     bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
     lambda <- (beta_I * I + bH * H + bF * F) / N
     dS <- -lambda * S
-    dE <-  lambda * S - E / latent_period
-    dI <-  E / latent_period - I / community_period              # leave I after community_period days
-    dH <-  p_hosp * I / community_period - H / hospital_period  # a proportion is hospitalised
-    dF <-  cfr * ((1 - p_hosp) * I / community_period + H / hospital_period) - F / funeral_period
-    dR <-  (1 - cfr) * ((1 - p_hosp) * I / community_period + H / hospital_period)
-    dB <-  F / funeral_period                                    # buried
+    dE <-  lambda * S - sigma * E
+    dI <-  sigma * E - gamma_I * I                  # leave I at rate gamma_I
+    dH <-  p_H * gamma_I * I - gamma_H * H          # a proportion p_H is hospitalised
+    dF <-  delta * ((1 - p_H) * gamma_I * I + gamma_H * H) - gamma_F * F
+    dR <-  (1 - delta) * ((1 - p_H) * gamma_I * I + gamma_H * H)
+    dB <-  gamma_F * F                               # buried
     list(c(dS, dE, dI, dH, dF, dR, dB))
   })
 }
 
-# Illustrative parameter values (days); fitted values are reported by Legrand et al. (2007)
+# Illustrative parameter values (per day); fitted values are reported by Legrand et al. (2007)
 parms_ebola <- c(beta_I = 0.18, beta_H = 0.06, beta_F = 0.5,
-                 latent_period = 9, community_period = 5, hospital_period = 7, funeral_period = 2,
-                 p_hosp = 0.5, cfr = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
+                 sigma = 1 / 9, gamma_I = 1 / 5, gamma_H = 1 / 7, gamma_F = 1 / 2,
+                 p_H = 0.5, delta = 0.6, t_int = 60, safe_burial = 0, ipc = 0)
 ```
 
 The contribution of each setting to $R_0$ equals the transmission rate in that setting multiplied by the expected time spent in it:
 
 ::: {.callout-note collapse="true"}
 ## Deriving the Ebola $R_0$
-Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration `community_period`, contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
+Every newly infected individual passes through $I$ (the community-infectious compartment) with probability 1, mean duration $1/\gamma_I$ (the code's `gamma_I`), contributing to the force of infection at rate $\beta_I$ per unit time while there. The expected number of secondary infections from community transmission alone is therefore
 $$
-\beta_I \times \texttt{community\_period}.
+\beta_I \times \frac{1}{\gamma_I}.
 $$
-A proportion `p_hosp` of cases are then hospitalised, spending mean duration `hospital_period` in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction `p_hosp` of cases that actually reach $H$, so the expected contribution is
+A proportion $p_H$ (`p_H`) of cases are then hospitalised, spending mean duration $1/\gamma_H$ (`gamma_H`) in $H$ and contributing at rate $\beta_H$ while there - but only for the fraction $p_H$ of cases that actually reach $H$, so the expected contribution is
 $$
-\texttt{p\_hosp} \times \beta_H \times \texttt{hospital\_period}.
+p_H \times \beta_H \times \frac{1}{\gamma_H}.
 $$
-A proportion `cfr` of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration `funeral_period` there and contributing at rate $\beta_F$ while there, for the fraction `cfr` of cases that reach it:
+A proportion $\delta$ (`delta`, the case fatality ratio) of cases (reached either directly from $I$ or via $H$) die and pass through the funeral compartment $F$, spending mean duration $1/\gamma_F$ (`gamma_F`) there and contributing at rate $\beta_F$ while there, for the fraction $\delta$ of cases that reach it:
 $$
-\texttt{cfr} \times \beta_F \times \texttt{funeral\_period}.
+\delta \times \beta_F \times \frac{1}{\gamma_F}.
 $$
 Because the three settings are visited in sequence by mutually exclusive (and, for $H$ and $F$, partial) subsets of cases, their contributions to $R_0$ simply add:
 $$
-R_0 = \beta_I\cdot\texttt{community\_period} + \texttt{p\_hosp}\cdot\beta_H\cdot\texttt{hospital\_period} + \texttt{cfr}\cdot\beta_F\cdot\texttt{funeral\_period}.
+R_0 = \frac{\beta_I}{\gamma_I} + p_H\cdot\frac{\beta_H}{\gamma_H} + \delta\cdot\frac{\beta_F}{\gamma_F}.
 $$
 :::
 
 ```{r}
 R0_parts <- with(as.list(parms_ebola), c(
-  community = beta_I * community_period,
-  hospital  = p_hosp * beta_H * hospital_period,
-  funeral   = cfr * beta_F * funeral_period
+  community = beta_I / gamma_I,
+  hospital  = p_H * beta_H / gamma_H,
+  funeral   = delta * beta_F / gamma_F
 ))
 R0_parts
 sum(R0_parts)
@@ -568,15 +645,15 @@ ggplot(ebola_runs, aes(time, I + H, colour = scenario)) +
 ```
 
 ::: {.callout-tip icon="false"}
-## Exercise 7.3 (bonus) - Ebola transmission settings
+## Exercise 7.4 (bonus) - Ebola transmission settings
 1. Which setting contributes most to $R_0$ in the absence of interventions (`R0_parts`)?
 2. Calculate the reproduction number under both interventions (80% reduction of funeral and of hospital transmission) by multiplying the corresponding contributions by $1 - 0.8$. Is the result below 1?
 3. Which parameters of the model would be modified by (a) contact tracing with early isolation of cases, (b) ring vaccination of contacts and (c) community engagement to promote safe burials?
-4. Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which reduces the time spent infectious in the community (`community_period`) from 5 to 3 days from day 60. Modify `ebola_model()` so that `community_period` changes on day 60, and simulate the outbreak. Which combination of interventions reduces $R$ below 1?
+4. Add a third intervention: faster isolation in Ebola treatment centres with adequate infection control, which increases the rate of leaving the community-infectious compartment, $\gamma_I$ (`gamma_I`), from 1/5 to 1/3 per day (equivalently, shortens the mean time spent infectious in the community from 5 to 3 days) from day 60. Modify `ebola_model()` so that $\gamma_I$ changes on day 60, and simulate the outbreak. Which combination of interventions reduces $R$ below 1?
 :::
 
 ::: {.callout-note collapse="true"}
-## Solution (Exercise 7.3, bonus)
+## Solution (Exercise 7.4, bonus)
 
 ```{r}
 # Question 1
@@ -585,9 +662,9 @@ names(R0_parts)[which.max(R0_parts)]
 
 # Question 2
 with(as.list(parms_ebola), c(
-  community = beta_I * community_period,
-  hospital  = p_hosp * beta_H * (1 - 0.8) * hospital_period,
-  funeral   = cfr * beta_F * (1 - 0.8) * funeral_period
+  community = beta_I / gamma_I,
+  hospital  = p_H * beta_H * (1 - 0.8) / gamma_H,
+  funeral   = delta * beta_F * (1 - 0.8) / gamma_F
 )) |> sum()
 
 # Question 4
@@ -596,30 +673,30 @@ ebola_model3 <- function(time, state, parms) {
     N <- S + E + I + H + R
     bF <- ifelse(time >= t_int, beta_F * (1 - safe_burial), beta_F)
     bH <- ifelse(time >= t_int, beta_H * (1 - ipc), beta_H)
-    community_dur <- ifelse(time >= t_int, community_period_fast, community_period)  # faster isolation from t_int
+    gamma_I_dyn <- ifelse(time >= t_int, gamma_I_fast, gamma_I)  # faster isolation from t_int
     lambda <- (beta_I * I + bH * H + bF * F) / N
     dS <- -lambda * S
-    dE <-  lambda * S - E / latent_period
-    dI <-  E / latent_period - I / community_dur
-    dH <-  p_hosp * I / community_dur - H / hospital_period
-    dF <-  cfr * ((1 - p_hosp) * I / community_dur + H / hospital_period) - F / funeral_period
-    dR <-  (1 - cfr) * ((1 - p_hosp) * I / community_dur + H / hospital_period)
-    dB <-  F / funeral_period
+    dE <-  lambda * S - sigma * E
+    dI <-  sigma * E - gamma_I_dyn * I
+    dH <-  p_H * gamma_I_dyn * I - gamma_H * H
+    dF <-  delta * ((1 - p_H) * gamma_I_dyn * I + gamma_H * H) - gamma_F * F
+    dR <-  (1 - delta) * ((1 - p_H) * gamma_I_dyn * I + gamma_H * H)
+    dB <-  gamma_F * F
     list(c(dS, dE, dI, dH, dF, dR, dB))
   })
 }
-parms_ebola3 <- modifyList(as.list(parms_ebola), list(safe_burial = 0.8, ipc = 0.8, community_period_fast = 3))
+parms_ebola3 <- modifyList(as.list(parms_ebola), list(safe_burial = 0.8, ipc = 0.8, gamma_I_fast = 1 / 3))
 ebola3 <- ode(init_ebola, 0:600, ebola_model3, parms_ebola3) |> as.data.frame()
 c(deaths = round(last(ebola3$B) + last(ebola3$F)))
 
 R0_all_three <- with(as.list(parms_ebola3), c(
-  community = beta_I * community_period_fast,
-  hospital  = p_hosp * beta_H * (1 - ipc) * hospital_period,
-  funeral   = cfr * beta_F * (1 - safe_burial) * funeral_period
+  community = beta_I / gamma_I_fast,
+  hospital  = p_H * beta_H * (1 - ipc) / gamma_H,
+  funeral   = delta * beta_F * (1 - safe_burial) / gamma_F
 ))
 R0_all_three; sum(R0_all_three)
 ```
-Question 1: community transmission contributes most to $R_0$ in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes $R = 0.9$. Question 3: (a) contact tracing with early isolation shortens the time spent infectious in the community, i.e. reduces `community_period` (equivalently, reduces `beta_I` if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases `safe_burial`, the parameter already used for the intervention above. Question 4: adding faster isolation (`community_period` from 5 to 3 days) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.
+Question 1: community transmission contributes most to $R_0$ in the absence of interventions. Question 2: the reproduction number remains slightly above 1 after safe burials and infection control alone, since community transmission alone contributes $R = 0.9$. Question 3: (a) contact tracing with early isolation increases the rate of leaving the community-infectious compartment, $\gamma_I$ (equivalently, reduces `beta_I` if isolated cases transmit less); (b) ring vaccination of contacts reduces the number of individuals who can become susceptible cases, acting like an increase in removals from S, similar in effect to the reactive vaccination used for cholera; (c) community engagement to promote safe burials increases `safe_burial`, the parameter already used for the intervention above. Question 4: adding faster isolation ($\gamma_I$ from 1/5 to 1/3 per day) to the other two interventions brings the combined reproduction number below 1, unlike safe burials and infection control alone: all three settings need to be addressed together to interrupt transmission in this illustrative parameterisation.
 :::
 
 ## Case study: the 2026 Bundibugyo virus disease outbreak {#sec-ar-case-bvd}

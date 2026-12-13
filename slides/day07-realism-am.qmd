@@ -2,6 +2,9 @@
 title: "Vector-borne and environmental transmission"
 subtitle: "Module 1 · Day 7 · Morning"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
+# Ross-Macdonald references, no longer cited on a slide (see commented-out line under "The Ross–Macdonald structure"), listed on the References slide instead
+nocite: |
+  @ross1911, @smith2012, @reiner2013
 ---
 
 ```{r}
@@ -38,31 +41,131 @@ By the end of this lecture, participants should be able to:
 
 ![Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa.](../images/malaria.svg){.diagram fig-align="center" width="78%"}
 
+
+
+
+
+## The Ross–Macdonald structure
+
+![Humans are uninfected ($1-x$) or infected ($x$); mosquitoes are uninfected ($1-e-z$), incubating ($e$) or infectious ($z$). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa.](../images/malaria.svg){.diagram fig-align="center" width="78%"}
+$$
+\begin{aligned}
+\frac{dx}{dt} &= mabz(1-x) - rx, \\
+\frac{de}{dt} &= acx(1-e-z) - (\sigma+\mu)e, \\
+\frac{dz}{dt} &= \sigma e - \mu z,
+\end{aligned}
+$$
 - Mosquito must **survive** the extrinsic incubation period (≈ 10–12 days) before it can transmit
-- This structure, due to Ross and Macdonald [@ross1911; @smith2012], underlies the great majority of vector-borne disease models published since [@reiner2013]
+<!-- - This structure, due to Ross and Macdonald [@ross1911; @smith2012], underlies the great majority of vector-borne disease models published since [@reiner2013] -->
 
-## Why vector survival dominates R0
+## Components of R0 for the Ross–Macdonald (I)
 
 $$
-R_0 \propto \frac{m a^2 b c\, e^{-g n}}{r g}
+R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{mac}{r}}}_{\text{human → mosquitoes}} \cdot \underbrace{\color[rgb]{0.18,0.545,0.596}{\dfrac{\sigma}{\sigma+\mu}}}_{\text{EIP survival}} \cdot \underbrace{\color[rgb]{0.753,0.314,0.302}{\dfrac{ab}{\mu}}}_{\text{mosquitoes → human}}
 $$
 
-- Adult mosquito mortality $g$ enters **exponentially** (via $e^{-gn}$, survival of the incubation period $n$) and **again** in the denominator
-- Small changes in $g$ → **large** changes in $R_0$
+- from the analyis of the system of ODEs we find that malaria can persist in population if mosquito density is above a given threshold
+- Prevalence of infection in the human and mosquito host depends directly on $R_0$ (non linear). Very high R_0 -> everybody is infected
+- the equilibrium values are stable, so that temporary interventions can lead only to temporary reductions
+
+## Components of R0 for the Ross–Macdonald (II)
+
+$$
+R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{mac}{r}}}_{\text{human → mosquitoes}} \cdot \underbrace{\color[rgb]{0.18,0.545,0.596}{\dfrac{\sigma}{\sigma+\mu}}}_{\text{EIP survival}} \cdot \underbrace{\color[rgb]{0.753,0.314,0.302}{\dfrac{ab}{\mu}}}_{\text{mosquitoes → human}}
+$$
+
+- Mosquito death rate $\mu$ enters **twice**: it competes with the incubation rate $\sigma$ (survival term) **and** sets the infectious mosquito's remaining lifespan
+- No other parameter appears twice — this is what makes $\mu$ the model's most sensitive parameter (e.g ITN, IRS)
 
 ::: key
-This is why insecticide-treated nets and indoor residual spraying, which raise $g$, are the most effective malaria interventions, more so than reducing the biting rate $a$ alone.
+This is why insecticide-treated nets and indoor residual spraying, which raise $\mu$, are the most effective malaria interventions, more so than reducing the biting rate $a$ alone.
 :::
 
-## Dengue: the same structure, extra complications
+## Dengue
+
+![Dashed arrows: infection of mosquitoes depends on infectious humans, and vice versa.](../images/dengue.svg){.diagram fig-align="center" width="78%"} 
 
 - *Aedes aegypti* (and, in some settings, *Aedes albopictus*), an increasingly important arbovirus in Africa
-- Same cross-species structure: **SEIR** for humans (latent ≈5 days, infectious ≈5 days), **SEI** for mosquitoes (extrinsic incubation ≈10 days, infectious for life)
-- Two complications beyond malaria:
+- Same cross-species structure as malaria: **SEIR** for humans (latent ≈5 days, infectious ≈5 days, lasting immunity), **SEI** for mosquitoes (extrinsic incubation ≈10 days, infectious for life)
+- Chikungunya and Zika: same *Aedes* mosquitoes, similar SEIR–SEI structure
+
+## Dengue
+
+![Dashed arrows: infection of mosquitoes depends on infectious humans, and vice versa.](../images/dengue.svg){.diagram fig-align="center" width="78%"}
+
+
+## Dengue
+
+$$
+\begin{aligned}
+\frac{dS_h}{dt} &= -\lambda_h S_h, \\
+\frac{dE_h}{dt} &= \lambda_h S_h - \sigma_h E_h, \\
+\frac{dI_h}{dt} &= \sigma_h E_h - \gamma_h I_h, \\
+\frac{dR_h}{dt} &= \gamma_h I_h, \\[6pt]
+\frac{dS_m}{dt} &= \mu_m N_m - \lambda_m S_m - \mu_m S_m, \\
+\frac{dE_m}{dt} &= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, \\
+\frac{dI_m}{dt} &= \sigma_m E_m - \mu_m I_m,
+\end{aligned}
+$$
+- Unlike malaria’s SIS human compartment, dengue’s $R_h$ is permanent for that serotype. (a single-serotype outbreak like the one above depletes susceptible humans and dies out rather than reaching a stable equilibrium. (BUT antigenically distinct serotypes co-circulate)
+
+## Dengue R0
+
+$$
+R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{a\,(N_m/N_h)\,c}{\gamma_h}}}_{\text{human → mosquitoes}} \cdot \underbrace{\color[rgb]{0.18,0.545,0.596}{\dfrac{\sigma_m}{\sigma_m+\mu_m}}}_{\text{EIP survival}} \cdot \underbrace{\color[rgb]{0.753,0.314,0.302}{\dfrac{ab}{\mu_m}}}_{\text{mosquitoes → human}}
+$$
+
+- Same three coloured terms as malaria — the only change is the **mosquito:human ratio** $N_m/N_h$, needed because dengue is modelled in counts rather than proportions
+- Two complications beyond malaria, not captured by $R_0$ alone:
   - **four co-circulating serotypes**, each giving only brief cross-protection against the others
   - a **second infection with a different serotype** carries higher risk of severe disease (*antibody-dependent enhancement*), complicating both dynamics and vaccine design
-- Chikungunya and Zika: same *Aedes* mosquitoes, similar SEIR–SEI structure
 - Most published dengue models extend this same cross-species structure to handle the four serotypes [@andraud2012]
+
+## Mosquito abundance is seasonal
+
+- Rainfall creates breeding sites for *Anopheles* and *Aedes*: the mosquito:human ratio $m$ rises after the rains, falls in the dry season
+- Temperature also affects the biting rate $a$ and the EIP rate $\sigma$, more gradually
+- Same seasonal-forcing idea used for direct transmission on Day 5, now applied to vector density:
+
+$$
+m(t) = m_0\left(1 + a_s\cos\left(\frac{2\pi(t-\phi)}{365}\right)\right)
+$$
+
+- $a_s$: seasonal amplitude ($a_s=0$: no seasonality); $\phi$: day of year when vector density peaks
+- Enters the **human** equation only — mosquito dynamics ($e$, $z$) are unchanged: $\dfrac{dx}{dt} = m(t)\,abz(1-x) - rx$
+
+::: key
+Many malaria programmes time seasonal malaria chemoprevention and bed-net campaigns to precede the expected peak in vector density, not spread evenly across the year.
+:::
+
+## Seasonal vector abundance drives annual epidemics
+
+```{r}
+#| fig-height: 3.6
+ross_macdonald_seasonal <- function(time, state, parms) {
+  with(as.list(c(state, parms)), {
+    m_t <- m0 * (1 + a_s * cos(2 * pi * (time - phi) / 365))
+    dx <- m_t * a * b * z * (1 - x) - r * x
+    de <- a * c * x * (1 - e - z) - (sigma + mu) * e
+    dz <- sigma * e - mu * z
+    list(c(dx, de, dz))
+  })
+}
+parms_malaria_seasonal <- c(a = 0.3, b = 0.5, c = 0.5, r = 1 / 100, sigma = 1 / 10,
+                            mu = 1 / 10, m0 = 1, a_s = 0.6, phi = 0)
+malaria_seasonal <- map_dfr(c(0, 0.6), function(a_s_val) {
+  p <- parms_malaria_seasonal; p["a_s"] <- a_s_val
+  ode(c(x = 0.01, e = 0, z = 0), 0:(10 * 365), ross_macdonald_seasonal, p) |>
+    as.data.frame() |>
+    mutate(seasonality = paste("a_s =", a_s_val))
+})
+ggplot(malaria_seasonal, aes(time / 365, x, colour = seasonality)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Years", y = "Human prevalence (x)", colour = NULL)
+```
+
+- Constant vector density → stable equilibrium; seasonally forced density → sustained **annual epidemics**
+- Same qualitative signature as Day 5/6's seasonally forced $\beta(t)$ — now driven by a concrete mechanism (rainfall-dependent breeding), not an abstract seasonal contact rate
 
 ## Summary
 
