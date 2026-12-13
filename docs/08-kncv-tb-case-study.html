@@ -1,12 +1,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
-
+<meta name="generator" content="quarto-1.11.9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-
-
 <title>8&nbsp; Case study: tuberculosis (KNCV) – Infectious Disease Modelling for Epidemic Response</title>
 <style>
 /* Default styles provided by pandoc.
@@ -25,6 +22,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 /* CSS for citations */
 div.csl-bib-body { }
@@ -47,7 +79,6 @@ div.csl-indent {
   margin-left: 2em;
 }</style>
 
-
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
@@ -60,19 +91,19 @@ div.csl-indent {
 <link href="./images/timera-icon.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b85bc7c33db8c58e0ec93c3465666fed.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
-<script id="quarto-search-options" type="application/json">{
+<link href="site_libs/bootstrap/bootstrap-fc3b36746e1955fb88c77d3f07db1d35.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-f8f43a95473fd713a4fc6b1579e33071.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-fc3b36746e1955fb88c77d3f07db1d35.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
@@ -98,12 +129,7 @@ div.csl-indent {
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
-}</script>
-
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
-
-<script type="text/javascript">
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
 const typesetMath = (el) => {
   if (window.MathJax) {
     // MathJax Typeset
@@ -128,12 +154,9 @@ const typesetMath = (el) => {
 window.Quarto = {
   typesetMath
 };
-</script>
-
-<link rel="stylesheet" href="styles.css">
+</script><link rel="stylesheet" href="styles.css">
 </head>
-
-<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -156,6 +179,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -185,13 +209,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -285,6 +315,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -298,35 +329,27 @@ window.Quarto = {
   </script>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
-    <div class="container-fluid d-flex">
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav" aria-label="Toolbar"><div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./08-kncv-tb-case-study.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./08-kncv-tb-case-study.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
       </button>
     </div>
-  </nav>
-</header>
-<!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
-      </a>
+      <img src="./images/timera-logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./images/timera-logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Infectious Disease Modelling for Epidemic Response</a> 
         <div class="sidebar-tools-main">
     <a href="https://github.com/Federica-Giardina/TIMERA" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
     </div>
       </div>
@@ -337,7 +360,7 @@ window.Quarto = {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Welcome</span></a>
@@ -352,13 +375,13 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./00-prelim.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Preliminary learning</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Preliminary learning</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section: Preliminary learning">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./00a-prelim-r.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">P1 Introduction to R</span></a>
@@ -377,17 +400,17 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="./module1.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Module 1 - Foundations</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Module 1 - Foundations</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section: Module 1 - Foundations">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction to infectious disease modelling</span></span></a>
@@ -448,17 +471,14 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Appendices</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">
+<li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./A-setup.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Installation of R, RStudio and the course materials</span></span></a>
@@ -489,37 +509,41 @@ window.Quarto = {
   </div>
 </li>
       </ul>
-  </li>
+</li>
     </ul>
-    </div>
-</nav>
-<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">Table of contents</h2>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-kncv-programme" id="toc-sec-kncv-programme" class="nav-link active" data-scroll-target="#sec-kncv-programme">Programme</a>
+<li>
+<a href="#natural-history-and-model-structure" id="toc-natural-history-and-model-structure" class="nav-link active" data-scroll-target="#natural-history-and-model-structure"><span class="header-section-number">8.1</span> Natural history and model structure</a>
   <ul class="collapse">
-  <li><a href="#sec-kncv-s1" id="toc-sec-kncv-s1" class="nav-link" data-scroll-target="#sec-kncv-s1">TB epidemiology for modelling</a></li>
-  <li><a href="#sec-kncv-s2" id="toc-sec-kncv-s2" class="nav-link" data-scroll-target="#sec-kncv-s2">EndTB/TB Vax model architecture</a></li>
-  <li><a href="#sec-kncv-s3" id="toc-sec-kncv-s3" class="nav-link" data-scroll-target="#sec-kncv-s3">Practical 1: baseline model and model checks</a></li>
-  <li><a href="#sec-kncv-s4" id="toc-sec-kncv-s4" class="nav-link" data-scroll-target="#sec-kncv-s4">Practical 2: TB vaccine and TPT scenario experiments</a></li>
-  <li><a href="#sec-kncv-s5" id="toc-sec-kncv-s5" class="nav-link" data-scroll-target="#sec-kncv-s5">IHT orientation and configuration</a></li>
-  <li><a href="#sec-kncv-s6" id="toc-sec-kncv-s6" class="nav-link" data-scroll-target="#sec-kncv-s6">Practical: IHT scenario comparison</a></li>
-  </ul></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.1</span> Summary</a></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">8.2</span> Further reading</a></li>
+<li><a href="#derived-quantities" id="toc-derived-quantities" class="nav-link" data-scroll-target="#derived-quantities">Derived quantities</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/08-kncv-tb-case-study.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+</li>
+  <li><a href="#the-endemic-equilibrium" id="toc-the-endemic-equilibrium" class="nav-link" data-scroll-target="#the-endemic-equilibrium"><span class="header-section-number">8.2</span> The endemic equilibrium</a></li>
+  <li><a href="#interventions-case-finding-and-preventive-treatment" id="toc-interventions-case-finding-and-preventive-treatment" class="nav-link" data-scroll-target="#interventions-case-finding-and-preventive-treatment"><span class="header-section-number">8.3</span> Interventions: case finding and preventive treatment</a></li>
+  <li>
+<a href="#sec-kncv-programme" id="toc-sec-kncv-programme" class="nav-link" data-scroll-target="#sec-kncv-programme"><span class="header-section-number">8.4</span> Programme</a>
+  <ul class="collapse">
+<li><a href="#sec-kncv-s1" id="toc-sec-kncv-s1" class="nav-link" data-scroll-target="#sec-kncv-s1">TB epidemiology for modelling</a></li>
+  <li><a href="#sec-kncv-s2" id="toc-sec-kncv-s2" class="nav-link" data-scroll-target="#sec-kncv-s2">EndTB/TB Vax model architecture</a></li>
+  <li><a href="#preparation" id="toc-preparation" class="nav-link" data-scroll-target="#preparation">Preparation</a></li>
+  <li><a href="#sec-kncv-s3" id="toc-sec-kncv-s3" class="nav-link" data-scroll-target="#sec-kncv-s3">EndTB Practical 1 : SIR / SEIR model and baseline TB model</a></li>
+  <li><a href="#sec-kncv-s5" id="toc-sec-kncv-s5" class="nav-link" data-scroll-target="#sec-kncv-s5">IHT orientation and configuration</a></li>
+  <li><a href="#sec-kncv-s6" id="toc-sec-kncv-s6" class="nav-link" data-scroll-target="#sec-kncv-s6">IHT Practical: scenario comparison</a></li>
+  <li><a href="#sec-kncv-s4" id="toc-sec-kncv-s4" class="nav-link" data-scroll-target="#sec-kncv-s4">EndTB Practical 2: TB vaccine and TPT scenario experiments</a></li>
+  </ul>
+</li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.5</span> Summary</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">8.6</span> Further reading</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/Federica-Giardina/TIMERA/edit/main/08-kncv-tb-case-study.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Federica-Giardina/TIMERA/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
-
-
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./08-kncv-tb-case-study.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></a></li></ol></nav>
-<div class="quarto-title">
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./module1.html">Module 1 - Foundations</a></li><li class="breadcrumb-item"><a href="./08-kncv-tb-case-study.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></a></li></ol></nav><div class="quarto-title">
 <h1 class="title"><span id="sec-kncv-tb" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Case study: tuberculosis (KNCV)</span></span></h1>
 </div>
 
@@ -534,10 +558,7 @@ window.Quarto = {
   
 
 
-</header>
-
-
-<p><em>Module 1, Day 8 - Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation (Degu Jerene, Roel Bakker and Demelash Assefa)</em></p>
+</header><p><em>Module 1, Day 8 — Tuberculosis case study, developed and taught by KNCV Tuberculosis Foundation (Degu Jerene, Roel Bakker and Demelash Assefa)</em></p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -548,29 +569,254 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The tuberculosis case study day is developed and taught by <strong>KNCV Tuberculosis Foundation</strong>. It has two parts: the <a href="#sec-kncv-programme"><strong>Programme</strong></a> immediately below, for the facilitator-led day itself, built around two specialised modelling tools, <strong>EndTB/TB Vax</strong> and the <strong>Integrated Health Tool (IHT)</strong> (these, and the data used with them, are provided separately by the facilitators and are not part of this repository); and <strong>Background</strong> - the sections that follow the Programme, introducing the natural history of tuberculosis and a simple transmission model in R - to complete before Day 8.</p>
+<p>The tuberculosis case study day is developed and taught by <strong>KNCV Tuberculosis Foundation</strong>. It has two parts. The first, below, introduces the natural history of tuberculosis and a simple transmission model in R, as preparation for the day. The second (<a href="#sec-kncv-programme" class="quarto-xref"><span>Section 8.4</span></a>) is a facilitator-led day built around two specialised modelling tools, <strong>EndTB/TB Vax</strong> and the <strong>Integrated Health Tool (IHT)</strong>; these, and the data used with them, are provided separately by the facilitators and are not part of this repository.</p>
 </div>
 </div>
-<section id="sec-kncv-programme" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="sec-kncv-programme">Programme</h2>
-<p>Day 8 is led by KNCV Tuberculosis Foundation and built around two specialised tools that extend the simple model below with age, HIV, socioeconomic and vaccination structure, and with country-specific calibration: <strong>EndTB/TB Vax</strong>, a dynamic transmission model specified in XML and run in R, developed by Roel Bakker (KNCV, LSHTM) building on the TB Vax model of the TB Modelling Group at LSHTM; and the <strong>Integrated Health Tool (IHT)</strong>, a web-based tool for comparing the projected impact of tuberculosis programme scenarios at country level (<a href="https://tb.integratedhealthtool.org/" class="uri">https://tb.integratedhealthtool.org/</a>).</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter, participants should be able to:</p>
+<ol type="1">
+<li>Explain the features of the natural history of tuberculosis that determine the structure of tuberculosis models: fast and slow progression, a long infectious period and partial protection against reinfection.</li>
+<li>Implement a simple tuberculosis transmission model with births, deaths, latency and treatment.</li>
+<li>Explain why tuberculosis incidence responds slowly to interventions, and compare case finding with preventive treatment.</li>
+<li>Relate model outputs to the targets of the End TB Strategy.</li>
+<li>Map tuberculosis epidemiology onto the states and transitions of a transmission model, including age, sex, HIV status and risk-group heterogeneity (<a href="#sec-kncv-s1" class="quarto-xref"><span>Section 8.4.1</span></a>).</li>
+<li>Navigate the structure of a dimensioned, XML-specified transmission model (EndTB/TB Vax), run a fitted country baseline, and design and compare tuberculosis vaccine and preventive-treatment scenarios (<a href="#sec-kncv-s2" class="quarto-xref"><span>Section 8.4.2</span></a>–<a href="#sec-kncv-s4" class="quarto-xref"><span>Section 8.4.7</span></a>).</li>
+<li>Configure a country file in the Integrated Health Tool and compare the projected impact of programmatic scenarios (<a href="#sec-kncv-s5" class="quarto-xref"><span>Section 8.4.5</span></a>–<a href="#sec-kncv-s6" class="quarto-xref"><span>Section 8.4.6</span></a>).</li>
+</ol>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tpetzoldt/deSolve/">deSolve</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="natural-history-and-model-structure" class="level2" data-number="8.1"><h2 data-number="8.1" class="anchored" data-anchor-id="natural-history-and-model-structure">
+<span class="header-section-number">8.1</span> Natural history and model structure</h2>
+<ul>
+<li>After infection with <em>Mycobacterium tuberculosis</em>, most individuals control the infection (<strong>latent tuberculosis infection</strong>). A small proportion (approximately 5%) develops active disease within the first one to two years (<strong>fast progression</strong>); thereafter the risk is much lower but persists throughout life (<strong>slow progression</strong> or reactivation) <span class="citation" data-cites="menzies2018 houben2016">(<a href="references.html#ref-menzies2018" role="doc-biblioref"><span class="nocase">Menzies et al.</span> 2018</a>; <a href="references.html#ref-houben2016" role="doc-biblioref">Houben and Dodd 2016</a>)</span>.</li>
+<li>Untreated <strong>active tuberculosis</strong> lasts on average approximately three years; about half of untreated patients die, and the remainder recover spontaneously.</li>
+<li>
+<strong>Treatment</strong> cures most patients and interrupts transmission. The interval from onset to diagnosis (<strong>diagnostic delay</strong>) determines the number of persons infected by each case.</li>
+<li>Latent infection confers <strong>partial protection</strong> against reinfection <span class="citation" data-cites="vynnyckyfine1997">(<a href="references.html#ref-vynnyckyfine1997" role="doc-biblioref">Vynnycky and Fine 1997</a>)</span>.</li>
+<li>HIV infection greatly increases the risk of progression; it is not included here, but is essential in many African settings, as is age, sex and risk-group heterogeneity more broadly (<a href="#sec-kncv-s1" class="quarto-xref"><span>Section 8.4.1</span></a>).</li>
+</ul>
+<div id="fig-tb-structure" class="diagram quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-tb-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/tb.svg" class="diagram img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: Flow diagram of a simple tuberculosis model. <span class="math inline">\(L_f\)</span>: recent latent infection; <span class="math inline">\(L_s\)</span>: remote latent infection; <span class="math inline">\(I\)</span>: active tuberculosis; <span class="math inline">\(R\)</span>: recovered or treated. Rates: force of infection <span class="math inline">\(\lambda\)</span>, stabilisation <span class="math inline">\(\kappa\)</span>, fast progression <span class="math inline">\(\varepsilon_f\)</span>, reactivation <span class="math inline">\(\varepsilon_s\)</span>, self-cure <span class="math inline">\(\theta\)</span>, diagnosis and treatment <span class="math inline">\(\delta\)</span>, relapse <span class="math inline">\(\rho\)</span> and tuberculosis mortality <span class="math inline">\(\mu_{TB}\)</span>. Dashed arrows represent reinfection, with relative risk <span class="math inline">\(x\)</span>. Background mortality and births are not shown.
+</figcaption></figure>
+</div>
+<p>Time is measured in <strong>years</strong>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tb_model</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">time</span>, <span class="va">state</span>, <span class="va">parms</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">as.list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">state</span>, <span class="va">parms</span><span class="op">)</span><span class="op">)</span>, <span class="op">{</span></span>
+<span>    <span class="va">N</span> <span class="op">&lt;-</span> <span class="va">S</span> <span class="op">+</span> <span class="va">Lf</span> <span class="op">+</span> <span class="va">Ls</span> <span class="op">+</span> <span class="va">I</span> <span class="op">+</span> <span class="va">R</span></span>
+<span>    <span class="va">lambda</span> <span class="op">&lt;-</span> <span class="va">beta</span> <span class="op">*</span> <span class="va">I</span> <span class="op">/</span> <span class="va">N</span>                       <span class="co"># force of infection</span></span>
+<span>    <span class="va">births</span> <span class="op">&lt;-</span> <span class="va">mu</span> <span class="op">*</span> <span class="va">N</span> <span class="op">+</span> <span class="va">mu_tb</span> <span class="op">*</span> <span class="va">I</span>                 <span class="co"># maintains a constant population size</span></span>
+<span>    <span class="co"># interventions from t_int: enhanced case finding and preventive treatment</span></span>
+<span>    <span class="va">on</span> <span class="op">&lt;-</span> <span class="va">time</span> <span class="op">&gt;=</span> <span class="va">t_int</span></span>
+<span>    <span class="va">delta_t</span> <span class="op">&lt;-</span> <span class="va">delta</span> <span class="op">+</span> <span class="va">on</span> <span class="op">*</span> <span class="va">extra_delta</span>          <span class="co"># rate of diagnosis and treatment</span></span>
+<span>    <span class="va">eps_f_t</span> <span class="op">&lt;-</span> <span class="va">eps_f</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">on</span> <span class="op">*</span> <span class="va">tpt</span><span class="op">)</span>            <span class="co"># TPT reduces fast progression</span></span>
+<span>    <span class="va">new_cases</span> <span class="op">&lt;-</span> <span class="va">eps_f_t</span> <span class="op">*</span> <span class="va">Lf</span> <span class="op">+</span> <span class="va">eps_s</span> <span class="op">*</span> <span class="va">Ls</span> <span class="op">+</span> <span class="va">rel</span> <span class="op">*</span> <span class="va">R</span></span>
+<span>    <span class="va">dS</span>  <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">-</span> <span class="va">lambda</span> <span class="op">*</span> <span class="va">S</span> <span class="op">-</span> <span class="va">mu</span> <span class="op">*</span> <span class="va">S</span></span>
+<span>    <span class="va">dLf</span> <span class="op">&lt;-</span> <span class="va">lambda</span> <span class="op">*</span> <span class="op">(</span><span class="va">S</span> <span class="op">+</span> <span class="va">x</span> <span class="op">*</span> <span class="op">(</span><span class="va">Ls</span> <span class="op">+</span> <span class="va">R</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">eps_f_t</span> <span class="op">+</span> <span class="va">kappa</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="va">Lf</span></span>
+<span>    <span class="va">dLs</span> <span class="op">&lt;-</span> <span class="va">kappa</span> <span class="op">*</span> <span class="va">Lf</span> <span class="op">-</span> <span class="va">x</span> <span class="op">*</span> <span class="va">lambda</span> <span class="op">*</span> <span class="va">Ls</span> <span class="op">-</span> <span class="op">(</span><span class="va">eps_s</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="va">Ls</span></span>
+<span>    <span class="va">dI</span>  <span class="op">&lt;-</span> <span class="va">new_cases</span> <span class="op">-</span> <span class="op">(</span><span class="va">selfcure</span> <span class="op">+</span> <span class="va">mu_tb</span> <span class="op">+</span> <span class="va">delta_t</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="va">I</span></span>
+<span>    <span class="va">dR</span>  <span class="op">&lt;-</span> <span class="op">(</span><span class="va">selfcure</span> <span class="op">+</span> <span class="va">delta_t</span><span class="op">)</span> <span class="op">*</span> <span class="va">I</span> <span class="op">-</span> <span class="va">x</span> <span class="op">*</span> <span class="va">lambda</span> <span class="op">*</span> <span class="va">R</span> <span class="op">-</span> <span class="op">(</span><span class="va">rel</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="va">R</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">dS</span>, <span class="va">dLf</span>, <span class="va">dLs</span>, <span class="va">dI</span>, <span class="va">dR</span><span class="op">)</span>,</span>
+<span>         incidence <span class="op">=</span> <span class="va">new_cases</span> <span class="op">/</span> <span class="va">N</span> <span class="op">*</span> <span class="fl">1e5</span>,                 <span class="co"># per 100,000 per year</span></span>
+<span>         mortality <span class="op">=</span> <span class="va">mu_tb</span> <span class="op">*</span> <span class="va">I</span> <span class="op">/</span> <span class="va">N</span> <span class="op">*</span> <span class="fl">1e5</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">parms_tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  beta <span class="op">=</span> <span class="fl">25</span>,         <span class="co"># effective contacts per active case per year</span></span>
+<span>  x <span class="op">=</span> <span class="fl">0.21</span>,          <span class="co"># relative risk of reinfection for latently infected and recovered persons</span></span>
+<span>  eps_f <span class="op">=</span> <span class="fl">0.04</span>,      <span class="co"># rate of fast progression (per year)</span></span>
+<span>  kappa <span class="op">=</span> <span class="fl">0.67</span>,      <span class="co"># rate of stabilisation from recent to remote latency (per year)</span></span>
+<span>  eps_s <span class="op">=</span> <span class="fl">0.0005</span>,    <span class="co"># rate of reactivation (per year)</span></span>
+<span>  rel <span class="op">=</span> <span class="fl">0.005</span>,       <span class="co"># rate of relapse after recovery (per year)</span></span>
+<span>  selfcure <span class="op">=</span> <span class="fl">0.2</span>,    <span class="co"># rate of self-cure (per year)</span></span>
+<span>  mu_tb <span class="op">=</span> <span class="fl">0.2</span>,       <span class="co"># tuberculosis mortality rate (per year, untreated)</span></span>
+<span>  delta <span class="op">=</span> <span class="fl">0.6</span>,       <span class="co"># rate of diagnosis and treatment (per year)</span></span>
+<span>  mu <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">60</span>,       <span class="co"># background mortality rate (per year)</span></span>
+<span>  t_int <span class="op">=</span> <span class="cn">Inf</span>, extra_delta <span class="op">=</span> <span class="fl">0</span>, tpt <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The parameter values are illustrative and loosely based on published tuberculosis models; applied studies must calibrate them to national data (notifications, prevalence surveys, WHO estimates) — as is done, for a specific country, in the fitted baseline models used in Practical 1 (<a href="#sec-kncv-s3" class="quarto-xref"><span>Section 8.4.4</span></a>).</p>
+<section id="derived-quantities" class="level3"><h3 class="anchored" data-anchor-id="derived-quantities">Derived quantities</h3>
+<p>With these rates, the proportion of newly infected individuals who progress to disease through the fast pathway is <span class="math inline">\(\varepsilon_f / (\varepsilon_f + \kappa + \mu)\)</span>:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">as.list</a></span><span class="op">(</span><span class="va">parms_tb</span><span class="op">)</span>, <span class="va">eps_f</span> <span class="op">/</span> <span class="op">(</span><span class="va">eps_f</span> <span class="op">+</span> <span class="va">kappa</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.05504587</code></pre>
+</div>
+</div>
+<p>and the <strong>case detection ratio</strong>, i.e.&nbsp;the proportion of cases that are diagnosed and treated, is <span class="math inline">\(\delta / (\delta + \theta + \mu_{TB} + \mu)\)</span>:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html">with</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">as.list</a></span><span class="op">(</span><span class="va">parms_tb</span><span class="op">)</span>, <span class="va">delta</span> <span class="op">/</span> <span class="op">(</span><span class="va">delta</span> <span class="op">+</span> <span class="va">selfcure</span> <span class="op">+</span> <span class="va">mu_tb</span> <span class="op">+</span> <span class="va">mu</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>## [1] 0.5901639</code></pre>
+</div>
+</div>
+</section></section><section id="the-endemic-equilibrium" class="level2" data-number="8.2"><h2 data-number="8.2" class="anchored" data-anchor-id="the-endemic-equilibrium">
+<span class="header-section-number">8.2</span> The endemic equilibrium</h2>
+<p>Because tuberculosis dynamics are slow, the model is run for 300 years to approximate an equilibrium, which is then used as the starting point for the intervention scenarios.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">init</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>S <span class="op">=</span> <span class="fl">1e5</span> <span class="op">-</span> <span class="fl">10</span>, Lf <span class="op">=</span> <span class="fl">0</span>, Ls <span class="op">=</span> <span class="fl">0</span>, I <span class="op">=</span> <span class="fl">10</span>, R <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/deSolve/man/ode.html">ode</a></span><span class="op">(</span><span class="va">init</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">300</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">tb_model</span>, <span class="va">parms_tb</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">endemic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">tail</a></span><span class="op">(</span><span class="va">eq</span>, <span class="fl">1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"S"</span>, <span class="st">"Lf"</span>, <span class="st">"Ls"</span>, <span class="st">"I"</span>, <span class="st">"R"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">tail</a></span><span class="op">(</span><span class="va">eq</span>, <span class="fl">1</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"incidence"</span>, <span class="st">"mortality"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>           <span class="co"># per 100,000 per year</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>##     incidence mortality
+## 301       135        27</code></pre>
+</div>
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">endemic</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">endemic</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>                             <span class="co"># distribution of the population</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><div class="cell-output cell-output-stdout">
+<pre><code>##     S    Lf    Ls     I     R 
+## 0.339 0.022 0.601 0.001 0.037</code></pre>
+</div>
+</div>
+<p>More than half of the population is latently infected, whereas only a small proportion has active tuberculosis at any time. This large <strong>reservoir of latent infection</strong> is a principal reason for the difficulty of eliminating tuberculosis.</p>
+</section><section id="interventions-case-finding-and-preventive-treatment" class="level2" data-number="8.3"><h2 data-number="8.3" class="anchored" data-anchor-id="interventions-case-finding-and-preventive-treatment">
+<span class="header-section-number">8.3</span> Interventions: case finding and preventive treatment</h2>
+<p>The following scenarios, starting in 2026, are compared:</p>
+<ul>
+<li>
+<strong>Enhanced case finding</strong>: the rate of diagnosis and treatment <span class="math inline">\(\delta\)</span> is doubled (the diagnostic delay is approximately halved);</li>
+<li>
+<strong>Tuberculosis preventive treatment (TPT)</strong> for recently infected persons (e.g.&nbsp;household contacts), reducing fast progression by 50%;</li>
+<li>the combination of both.</li>
+</ul>
+<p>These same two levers — case finding and preventive treatment — are explored in much greater depth, for real countries and with age, HIV and risk-group structure, by the EndTB/TB Vax and IHT practicals later on Day 8 (<a href="#sec-kncv-s4" class="quarto-xref"><span>Section 8.4.7</span></a>, <a href="#sec-kncv-s6" class="quarto-xref"><span>Section 8.4.6</span></a>); the simple model below previews, with a few parameters, what those richer models do with many.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">scenarios</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">scenario</span>,                    <span class="op">~</span><span class="va">extra_delta</span>, <span class="op">~</span><span class="va">tpt</span>,</span>
+<span>  <span class="st">"Status quo"</span>,                 <span class="fl">0</span>,            <span class="fl">0</span>,</span>
+<span>  <span class="st">"Enhanced case finding"</span>,      <span class="fl">0.6</span>,          <span class="fl">0</span>,</span>
+<span>  <span class="st">"TPT for recent infection"</span>,   <span class="fl">0</span>,            <span class="fl">0.5</span>,</span>
+<span>  <span class="st">"Case finding and TPT"</span>,       <span class="fl">0.6</span>,          <span class="fl">0.5</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://purrr.tidyverse.org/reference/map_dfr.html">pmap_dfr</a></span><span class="op">(</span><span class="va">scenarios</span>, <span class="kw">function</span><span class="op">(</span><span class="va">scenario</span>, <span class="va">extra_delta</span>, <span class="va">tpt</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">parms_tb</span></span>
+<span>  <span class="va">p</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"t_int"</span>, <span class="st">"extra_delta"</span>, <span class="st">"tpt"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2026</span>, <span class="va">extra_delta</span>, <span class="va">tpt</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/deSolve/man/ode.html">ode</a></span><span class="op">(</span><span class="va">endemic</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">2015</span>, <span class="fl">2050</span>, <span class="fl">0.25</span><span class="op">)</span>, <span class="va">tb_model</span>, <span class="va">p</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>scenario <span class="op">=</span> <span class="va">scenario</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-tb-scenarios" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure"><div aria-describedby="fig-tb-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="08-kncv-tb-case-study_files/figure-html/fig-tb-scenarios-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: Tuberculosis incidence per 100,000 population per year under intervention scenarios starting in 2026. The dashed line indicates the End TB Strategy target for 2035 (a 90% reduction relative to 2015).
+</figcaption></figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div id="tbl-tb-scenarios" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tb-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.1: Tuberculosis incidence per 100,000 population per year in 2025, 2035 and 2050, by scenario.
+</figcaption><div aria-describedby="tbl-tb-scenarios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">Scenario</th>
+<th style="text-align: right;">2025</th>
+<th style="text-align: right;">2035</th>
+<th style="text-align: right;">2050</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Status quo</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">135</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Enhanced case finding</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TPT for recent infection</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">67</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Case finding and TPT</td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">53</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key point
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Preventive treatment of recently infected persons prevents their progression and reduces incidence immediately, but it does not affect the large reservoir of <em>remote</em> latent infection. Enhanced case finding shortens the infectious period, thereby reducing mortality immediately and transmission over the following years. Because part of the incidence arises from infections acquired years or decades earlier, incidence subsequently declines only slowly, and no single intervention achieves the End TB targets (<a href="#fig-tb-scenarios" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>, <a href="#tbl-tb-scenarios" class="quarto-xref">Table&nbsp;<span>8.1</span></a>). Reaching these targets requires a combination of interventions and new tools, such as those evaluated with EndTB/TB Vax and IHT later on Day 8.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 8.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Calculate the cumulative number of tuberculosis cases and deaths averted per 100,000 population between 2026 and 2035 in each scenario. (Hint: integrate <code>incidence</code> and <code>mortality</code> over time, i.e.&nbsp;sum and multiply by the time step of 0.25 years.)</li>
+<li>Increase the reactivation rate <code>eps_s</code> to 0.001 and recalibrate <code>beta</code> so that the incidence in 2015 remains similar. How does this change the relative effect of TPT for <em>recent</em> infection?</li>
+<li>Which model extension would be required to evaluate TPT for people living with HIV?</li>
+</ol>
+</div>
+</div>
+</section><section id="sec-kncv-programme" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="sec-kncv-programme">
+<span class="header-section-number">8.4</span> Programme</h2>
+<p>The rest of Day 8 is led by KNCV Tuberculosis Foundation and built around two specialised tools that extend the simple model above with age, HIV, socioeconomic and vaccination structure, and with country-specific calibration: <strong>EndTB/TB Vax</strong>, a dynamic transmission model specified in XML and run in R, developed by Roel Bakker (KNCV, LSHTM) building on the TB Vax model of the TB Modelling Group at LSHTM; and the <strong>Integrated Health Tool (IHT)</strong>, a web-based tool for comparing the projected impact of tuberculosis programme scenarios at country level (<a href="https://tb.integratedhealthtool.org/" class="uri">https://tb.integratedhealthtool.org/</a>).</p>
 <p>Unlike the other days of Module 1, Day 8 is not organised as two lecture-and-practical blocks but as six sessions, run by three facilitators:</p>
 <table class="caption-top table">
 <caption>Breaks and lunch are omitted from this table.</caption>
-<colgroup>
-<col style="width: 16%">
-<col style="width: 38%">
-<col style="width: 18%">
-<col style="width: 28%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Time</th>
+<thead><tr class="header">
+<th>Time (East Africa)</th>
 <th>Session</th>
 <th>Facilitator</th>
 <th>Format</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody>
 <tr class="odd">
 <td>09:00–09:15</td>
@@ -580,39 +826,39 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>09:15–10:15</td>
-<td><a href="#sec-kncv-s1">TB epidemiology for modelling</a> (<a href="https://docs.google.com/presentation/d/1thusp6yMxkWhFZxFZXFmi6kUNBXDasgS/edit?usp=drive_link&amp;ouid=105046466056761938934&amp;rtpof=true&amp;sd=true">presentation</a>)</td>
+<td><a href="#sec-kncv-s1">TB epidemiology for modelling</a></td>
 <td>Degu Jerene</td>
 <td>Lecture and mapping exercise</td>
 </tr>
 <tr class="odd">
 <td>10:30–11:15</td>
-<td><a href="#sec-kncv-s2">EndTB/TB Vax model architecture</a> (<a href="https://drive.google.com/file/d/1NVgxKjaAq1UkNiPL-PsVMw3Tr9JtRil0/view?usp=drive_link">presentation</a>)</td>
+<td><a href="#sec-kncv-s2">EndTB/TB Vax model architecture</a></td>
 <td>Roel Bakker</td>
 <td>Demonstration and guided lecture</td>
 </tr>
 <tr class="even">
 <td>11:15–12:30</td>
-<td><a href="#sec-kncv-s3">Practical 1: baseline model and model checks</a></td>
+<td><a href="#sec-kncv-s3">EndTB Practical 1: baseline model and model checks</a></td>
 <td>Roel Bakker</td>
 <td>Guided computer practical</td>
 </tr>
 <tr class="odd">
-<td>13:15–14:30</td>
-<td><a href="#sec-kncv-s4">Practical 2: TB vaccine and TPT scenario experiments</a></td>
-<td>Roel Bakker</td>
-<td>Hands-on scenario laboratory</td>
-</tr>
-<tr class="even">
-<td>14:45–16:15</td>
-<td><a href="#sec-kncv-s5">IHT orientation and configuration</a>(<a href="https://docs.google.com/presentation/d/16flBFmUDyWvZz3urBjf9AGIBYpGBpXxQ/edit?usp=drive_link&amp;ouid=105046466056761938934&amp;rtpof=true&amp;sd=true">presentation</a>)</td>
+<td>13:15–14:45</td>
+<td><a href="#sec-kncv-s5">IHT orientation and configuration</a></td>
 <td>Demelash Assefa</td>
 <td>Lecture and guided computer practical</td>
 </tr>
-<tr class="odd">
-<td>16:15–16:45</td>
-<td><a href="#sec-kncv-s6">Practical: IHT scenario comparison</a> (<a href="https://docs.google.com/presentation/d/15WSw4DZREto6rB81kdQOzfZEuHi4XqOO/edit?usp=drive_link&amp;ouid=105046466056761938934&amp;rtpof=true&amp;sd=true">presentation</a>)</td>
+<tr class="even">
+<td>14:45–15:15</td>
+<td><a href="#sec-kncv-s6">IHT Practical: scenario comparison</a></td>
 <td>Demelash Assefa</td>
 <td>Small-group exercise</td>
+</tr>
+<tr class="odd">
+<td>15:30–16:45</td>
+<td><a href="#sec-kncv-s4">EndTB Practical 2: TB vaccine and TPT scenario experiments</a></td>
+<td>Roel Bakker</td>
+<td>Hands-on scenario laboratory</td>
 </tr>
 <tr class="even">
 <td>16:45–17:00</td>
@@ -632,671 +878,138 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The EndTB/TB Vax software (an R package), the XML model and scenario files, and the calibrated country datasets used in the practicals are not part of this repository; they are shared with participants by the facilitators ahead of Day 8, via <a href="https://drive.google.com/file/d/1kPl15hdfRM8gMgEHaFXX5CYkcyU7KhLn/view?usp=drive_link">EndTB-TIMERA.zip</a>. A public demonstration version of the simple SIR/SEIR engine is available at <a href="https://roelb54.shinyapps.io/shinySIR/" class="uri">https://roelb54.shinyapps.io/shinySIR/</a>, and of the full EndTB/TB Vax model at <a href="https://roelb54.shinyapps.io/TBvaxdemo/" class="uri">https://roelb54.shinyapps.io/TBvaxdemo/</a> (loading a simulation can take 10–15 seconds). The Integrated Health Tool is used directly on its own website, <a href="https://tb.integratedhealthtool.org/" class="uri">https://tb.integratedhealthtool.org/</a>, with an account created for the practical.</p>
+<p>The EndTB/TB Vax software (an R package), the XML model and scenario files, and the calibrated country datasets used in the practicals are not part of this repository; they are shared with participants by the facilitators ahead of Day 8. A public demonstration version of the simple SIR/SEIR engine is available at <a href="https://roelb54.shinyapps.io/shinySIR/" class="uri">https://roelb54.shinyapps.io/shinySIR/</a>, and of the full EndTB/TB Vax model at <a href="https://roelb54.shinyapps.io/TBvaxdemo/" class="uri">https://roelb54.shinyapps.io/TBvaxdemo/</a> (loading a simulation can take 10–15 seconds). The Integrated Health Tool is used directly on its own website, <a href="https://tb.integratedhealthtool.org/" class="uri">https://tb.integratedhealthtool.org/</a>, with an account created for the practical.</p>
 </div>
 </div>
 <div class="session-marker">
-<p>Session 1 - 09:15–10:15</p>
+<p>Session 1 — 09:15–10:15</p>
 </div>
-<section id="sec-kncv-s1" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s1">TB epidemiology for modelling</h3>
+<section id="sec-kncv-s1" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s1">TB epidemiology for modelling</h3>
 <p><strong>Purpose.</strong> Build the epidemiological foundation for the states, parameters and population groups used in the EndTB/TB Vax and IHT models.</p>
-<p><strong>Content.</strong> The pathway from infection to disease, contrasting recent infection and fast progression (below) with long-term infection and reactivation; reinfection and partial protection; subclinical and clinical disease; differential infectiousness; and natural recovery, detection, treatment, loss to follow-up and relapse. Transmission and heterogeneity: the force of infection, age-specific contact patterns, and how sex, age and HIV stratification inform vaccination, case finding and preventive treatment. The care cascade: where patient-initiated and provider-initiated detection, diagnostic and treatment delays, vaccination, active case finding and preventive treatment each act on a state or transition of the model.</p>
+<p><strong>Content.</strong> The pathway from infection to disease, contrasting recent infection and fast progression (above) with long-term infection and reactivation; reinfection and partial protection; subclinical and clinical disease; differential infectiousness; and natural recovery, detection, treatment, loss to follow-up and relapse. Transmission and heterogeneity: the force of infection, age-specific contact patterns, and how sex, age and HIV stratification inform vaccination, case finding and preventive treatment. The care cascade: where patient-initiated and provider-initiated detection, diagnostic and treatment delays, vaccination, active case finding and preventive treatment each act on a state or transition of the model.</p>
 <p><strong>Participant output.</strong> A one-page natural-history and intervention map, used during both practical blocks that follow.</p>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Session 1 learning objectives
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>By the end of this session, participants will be able to:</p>
-<ol type="1">
-<li><strong>Map TB epidemiology to a transmission-model structure</strong> - distinguish infection from disease; fast from slow progression; reactivation from reinfection; subclinical from clinical disease; treatment and post-treatment states.</li>
-<li><strong>Explain how heterogeneity changes transmission and intervention impact</strong> - consider age, sex, HIV, socioeconomic status or risk group, infectiousness, and contact patterns.</li>
-</ol>
-</div>
-</div>
-<section id="tuberculosis-basic-facts" class="level4">
-<h4 class="anchored" data-anchor-id="tuberculosis-basic-facts">Tuberculosis: basic facts</h4>
-<ul>
-<li><strong>Causative agent:</strong> <em>Mycobacterium tuberculosis</em>.</li>
-<li><strong>Modes of transmission:</strong> spread person to person through the air as droplet nuclei (1-5 microns) that can stay suspended for hours.</li>
-<li><strong>Types of TB:</strong> pulmonary TB, or extrapulmonary TB in sites such as lymph nodes, pleura, brain, kidneys, bones and joints.</li>
-<li><strong>(L)TBI vs TB disease:</strong> (latent) TB infection is infection without disease; TB disease is active, and can be infectious.</li>
-<li><strong>Drug-resistant TB:</strong> caused by organisms able to grow in the presence of certain TB drugs; harder to treat.</li>
-</ul>
-</section>
-<section id="routes-of-tb-transmission" class="level4">
-<h4 class="anchored" data-anchor-id="routes-of-tb-transmission">Routes of TB transmission</h4>
-<div id="fig-tb-routes" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-tb-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/tb-transmission-routes.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.1: Routes of TB transmission: the dominant airborne route, and the much less common digestive and cutaneous routes. Source: WHO, Tuberculosis (<a href="https://www.who.int/health-topics/tuberculosis" class="uri">https://www.who.int/health-topics/tuberculosis</a>); CDC, Tuberculosis: Causes and How It Spreads (<a href="https://www.cdc.gov/tb/causes/" class="uri">https://www.cdc.gov/tb/causes/</a>).
-</figcaption>
-</figure>
-</div>
-<p><strong>Dominant route - airborne / respiratory (inhalation of droplet nuclei).</strong> TB bacteria are put into the air when a person with pulmonary or laryngeal TB coughs, speaks or sings; droplet nuclei (1-5 μm) can remain suspended for hours, and transmission occurs when another person inhales them. This is the primary and by far the most important route of human-to-human transmission worldwide.</p>
-<p><strong>Less common - digestive (ingestion).</strong> Mainly zoonotic <em>M. bovis</em> via unpasteurised milk or dairy products; rare for <em>M. tuberculosis</em> and not a significant driver of human TB epidemics.</p>
-<p><strong>Rare - cutaneous (inoculation).</strong> Direct inoculation through broken skin (trauma, tattooing, surgery, laboratory accident); primary cutaneous TB, epidemiologically negligible.</p>
-</section>
-<section id="natural-history-of-tb-and-why-it-matters" class="level4">
-<h4 class="anchored" data-anchor-id="natural-history-of-tb-and-why-it-matters">Natural history of TB, and why it matters</h4>
-<p>The pathway from infection to disease is not a single, uniform process. Understanding its structure is essential for accurate transmission models, intervention evaluation and burden estimation.</p>
-<ul>
-<li><strong>Heterogeneous risk.</strong> Most infected individuals never develop disease; risk is highest soon after infection and drops sharply thereafter; a single latent compartment fails to capture this.</li>
-<li><strong>Fast vs slow pathways.</strong> Classic models distinguish rapid progression (primary progressive TB) from slower reactivation; this distinction drives estimates of recent transmission versus remote reactivation.</li>
-<li><strong>Spectrum of disease.</strong> Disease itself is not binary: individuals can move between minimal, subclinical (infectious but asymptomatic) and clinical states, with possible recovery and clearance.</li>
-</ul>
-<p>Accurate representation of natural history affects <span class="math inline">\(R_0\)</span> estimates, the impact of preventive therapy, screening strategies, and the size of the latent reservoir.</p>
-</section>
-<section id="classic-two-latency-structure" class="level4">
-<h4 class="anchored" data-anchor-id="classic-two-latency-structure">Classic two-latency structure</h4>
-<p>A common compartmental representation of fast versus slow progression (<a href="#fig-tb-two-latency" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>): susceptible (S) individuals move into a fast (recent) latent state (<span class="math inline">\(L_f\)</span>) or, via a lower-rate pathway, a slow (remote) latent state (<span class="math inline">\(L_s\)</span>); <span class="math inline">\(L_f\)</span> progresses to active disease (I) at a comparatively high rate <span class="math inline">\(\omega_f\)</span> (typically 0.1-0.2/year or higher), while <span class="math inline">\(L_s\)</span> progresses at a much lower rate <span class="math inline">\(\omega_s\)</span> (typically 0.0005-0.001/year); the transition <span class="math inline">\(L_f \to L_s\)</span> occurs at rate <span class="math inline">\(\varepsilon\)</span> (often around 0.5-1/year, so that most people leave the high-risk window within about two years).</p>
-<div id="fig-tb-two-latency" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-tb-two-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/tb-two-latency-structure.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-two-latency-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.2: The classic two-latency structure: susceptible, fast (recent) latent, slow (remote) latent, and active disease, with their typical progression rates. Source: <span class="citation" data-cites="blower1995 blower1996">(<a href="references.html#ref-blower1995" role="doc-biblioref">Blower et al. 1995</a>, <a href="references.html#ref-blower1996" role="doc-biblioref">1996</a>)</span>.
-</figcaption>
-</figure>
-</div>
-<p>This structure reproduces the observed concentration of risk early after infection while allowing a long-term latent reservoir. Parameters are highly sensitive to age, HIV status and setting, and must be calibrated to local data.</p>
-</section>
-<section id="modern-spectrum-view-of-disease" class="level4">
-<h4 class="anchored" data-anchor-id="modern-spectrum-view-of-disease">Modern spectrum view of disease</h4>
-<p>A more recent body of work <span class="citation" data-cites="richards2023 sossen2023 horton2023pnas">(<a href="references.html#ref-richards2023" role="doc-biblioref"><span class="nocase">Richards et al.</span> 2023</a>; <a href="references.html#ref-sossen2023" role="doc-biblioref"><span class="nocase">Sossen et al.</span> 2023</a>; <a href="references.html#ref-horton2023pnas" role="doc-biblioref"><span class="nocase">Horton et al.</span> 2023</a>)</span> represents the pathway following infection as a spectrum rather than two latent states (<a href="#fig-tb-spectrum" class="quarto-xref">Figure&nbsp;<span>8.3</span></a>): infection leads to a minimal (non-infectious), then possibly subclinical (infectious, no symptoms), then possibly clinical (infectious and symptomatic) state, with bidirectional transitions possible between minimal, subclinical and clinical, and with clearance/recovery or death reachable from any of them.</p>
-<div id="fig-tb-spectrum" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-tb-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/tb-spectrum-view.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.3: The modern spectrum view of TB disease: infection progresses, with possible regression, through minimal, subclinical and clinical states, with outcomes of clearance/recovery or death. Source: <span class="citation" data-cites="richards2023 sossen2023 horton2023pnas">(<a href="references.html#ref-richards2023" role="doc-biblioref"><span class="nocase">Richards et al.</span> 2023</a>; <a href="references.html#ref-sossen2023" role="doc-biblioref"><span class="nocase">Sossen et al.</span> 2023</a>; <a href="references.html#ref-horton2023pnas" role="doc-biblioref"><span class="nocase">Horton et al.</span> 2023</a>)</span>.
-</figcaption>
-</figure>
-</div>
-<p><strong>Key insights for modellers.</strong></p>
-<ul>
-<li>Pathways are heterogeneous: rapid progression can occur directly or via the minimal state.</li>
-<li>In calibrated models, around 92% of individuals self-clear within 10 years; only around 8% progress to disease, with most progression occurring early.</li>
-<li>Subclinical (asymptomatic but infectious) disease is common and contributes substantially to transmission.</li>
-<li>The classic fast/slow latent structure remains a useful approximation for many transmission models; the spectrum view adds granularity useful for screening, diagnostic strategies and detailed natural history.</li>
-<li>Recovery and regression between disease states are possible: clinical disease is neither inevitable nor irreversible.</li>
-</ul>
-</section>
-<section id="fast-vs-slow-progressors" class="level4">
-<h4 class="anchored" data-anchor-id="fast-vs-slow-progressors">Fast vs slow progressors</h4>
-<div id="fig-tb-fast-slow" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-tb-fast-slow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/tb-fast-slow-progressors.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-fast-slow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.4: Fast progressors (about 5% of infected immunocompetent adults, progressing within 1-2 years) versus slow progressors (about 90-95%, entering long-term latent infection with a low annual reactivation risk). Source: <span class="citation" data-cites="getahun2015 menzies2018 dale2021">(<a href="references.html#ref-getahun2015" role="doc-biblioref">Getahun et al. 2015</a>; <a href="references.html#ref-menzies2018" role="doc-biblioref"><span class="nocase">Menzies et al.</span> 2018</a>; <a href="references.html#ref-dale2021" role="doc-biblioref"><span class="nocase">Dale et al.</span> 2021</a>)</span>.
-</figcaption>
-</figure>
-</div>
-<p><strong>Fast progressors</strong> (about 5% of infected immunocompetent adults) progress within 1-2 years of infection (primary progressive, or early, TB disease), with a high instantaneous risk in the recent-infection window; they are often modelled via a direct pathway or a high-rate latent compartment.</p>
-<p><strong>Slow progressors</strong> (about 90-95% of infected individuals) contain the infection and enter long-term latent TB infection (LTBI), with a low annual reactivation risk (around 0.05-0.1% per year) and disease occurring years to decades later, often triggered by immune compromise (HIV, ageing, diabetes).</p>
-<p>The lifetime risk of active TB in healthy adults is typically 5-10%, with roughly half occurring in the first two years after infection. Most models therefore use a fast latent compartment (high progression, or rapid transition out) that drains into a slow latent compartment with much lower risk: the “fast” pathway captures recent-infection risk, the “slow” pathway captures remote reactivation. Self-clearance of infection is increasingly recognised and reduces the long-term reservoir <span class="citation" data-cites="getahun2015 menzies2018 dale2021">(<a href="references.html#ref-getahun2015" role="doc-biblioref">Getahun et al. 2015</a>; <a href="references.html#ref-menzies2018" role="doc-biblioref"><span class="nocase">Menzies et al.</span> 2018</a>; <a href="references.html#ref-dale2021" role="doc-biblioref"><span class="nocase">Dale et al.</span> 2021</a>)</span>.</p>
-</section>
-<section id="tb-infection-versus-tb-disease" class="level4">
-<h4 class="anchored" data-anchor-id="tb-infection-versus-tb-disease">TB infection versus TB disease</h4>
-<div id="tbl-tb-infection-disease" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tb-infection-disease-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;8.1: TB infection versus TB disease
-</figcaption>
-<div aria-describedby="tbl-tb-infection-disease-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th><em>M. tuberculosis</em> infection</th>
-<th>TB disease</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Evidence of immune sensitisation or inferred infection</td>
-<td>Pathological process causing clinical or subclinical disease</td>
-</tr>
-<tr class="even">
-<td>No necessary symptoms</td>
-<td>May be infectious or non-infectious</td>
-</tr>
-<tr class="odd">
-<td>Can persist for years</td>
-<td>Can resolve, progress, be detected, treated, or cause death</td>
-</tr>
-<tr class="even">
-<td>Risk of future disease depends on time since infection, age and immunity</td>
-<td>Generates notifications, prevalence and mortality</td>
-</tr>
-<tr class="odd">
-<td>Targeted by preventive treatment and some vaccine concepts</td>
-<td>Targeted by case finding, diagnostics and treatment</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Transmission models need an infection process and a disease process: collapsing them obscures delayed progression and preventive interventions. The distinction is fundamental for both natural history and intervention targeting.</p>
-<p>Risk is high soon after infection, then declines but does not disappear. A common implementation uses at least two infected states with different progression rates; the exact boundary is a modelling convention and should match the evidence and the question at hand.</p>
-</section>
-<section id="reactivation-is-not-reinfection" class="level4">
-<h4 class="anchored" data-anchor-id="reactivation-is-not-reinfection">Reactivation is not reinfection</h4>
-<p>Reactivation and reinfection create disease through different pathways and respond differently to interventions:</p>
-<ul>
-<li><strong>Remote infection → endogenous reactivation → TB disease.</strong></li>
-<li><strong>New exposure → exogenous reinfection → TB disease.</strong></li>
-</ul>
-<p>Reactivation risk is reduced by preventive treatment and immune restoration; reinfection risk depends on transmission intensity, contact patterns and partial protection from prior infection <span class="citation" data-cites="vynnyckyfine1997">(<a href="references.html#ref-vynnyckyfine1997" role="doc-biblioref">Vynnycky and Fine 1997</a>)</span>. In high-transmission settings, omitting reinfection can overstate the long-term impact of interventions that only prevent reactivation.</p>
-</section>
-<section id="disease-is-a-spectrum" class="level4">
-<h4 class="anchored" data-anchor-id="disease-is-a-spectrum">Disease is a spectrum</h4>
-<p>Subclinical and clinical states affect detection, infectiousness and duration:</p>
-<ul>
-<li><strong>Minimal / incipient:</strong> early pathology, which may not meet the disease definition.</li>
-<li><strong>Subclinical TB:</strong> disease present; symptoms absent or not recognised.</li>
-<li><strong>Clinical TB:</strong> symptoms and/or care-seeking; variable infectiousness.</li>
-<li><strong>Severe TB:</strong> higher mortality and disability risk.</li>
-</ul>
-<p>Possible transitions include progression, regression, detection, and self-cure or death. The modelling implication is that symptom screening mainly acts on clinical disease, while prevalence surveys and sensitive diagnostics may detect earlier states.</p>
-</section>
-<section id="care-cascade-and-post-treatment-states" class="level4">
-<h4 class="anchored" data-anchor-id="care-cascade-and-post-treatment-states">Care cascade and post-treatment states</h4>
-<p>Programme interventions act on <em>transitions</em>, not just on states (<a href="#fig-tb-cascade" class="quarto-xref">Figure&nbsp;<span>8.5</span></a>): undetected disease moves through first contact, testing, diagnosis, treatment and treatment completion, with care-seeking delay, diagnostic delay, test sensitivity and loss to follow-up each acting at a specific step, and with natural recovery, TB death, relapse/failure and reinfection as possible branches off this pathway.</p>
-<div id="fig-tb-cascade" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-tb-cascade-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/tb-care-cascade.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tb-cascade-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.5: The TB care cascade and post-treatment states: undetected disease through first contact, testing, diagnosis, treatment and completion, with natural recovery, death, relapse/failure and reinfection as branch points.
-</figcaption>
-</figure>
-</div>
-<p>Separate post-treatment states when recurrence, residual mortality, disability or partial immunity matters to the question being asked.</p>
-</section>
-<section id="force-of-infection-links-people-to-transmission" class="level4">
-<h4 class="anchored" data-anchor-id="force-of-infection-links-people-to-transmission">Force of infection links people to transmission</h4>
-<p>Who contacts whom, how often, and with what infectiousness:</p>
-<p><span class="math display">\[
-\lambda_i(t) = \beta \sum_j C_{ij} \frac{I_j(t)}{N_j(t)},
-\]</span></p>
-<p>where <span class="math inline">\(\beta\)</span> is the transmission probability per effective contact, <span class="math inline">\(C_{ij}\)</span> is the contact or mixing rate between groups <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, <span class="math inline">\(I_j\)</span> is the number (or weighted prevalence) of infectious people in group <span class="math inline">\(j\)</span>, and <span class="math inline">\(N_j\)</span> is the population size of group <span class="math inline">\(j\)</span>. Heterogeneity can enter through susceptibility, progression, infectiousness, duration, care access, intervention coverage, or mixing; the model must distinguish the group with the greatest exposure from the group contributing most to transmission.</p>
-</section>
-<section id="six-dimensions-of-population-heterogeneity" class="level4">
-<h4 class="anchored" data-anchor-id="six-dimensions-of-population-heterogeneity">Six dimensions of population heterogeneity</h4>
-<p>Each dimension can change exposure, progression, infectiousness, care pathways or intervention reach. Stratify only when the dimension is decision-relevant, supported by data, and likely to change the modelled effect.</p>
-<ul>
-<li><strong>Age:</strong> contact patterns; progression risk; disease phenotype; vaccine delivery.</li>
-<li><strong>Sex:</strong> exposure, care-seeking, diagnosis, prevalence and mortality patterns.</li>
-<li><strong>HIV status:</strong> progression, reactivation, disease duration, mortality, antiretroviral-therapy effects.</li>
-<li><strong>Socioeconomic / risk group:</strong> crowding, undernutrition, occupation, mobility, incarceration, access.</li>
-<li><strong>Infectiousness:</strong> smear status, cavitation, cough, disease stage, treatment.</li>
-<li><strong>Contact pattern:</strong> household, school, workplace, community, congregate settings.</li>
-</ul>
-</section>
-<section id="why-age-matters" class="level4">
-<h4 class="anchored" data-anchor-id="why-age-matters">Why age matters</h4>
-<p>Age changes both epidemiology and the value of interventions; age-structured models require demographic ageing and a contact matrix, not just separate age-specific risks.</p>
-<div id="tbl-tb-age" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tb-age-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;8.2: Why age matters for TB epidemiology and intervention design
-</figcaption>
-<div aria-describedby="tbl-tb-age-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Age group</th>
-<th>Epidemiology</th>
-<th>Intervention relevance</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0-4</td>
-<td>High risk of severe disease; household contacts dominate</td>
-<td>BCG / contact investigation</td>
-</tr>
-<tr class="even">
-<td>5-14</td>
-<td>Lower infectious-disease burden; school mixing grows</td>
-<td>School-based delivery</td>
-</tr>
-<tr class="odd">
-<td>15-24</td>
-<td>High contact intensity; increasing pulmonary infectious disease</td>
-<td>Adolescent vaccination</td>
-</tr>
-<tr class="even">
-<td>25-54</td>
-<td>Major contribution to transmission; workplace and household mixing</td>
-<td>Case finding / workplace</td>
-</tr>
-<tr class="odd">
-<td>55+</td>
-<td>Accumulated infection; reactivation and comorbidities increase</td>
-<td>TPT / comorbidity care</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-</section>
-<section id="heterogeneity-changes-intervention-impact" class="level4">
-<h4 class="anchored" data-anchor-id="heterogeneity-changes-intervention-impact">Heterogeneity changes intervention impact</h4>
-<p>The same nominal coverage can produce different population effects:</p>
-<ul>
-<li><strong>Universal 60% coverage:</strong> spread evenly across groups; moderate impact; may miss the groups with the highest transmission or progression risk.</li>
-<li><strong>Target high progression risk</strong> (e.g.&nbsp;people living with HIV, contacts, recent infection): large individual benefit; may have a smaller indirect transmission effect if these groups contribute less to transmission.</li>
-<li><strong>Target high transmission contribution</strong> (high-contact or highly infectious groups): potentially large indirect effect, but operational reach, stigma and equity require scrutiny.</li>
-</ul>
-<p>Strategies should be compared on epidemiological impact, implementation feasibility, equity and uncertainty.</p>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Group exercise: build a minimum-viable TB model
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>15 minutes in small groups, followed by a 2-minute report-back.</p>
-<ol type="1">
-<li><strong>Choose a question:</strong> adolescent/adult vaccine, active case finding, or preventive treatment.</li>
-<li><strong>Draw states:</strong> include only the states needed to represent the intervention mechanism.</li>
-<li><strong>Add transitions:</strong> label infection, progression, detection, treatment, recovery, recurrence and death.</li>
-<li><strong>Select heterogeneity:</strong> choose at least two dimensions and justify them.</li>
-<li><strong>Identify parameters and data:</strong> mark uncertain or weakly observed quantities.</li>
-<li><strong>Predict one failure mode:</strong> what bias results if a key pathway or group is omitted?</li>
-</ol>
-<p><strong>Deliverable.</strong> One annotated map showing states, arrows, stratifiers, intervention entry points and one major assumption - this is the “one-page natural-history and intervention map” used during both practical blocks that follow.</p>
-</div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Debrief checklist
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Use these questions to assess whether the structure is fit for purpose:</p>
-<ul>
-<li>Does the model separate infection from disease?</li>
-<li>Can it represent both recent and remote progression?</li>
-<li>Is reinfection distinguishable from reactivation where needed?</li>
-<li>Are subclinical, clinical and infectiousness dimensions represented appropriately?</li>
-<li>Do detection, treatment and post-treatment outcomes match the intervention?</li>
-<li>Are key population groups and mixing patterns represented?</li>
-<li>Can available data identify or calibrate the chosen complexity?</li>
-<li>Could a simpler structure answer the same question?</li>
-</ul>
-<p>A defensible model is transparent about what it includes, what it omits, and why those choices are acceptable.</p>
-</div>
-</div>
 <div class="session-marker">
-<p>Session 2 - 10:30–11:15</p>
+<p>Session 2 — 10:30–11:15</p>
 </div>
-</section>
-</section>
-<section id="sec-kncv-s2" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s2">EndTB/TB Vax model architecture</h3>
-<p><strong>Content.</strong> The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model’s dimensions - TB state, age, HIV, vaccination, risk and socioeconomic group - and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history. See this presentation: <a href="https://drive.google.com/file/d/1NVgxKjaAq1UkNiPL-PsVMw3Tr9JtRil0/view?usp=drive_link">Overview of the EndTB model</a>.</p>
+</section><section id="sec-kncv-s2" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s2">EndTB/TB Vax model architecture</h3>
+<p><strong>Content.</strong> The purpose of EndTB and its relationship to TB Vax; a review of dynamic transmission and progression; the model’s dimensions — TB state, age, HIV, vaccination, risk and socioeconomic group — and how age mixing, XML-defined states and transitions, parameter dependencies, inputs and outputs fit together. A simple SIR or SEIR XML example is used to show the underlying logic before extending it to the full tuberculosis natural-history structure of <a href="#fig-tb-structure" class="quarto-xref">Figure&nbsp;<span>8.1</span></a>. See this presentation: <a href="slides/day08-tuberculosis_files/Overview of the EndTB model Nov 2026.pdf">Overview of the EndTB model</a></p>
 <p><strong>Learning objectives.</strong> Interpret the structure and operation of the model; run a fitted country baseline and assess its performance, distinguishing stocks from flows and comparing simulated outputs with calibration targets; design and compare tuberculosis vaccine scenarios with different product profiles and delivery assumptions (action, efficacy, duration, coverage, target age, introduction schedule).</p>
 <div class="session-marker">
-<p>Session 3 - 11:15–12:30</p>
+<p>Session 3 — 11:15–12:30</p>
 </div>
-</section>
-<section id="sec-kncv-s3" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s3">Practical 1: baseline model and model checks</h3>
+</section><section id="preparation" class="level3"><h3 class="anchored" data-anchor-id="preparation">Preparation</h3>
+<p>Download <a href="https://roelb54.github.io/">EndTB-TIMERA.zip</a> and unzip on your local system.</p>
+<p>Start RStudio and install the endTB package from <strong>rpackage/endTB_3.7.7.tar.gz</strong> on your local system</p>
+</section><section id="sec-kncv-s3" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s3">EndTB Practical 1 : SIR / SEIR model and baseline TB model</h3>
+<p>Background on XML in <mark>vignettes/H_0_XML_Tutorial.html</mark></p>
+<p><strong>Practical tasks.</strong><br></p>
+<p><strong>a. S(E)IR model</strong><br>
+Read the documentation in <mark>vignettes/D_1_A-simple-SIR-model.html</mark> and open <mark>TIMERA-example-code/run-SIR-SEIRx2.R</mark> in RStudio.</p>
+<p>First read <mark>SIR.xml</mark> and then</p>
+<ol type="1">
+<li>derive the differential equations from the transition rates</li>
+<li>what are the values of the parameters?</li>
+<li>what are the initial conditions?</li>
+</ol>
+<p>Run the model. The output is in <mark>countries/ETH/output</mark> as tab-delimited files with filename ending in <mark>[stocks].txt</mark> (state variables over time) and <mark>[flows].txt</mark> (in- and outflows into/out of the various states over time.</p>
+<p>Inspect both the ‘stocks’ and ‘flows’ output in <mark>countries/ETH/output/</mark> e.g.&nbsp;by using Excel. Read the documentation on EndTB output files in <mark>vignettes/E_Output-and-evaluation-of-targets.html</mark>.</p>
+<p>Calculate the R0 from the parameters in the XML. Compare your output with the output of the <a href="https://roelb54.shinyapps.io/shinySIR/">shinySIR model</a> Do you see any differences?</p>
+<p><strong>b.</strong><br>
+Now inspect <mark>TIMERA/SEIR-SES.xml</mark> This is an XML for an SEIR model with two different SES classes (“high” and “low”). What is the effect of SES on progression and or transmission? Run the model. Check the inflow into I for the two different SES classes. What differences do you see?</p>
+<p><strong>c.</strong><br>
+Now run <mark>TIMERA/SEIR-SES-Iinci.xml</mark> to produce as extra output the cumulative flow into I i.e.&nbsp;the incidence (the Icount state is reset to zero at the start of every year).</p>
+<p><strong>d.</strong><br>
+Now edit the XML to add an intervention to reduce the contact rate (as was done for Covid-19) by adding a multiplier as the last element of the transmission matrix: <code>&lt;multiplier name="mult" times="2020+(0:50)*0.02" values="1-0.5/(1+exp(-10*(x-2020.5)))"/&gt;</code></p>
+<p>First, evaluate in R what this expression does e.g.&nbsp;with</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold"><summary>Show the code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">=</span> <span class="fl">2020</span><span class="op">+</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">50</span><span class="op">)</span><span class="op">*</span><span class="fl">0.02</span></span>
+<span><span class="va">y</span> <span class="op">=</span> <span class="fl">1</span><span class="op">-</span><span class="fl">0.5</span><span class="op">/</span><span class="op">(</span><span class="fl">1</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">10</span><span class="op">*</span><span class="op">(</span><span class="va">x</span><span class="op">-</span><span class="fl">2020.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># plot(x,y,type="l",ylim=c(0,1))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Run your model. What is the effect of your intervention? Is this what you would expect?</p>
+<p><strong>e. baseline TB model</strong><br>
+Use <mark>countries/ETH/parameters/TIMERA/ETH_XMLinput_47hits.xml</mark> as a starting point. This is an XML that is the result of optimizing parameter values to fit the targets for ETH. See <mark>countries/ETH/parameters/TIMERA/ETH_targets_2000_2024.csv</mark>.</p>
+<p>Use the code in <mark>TIMERA_example-code/run_ETH_TIMERA_baseline_fit_and_VXa.R</mark> ; first the baseline model <mark>ETH_XMLinput_47hits.xml</mark>. Compare the output of the model with the data in <mark>ETH_targets_2000_2024.csv</mark> and check that the model output hits most or all of the targets (i.e.&nbsp;lies within the confidence interval of the targets).</p>
+<p><strong>Participant output.</strong><br>
+A comparison of ETH model output with calibration targets<br>
+Suggestions for additional targets<br>
+ETH model assumptions and limitations<br></p>
+<div class="hidden">
 <p><strong>Practical tasks.</strong> Starting from the prepared repository, run the simple SIR and SEIR examples, inspect stocks and flows, and calculate or interpret <span class="math inline">\(R_0\)</span>. Then open a fitted country baseline (Ethiopia), compare its outputs with calibration targets, and record assumptions and limitations.</p>
 <p><strong>Participant output.</strong> A baseline-check sheet: one stocks plot, one flows plot, an interpretation of <span class="math inline">\(R_0\)</span>, a comparison with calibration targets, and two baseline limitations.</p>
-<div class="session-marker">
-<p>Session 4 - 13:15–14:30</p>
 </div>
-</section>
-<section id="sec-kncv-s4" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s4">Practical 2: TB vaccine and TPT scenario experiments</h3>
-<p><strong>Practical tasks.</strong> Inspect a supplied vaccine XML (action, target age group, introduction date, delivery schedule, coverage, efficacy, duration or waning, and any HIV or TB-state dependencies), run the reference scenario, and create two controlled variations - for example lower coverage, shorter protection, a different target age, or prevention of infection versus prevention of disease. Then specify and run an XML combining population screening (active case finding) with preventive treatment, and compare it with the baseline and vaccine scenarios.</p>
-<p><strong>Participant output.</strong> A four-part interpretation for each comparison: the change made, the model transition it affects, the resulting change in outcomes, and the assumption that most limits the interpretation.</p>
 <div class="session-marker">
-<p>Session 5 - 14:45–16:15</p>
+<p>Session 4 — 13:15–14:45</p>
 </div>
-</section>
-<section id="sec-kncv-s5" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s5">IHT orientation and configuration</h3>
+</section><section id="sec-kncv-s5" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s5">IHT orientation and configuration</h3>
 <p><strong>Orientation.</strong> After creating an account, select a country, specify baseline and target years, and activate the relevant impact module. Review the sections for configuration, demography and HIV, target population, impact and results.</p>
 <p><strong>Guided configuration.</strong> Review and, where needed, edit population by age and sex, fertility, survival, migration and HIV estimates; configure TB target populations, notification projections, case definitions, patient- and provider-initiated pathways, resistance testing, treatment, prevention and vaccination inputs. A partially completed country dataset keeps the focus on the fields most relevant to the scenarios that follow, rather than full demographic data entry.</p>
-<div class="callout callout-style-default callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>IHT learning objectives (Sessions 5-6)
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>By the end of the IHT component of Day 8, participants will be able to:</p>
-<ul>
-<li>Explain how the statistical impact model works.</li>
-<li>Create and configure an IHT TB country file.</li>
-<li>Construct baseline and scale-up scenarios and interpret the results.</li>
-</ul>
-</div>
-</div>
-<section id="how-the-statistical-model-works" class="level4">
-<h4 class="anchored" data-anchor-id="how-the-statistical-model-works">How the statistical model works</h4>
-<p>The IHT TB module’s statistical impact model is a semi-mechanistic time-series model used for projections of TB incidence, notifications and mortality, and for estimating the impact of intervention scenarios (<a href="#fig-iht-model-outline" class="quarto-xref">Figure&nbsp;<span>8.6</span></a>). WHO TB data and estimates (notifications, incidence, mortality) feed a state-space model that uses time-series methods; projections can be split by HIV status, rifampicin resistance, age/sex, pulmonary/extrapulmonary TB and treatment history. These feed the target population component and the programme specification interface, which in turn feed the costing component; outputs include costs, resources, notifications and health gains when comparing programmes.</p>
-<div id="fig-iht-model-outline" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-iht-model-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/iht-model-outline.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iht-model-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.6: Outline of the statistical model behind the Integrated Health Tool: WHO data and estimates feed a state-space model, producing projections that are split by population group and used by the target population, programme specification and costing components.
-</figcaption>
-</figure>
-</div>
-<div id="fig-iht-projection" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-iht-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/iht-projection-example.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iht-projection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.7: Example projection of total TB incidence and total notifications, 2015-2030, with uncertainty bounds (dotted lines).
-</figcaption>
-</figure>
-</div>
-</section>
-<section id="how-impact-is-estimated" class="level4">
-<h4 class="anchored" data-anchor-id="how-impact-is-estimated">How impact is estimated</h4>
-<p>Impact is expressed through three hazard rates, each attached to a specific transition in the care cascade, for any given scenario (baseline or scale-up):</p>
-<ul>
-<li><strong><span class="math inline">\(H_d\)</span> - total number of notifications.</strong> Affects the notification rate (prevalence → notification); driven by screening algorithms, diagnostic sensitivity and systematic screening programmes.</li>
-<li><strong><span class="math inline">\(H_i\)</span> - average degree of protection.</strong> Affects the risk of TB disease (susceptible → infected); derived from expansion of the TPT-eligible pool and TPT coverage/linkage in provider-initiated programmes, assuming 70% protection against disease for those receiving TPT.</li>
-<li><strong><span class="math inline">\(H_t\)</span> - average treatment success.</strong> Affects mortality (notified → death); a direct user input that implicitly reflects reduced loss to follow-up, drug-susceptibility testing, appropriate regimens and adherence support.</li>
-</ul>
-<div id="fig-iht-hazards" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-iht-hazards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/iht-hazard-definitions.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iht-hazards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.8: The three hazard rates (<span class="math inline">\(H_d\)</span>, <span class="math inline">\(H_i\)</span>, <span class="math inline">\(H_t\)</span>) that drive the IHT impact calculation, and the inputs that determine each.
-</figcaption>
-</figure>
-</div>
-<p>Impact is obtained from the ratios of these hazards between a baseline (subscript 0) and a scale-up (subscript 1) scenario:</p>
-<p><span class="math display">\[
-HR_d = \frac{H_{d1}}{H_{d0}}, \qquad
-HR_i = \frac{1 - H_{i1}}{1 - H_{i0}}, \qquad
-HR_t = \frac{1 - H_{t1}}{1 - H_{t0}}.
-\]</span></p>
-<p>For example, if notifications rise from <span class="math inline">\(H_{d0} = 10{,}000\)</span> to <span class="math inline">\(H_{d1} = 20{,}000\)</span>, then <span class="math inline">\(HR_d = 2.00\)</span>, a 100% increase in notifications. If the risk of disease among those eligible falls from <span class="math inline">\(H_{i0} = 0.05\)</span> to <span class="math inline">\(H_{i1} = 0.10\)</span>, then <span class="math inline">\(HR_i = (1-0.10)/(1-0.05) = 0.947\)</span>, a 5.3% reduction in incidence risk. If treatment success rises from <span class="math inline">\(H_{t0} = 0.84\)</span> to <span class="math inline">\(H_{t1} = 0.90\)</span>, then <span class="math inline">\(HR_t = (1-0.90)/(1-0.84) = 0.625\)</span>, a 37.5% decrease in mortality risk.</p>
-<p>These ratios are calculated from the target-population elements of the baseline and scale-up files and passed to the statistical (or dynamical) model. The calculation is simplified, so the user must ensure consistency between the two files: baseline coverage is held constant; baseline coverage is less than or equal to scale-up coverage, matching only in the base year; baseline notifications are lower than scale-up notifications; and screening/diagnostic algorithms are aligned between scenarios.</p>
 <div class="session-marker">
-<p>Session 6 - 16:15–16:45</p>
+<p>Session 5 — 14:45–15:15</p>
 </div>
-</section>
-</section>
-<section id="sec-kncv-s6" class="level3">
-<h3 class="anchored" data-anchor-id="sec-kncv-s6">Practical: IHT scenario comparison</h3>
-<p><strong>Practical tasks.</strong> Save the baseline as a new scenario, then create at least two programme scenarios by modifying target-population or care-cascade inputs - for example strengthened active case finding and treatment linkage, or active case finding combined with expanded preventive treatment or vaccination. Once the impact module has run, compare notifications, incidence and mortality, and identify which differences reflect intervention coverage and which depend on model assumptions.</p>
+</section><section id="sec-kncv-s6" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s6">IHT Practical: scenario comparison</h3>
+<p><strong>Practical tasks.</strong> Save the baseline as a new scenario, then create at least two programme scenarios by modifying target-population or care-cascade inputs — for example strengthened active case finding and treatment linkage, or active case finding combined with expanded preventive treatment or vaccination. Once the impact module has run, compare notifications, incidence and mortality, and identify which differences reflect intervention coverage and which depend on model assumptions.</p>
 <p><strong>Participant output.</strong> A one-page comparison table: each scenario and its modified inputs, the direction of change in outcomes, an implementation constraint, and a major model limitation.</p>
-<section id="from-a-configured-baseline-to-a-scale-up-scenario" class="level4">
-<h4 class="anchored" data-anchor-id="from-a-configured-baseline-to-a-scale-up-scenario">From a configured baseline to a scale-up scenario</h4>
-<p>Each configured scenario produces hazard rates once its target-population component has been calculated. The exercise is always a comparison between two files that are identical except for the intentional scale-up of interventions:</p>
+<div class="session-marker">
+<p>Session 6 — 15:30–16:45</p>
+</div>
+</section><section id="sec-kncv-s4" class="level3"><h3 class="anchored" data-anchor-id="sec-kncv-s4">EndTB Practical 2: TB vaccine and TPT scenario experiments</h3>
+<p><strong>Practical tasks.</strong></p>
+<p><strong>a. TB vaccine model for ETH</strong></p>
+<p>Read <mark>ETH_XMLinputVx_epi_adoadu_10y_75.xml</mark>. Write a paragraph with details about the vaccine specification in this XML, e.g.&nbsp;what type of vaccine (PI or PD), what is the time schedule of vaccine delivery, coverage, which age groups etc.</p>
+<p>Run <mark>ETH_XMLinputVx_epi_adoadu_10y_75.xml</mark> and explore the effect of varying parameters.</p>
+<p>Explore the vaccine delivery over time using the [stocks] output i.e.&nbsp;the fraction vaccinated (in the VXa ‘vac’ state).</p>
+<p><strong>b. TPT model for ETH (if time allows, if not go to c)</strong></p>
+<p>Develop a model to simulate the effect of population screening to test for TB disease (i.e.&nbsp;Ds or Dc) and latent TB (IGRA test for Lf or Ls). Treat TB disease as usual (see treatment of Dc) and treat IGRA positives with TPT.</p>
+<p>Use the VXa (vaccine dimension) to model TPT e.g.&nbsp;by defining the following states:</p>
+<p><code>&lt;VXa&gt;</code><br><code>&lt;VXa.stages&gt;</code><br><code>&lt;stage name="none"/&gt;</code><br><code>&lt;stage name="TPT"/&gt;</code><br><code>&lt;stage name="treatDsDc"/&gt;</code><br><code>&lt;stage name="TPTcount"/&gt;</code><br><code>&lt;/VXa.stages&gt;</code><br></p>
+<p>where <mark>TPT</mark> means currently on TPT, <mark>treatDsDc</mark> is a state to initiate TB treatment (in the TB dimension) as we assume that before starting TPT a subject is first tested for subclinical and clinical TB (Ds and Dc). The <mark>TPTcount</mark> state is to keep track of the cumulative number of TPT regimens administered. The challenge is to define the mechanism and the dynamics of TPT treatment …</p>
+<p><strong>c.&nbsp;TPT model for ETH</strong></p>
+<p>Use <mark>run_ETH_TIMERA_VXa_TPT.R</mark> and compare baseline, TB vaccine and TPT.</p>
+<p><strong>d.&nbsp;Baseline, TB vaccine and TPT model for MOZ</strong></p>
+<p>Use <mark>run_MOZ_TIMERA_VXa_TPT.R</mark> to compare baseline, TB vaccine and TPT for MOZ (Mozambique)</p>
+<p><strong>Participant output.</strong></p>
 <ol type="1">
-<li><strong>Baseline / counterfactual scenario.</strong> Prepare a baseline representing base-year coverage held constant thereafter. Run the model under <em>Results</em>: the three hazards <span class="math inline">\(H_{d0}\)</span>, <span class="math inline">\(H_{i0}\)</span> and <span class="math inline">\(H_{t0}\)</span> are calculated. Copy these values into the counterfactual (top) section of the Impact editor. Because the scenario hazards equal the counterfactual hazards, all three hazard ratios equal 1 and impact is zero (<a href="#fig-iht-baseline-results" class="quarto-xref">Figure&nbsp;<span>8.9</span></a>).</li>
-<li><strong>Scale-up scenario.</strong> Make a copy of the baseline file. In the base year its configuration matches the baseline; thereafter, scale interventions to National Strategic Plan (NSP) targets (for example, doubling estimated baseline notifications by a target year). Recalculate the hazards (<span class="math inline">\(H_{d1}\)</span>, <span class="math inline">\(H_{i1}\)</span>, <span class="math inline">\(H_{t1}\)</span>), and copy the <em>baseline’s</em> hazards into the counterfactual section of the scale-up file, so that the comparison is against the same reference point.</li>
+<li>In your opinion, what would be the best option, TB vaccine or TPT?</li>
+<li>What are advantages vs disadvantages of both options?</li>
+<li>Are there any alternatives? Which?</li>
+<li>So far, we have used parameters that were obtained by optimization (best fit to data). How certain can we be about projections based on one set of parameters? Do you have suggestions for obtaining multiple parameter sets that fit the data?</li>
 </ol>
-<div id="fig-iht-baseline-results" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-iht-baseline-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/iht-baseline-results-example.jpg" class="img-fluid figure-img" style="width:85.0%">
+<div class="hidden">
+<p><strong>Practical tasks.</strong> Inspect a supplied vaccine XML (action, target age group, introduction date, delivery schedule, coverage, efficacy, duration or waning, and any HIV or TB-state dependencies), run the reference scenario, and create two controlled variations — for example lower coverage, shorter protection, a different target age, or prevention of infection versus prevention of disease. Then specify and run an XML combining population screening (active case finding) with preventive treatment, and compare it with the baseline and vaccine scenarios.</p>
+<p><strong>Participant output.</strong> A four-part interpretation for each comparison: the change made, the model transition it affects, the resulting change in outcomes, and the assumption that most limits the interpretation.</p>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iht-baseline-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.9: Baseline scenario, Results tab: the counterfactual and scale-up (here, still identical to the baseline) mortality projections, and their difference, which is zero in every year because no intervention has yet been scaled up.
-</figcaption>
-</figure>
-</div>
-<p>The resulting hazard ratios drive the impact estimates: the scale-up file shows changes in notifications, incidence and mortality, viewable in tables or graphs, that reflect increased detection (<span class="math inline">\(HR_d\)</span>), increased protection (<span class="math inline">\(HR_i\)</span>) and improved treatment outcomes (<span class="math inline">\(HR_t\)</span>) (<a href="#fig-iht-impact-flow" class="quarto-xref">Figure&nbsp;<span>8.10</span></a>). The dynamical model (EndTB/TB Vax, <a href="#sec-kncv-s2" class="quarto-xref"><span>Section 8.0.2</span></a><a href="#sec-kncv-s4" class="quarto-xref"><span>8.0.4</span></a>) provides an independent comparator for these statistical-model results.</p>
-<div id="fig-iht-impact-flow" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-iht-impact-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/iht-impact-flow.jpg" class="img-fluid figure-img" style="width:85.0%">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iht-impact-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;8.10: Flow of impact information from a baseline/counterfactual scenario (no scale-up after the base year, hazard ratios of 1, no impact) and a scale-up/current scenario (interventions scaled to NSP targets, hazard ratios reflecting increased detection, protection and treatment success) to the NSP impact estimate.
-</figcaption>
-</figure>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Key points
-</div>
-</div>
-<div class="callout-body-container callout-body">
+</section></section><section id="summary" class="level2" data-number="8.5"><h2 data-number="8.5" class="anchored" data-anchor-id="summary">
+<span class="header-section-number">8.5</span> Summary</h2>
 <ul>
-<li>The statistical model is a semi-mechanistic time-series approach within the WHO-endorsed IHT TB module, used worldwide.</li>
-<li>Impact is driven by three hazard rates (<span class="math inline">\(H_d\)</span>, <span class="math inline">\(H_i\)</span>, <span class="math inline">\(H_t\)</span>) and the ratios between a carefully constructed baseline and a scale-up scenario.</li>
-<li>Reliable results require consistent coverage and matching algorithms between the two files, with baseline coverage held constant after the base year.</li>
-<li>Results on notifications, incidence and mortality can be examined in tables and graphs, and compared with dynamical-model estimates.</li>
-</ul>
-</div>
-</div>
-<!-- ::: {.callout-tip icon="false"} -->
-<!-- ## Learning objectives -->
-<!-- By the end of this chapter, participants should be able to: -->
-<!-- 1. Explain the features of the natural history of tuberculosis that determine the structure of tuberculosis models: fast and slow progression, a long infectious period and partial protection against reinfection. -->
-<!-- 2. Implement a simple tuberculosis transmission model with births, deaths, latency and treatment. -->
-<!-- 3. Explain why tuberculosis incidence responds slowly to interventions, and compare case finding with preventive treatment. -->
-<!-- 4. Relate model outputs to the targets of the End TB Strategy. -->
-<!-- 5. Map tuberculosis epidemiology onto the states and transitions of a transmission model, including age, sex, HIV status and risk-group heterogeneity (@sec-kncv-s1). -->
-<!-- 6. Navigate the structure of a dimensioned, XML-specified transmission model (EndTB/TB Vax), run a fitted country baseline, and design and compare tuberculosis vaccine and preventive-treatment scenarios (@sec-kncv-s2–@sec-kncv-s4). -->
-<!-- 7. Configure a country file in the Integrated Health Tool and compare the projected impact of programmatic scenarios (@sec-kncv-s5–@sec-kncv-s6). -->
-<!-- ::: -->
-<!-- ## Natural history and model structure -->
-<!-- - After infection with *Mycobacterium tuberculosis*, most individuals control the infection (**latent tuberculosis infection**). A small proportion (approximately 5%) develops active disease within the first one to two years (**fast progression**); thereafter the risk is much lower but persists throughout life (**slow progression** or reactivation) [@menzies2018; @houben2016]. -->
-<!-- - Untreated **active tuberculosis** lasts on average approximately three years; about half of untreated patients die, and the remainder recover spontaneously. -->
-<!-- - **Treatment** cures most patients and interrupts transmission. The interval from onset to diagnosis (**diagnostic delay**) determines the number of persons infected by each case. -->
-<!-- - Latent infection confers **partial protection** against reinfection [@vynnyckyfine1997]. -->
-<!-- - HIV infection greatly increases the risk of progression; it is not included here, but is essential in many African settings, as is age, sex and risk-group heterogeneity more broadly (@sec-kncv-s1). -->
-<!-- ![Flow diagram of a simple tuberculosis model. $L_f$: recent latent infection; $L_s$: remote latent infection; $I$: active tuberculosis; $R$: recovered or treated. Rates: force of infection $\lambda$, stabilisation $\kappa$, fast progression $\varepsilon_f$, reactivation $\varepsilon_s$, self-cure $\theta$, diagnosis and treatment $\delta$, relapse $\rho$ and tuberculosis mortality $\mu_{TB}$. Dashed arrows represent reinfection, with relative risk $x$. Background mortality and births are not shown.](images/tb.svg){#fig-tb-structure .diagram width=90%} -->
-<!-- Time is measured in **years**. -->
-<!-- ```{r} -->
-<!-- library(deSolve) -->
-<!-- library(tidyverse) -->
-<!-- tb_model <- function(time, state, parms) { -->
-<!--   with(as.list(c(state, parms)), { -->
-<!--     N <- S + Lf + Ls + I + R -->
-<!--     lambda <- beta * I / N                       # force of infection -->
-<!--     births <- mu * N + mu_tb * I                 # maintains a constant population size -->
-<!--     # interventions from t_int: enhanced case finding and preventive treatment -->
-<!--     on <- time >= t_int -->
-<!--     delta_t <- delta + on * extra_delta          # rate of diagnosis and treatment -->
-<!--     eps_f_t <- eps_f * (1 - on * tpt)            # TPT reduces fast progression -->
-<!--     new_cases <- eps_f_t * Lf + eps_s * Ls + rel * R -->
-<!--     dS  <- births - lambda * S - mu * S -->
-<!--     dLf <- lambda * (S + x * (Ls + R)) - (eps_f_t + kappa + mu) * Lf -->
-<!--     dLs <- kappa * Lf - x * lambda * Ls - (eps_s + mu) * Ls -->
-<!--     dI  <- new_cases - (selfcure + mu_tb + delta_t + mu) * I -->
-<!--     dR  <- (selfcure + delta_t) * I - x * lambda * R - (rel + mu) * R -->
-<!--     list(c(dS, dLf, dLs, dI, dR), -->
-<!--          incidence = new_cases / N * 1e5,                 # per 100,000 per year -->
-<!--          mortality = mu_tb * I / N * 1e5) -->
-<!--   }) -->
-<!-- } -->
-<!-- parms_tb <- c( -->
-<!--   beta = 25,         # effective contacts per active case per year -->
-<!--   x = 0.21,          # relative risk of reinfection for latently infected and recovered persons -->
-<!--   eps_f = 0.04,      # rate of fast progression (per year) -->
-<!--   kappa = 0.67,      # rate of stabilisation from recent to remote latency (per year) -->
-<!--   eps_s = 0.0005,    # rate of reactivation (per year) -->
-<!--   rel = 0.005,       # rate of relapse after recovery (per year) -->
-<!--   selfcure = 0.2,    # rate of self-cure (per year) -->
-<!--   mu_tb = 0.2,       # tuberculosis mortality rate (per year, untreated) -->
-<!--   delta = 0.6,       # rate of diagnosis and treatment (per year) -->
-<!--   mu = 1 / 60,       # background mortality rate (per year) -->
-<!--   t_int = Inf, extra_delta = 0, tpt = 0 -->
-<!-- ) -->
-<!-- ``` -->
-<!-- The parameter values are illustrative and loosely based on published tuberculosis models; applied studies must calibrate them to national data (notifications, prevalence surveys, WHO estimates) - as is done, for a specific country, in the fitted baseline models used in Practical 1 (@sec-kncv-s3). -->
-<!-- ### Derived quantities -->
-<!-- With these rates, the proportion of newly infected individuals who progress to disease through the fast pathway is $\varepsilon_f / (\varepsilon_f + \kappa + \mu)$: -->
-<!-- ```{r} -->
-<!-- with(as.list(parms_tb), eps_f / (eps_f + kappa + mu)) -->
-<!-- ``` -->
-<!-- and the **case detection ratio**, i.e. the proportion of cases that are diagnosed and treated, is $\delta / (\delta + \theta + \mu_{TB} + \mu)$: -->
-<!-- ```{r} -->
-<!-- with(as.list(parms_tb), delta / (delta + selfcure + mu_tb + mu)) -->
-<!-- ``` -->
-<!-- ## The endemic equilibrium -->
-<!-- Because tuberculosis dynamics are slow, the model is run for 300 years to approximate an equilibrium, which is then used as the starting point for the intervention scenarios. -->
-<!-- ```{r} -->
-<!-- init <- c(S = 1e5 - 10, Lf = 0, Ls = 0, I = 10, R = 0) -->
-<!-- eq <- ode(init, seq(0, 300, 1), tb_model, parms_tb) |> as.data.frame() -->
-<!-- endemic <- unlist(tail(eq, 1)[, c("S", "Lf", "Ls", "I", "R")]) -->
-<!-- round(tail(eq, 1)[, c("incidence", "mortality")])           # per 100,000 per year -->
-<!-- round(endemic / sum(endemic), 3)                             # distribution of the population -->
-<!-- ``` -->
-<!-- More than half of the population is latently infected, whereas only a small proportion has active tuberculosis at any time. This large **reservoir of latent infection** is a principal reason for the difficulty of eliminating tuberculosis. -->
-<!-- ## Interventions: case finding and preventive treatment -->
-<!-- The following scenarios, starting in 2026, are compared: -->
-<!-- - **Enhanced case finding**: the rate of diagnosis and treatment $\delta$ is doubled (the diagnostic delay is approximately halved); -->
-<!-- - **Tuberculosis preventive treatment (TPT)** for recently infected persons (e.g. household contacts), reducing fast progression by 50%; -->
-<!-- - the combination of both. -->
-<!-- These same two levers - case finding and preventive treatment - are explored in much greater depth, for real countries and with age, HIV and risk-group structure, by the EndTB/TB Vax and IHT practicals later on Day 8 (@sec-kncv-s4, @sec-kncv-s6); the simple model below previews, with a few parameters, what those richer models do with many. -->
-<!-- ```{r} -->
-<!-- scenarios <- tribble( -->
-<!--   ~scenario,                    ~extra_delta, ~tpt, -->
-<!--   "Status quo",                 0,            0, -->
-<!--   "Enhanced case finding",      0.6,          0, -->
-<!--   "TPT for recent infection",   0,            0.5, -->
-<!--   "Case finding and TPT",       0.6,          0.5 -->
-<!-- ) -->
-<!-- runs <- pmap_dfr(scenarios, function(scenario, extra_delta, tpt) { -->
-<!--   p <- parms_tb -->
-<!--   p[c("t_int", "extra_delta", "tpt")] <- c(2026, extra_delta, tpt) -->
-<!--   ode(endemic, seq(2015, 2050, 0.25), tb_model, p) |> -->
-<!--     as.data.frame() |> -->
-<!--     mutate(scenario = scenario) -->
-<!-- }) -->
-<!-- ``` -->
-<!-- ```{r} -->
-<!-- #| label: fig-tb-scenarios -->
-<!-- #| echo: false -->
-<!-- #| fig-height: 3.6 -->
-<!-- #| fig-cap: "Tuberculosis incidence per 100,000 population per year under intervention scenarios starting in 2026. The dashed line indicates the End TB Strategy target for 2035 (a 90% reduction relative to 2015)." -->
-<!-- inc_2015 <- runs$incidence[runs$time == 2015][1] -->
-<!-- ggplot(runs, aes(time, incidence, colour = fct_inorder(scenario))) + -->
-<!--   geom_line(linewidth = 1) + -->
-<!--   geom_hline(yintercept = 0.1 * inc_2015, linetype = 2) + -->
-<!--   annotate("text", x = 2016, y = 0.1 * inc_2015, label = "End TB target for 2035", -->
-<!--            vjust = -0.5, hjust = 0, size = 3.2) + -->
-<!--   expand_limits(y = 0) + -->
-<!--   labs(x = "Year", y = "Incidence per 100,000", colour = NULL) + -->
-<!--   guides(colour = guide_legend(nrow = 2)) -->
-<!-- ``` -->
-<!-- ```{r} -->
-<!-- #| label: tbl-tb-scenarios -->
-<!-- #| echo: false -->
-<!-- #| tbl-cap: "Tuberculosis incidence per 100,000 population per year in 2025, 2035 and 2050, by scenario." -->
-<!-- runs |> -->
-<!--   filter(time %in% c(2025, 2035, 2050)) |> -->
-<!--   transmute(Scenario = fct_inorder(scenario), time, incidence = round(incidence)) |> -->
-<!--   pivot_wider(names_from = time, values_from = incidence) |> -->
-<!--   knitr::kable() -->
-<!-- ``` -->
-<!-- ::: {.callout-important} -->
-<!-- ## Key point -->
-<!-- Preventive treatment of recently infected persons prevents their progression and reduces incidence immediately, but it does not affect the large reservoir of *remote* latent infection. Enhanced case finding shortens the infectious period, thereby reducing mortality immediately and transmission over the following years. Because part of the incidence arises from infections acquired years or decades earlier, incidence subsequently declines only slowly, and no single intervention achieves the End TB targets (@fig-tb-scenarios, @tbl-tb-scenarios). Reaching these targets requires a combination of interventions and new tools, such as those evaluated with EndTB/TB Vax and IHT later on Day 8. -->
-<!-- ::: -->
-<!-- ::: {.callout-tip icon="false"} -->
-<!-- ## Exercise 8.1 -->
-<!-- 1. Calculate the cumulative number of tuberculosis cases and deaths averted per 100,000 population between 2026 and 2035 in each scenario. (Hint: integrate `incidence` and `mortality` over time, i.e. sum and multiply by the time step of 0.25 years.) -->
-<!-- 2. Increase the reactivation rate `eps_s` to 0.001 and recalibrate `beta` so that the incidence in 2015 remains similar. How does this change the relative effect of TPT for *recent* infection? -->
-<!-- 3. Which model extension would be required to evaluate TPT for people living with HIV? -->
-<!-- ::: -->
-</section>
-</section>
-</section>
-<section id="summary" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.1</span> Summary</h2>
-<ul>
-<li>Tuberculosis has a long and heterogeneous natural history - fast and slow progression, a long infectious period, partial protection against reinfection - which a transmission model must represent explicitly through its compartments.</li>
+<li>Tuberculosis has a long and heterogeneous natural history — fast and slow progression, a long infectious period, partial protection against reinfection — which a transmission model must represent explicitly through its compartments.</li>
 <li>Because much of current incidence arises from infections acquired years or decades ago, interventions that act only on recent infection (such as preventive treatment) do not touch the existing reservoir of remote latent infection, and incidence declines slowly even under effective interventions.</li>
 <li>Case finding (shortening the infectious period) and preventive treatment (preventing progression) act on different parts of the natural history and are often complementary.</li>
 <li>The EndTB/TB Vax and IHT tools extend this same logic to real countries, with age, HIV, socioeconomic and risk-group structure, model calibration to national data, and comparison of programmatic scenarios.</li>
-</ul>
-</section>
-<section id="further-reading" class="level2" data-number="8.2">
-<h2 data-number="8.2" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">8.2</span> Further reading</h2>
+</ul></section><section id="further-reading" class="level2" data-number="8.6"><h2 data-number="8.6" class="anchored" data-anchor-id="further-reading">
+<span class="header-section-number">8.6</span> Further reading</h2>
 <ul>
-<li><span class="citation" data-cites="menzies2018"><span class="nocase">Menzies et al.</span> (<a href="references.html#ref-menzies2018" role="doc-biblioref">2018</a>)</span> and <span class="citation" data-cites="vynnyckyfine1997">Vynnycky and Fine (<a href="references.html#ref-vynnyckyfine1997" role="doc-biblioref">1997</a>)</span> on progression from latent infection to active disease.</li>
-<li><span class="citation" data-cites="houben2016">Houben and Dodd (<a href="references.html#ref-houben2016" role="doc-biblioref">2016</a>)</span> on the global burden of latent tuberculosis infection.</li>
-<li><span class="citation" data-cites="getahun2015">Getahun et al. (<a href="references.html#ref-getahun2015" role="doc-biblioref">2015</a>)</span> on latent tuberculosis infection; <span class="citation" data-cites="dale2021"><span class="nocase">Dale et al.</span> (<a href="references.html#ref-dale2021" role="doc-biblioref">2021</a>)</span> on rates of late reactivation.</li>
-<li><span class="citation" data-cites="blower1995">Blower et al. (<a href="references.html#ref-blower1995" role="doc-biblioref">1995</a>)</span> and <span class="citation" data-cites="blower1996">Blower et al. (<a href="references.html#ref-blower1996" role="doc-biblioref">1996</a>)</span> on the classic two-latency transmission-model structure (<a href="#fig-tb-two-latency" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>).</li>
-<li><span class="citation" data-cites="richards2023"><span class="nocase">Richards et al.</span> (<a href="references.html#ref-richards2023" role="doc-biblioref">2023</a>)</span>, <span class="citation" data-cites="sossen2023"><span class="nocase">Sossen et al.</span> (<a href="references.html#ref-sossen2023" role="doc-biblioref">2023</a>)</span> and <span class="citation" data-cites="horton2023pnas"><span class="nocase">Horton et al.</span> (<a href="references.html#ref-horton2023pnas" role="doc-biblioref">2023</a>)</span> on the modern spectrum view of TB disease (<a href="#fig-tb-spectrum" class="quarto-xref">Figure&nbsp;<span>8.3</span></a>), including the contribution of subclinical disease to transmission.</li>
-<li><span class="citation" data-cites="clark2023"><span class="nocase">Clark et al.</span> (<a href="references.html#ref-clark2023" role="doc-biblioref">2023</a>)</span> on delivery strategies for novel tuberculosis vaccines in low- and middle-income countries.</li>
-<li><span class="citation" data-cites="mandal2026"><span class="nocase">Mandal et al.</span> (<a href="references.html#ref-mandal2026" role="doc-biblioref">2026</a>)</span> on modelling the epidemiological impact of tuberculosis policy options.</li>
-<li><span class="citation" data-cites="horton2026shift"><span class="nocase">Horton et al.</span> (<a href="references.html#ref-horton2026shift" role="doc-biblioref">2026b</a>)</span> and <span class="citation" data-cites="horton2026impact"><span class="nocase">Horton et al.</span> (<a href="references.html#ref-horton2026impact" role="doc-biblioref">2026a</a>)</span> on population-level tuberculosis interventions and their cost-effectiveness.</li>
-<li><span class="citation" data-cites="vynnycky2010">Vynnycky and White (<a href="references.html#ref-vynnycky2010" role="doc-biblioref">2010</a>)</span>, chapter on tuberculosis and other infections with long latency.</li>
+<li>
+<span class="citation" data-cites="menzies2018"><span class="nocase">Menzies et al.</span> (<a href="references.html#ref-menzies2018" role="doc-biblioref">2018</a>)</span> and <span class="citation" data-cites="vynnyckyfine1997">Vynnycky and Fine (<a href="references.html#ref-vynnyckyfine1997" role="doc-biblioref">1997</a>)</span> on progression from latent infection to active disease.</li>
+<li>
+<span class="citation" data-cites="houben2016">Houben and Dodd (<a href="references.html#ref-houben2016" role="doc-biblioref">2016</a>)</span> on the global burden of latent tuberculosis infection.</li>
+<li>
+<span class="citation" data-cites="clark2023"><span class="nocase">Clark et al.</span> (<a href="references.html#ref-clark2023" role="doc-biblioref">2023</a>)</span> on delivery strategies for novel tuberculosis vaccines in low- and middle-income countries.</li>
+<li>
+<span class="citation" data-cites="mandal2026"><span class="nocase">Mandal et al.</span> (<a href="references.html#ref-mandal2026" role="doc-biblioref">2026</a>)</span> on modelling the epidemiological impact of tuberculosis policy options.</li>
+<li>
+<span class="citation" data-cites="horton2026shift"><span class="nocase">Horton et al.</span> (<a href="references.html#ref-horton2026shift" role="doc-biblioref">2026b</a>)</span> and <span class="citation" data-cites="horton2026impact"><span class="nocase">Horton et al.</span> (<a href="references.html#ref-horton2026impact" role="doc-biblioref">2026a</a>)</span> on population-level tuberculosis interventions and their cost-effectiveness.</li>
+<li>
+<span class="citation" data-cites="vynnycky2010">Vynnycky and White (<a href="references.html#ref-vynnycky2010" role="doc-biblioref">2010</a>)</span>, chapter on tuberculosis and other infections with long latency.</li>
 <li>World Health Organization, <em>The End TB Strategy</em> (2015), and the annual <em>Global Tuberculosis Report</em>.</li>
 <li>The EndTB/TB Vax demonstration (<a href="https://roelb54.shinyapps.io/TBvaxdemo/" class="uri">https://roelb54.shinyapps.io/TBvaxdemo/</a>) and the Integrated Health Tool (<a href="https://tb.integratedhealthtool.org/" class="uri">https://tb.integratedhealthtool.org/</a>).</li>
 </ul>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
-<div id="ref-blower1995" class="csl-entry" role="listitem">
-Blower, Sally M., Angela R. McLean, Travis C. Porco, et al. 1995. <span>“The Intrinsic Transmission Dynamics of Tuberculosis Epidemics.”</span> <em>Nature Medicine</em> 1 (8): 815–21. <a href="https://doi.org/10.1038/nm0895-815">https://doi.org/10.1038/nm0895-815</a>.
-</div>
-<div id="ref-blower1996" class="csl-entry" role="listitem">
-Blower, Sally M., Peter M. Small, and Philip C. Hopewell. 1996. <span>“Control Strategies for Tuberculosis Epidemics: New Models for Old Problems.”</span> <em>Science</em> 273 (5274): 497–500.
-</div>
 <div id="ref-clark2023" class="csl-entry" role="listitem">
 <span class="nocase">Clark, Rebecca A. et al.</span> 2023. <span>“The Impact of Alternative Delivery Strategies for Novel Tuberculosis Vaccines in Low-Income and Middle-Income Countries: A Modelling Study.”</span> <em>The Lancet Global Health</em> 11 (4): e546–55. <a href="https://doi.org/10.1016/S2214-109X(23)00045-1">https://doi.org/10.1016/S2214-109X(23)00045-1</a>.
-</div>
-<div id="ref-dale2021" class="csl-entry" role="listitem">
-<span class="nocase">Dale, Katie D. et al.</span> 2021. <span>“Quantifying the Rates of Late Reactivation Tuberculosis: A Systematic Review.”</span> <em>The Lancet Infectious Diseases</em> 21 (10): e303–17.
-</div>
-<div id="ref-getahun2015" class="csl-entry" role="listitem">
-Getahun, Haileyesus, Alberto Matteelli, Richard E. Chaisson, and Mario Raviglione. 2015. <span>“Latent <span>M</span>ycobacterium Tuberculosis Infection.”</span> <em>New England Journal of Medicine</em> 372 (22): 2127–35. <a href="https://doi.org/10.1056/NEJMra1405427">https://doi.org/10.1056/NEJMra1405427</a>.
-</div>
-<div id="ref-horton2023pnas" class="csl-entry" role="listitem">
-<span class="nocase">Horton, Katherine C., others, and Rein M. G. J. Houben</span>. 2023. <span>“Reevaluating Progression and Pathways Following <span>M</span>ycobacterium Tuberculosis Infection Within the Spectrum of Tuberculosis.”</span> <em>Proceedings of the National Academy of Sciences</em> 120 (47): e2221186120. <a href="https://doi.org/10.1073/pnas.2221186120">https://doi.org/10.1073/pnas.2221186120</a>.
 </div>
 <div id="ref-horton2026impact" class="csl-entry" role="listitem">
 <span class="nocase">Horton, Katherine C., Alberto Schwalb, Megan J. Harker, et al.</span> 2026a. <span>“Global Impact and Cost-Effectiveness of Tuberculosis Interventions.”</span> <em>Nature Health</em> 1: 1320–30. <a href="https://doi.org/10.1038/s44360-026-00171-5">https://doi.org/10.1038/s44360-026-00171-5</a>.
@@ -1313,12 +1026,6 @@ Houben, Rein M. G. J., and Peter J. Dodd. 2016. <span>“The Global Burden of La
 <div id="ref-menzies2018" class="csl-entry" role="listitem">
 <span class="nocase">Menzies, Nicolas A. et al.</span> 2018. <span>“Progression from Latent Infection to Active Disease in Dispersed Populations with Tuberculosis Infection.”</span> <em>The Lancet Infectious Diseases</em> 18 (8): e228–38.
 </div>
-<div id="ref-richards2023" class="csl-entry" role="listitem">
-<span class="nocase">Richards, Alexandra S., others, and Rein M. G. J. Houben</span>. 2023. <span>“Quantifying Progression and Regression Across the Spectrum of Pulmonary Tuberculosis: A Data Synthesis Study.”</span> <em>The Lancet Global Health</em> 11 (5): e684–92. <a href="https://doi.org/10.1016/S2214-109X(23)00082-7">https://doi.org/10.1016/S2214-109X(23)00082-7</a>.
-</div>
-<div id="ref-sossen2023" class="csl-entry" role="listitem">
-<span class="nocase">Sossen, Bianca, Alexandra S. Richards, et al.</span> 2023. <span>“The Natural History of Untreated Pulmonary Tuberculosis in Adults: A Systematic Review and Meta-Analysis.”</span> <em>The Lancet Respiratory Medicine</em> 11 (4): 367–79. <a href="https://doi.org/10.1016/S2213-2600(23)00097-8">https://doi.org/10.1016/S2213-2600(23)00097-8</a>.
-</div>
 <div id="ref-vynnyckyfine1997" class="csl-entry" role="listitem">
 Vynnycky, Emilia, and Paul E. M. Fine. 1997. <span>“The Natural History of Tuberculosis: The Implications of Age-Dependent Risks of Disease and the Role of Reinfection.”</span> <em>Epidemiology and Infection</em> 119: 183–201. <a href="https://doi.org/10.1017/s0950268897007917">https://doi.org/10.1017/s0950268897007917</a>.
 </div>
@@ -1326,22 +1033,54 @@ Vynnycky, Emilia, and Paul E. M. Fine. 1997. <span>“The Natural History of Tub
 Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious Disease Modelling</em>. Oxford University Press.
 </div>
 </div>
-</section>
-
-</main> <!-- /main -->
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1420,7 +1159,8 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1429,8 +1169,69 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1444,6 +1245,7 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1606,44 +1408,54 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1741,9 +1553,9 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
       }
     }
   });
-  </script>
-<nav class="page-navigation">
-  <div class="nav-page nav-page-previous">
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script><nav class="page-navigation" aria-label="Page"><div class="nav-page nav-page-previous">
       <a href="./07-adding-realism.html" class="pagination-link" aria-label="Vector-borne and environmental transmission">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Vector-borne and environmental transmission</span></span>
       </a>          
@@ -1755,7 +1567,6 @@ Vynnycky, Emilia, and Richard G. White. 2010. <em>An Introduction to Infectious 
   </div>
 </nav>
 </div> <!-- /content -->
-
 
 
 
