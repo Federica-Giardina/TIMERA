@@ -268,7 +268,7 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma}}}_{\text
 </tr>
 <tr class="odd">
 <td>Case management</td>
-<td>shedding, <span class="math inline">\(F\)</span>-equivalent</td>
+<td>shedding, mortality</td>
 <td>reduces mortality and onward shedding</td>
 </tr>
 </tbody>
@@ -317,21 +317,20 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma}}}_{\text
 <p><span class="math display">\[
 R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma_I}}}_{\text{community}} + \underbrace{\color[rgb]{0.18,0.545,0.596}{p_H\cdot\dfrac{\beta_H}{\gamma_H}}}_{\text{hospital}} + \underbrace{\color[rgb]{0.753,0.314,0.302}{\delta\cdot\dfrac{\beta_F}{\gamma_F}}}_{\text{funeral}}
 \]</span></p>
-<div class="cell" data-layout-align="center">
-<div class="cell-output cell-output-stdout">
-<pre><code>## community  hospital   funeral 
-##      0.90      0.21      0.60</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code>## [1] 1.71</code></pre>
-</div>
-</div>
-<p>Illustrative values; fitted values are reported by <span class="citation" data-cites="legrand2007">Legrand et al. (<a href="#/references" role="doc-biblioref" onclick="">2007</a>)</span></p>
+<!-- ```{r} -->
+<!-- R0_parts <- with(as.list(parms_ebola), c( -->
+<!--   community = beta_I / gamma_I, -->
+<!--   hospital  = p_H * beta_H / gamma_H, -->
+<!--   funeral   = delta * beta_F / gamma_F -->
+<!-- )) -->
+<!-- round(R0_parts, 2); round(sum(R0_parts), 2) -->
+<!-- ``` -->
+<!-- Illustrative values; fitted values are reported by @legrand2007 -->
 </section>
 <section id="combining-interventions" class="slide level2">
 <h2>Combining interventions</h2>
 
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
 <section id="safe-burials-and-ipc-alone-are-not-enough" class="slide level2">
 <h2>Safe burials and IPC alone are not enough</h2>
 <ul>
@@ -374,7 +373,7 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma_I}}}_{\te
 <section id="report-dates-versus-onset-dates" class="slide level2">
 <h2>Report dates versus onset dates</h2>
 
-<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="cell" data-layout-align="center">
+<img data-src="day07-realism-pm_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="cell" data-layout-align="center">
 <div class="cell-output cell-output-stdout">
 <pre><code>##          r_per_day doubling_time_days 
 ##         0.04355313        15.91497832</code></pre>

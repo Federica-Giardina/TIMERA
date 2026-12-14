@@ -224,13 +224,22 @@ TIMERA - Training Initiative for Modelling Epidemic Response in Africa
 <img data-src="../images/malaria.svg" class="diagram r-stretch quarto-figure-center" style="width:78.0%"><p class="caption">Humans are uninfected (<span class="math inline">\(1-x\)</span>) or infected (<span class="math inline">\(x\)</span>); mosquitoes are uninfected (<span class="math inline">\(1-e-z\)</span>), incubating (<span class="math inline">\(e\)</span>) or infectious (<span class="math inline">\(z\)</span>). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa.</p></section>
 <section id="the-rossmacdonald-structure-1" class="slide level2">
 <h2>The Ross–Macdonald structure</h2>
-<p><img data-src="../images/malaria.svg" class="diagram quarto-figure quarto-figure-center" style="width:78.0%" alt="Humans are uninfected (1-x) or infected (x); mosquitoes are uninfected (1-e-z), incubating (e) or infectious (z). Dashed arrows: infection of mosquitoes depends on infected humans, and vice versa."> <span class="math display">\[
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../images/malaria.svg" class="diagram quarto-figure quarto-figure-center" style="width:95.0%"></p>
+</figure>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="math display">\[
 \begin{aligned}
 \frac{dx}{dt} &amp;= mabz(1-x) - rx, \\
 \frac{de}{dt} &amp;= acx(1-e-z) - (\sigma+\mu)e, \\
 \frac{dz}{dt} &amp;= \sigma e - \mu z,
 \end{aligned}
-\]</span> - Mosquito must <strong>survive</strong> the extrinsic incubation period (≈ 10–12 days) before it can transmit <!-- - This structure, due to Ross and Macdonald [@ross1911; @smith2012], underlies the great majority of vector-borne disease models published since [@reiner2013] --></p>
+\]</span> <!-- - Mosquito must **survive** the extrinsic incubation period (≈ 10–12 days) before it can transmit --> <!-- - This structure, due to Ross and Macdonald [@ross1911; @smith2012], underlies the great majority of vector-borne disease models published since [@reiner2013] --></p>
+</div></div>
 </section>
 <section id="components-of-r0-for-the-rossmacdonald-i" class="slide level2">
 <h2>Components of R0 for the Ross–Macdonald (I)</h2>
@@ -271,6 +280,8 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{mac}{r}}}_{\text{human �
 <img data-src="../images/dengue.svg" class="diagram r-stretch quarto-figure-center" style="width:78.0%"><p class="caption">Dashed arrows: infection of mosquitoes depends on infectious humans, and vice versa.</p></section>
 <section id="dengue-2" class="slide level2">
 <h2>Dengue</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <p><span class="math display">\[
 \begin{aligned}
 \frac{dS_h}{dt} &amp;= -\lambda_h S_h, \\
@@ -281,7 +292,12 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{mac}{r}}}_{\text{human �
 \frac{dE_m}{dt} &amp;= \lambda_m S_m - \sigma_m E_m - \mu_m E_m, \\
 \frac{dI_m}{dt} &amp;= \sigma_m E_m - \mu_m I_m,
 \end{aligned}
-\]</span> - Unlike malaria’s SIS human compartment, dengue’s <span class="math inline">\(R_h\)</span> is permanent for that serotype. (a single-serotype outbreak like the one above depletes susceptible humans and dies out rather than reaching a stable equilibrium. (BUT antigenically distinct serotypes co-circulate)</p>
+\]</span></p>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>Unlike malaria’s SIS human compartment, dengue’s <span class="math inline">\(R_h\)</span> is permanent for that serotype. Depletes susceptible humans and dies out rather than reaching a stable equilibrium. (BUT antigenically distinct serotypes co-circulate)</li>
+</ul>
+</div></div>
 </section>
 <section id="dengue-r0" class="slide level2">
 <h2>Dengue R0</h2>
@@ -298,30 +314,29 @@ R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{a\,(N_m/N_h)\,c}{\gamma_h
 <li>Most published dengue models extend this same cross-species structure to handle the four serotypes <span class="citation" data-cites="andraud2012">(<a href="#/references" role="doc-biblioref" onclick="">Andraud et al. 2012</a>)</span></li>
 </ul>
 </section>
-<section id="mosquito-abundance-is-seasonal" class="slide level2">
-<h2>Mosquito abundance is seasonal</h2>
+<section id="mosquito-abundance-can-be-seasonal" class="slide level2">
+<h2>Mosquito abundance can be seasonal</h2>
 <ul>
 <li>Rainfall creates breeding sites for <em>Anopheles</em> and <em>Aedes</em>: the mosquito:human ratio <span class="math inline">\(m\)</span> rises after the rains, falls in the dry season</li>
 <li>Temperature also affects the biting rate <span class="math inline">\(a\)</span> and the EIP rate <span class="math inline">\(\sigma\)</span>, more gradually</li>
-<li>Same seasonal-forcing idea used for direct transmission on Day 5, now applied to vector density:</li>
 </ul>
 <p><span class="math display">\[
 m(t) = m_0\left(1 + a_s\cos\left(\frac{2\pi(t-\phi)}{365}\right)\right)
 \]</span></p>
 <ul>
 <li><span class="math inline">\(a_s\)</span>: seasonal amplitude (<span class="math inline">\(a_s=0\)</span>: no seasonality); <span class="math inline">\(\phi\)</span>: day of year when vector density peaks</li>
-<li>Enters the <strong>human</strong> equation only — mosquito dynamics (<span class="math inline">\(e\)</span>, <span class="math inline">\(z\)</span>) are unchanged: <span class="math inline">\(\dfrac{dx}{dt} = m(t)\,abz(1-x) - rx\)</span></li>
+<li>Enters the <strong>human</strong> equation only — mosquito dynamics (<span class="math inline">\(e\)</span>, <span class="math inline">\(z\)</span>) are unchanged</li>
 </ul>
 <div class="key">
-<p>Many malaria programmes time seasonal malaria chemoprevention and bed-net campaigns to precede the expected peak in vector density, not spread evenly across the year.</p>
+<p>Many malaria programmes time seasonal malaria chemoprevention and bed-net campaigns to precede the expected peak in vector density.</p>
 </div>
 </section>
 <section id="seasonal-vector-abundance-drives-annual-epidemics" class="slide level2">
 <h2>Seasonal vector abundance drives annual epidemics</h2>
 
 <img data-src="day07-realism-am_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><ul>
-<li>Constant vector density → stable equilibrium; seasonally forced density → sustained <strong>annual epidemics</strong></li>
-<li>Same qualitative signature as Day 5/6’s seasonally forced <span class="math inline">\(\beta(t)\)</span> — now driven by a concrete mechanism (rainfall-dependent breeding), not an abstract seasonal contact rate</li>
+<li>Constant vector density → stable equilibrium; seasonally forced density → sustained <strong>annual epidemics</strong> — Driven by a concrete mechanism (rainfall-dependent breeding)</li>
+<li>In the same way, you can think of seasonally dependent transmission rates <span class="math inline">\(\beta(t)\)</span> in the human-human transmission models</li>
 </ul>
 </section>
 <section id="summary" class="slide level2">
@@ -329,7 +344,7 @@ m(t) = m_0\left(1 + a_s\cos\left(\frac{2\pi(t-\phi)}{365}\right)\right)
 <ul>
 <li>Vector-borne transmission needs two linked populations, not one</li>
 <li>Vector mortality enters <span class="math inline">\(R_0\)</span> exponentially via the extrinsic incubation period: the single most sensitive parameter for malaria control</li>
-<li>Dengue reuses the Ross–Macdonald structure, but with four serotypes and antibody-dependent enhancement</li>
+<li>Dengue reuses the Ross–Macdonald structure, but with four serotypes and antibody-dependent enhancement (cross-protection terms)</li>
 </ul>
 </section>
 <section id="practical-a-vector-borne-disease-model" class="slide level2 practical-slide">
