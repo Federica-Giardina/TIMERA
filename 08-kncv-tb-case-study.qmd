@@ -210,6 +210,10 @@ Session 1 — 09:15–10:15
 
 ### TB epidemiology for modelling {#sec-kncv-s1}
 
+[TB Epidemiology slides](slides/day08-tuberculosis_files/TB_Epidemiology_Slide_Package Final.pptx)
+
+[TB Epidemiology learning package](slides/day08-tuberculosis_files/TB_Epidemiology_Learning_Package_Session1.docx)
+
 **Purpose.** Build the epidemiological foundation for the states, parameters and population groups used in the EndTB/TB Vax and IHT models.
 
 **Content.** The pathway from infection to disease, contrasting recent infection and fast progression (above) with long-term infection and reactivation; reinfection and partial protection; subclinical and clinical disease; differential infectiousness; and natural recovery, detection, treatment, loss to follow-up and relapse. Transmission and heterogeneity: the force of infection, age-specific contact patterns, and how sex, age and HIV stratification inform vaccination, case finding and preventive treatment. The care cascade: where patient-initiated and provider-initiated detection, diagnostic and treatment delays, vaccination, active case finding and preventive treatment each act on a state or transition of the model.
@@ -311,8 +315,17 @@ Session 4 — 13:15–14:45
 
 ### IHT orientation and configuration {#sec-kncv-s5}
 
-**Orientation.** After creating an account, select a country, specify baseline and target years, and activate the relevant impact module. Review the sections for configuration, demography and HIV, target population, impact and results.
-[Introduction to IHT](slides/day08-tuberculosis_files/IIntroduction to IHT_DA.pptx)
+See: 
+
+[Integrated Health Tool (IHT) - Tuberculosis module](slides/day08-tuberculosis_files/IHT model web version.docx)
+
+[Introduction to IHT Tuberculosis module](slides/day08-tuberculosis_files/IIntroduction to IHT_DA.pptx)
+
+[Statistical Model of IHT Tuberculosis module](slides/day08-tuberculosis_files/Statistical model of IHT_DA.pptx)
+
+
+**Orientation.** After creating an account, select a country, specify baseline and target years, and activate the relevant impact module. Review the sections for configuration, demography and HIV, target population, impact and results. See:
+
 
 **Guided configuration.** Review and, where needed, edit population by age and sex, fertility, survival, migration and HIV estimates; configure TB target populations, notification projections, case definitions, patient- and provider-initiated pathways, resistance testing, treatment, prevention and vaccination inputs. A partially completed country dataset keeps the focus on the fields most relevant to the scenarios that follow, rather than full demographic data entry.
 
