@@ -3,7 +3,6 @@ title: "Vector-borne and environmental transmission"
 subtitle: "Module 1 · Day 7 · Afternoon"
 author: "TIMERA - Training Initiative for Modelling Epidemic Response in Africa"
 ---
-
 ```{r}
 #| include: false
 source("_setup.R")
@@ -97,7 +96,7 @@ Decomposing $R_0$ by route, exactly as for Ebola's settings below, indicates whi
 |---|---|---|
 | WASH (water, sanitation, hygiene) | $\beta_W$ | reduces waterborne exposure |
 | Oral cholera vaccine | $S$ | removes susceptibles directly |
-| Case management | shedding, $F$-equivalent | reduces mortality and onward shedding |
+| Case management | shedding, mortality | reduces mortality and onward shedding |
 
 ## Effect of a WASH intervention
 
@@ -149,16 +148,16 @@ $$
 R_0 = \underbrace{\color[rgb]{0.31,0.486,0.675}{\dfrac{\beta_I}{\gamma_I}}}_{\text{community}} + \underbrace{\color[rgb]{0.18,0.545,0.596}{p_H\cdot\dfrac{\beta_H}{\gamma_H}}}_{\text{hospital}} + \underbrace{\color[rgb]{0.753,0.314,0.302}{\delta\cdot\dfrac{\beta_F}{\gamma_F}}}_{\text{funeral}}
 $$
 
-```{r}
-R0_parts <- with(as.list(parms_ebola), c(
-  community = beta_I / gamma_I,
-  hospital  = p_H * beta_H / gamma_H,
-  funeral   = delta * beta_F / gamma_F
-))
-round(R0_parts, 2); round(sum(R0_parts), 2)
-```
+<!-- ```{r} -->
+<!-- R0_parts <- with(as.list(parms_ebola), c( -->
+<!--   community = beta_I / gamma_I, -->
+<!--   hospital  = p_H * beta_H / gamma_H, -->
+<!--   funeral   = delta * beta_F / gamma_F -->
+<!-- )) -->
+<!-- round(R0_parts, 2); round(sum(R0_parts), 2) -->
+<!-- ``` -->
 
-Illustrative values; fitted values are reported by @legrand2007
+<!-- Illustrative values; fitted values are reported by @legrand2007 -->
 
 ## Combining interventions
 
