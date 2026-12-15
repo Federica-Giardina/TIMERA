@@ -312,6 +312,7 @@ Session 4 — 13:15–14:45
 ### IHT orientation and configuration {#sec-kncv-s5}
 
 **Orientation.** After creating an account, select a country, specify baseline and target years, and activate the relevant impact module. Review the sections for configuration, demography and HIV, target population, impact and results.
+[Introduction to IHT](slides/day08-tuberculosis_files/IIntroduction to IHT_DA.pptx)
 
 **Guided configuration.** Review and, where needed, edit population by age and sex, fertility, survival, migration and HIV estimates; configure TB target populations, notification projections, case definitions, patient- and provider-initiated pathways, resistance testing, treatment, prevention and vaccination inputs. A partially completed country dataset keeps the focus on the fields most relevant to the scenarios that follow, rather than full demographic data entry.
 
